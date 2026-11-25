@@ -58,5 +58,11 @@
     "rule": "new-WebAssembly.Module",
     "contains": "new WebAssembly.Module(bytes)",
     "reason": "convertJsFunctionToWasm (see dotnet.native.js)."
+  },
+  {
+    "file": "worker/prelude.mjs",
+    "rule": "dynamic-import-nonliteral",
+    "contains": "import(",
+    "reason": "__cfwImport, installed only when variant.audit is on (audit-only counter that forwards the loader/runtime non-literal import() calls); never installed in the release variant."
   }
 ]

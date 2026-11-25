@@ -1,6 +1,6 @@
 # spikes/shared: deploy, Access and request harness
 
-Reusable by every spike (S1, S2, S3, S5, S8, S9). One npm workspace (`spikes/package.json`). Install with `cd spikes && npm install --install-strategy=linked`: the linked strategy keeps Wrangler in `spikes/S1/node_modules`, where `cf` looks for it (hoisting makes `cf dev` fail with "wrangler is declared … but is not installed").
+Reusable by every spike (S1, S2, S3, S5, S8, S9). One npm workspace (`spikes/package.json`). `spikes/.npmrc` sets `install-strategy=linked`; it was committed by the user (`fa56b7a`) because Safety Net blocks agents from staging `.npmrc` files. The linked strategy keeps Wrangler in `spikes/S1/node_modules`, where `cf` looks for it (hoisting makes `cf dev` fail with "wrangler is declared … but is not installed"). Fallback if the file is absent: `cd spikes && npm install --install-strategy=linked`.
 
 ## Why Access is part of every deploy
 
@@ -21,7 +21,7 @@ Note: a brand-new hostname is often negatively cached by the local resolver for 
 
 | Command | What it does |
 |---|---|
-| `npx spike deploy [dir] [--rotate-token]` | ensure service token `cfnet-spikes` -> `cf-access-policy apply` -> `cf deploy` -> smoke checks |
+| `npx spike deploy [dir] [--rotate-token] [--skip-smoke]` | ensure service token `cfnet-spikes` -> `cf-access-policy apply` -> `cf deploy` -> smoke checks |
 | `npx spike teardown [dir]` | `cf workers delete <worker> --force` -> `cf-access-policy remove` -> verifies by name that the Worker, custom domain, Access app and policies are gone. The shared service token stays. |
 | `npx spike req [dir] [--noauth] [--path /x] [-X POST] [-i]` | request with `CF-Access-Client-Id/Secret` (via curl `-H @file`) |
 | `npx spike url [dir]` | prints the spike's URL |
@@ -33,6 +33,10 @@ For hyperfine / curl directly:
 curl -H @spikes/.secrets/access-headers.txt https://cfnet-s1.<domain>/
 hyperfine --warmup 3 "curl -s -o /dev/null -H @spikes/.secrets/access-headers.txt https://cfnet-s1.<domain>/"
 ```
+
+## Side-by-side variants (`SPIKE_WORKER`)
+
+Set `SPIKE_WORKER=cfnet-<spike>-<variant>` to deploy/tear down a variant of a spike under its own Worker name, hostname, Access app and policies (`cfnet-s1-debug`, `cfnet-s1-debug-admin`, `cfnet-s1-debug-service`). The spike's `cloudflare.config.ts` and `access.config.ts` call `spikeWorkerName("cfnet-<spike>")` to honour it. Teardown verifies exactly `<worker>-admin` and `<worker>-service`, never a prefix.
 
 ## A spike directory provides
 

@@ -4,12 +4,20 @@
 //  - generates boot.generated.mjs (import list + boot config; the packaging task's job per spec §6.1)
 //  - applies publish-time patches to the loader/runtime (spec §6.1 rule 2). Every patch asserts the
 //    exact number of matches so a runtime upgrade fails loudly instead of silently un-patching.
-// Usage: node scripts/stage.mjs   (run from spikes/S1)
+// Usage: node scripts/stage.mjs [--config Release|Debug] [--keep-node-imports] [--raw-runtime] [--audit]
+//   --config             which `dotnet publish -c <config>` output to stage (default Release)
+//   --keep-node-imports  skip P5/P6 (leave the loader's Node-only import() branches intact; needs Node compat on)
+//   --raw-runtime        skip P3/P4 (leave the runtime's codegen sites unpatched; for the Debug-flavour experiment)
+//   --audit              rewrite the loader's non-literal import() calls to globalThis.__cfwImport (counted by the audit shim)
+// (run from spikes/S1)
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
-const publish = "dotnet/bin/Release/net11.0/publish";
+const args = process.argv.slice(2);
+const opt = (name) => args.includes(`--${name}`);
+const config = args.includes("--config") ? args[args.indexOf("--config") + 1] : "Release";
+const publish = `dotnet/bin/${config}/net11.0/publish`;
 const framework = join(publish, "wwwroot/_framework");
 const out = "worker/dotnet";
 
@@ -44,7 +52,15 @@ const NO_COMPILE = `function cfwNoCompile(){throw new Error("cfw: runtime code g
     `let n;{const e=await o.arrayBuffer();if(!(e instanceof WebAssembly.Module))throw new Error("cfw: dotnet.native.wasm must be supplied as a precompiled WebAssembly.Module");n=e}`);
   // P5: Wrangler's bundler resolves literal import("process"/"fs"/"url"); those are Node-only branches
   // (ENVIRONMENT_IS_NODE) that never run with Node compat off (DEC-46). Replace them with a throw.
-  t = patch(name, t, "P5-loader-node-imports", /import\(\/\*! webpackIgnore: true \*\/"(process|fs|url)"\)/, 'cfwNoNode("$1")', 4);
+  if (!opt("keep-node-imports")) {
+    t = patch(name, t, "P5-loader-node-imports", /import\(\/\*! webpackIgnore: true \*\/"(process|fs|url)"\)/, 'cfwNoNode("$1")', 4);
+  }
+  // P7 (diagnostic): expose the loader's own environment detection (ENVIRONMENT_IS_*) for the S1 matrix.
+  t = patch(name, t, "P7-diag-loader-env", /(\w+)=!(\w+)&&!(\w+),(\w+)="\/";/,
+    '$1=!$2&&!$3,$4="/";globalThis.__cfwEnv=()=>({node:!!$3,web:!!$2,shell:!!$1});');
+  if (opt("audit")) {
+    t = patch(name, t, "P9-audit-import", /import\(\/\*! webpackIgnore: true \*\/([A-Za-z_$][\w$.]*)\)/, "globalThis.__cfwImport($1)", 4);
+  }
   writeFileSync(join(out, name), NO_NODE + t);
 }
 
@@ -52,8 +68,13 @@ const NO_COMPILE = `function cfwNoCompile(){throw new Error("cfw: runtime code g
 {
   const name = "dotnet.runtime.js";
   let t = readFileSync(join(framework, name), "utf8");
-  t = patch(name, t, "P3-runtime-new-Function", 'new Function("proxy",a)', 'cfwNoCompile("proxy",a)');
-  t = patch(name, t, "P4-jiterpreter-new-Module", "new WebAssembly.Module(", "cfwNoCompile(", 3);
+  if (!opt("raw-runtime")) {
+    t = patch(name, t, "P3-runtime-new-Function", 'new Function("proxy",a)', 'cfwNoCompile("proxy",a)');
+    t = patch(name, t, "P4-jiterpreter-new-Module", "new WebAssembly.Module(", "cfwNoCompile(", 3);
+  }
+  if (opt("audit")) {
+    t = patch(name, t, "P9-audit-import-runtime", /import\(\/\*! webpackIgnore: true \*\/([A-Za-z_$][\w$.]*)\)/, "globalThis.__cfwImport($1)", 1);
+  }
   writeFileSync(join(out, name), NO_COMPILE + t);
 }
 
@@ -62,7 +83,12 @@ const NO_COMPILE = `function cfwNoCompile(){throw new Error("cfw: runtime code g
   const name = "dotnet.native.js";
   let t = readFileSync(join(framework, name), "utf8");
   // P6: Node-only branch (ENVIRONMENT_IS_NODE) imports node:module; unreachable with Node compat off.
-  t = patch(name, t, "P6-native-node-module", "await import('node:module')", "cfwNoNode('node:module')");
+  if (!opt("keep-node-imports")) {
+    t = patch(name, t, "P6-native-node-module", "await import('node:module')", "cfwNoNode('node:module')");
+  }
+  // P8 (diagnostic): expose Emscripten's own environment detection.
+  t = patch(name, t, "P8-diag-emscripten-env", /(var ENVIRONMENT_IS_SHELL = [^\n]*;)/,
+    "$1\nglobalThis.__cfwEmEnv = { web: ENVIRONMENT_IS_WEB, worker: ENVIRONMENT_IS_WORKER, node: !!ENVIRONMENT_IS_NODE, shell: ENVIRONMENT_IS_SHELL };");
   writeFileSync(join(out, name), NO_NODE + t);
 }
 
@@ -91,6 +117,6 @@ for (const f of managed) cpSync(join(framework, f), join(out, "managed", f.repla
 }
 
 // ---- manifest ----
-const manifest = { patches: patchLog, managed };
+const manifest = { config, flags: args, patches: patchLog, managed };
 writeFileSync(join(out, "stage-manifest.json"), JSON.stringify(manifest, null, 2));
 console.log(`staged ${managed.length} assemblies as .bin; patches: ${patchLog.join(", ")}`);

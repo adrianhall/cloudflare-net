@@ -21,3 +21,13 @@ export function spikeHostname(workerName) {
   if (!domain) throw new Error("CLOUDFLARE_DOMAIN is not set (expected in the repo-root .env)");
   return `${workerName}.${domain}`;
 }
+
+/**
+ * The Worker name for a spike. `SPIKE_WORKER` overrides the default so one spike directory can deploy
+ * side-by-side variants (e.g. SPIKE_WORKER=cfnet-s1-debug) with their own hostname, Access app and policies.
+ */
+export function spikeWorkerName(defaultName) {
+  const name = process.env.SPIKE_WORKER ?? defaultName;
+  if (!/^cfnet-[a-z0-9-]+$/.test(name)) throw new Error(`Worker name must match cfnet-<spike>[-variant], got "${name}"`);
+  return name;
+}
