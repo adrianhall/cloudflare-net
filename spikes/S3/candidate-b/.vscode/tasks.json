@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "dotnet test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "test-wait-for-debugger",
+      "detail": "Runs the tests and pauses the test host until a debugger attaches (prints 'Waiting for debugger to attach... Process Id: <pid>').",
+      "type": "shell",
+      "command": "dotnet test --project Orders.Tests",
+      "options": { "env": { "TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER": "1" } },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "dotnet-test-attach",
+        "pattern": { "regexp": "^$" },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Running tests from",
+          "endsPattern": "Waiting for debugger to attach"
+        }
+      }
+    },
+    {
+      "label": "build",
+      "type": "shell",
+      "command": "dotnet build",
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

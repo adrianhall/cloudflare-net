@@ -1,0 +1,72 @@
+<Project>
+  <!--
+    Cloudflare.Workers.Sdk (spike S3 prototype), props part. Evaluated BEFORE the user's project body.
+
+    Goal: one Exe project that
+      * restores/builds/tests on the HOST runtime identifier (so an xUnit project can reference it), and
+      * publishes as browser-wasm (S1-compatible output) when publishing.
+
+    Why the pre-set is needed: Microsoft.NET.Sdk.WebAssembly's Sdk.props sets
+    RuntimeIdentifier=browser-wasm when it is empty and SelfContained=true unconditionally.
+    We therefore decide the RID first, then import the WebAssembly SDK.
+  -->
+
+  <PropertyGroup>
+    <!-- A publish for Workers: `dotnet publish` sets the global property _IsPublishing=true;
+         anything else (dotnet msbuild -t:Publish, IDE publish) can say -p:CloudflarePublish=true (A'). -->
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(_IsPublishing)' == 'true'">true</CloudflarePublish>
+    <!-- The WebAssembly SDK re-evaluates this project for a "nested publish" (native relink/bundling) with
+         _IsPublishing emptied; it passes the original value as _WasmIsPublishing and sets WasmBuildingForNestedPublish.
+         Without these two conditions the nested evaluation falls back to the host RID and fails (MSB4057, target
+         WasmNestedPublishApp missing). -->
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(_WasmIsPublishing)' == 'true'">true</CloudflarePublish>
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(WasmBuildingForNestedPublish)' == 'true'">true</CloudflarePublish>
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == ''">false</CloudflarePublish>
+
+    <!-- Host RID: the SDK's own RID when known, else asked from the runtime. -->
+    <_CloudflareHostRid>$(NETCoreSdkRuntimeIdentifier)</_CloudflareHostRid>
+    <_CloudflareHostRid Condition="'$(_CloudflareHostRid)' == ''">$([System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier)</_CloudflareHostRid>
+
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(CloudflarePublish)' == 'true'">browser-wasm</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(_CloudflareHostRid)</RuntimeIdentifier>
+
+    <!-- Always set by this SDK so that "is this a Workers project" is answerable at any point. -->
+    <UsingCloudflareWorkersSdk>true</UsingCloudflareWorkersSdk>
+  </PropertyGroup>
+
+  <!-- The WebAssembly Sdk.props only imports Microsoft.NET.Sdk.StaticWebAssets (and through it Microsoft.NET.Sdk)
+       when RuntimeIdentifier is browser-wasm, yet its Sdk.targets imports the StaticWebAssets targets for every RID
+       except wasi-wasm. With a host RID that leaves targets without props (MSB4057 PrepareProjectReferences), so we
+       import the StaticWebAssets props ourselves in that case. -->
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.props" Condition="'$(RuntimeIdentifier)' != 'browser-wasm'" />
+  <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.props" />
+
+  <!-- WebAssembly Sdk.props forces SelfContained=true; on the host we want an ordinary framework-dependent build
+       (no runtime pack download). Properties below are the S1 set (spikes/S1/dotnet/HelloWorker.csproj). -->
+  <PropertyGroup>
+    <SelfContained Condition="'$(CloudflarePublish)' != 'true'">false</SelfContained>
+    <PublishTrimmed Condition="'$(CloudflarePublish)' != 'true'">false</PublishTrimmed>
+
+    <!-- Unconditional on purpose: the SDK props imported above already defaulted these (Library, false), so a
+         "when empty" test would never fire. The user's project body is evaluated later and can still override. -->
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!-- Workers-only (browser-wasm) settings. -->
+  <PropertyGroup Condition="'$(CloudflarePublish)' == 'true'">
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode Condition="'$(TrimMode)' == ''">full</TrimMode>
+    <WasmEnableWebcil Condition="'$(WasmEnableWebcil)' == ''">false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+  </PropertyGroup>
+</Project>

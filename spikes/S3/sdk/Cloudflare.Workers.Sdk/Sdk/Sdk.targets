@@ -1,0 +1,17 @@
+<Project>
+  <!-- Cloudflare.Workers.Sdk (spike S3 prototype), targets part. Evaluated AFTER the user's project body. -->
+  <!-- Mirror of the props side: with a host RID the WebAssembly props did not import StaticWebAssets, so its targets
+       would skip them too (it keys off UsingMicrosoftNETSdkStaticWebAssets). Import them first in that case. -->
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.targets" Condition="'$(RuntimeIdentifier)' != 'browser-wasm'" />
+  <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.targets" />
+
+  <!-- `dotnet msbuild -t:Publish` (and IDE publish) does not set _IsPublishing, so the project would silently publish
+       for the host RID. Refuse instead of producing a wrong artefact. -->
+  <Target Name="_CloudflareGuardPublish" BeforeTargets="PrepareForPublish" Condition="'$(CloudflarePublish)' != 'true'">
+    <Error Code="CFW3001" Text="Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool." />
+  </Target>
+
+  <Target Name="_CloudflareSdkInfo" Condition="'$(CloudflareSdkInfo)' == 'true'" BeforeTargets="Build">
+    <Message Importance="high" Text="Cloudflare.Workers.Sdk: RuntimeIdentifier=$(RuntimeIdentifier) CloudflarePublish=$(CloudflarePublish) _IsPublishing=$(_IsPublishing) SelfContained=$(SelfContained) PublishRuntimeIdentifier=$(PublishRuntimeIdentifier)" />
+  </Target>
+</Project>

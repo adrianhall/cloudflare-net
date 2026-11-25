@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plain SDK probe: which RID wins in `dotnet publish` when RuntimeIdentifier and PublishRuntimeIdentifier differ?
+       Only inspects evaluated properties (-getProperty); nothing is restored for browser-wasm. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,8 @@
+# S3-specific outputs. bin/ obj/ are already ignored by the root .gitignore.
+# Local NuGet feed for the wrapper SDK (filled by scripts/pack-sdk.mjs)
+/feed/
+# Staged Worker dirs written by scripts/serve-probe.mjs
+/.stage/
+# Publish output written by scripts/matrix.mjs
+/out/
+/.nuget-fresh/

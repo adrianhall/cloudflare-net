@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Packs the wrapper MSBuild SDK (a NuGet package whose Sdk/ folder holds Sdk.props and Sdk.targets).
+       The package contains no assemblies. Output goes to the git-ignored local feed (../../feed). -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Cloudflare.Workers.Sdk</PackageId>
+    <Version>0.0.1-spike</Version>
+    <PackageType>MSBuildSdk</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128;NU5105;CS2008</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Description>Spike S3 prototype of the Cloudflare.Workers.Sdk wrapper over Microsoft.NET.Sdk.WebAssembly.</Description>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../feed</PackageOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Sdk/**" Pack="true" PackagePath="Sdk" />
+  </ItemGroup>
+
+</Project>
