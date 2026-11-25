@@ -5,16 +5,7 @@ Result and analysis: `specs/spike-s5-result.md`. Raw evidence: `results/` (see `
 ## Prerequisites (fresh clone)
 
 1. **S1 publish output.** `scripts/build.mjs` snapshots `spikes/S1/dotnet/bin/Release/net11.0/publish` into `out/s1-publish` and runs **S1's** `scripts/stage.mjs` with cwd `spikes/S5`. Build S1 first (`cd ../S1 && npm run build`, or `dotnet publish dotnet/HelloWorker.csproj -c Release`). Needs .NET 11 SDK with the `wasm-tools` workload.
-2. **Install.** `cd .. && npm install` (the repo-level `.npmrc` sets the linked install strategy). `S5` must be in the workspaces list of `spikes/package.json`; until the shared owner adds it, create the links by hand (they are git-ignored):
-   ```sh
-   mkdir -p node_modules/@cfnet node_modules/.bin
-   ln -sfn ../../S1/node_modules/cf node_modules/cf
-   ln -sfn "$(readlink ../S1/node_modules/wrangler)" node_modules/wrangler
-   ln -sfn ../../../shared node_modules/@cfnet/spikes-shared
-   for p in cf:../cf/bin/cf cf-wrangler:../wrangler/bin/cf-wrangler.js cfw-scan:../@cfnet/spikes-shared/cli/cfw-scan.mjs \
-            cloudflare:../cf/bin/cf spike:../@cfnet/spikes-shared/cli/spike.mjs wrangler:../wrangler/bin/wrangler.js; do
-     ln -sfn "${p#*:}" "node_modules/.bin/${p%%:*}"; done
-   ```
+2. **Install.** `cd spikes && npm install` once (the committed `spikes/.npmrc` sets the linked install strategy). `S5` is a workspace in `spikes/package.json`, so `S5/node_modules` is created by npm; no hand-made symlinks.
 3. **S2's `spikes/shared/lib/measure.mjs`** (`resolveHost`), imported by `scripts/pump-matrix.mjs` and `scripts/events.mjs`. It is not part of this spike.
 4. Repo-root `.env` with the Cloudflare credentials and `CLOUDFLARE_DOMAIN` (the harness loads it; scripts here never read it) and the service token `cfnet-spikes` (the harness creates it).
 

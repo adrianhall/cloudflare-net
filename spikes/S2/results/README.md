@@ -18,3 +18,5 @@ Every `cold.mjs` file has `coldRuns` (one row per run), `summary` (p50/p95 per m
 | `pump-do-<kind>-<rpc\|fetch>[-sep].json` | DO timer pump check: 6 sequential async calls in one Worker request, or (`-sep`) each as its own HTTP request | `node scripts/cold.mjs pump --runs 2 --pump <kind> --mode rpc\|fetch [--sep]` |
 
 `node scripts/table.mjs <file>` prints a per-run table. The Workers Logs query needs the repo `.env` token (it has the Observability read permission).
+| `steady-state-{1,2}.json` | isolate churn on an idle-then-hit Worker: 100 sequential requests over one keep-alive connection and 100 over new connections, isolate ids recorded (run 1 ≈ 10 min after the deploy, run 2 ≈ 13 min) | deploy `cfnet-s2`, wait, then `node scripts/steady.mjs --n 100 --path /js --label 1` |
+| `teardown-2026-11-25.log` | read-only verification that `cfnet-s2` and `cfnet-s2-use` (Worker, domain, Access app, policies) and their DO namespaces are gone, with page counts | `node scripts/verify-evidence.mjs` |

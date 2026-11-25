@@ -1,0 +1,14 @@
+# 2026-11-25T19:18:21.688Z
+== verify (read-only) cfnet-s2
+verify: worker cfnet-s2: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s2: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s2-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s2.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+== verify (read-only) cfnet-s2-use
+verify: worker cfnet-s2-use: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s2-use: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s2-use-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s2-use.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+durable object namespaces: none of cfnet-s2* (0 namespaces listed over 1 page(s))

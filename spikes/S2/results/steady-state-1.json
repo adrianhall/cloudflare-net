@@ -1,0 +1,22 @@
+{
+ "worker": "cfnet-s2",
+ "path": "/js",
+ "generatedAt": "2026-11-25T19:14:52.367Z",
+ "note": "sequential, one request in flight; timing relative to the deploy is in specs/spike-s2-result.md section 4.6",
+ "keepAlive": {
+  "label": "one keep-alive connection",
+  "requests": 100,
+  "distinctIsolates": 9,
+  "requestsOnNewIsolate": 8,
+  "isolateSwitches": 81,
+  "isolateSequence": "cfd4 cfd4 f60e f7e3 f60e f60e f60e f60e f60e 5749 f60e 5ac9 5d4d f60e cfd4 0f8e 5d4d 0f8e cfd4 0170 f60e 5ac9 f7e3 f60e 0bd1 5749 5749 f60e 5749 5d4d cfd4 5749 f7e3 0f8e f60e f60e cfd4 cfd4 0bd1 5749 f60e f60e cfd4 cfd4 0bd1 0bd1 cfd4 f60e 5d4d f60e 5749 cfd4 cfd4 0170 f60e 5d4d 5749 cfd4 cfd4 cfd4 f60e f60e 5ac9 f60e cfd4 0f8e cfd4 cfd4 5ac9 f60e 5d4d 5ac9 5d4d f60e 5749 f60e 0170 0f8e f60e 0f8e cfd4 f60e 5749 cfd4 0f8e f7e3 f60e 0bd1 5ac9 cfd4 f60e f60e cfd4 f60e cfd4 0f8e f60e f60e 5ac9 cfd4"
+ },
+ "newConn": {
+  "label": "new connection per request",
+  "requests": 100,
+  "distinctIsolates": 9,
+  "requestsOnNewIsolate": 0,
+  "isolateSwitches": 77,
+  "isolateSequence": "0f8e cfd4 cfd4 cfd4 5ac9 f60e cfd4 f60e f60e cfd4 cfd4 5d4d 0bd1 5d4d 0170 cfd4 cfd4 f60e 5d4d f7e3 f60e f60e 5d4d f60e 0170 f7e3 cfd4 f60e f60e cfd4 cfd4 0f8e cfd4 f60e f60e 5d4d f60e 0bd1 0170 cfd4 f60e cfd4 f60e f60e 0170 5ac9 5ac9 5749 5d4d f60e f60e 0170 f60e cfd4 f7e3 cfd4 f7e3 f60e 0bd1 0bd1 0f8e 0bd1 cfd4 f60e f60e cfd4 cfd4 f60e f60e f60e f7e3 cfd4 f60e cfd4 5749 cfd4 cfd4 0bd1 cfd4 0bd1 5d4d 5749 cfd4 cfd4 5ac9 cfd4 5ac9 0bd1 f60e f7e3 f60e 0f8e cfd4 f60e f60e cfd4 f7e3 f7e3 f60e f60e"
+ }
+}

@@ -1,6 +1,6 @@
 # Spike S2 — startup and cold start: result (chunk A of 2)
 
-**Status: chunk A of 2 done.** Measured: (a) stateless first request, (b) Durable Object activation, (c) Worker → DO chain with both cold, using **platform-reported CPU and wall time per invocation** (Workers Logs). Not done (chunk B): partial-eager with a loader patch, JIT vs AOT, ICU vs invariant startup, the Orders skeleton (D1 + Workflow stub), the Eager decision restated with the full data set (restated provisionally in §7). Code: `spikes/S2/` (README there). Raw data: `spikes/S2/results/` (README with the regenerating commands). Date of measurements: 2026-11-25, one session.
+**Status: chunk A of 2 done (review fix round 1 applied: qualified isolate-churn figures, budgets from the worst region, pump matrix per entry kind, shared-isolate wording, teardown evidence).** Measured: (a) stateless first request, (b) Durable Object activation, (c) Worker → DO chain with both cold, using **platform-reported CPU and wall time per invocation** (Workers Logs). Not done (chunk B): partial-eager with a loader patch, JIT vs AOT, ICU vs invariant startup, the Orders skeleton (D1 + Workflow stub), the Eager decision restated with the full data set (restated provisionally in §7). Code: `spikes/S2/` (README there). Raw data: `spikes/S2/results/` (README with the regenerating commands). Date of measurements: 2026-11-25, one session.
 
 ## 1. Environment
 
@@ -67,9 +67,9 @@ All "platform" columns are ms from Workers Logs; "ext" = external curl. Per-run 
 | ext TTFB | 363 | 540.5 | 689.8 | 761 |
 | ext TTFB after TLS | 311 | 487 | 637 | 710 |
 
-- **Control: plain JS DO (no .NET), 12 runs:** DO CPU 0 / 0 / 0, DO wall p50 10.5 / p95 54; **Worker wall p50 254 / p95 375; ext TTFB p50 349 / p95 490.** So of the ~430 ms the Worker waits, **≈ 240 ms is the platform's DO creation/placement before the DO's own invocation starts, independent of .NET**; the .NET runtime then adds ≈ 100 ms CPU (p50) and ≈ 150 ms of invocation wall; the part of the Worker-observed wall that is neither platform nor DO invocation is the same for both.
+- **Control: plain JS DO (no .NET), one batch of 12 runs, same 3 MB bundle loaded in the Worker:** DO CPU 0 / 0 / 0, DO wall p50 10.5 / p95 54; **Worker wall p50 254 / p95 375; ext TTFB p50 349 / p95 490.** So of the ~430 ms the Worker waits, **≈ 240 ms is DO creation/placement overhead that does not depend on .NET runtime init** (a single batch, so the figure is indicative, not a constant); the .NET runtime then adds ≈ 100 ms CPU (p50) and ≈ 150 ms of invocation wall.
 - `fetch()` instead of RPC (12 runs, one batch): DO CPU p50 99.5 / p95 191; DO wall 145.5 / 232; Worker wall 368 / 507; ext TTFB 483 / 619. No meaningful difference between RPC and fetch.
-- The DO's own isolate was always a different isolate from the Worker's. In all 24 pooled runs and all 12 fetch runs the activation ran in a **fresh isolate** (`isolateRequest` = 1); the two exceptions seen elsewhere are in §4.6.
+- The DO's own isolate was always a different isolate from the Worker's. In all 24 pooled runs and all 12 fetch runs the activation ran in a **fresh isolate** (`isolateRequest` = 1); the exceptions seen elsewhere (2 of 90 .NET DO activations) are in §4.6.
 - Warm DO calls (2nd… call on the same instance): DO CPU p50 0, p95 1.25 ms; DO wall p50 ≈ 5 ms.
 - DO CPU varies 2× between batches (batch 1 p50 101.5, batch 2 p50 165.5), without a code change; with n = 12 per batch I cannot tell time-of-day or machine effects from chance.
 - **Different region of DO (hint `apac`, KIX/NRT/HKG/SIN/ICN; 9 valid runs):** DO CPU p50 76 / p95 138 (lower), DO wall p50 300 / p95 377, Worker wall p50 731 / p95 837, ext TTFB p50 826 / p95 1004. The extra wall time is the distance from this laptop/Worker (AMS) to Asia, not .NET.
@@ -107,14 +107,15 @@ All "platform" columns are ms from Workers Logs; "ext" = external curl. Per-run 
 
 The **IAD Worker's cold CPU was 3–4× the Amsterdam figure** (hello p50 221 vs 53; chain Worker 126 vs 48), while DOs were comparable. Cause not investigated (a different machine generation or placement-specific, a single batch, cannot be separated). The external numbers also include the ocean crossing. So hello cold CPU is not a constant; budgets must hold in the slowest region, and "≥ 2 regions" was worth doing.
 
-### 4.5 Memory high-water
+### 4.5 Memory (one sample at request 2, not a high-water mark)
 
-Platform memory is **not reported** in invocation events. Sampled in the isolate on request 2 (after .NET init and one call): **WebAssembly linear memory 33,554,432 B (32 MiB, the initial size; no growth), managed heap 4.20 MB (`GC.GetTotalMemory`)**, identical in every run of (a), (b) (DO isolate) and (c) (Worker and DO isolate each). The JS heap and the rest of the isolate are not observable from inside; S8 owns the 128 MB analysis. Budget "≤ 64 MiB hello" is not contradicted (32 MiB wasm + small managed heap + JS), not proven either.
+Platform memory is **not reported** in invocation events. Sampled in the isolate on request 2 (after .NET init and one call): **WebAssembly linear memory 33,554,432 B (32 MiB, the initial size; no growth), managed heap 4.20 MB (`GC.GetTotalMemory`)**, identical in every run of (a), (b) (DO isolate) and (c) (Worker and DO isolate each). The JS heap and the rest of the isolate are not observable from inside; S8 owns the 128 MB analysis. This is a single sample taken after init and one call, **not a high-water measurement** (the peak during init and the JS heap are unobserved). The "≤ 64 MiB hello" budget is not contradicted (32 MiB wasm + small managed heap + JS), not proven either.
 
 ### 4.6 Isolate behaviour seen (input to DEC-41)
 
-- **Sequential requests fan out to new isolates**, for plain JS as well: of requests 2…10 in a run (all sequential, one at a time), **37 % (hello, 79/216), 43 % (JS control, 92/216), 48 % (chain Worker, 103/216) went to a brand-new isolate of the same version** and ran cold again; in Placement `IAD` 78–81 %. These extra cold starts cost the same as a first request: hello CPU p50 63 / p95 74 (n = 79), chain Worker 60 / 77 (n = 103). So **a stateless Worker pays a cold start on roughly 4 in 10 sequential requests from one client, not only after a deploy.** (A Worker that is hit continuously by a client keeps going to the same isolate in the `/do` runs: only 5 % new isolates.)
-- **DO instances: separate isolates, usually.** Every DO activation in the default runs had `isolateRequest` = 1 (own fresh isolate), different from the Worker's. **Exception, 2 of 102 DO activations (hint-apac run 10 and `cfnet-s2-use` run 10): the new DO instance was placed in an isolate that already ran another instance of the same class**; the C# static counter returned 2 on a "first" call (state shared across instances) and the activation cost 0 ms CPU (no new .NET start). So DEC-41's "assume not shared" is the right *cost* assumption, but **sharing happens, and static state must never be used for per-instance data** (it was already planned that way).
+- **New isolates on sequential requests: a post-deploy / pool-warm-up effect, not a steady-state rate.** Requests 2…10 of each run are sequential (one in flight), each issued by a **new curl process, i.e. a new TCP/TLS connection**. Share of those requests that went to a brand-new isolate of the same version, **per batch**: hello **21 % (23/108) and 52 % (56/108)**; JS control 36 % and 49 %; chain Worker 45 % and 50 %; under IAD placement 78–81 % (hello, chain; DO scenario 18 %). Pooling the batches into one "37 % / 4 in 10" figure hides this spread and is not used. Where the Worker was long-lived and hit repeatedly (the `do`/`dojs` scenarios: one deploy per batch, Worker already warm) the share was **4–6 %** (4/108, 7/108, 6/108, 6/108; apac 5/90). These new isolates are cold starts of the same cost as a first request (hello CPU p50 63 / p95 74, n = 79; chain Worker 60 / 77, n = 103). I attribute the high shares to **rollout right after a deploy** (the run's requests arrive seconds after `cf deploy`, and the platform spreads them over a pool of isolates that each warm up on first use); the connection pattern was not separated in those runs.
+- **Steady-state test (added in review fix 1, `scripts/steady.mjs`, `results/steady-state-{1,2}.json`):** `/js` on a Worker deployed ≈ 10 min earlier (after one smoke request), 100 sequential requests over **one keep-alive connection** and 100 over a **new connection each**, isolate id recorded. Run 1 (≈ 10 min after the deploy): keep-alive: 9 distinct isolates, **8 of 100 requests on a new isolate**, 81 isolate switches; new connections: 9 distinct, 0 new (the 9 already existed), 77 switches. Run 2 (≈ 13 min after the deploy, 3 min after run 1): 9 isolates, **0 new** in both modes, 90 and 75 switches. So (1) connection reuse does **not** pin requests to one isolate (switches are frequent in both modes); (2) after the idle period the pool grew by 8 isolates during the first 100 requests (8 % cold) and then stopped growing (0 of the following 300). The figure to carry is therefore "cold starts occur while a pool of isolates warms up, ≈ 8 % of the first 100 requests here, and 21–52 % of the 9 requests after a deploy", not a fixed rate; one client, one Worker, one time of day.
+- **DO instances: separate isolates, usually.** In the default runs every DO activation had `isolateRequest` = 1 (own fresh isolate), different from the Worker's. **Exception: 2 of 90 .NET DO activations (the 12 plain-JS control activations are excluded) shared an isolate with an earlier instance of the same class**; both are **run 10 of a 10-run DO batch** (the `hint=apac` batch and the `cfnet-s2-use` batch), i.e. late in a batch, which suggests a pool/reuse effect, but the **earlier instance in that isolate was not identified** and a rate is **not established** from 2 events. In both cases the C# static counter returned 2 on the new instance's first call and the activation cost 0 ms CPU. **Sharing happens, so DEC-41's "assume not shared" holds only as the cost assumption. Design implication: C# statics are shared by all DO instances in one isolate, so per-instance state must never live in statics** (it was already the plan; this is the first evidence it is necessary).
 
 ## 5. Deviations and data-quality notes
 
@@ -132,24 +133,25 @@ Platform memory is **not reported** in invocation events. Sampled in the isolate
 |---|---|---|
 | p95 over ≥ 10 runs for all three scenarios | **done** (24, 24, 24 runs; 12 + 10 + 10 in the second region) | §4 |
 | in ≥ 2 regions | **done with caveats**: two Worker/DO regions (AMS/LHR default; IAD/EWR placement; DO also in Asia by hint), **one client vantage** | §4.4, §1 |
-| Lazy within DEC-37/41 budgets or recalibrated | **within in both regions** (default region with wide margin; IAD hello CPU p95 344 vs 400, thin margin); budgets recalibrated in §7 | §4, §7 |
+| Lazy within DEC-37/41 budgets or recalibrated | **within on the platform numbers in both regions** (IAD hello CPU p95 344 vs 400, thin margin; **external hello TTFB in IAD p95 681 ms exceeds the 600 ms figure**, but the budget is defined on Workers Logs wall time and the external figure adds WARP/Access/ocean path); budgets recalibrated from the worst region in §7 | §4, §7 |
 | Eager decision recorded | restated as **reject**, provisional until chunk B | §7 |
-| Startup gates tightened per measurement | **recommended** (§7); not applied (specs under another change) | §3, §7 |
+| Startup gates tightened per measurement | **recommended, provisional until chunk B** (AOT and ICU change module size and startup); not applied (specs under another change) | §3, §7 |
 | Plan implication restated with data | **Free (10 ms CPU) not viable under Lazy** (cold CPU 38–382 ms); Paid baseline stands | §7 |
+| **Timer pump per entry kind** (S1 proposal 4) | **partly settled, from S2 + S5 (`specs/spike-s5-result.md` §4.2):** `fetch` **required** (S1, S2: 1101 on the 2nd async request without it; S5 deployed `strict`); **DO RPC and DO `fetch` not required** (S2: 24 sequential-call runs 6/6; S5: 4/4 deployed and local); `queue` **required** (S5 deployed `strict`: only message 1 completed); `scheduled` **required locally only** (S5; not observable deployed, each cron run got a fresh isolate); Workflow steps **needed under `cf dev`, not needed deployed** (S5, 3 instances); **DO `alarm()` untested anywhere** (chunk B). Concurrency is a separate failure (S5) | §6.3, S5 §4.2 |
 
 ### 6.2 Budgets vs measurements (default region; pooled)
 
 | Budget (§5.2) | Limit | Measured p50 / p95 | Verdict |
 |---|---|---|---|
-| Hello cold CPU | ≤ 400 | 53 / 76 | pass (IAD: 221 / 344, pass at p95, thin margin) |
-| Hello cold wall | ≤ 600 (fail 900) | platform 53 / 76; ext TTFB 171 / 225 | pass |
-| DO activation CPU | ≤ 450 | 111.5 / 188 | pass |
-| DO activation wall | ≤ 650 (fail 1000) | DO invocation 163 / 230; **Worker-observed 430 / 506**; ext TTFB 540 / 690 | pass on platform numbers; external p95 (690) is just above 650 because it includes WARP/Access/internet (warm baseline 35–50 ms) |
-| Chain CPU (sum) | ≤ 850 | 168.5 / 333 | pass |
-| Chain wall | ≤ 1,250 (fail 1,900) | Worker-observed 428 / 640; ext TTFB 558 / 889 (one outlier 2206) | pass; the outlier exceeds the fail line once in 24 (external) |
+| Hello cold CPU | ≤ 400 | AMS 53 / 76; IAD 221 / 344 | pass at p95 in both regions (IAD margin 14 %) |
+| Hello cold wall | ≤ 600 (fail 900) | platform: AMS 53 / 76, IAD 225 / 367; ext TTFB: AMS 171 / 225, **IAD 510 / 681** | pass on platform wall in both regions; **external TTFB in IAD p95 681 > 600: not a pass on that view** (external includes WARP, Access, TLS and the ocean crossing; ~35–50 ms of it is the warm baseline) |
+| DO activation CPU | ≤ 450 | AMS 111.5 / 188; IAD 103 / 201 | pass |
+| DO activation wall | ≤ 650 (fail 1000) | DO invocation 163 / 230; **Worker-observed AMS 430 / 506, IAD 274 / 394**; ext TTFB AMS 540 / 690, IAD 525 / 649 | pass on Worker-observed wall; **external p95 in AMS (690) is above 650** |
+| Chain CPU (sum) | ≤ 850 | AMS 168.5 / 333; IAD 225.5 / 340 | pass |
+| Chain wall | ≤ 1,250 (fail 1,900) | Worker-observed AMS 428 / 640, IAD 459 / 563; ext TTFB AMS 558 / 889 (one outlier 2206), IAD 698 / 831 | pass; the 2.2 s external outlier exceeds the fail line once in 24 |
 | Startup Time gate | ≤ 450 (fail 700) | 14–36 ms over the 72 serving deploys of (a), js and (c): p50 19, p95 35 | far below |
 | Warm CPU p50 | ≤ 5 | 0 (< 1 ms) | pass |
-| Memory high-water (hello) | ≤ 64 MiB | wasm 32 MiB + managed 4.2 MB (JS heap not visible) | not contradicted |
+| Memory (hello; one sample at request 2) | ≤ 64 MiB high-water | wasm 32 MiB + managed 4.2 MB (JS heap, peak during init not visible) | not a high-water measurement; not contradicted |
 
 ### 6.3 Does a DO need the timer pump? (S1 proposal 4, "verify in S2")
 
@@ -169,30 +171,30 @@ So **DO RPC and DO `fetch` methods did not need the pump in these tests** (seque
 | ID | Recommendation | Evidence |
 |---|---|---|
 | **DEC-15** (Lazy / Eager) | **Keep Lazy; Eager stays rejected** (S1: impossible with the stock loader). With S2's data Eager would at best move ≈ 53 ms p50 / 76 ms p95 of CPU (hello) from the first request into startup, which cannot be done anyway (init needs `setTimeout`). Partial-eager remains a chunk B question: the wasm instance step is part of the 14–36 ms Startup Time already, and the cold CPU is dominated by runtime init, which is not reachable from global scope. | §4.1, S1 §4c |
-| **DEC-37** (cold budgets) | **Keep the provisional hello budget 400 ms CPU / 600 ms wall (fail 900).** It holds at p95 in both regions measured (AMS 76 / 76 ms, IAD 344 / 367 ms), but IAD leaves only 14 % CPU margin; measured p95 × 1.5 would be 114 ms (AMS) or 516 ms (IAD), so a tighter number is only justified after more regions are measured. Record the measured p50/p95 per region in PT-COLD. | §4.1, §4.4 |
-| **DEC-41** (isolates, DO activation, chain) | **Confirmed with refinements.** Budgets recalibrated: DO activation CPU ≤ 300 ms (188 × 1.5 = 282), wall (Worker-observed) ≤ 760 ms (506 × 1.5); chain CPU ≤ 500 ms (333 × 1.5), chain wall ≤ 960 ms (Worker-observed 640 × 1.5), external fail line unchanged. Keep the 1,000 / 1,900 fail lines (the one 2.2 s external outlier exceeded the chain fail line). **New facts to record:** (1) ≈ 240 ms of DO activation wall is platform overhead independent of .NET (plain JS DO), so the .NET part of the DO activation is ≈ 100–190 ms CPU; (2) DO instances occasionally (2/102) share an isolate and its C# statics; (3) Workers get new isolates on ≈ 40 % of sequential requests, so cold starts are not rare events after a deploy. | §4.2–§4.3, §4.6 |
-| **§5.2 startup gate** | **Tighten: ≤ 60 ms warn (p95 35 × 1.5 ≈ 53), fail at 120 ms** (observed max 36 over 72 deploys; an earlier, overwritten chain batch had one 58; S1 saw up to 47 on non-serving variants). The old 450/700 gates would never fire. Label stays "module parse + global scope under Lazy". | 72 deploys: 14–36 ms |
+| **DEC-37** (cold budgets) | **Rule: budget = p95 × 1.5 in the slowest region measured (IAD for hello).** Hello CPU: IAD p95 344 × 1.5 = 516 → **≤ 520 ms** (the provisional 400 would be too tight under this rule; AMS alone would give 114). Hello wall (platform): IAD p95 367 × 1.5 = 551 → keep **≤ 600 ms** (fail 900). The external TTFB (IAD p95 681) is reported but is not the budgeted metric (§6.2). Based on one batch of 10 in IAD; re-measure in more regions before relying on it. | §4.1, §4.4 |
+| **DEC-41** (isolates, DO activation, chain) | **Confirmed with refinements. Budgets by the same worst-region rule:** DO activation CPU: max(AMS 188, IAD 201) × 1.5 = 302 → **≤ 310 ms**; DO activation wall (Worker-observed): max(AMS 506, IAD 394) × 1.5 = 759 → **≤ 760 ms** (the apac-hint run, p95 837, measures Atlantic/Asia distance from this laptop and is excluded from the rule); chain CPU: max(AMS 333, IAD 340) × 1.5 = 510 → **≤ 510 ms**; chain wall (Worker-observed): max(AMS 640, IAD 563) × 1.5 = 960 → **≤ 960 ms**. Fail lines 1,000 / 1,900 unchanged (the one 2.2 s external outlier exceeded the chain line). **Facts to record:** (1) ≈ 240 ms of DO activation wall is overhead that does not depend on .NET runtime init (plain JS DO control, one batch of 12), so the .NET part is ≈ 100–190 ms CPU; (2) **2 of 90 .NET DO activations shared an isolate with an earlier instance** (both run 10 of a 10-run batch; the earlier instance not identified; rate not established), so **C# statics are shared across DO instances in that case and per-instance state must not live in statics**; (3) **new isolates on sequential requests: 21 % and 52 % of requests 2…10 after a deploy (hello batches; 36–49 % JS control, 45–50 % chain, 78–81 % in IAD), 4–6 % for a long-lived Worker, and 8 % of the first 100 requests (0 of the next 300) in the idle-then-steady test; connection reuse did not pin requests to an isolate.** Cold starts are therefore frequent while a pool warms up (after a deploy, after idling), not a fixed rate. | §4.2–§4.3, §4.6 |
+| **§5.2 startup gate** | **Tighten, provisional until chunk B: ≤ 60 ms warn (p95 35 × 1.5 ≈ 53), fail at 120 ms.** Observed 14–36 ms over 72 serving deploys of this Release/invariant/JIT build. Chunk B changes the module (AOT, ICU), so these numbers must be re-measured there before the gate is applied. The old 450/700 gates would never fire. Label stays "module parse + global scope under Lazy". (S1 saw up to 47 on non-serving variants.) | 72 deploys: 14–36 ms |
 | **Plan implication** | **Free plan (10 ms CPU) not viable under Lazy**: even the best cold request used 38 ms CPU. **Paid baseline (DEC-16) stands.** Under Eager Free "might" be viable is moot because Eager is rejected. | §4.1 |
 | DEC-43 (no snapshots) | unchanged; measured costs (≈ 50 ms hello, ≈ 100–190 ms DO) are moderate enough that the lack of snapshots does not make the POC unusable in these regions. | |
 
 ## 8. Open issues
 
 1. **Single client vantage and single time window.** All external numbers come from one laptop behind WARP/Access, in one evening, two batches per main scenario (chain batch 1 vs 2 differ 1.5× at p95). More regions and times would be needed to set PT-COLD thresholds with confidence.
-2. **IAD cold CPU 3–4× AMS** (single batch, n = 10): cause unknown (placement-specific? hardware?). Should be repeated with `aws:eu-west-1` and `gcp:us-central1` or on different days.
+2. **IAD cold CPU 3–4× AMS** (single batch, n = 10): cause unknown (placement-specific? hardware?). It drives the recalibrated hello CPU budget, so it should be repeated with `aws:eu-west-1` and `gcp:us-central1` or on different days.
 3. **Platform resolution is 1 ms integers**; warm "0 ms" says only < 1 ms. Memory is not reported by the platform; JS heap unmeasured (S8).
 4. **Concurrency wedge (S5)** is out of scope here and was avoided by design; any PT-COLD run that overlaps requests on one isolate will fail for that reason, not because of cold start.
-5. **DO sharing of isolates** (2/102) was observed, not explained; whether it depends on region/hint, load, or class is unknown. Static state in C# is shared in that case.
+5. **DO sharing of isolates:** 2 of 90 .NET DO activations (both run 10 of a 10-run batch); the earlier instance in the shared isolate was not identified; the rate is not established. Static state in C# is shared in that case.
 6. **Hibernation/eviction wake-up of an existing DO** (not a fresh name) was not measured; the same .NET start should apply, untested.
 7. **Follow-up for `spike teardown`** (S5): Queues, Workflows and queue consumers are not cleaned up (`cf workers delete` fails with 10064 while a queue consumer exists). Not implemented.
 8. cf 1.0.0-rc.5: `bindings.durableObject({ exportName })` **requires `worker`** (config validation error `expected string, received undefined`), although the spec sketch and docs say it defaults to the Worker; and `cf deploy` always creates a new version even if nothing changed (useful here, needed for "fresh version" runs).
 
 ## 9. Proposed spec changes (not applied; specs 00–03 are under another change)
 
-1. **§5.2 cold tables:** add measured values (§6.2) and the regional spread; keep the 400/600 hello budget; recalibrate DO activation (CPU 300, wall 760) and chain (CPU 500, wall 960) as in §7; state that **wall time for the DO scenarios is measured as the Worker invocation's wall time** (it includes ~240 ms of platform DO activation) plus the DO invocation's own CPU/wall.
-2. **§5.2 startup gate:** tighten to ≤ 60 ms warn / 120 ms fail (§7).
+1. **§5.2 cold tables:** add measured values (§6.2) and the regional spread; recalibrate by the worst-region p95 × 1.5 rule: hello CPU ≤ 520 / wall ≤ 600, DO activation CPU ≤ 310 / wall ≤ 760, chain CPU ≤ 510 / wall ≤ 960 (§7); state that **wall time for the DO scenarios is measured as the Worker invocation's wall time** (it includes ≈ 240 ms of activation overhead independent of .NET) plus the DO invocation's own CPU/wall; budgets are on Workers Logs numbers, external TTFB is informational.
+2. **§5.2 startup gate:** tighten to ≤ 60 ms warn / 120 ms fail, **provisional until chunk B** (§7).
 3. **PT-COLD / PT-COLD-DO / PT-COLD-CHAIN measurement text:** read CPU/wall from Workers Logs through the telemetry query API (`$workers.cpuTimeMs`, `wallTimeMs`; DO invocations are separate `jsrpc`/`fetch` events matched by `durableObjectId`); events appear 10–40 s late, so poll; verify `scriptVersion` equals the deployed version; exclude runs whose isolate was not fresh; use a fresh DO name per run. Integer-ms resolution.
-4. **§3.5/§3.7, DEC-41:** add the ≈ 240 ms platform DO activation overhead (independent of runtime), the 2/102 shared-isolate observation (statics shared), and that stateless Workers get a new isolate on ≈ 40 % of sequential requests.
-5. **S1 proposal 4 (pump):** scope the requirement: **required in the Worker `fetch` entry; not needed in DO RPC and DO `fetch` methods** (verified for sequential calls); alarm/queue/scheduled/Workflow still to verify; concurrency is a separate defect (S5).
+4. **§3.5/§3.7, DEC-41:** add the ≈ 240 ms DO activation overhead independent of .NET init (one batch of 12), the **2 of 90 shared-isolate activations (rate not established; C# statics shared across instances, so per-instance state must not live in statics)**, and the qualified churn figures: 21–52 % of the next nine sequential requests after a deploy land on a new isolate, 4–6 % for a long-lived Worker, 8 % of the first 100 requests after idling and then 0 (steady-state test); connection reuse does not pin an isolate.
+5. **S1 proposal 4 / DEC-65 (pump):** per entry kind as in the §6.1 row: required for `fetch` and `queue` (deployed), for `scheduled` (local proof only), not for DO RPC/`fetch`; Workflow only under `cf dev`; `alarm()` untested; concurrency is a separate defect (S5).
 6. **§12.2 / DEC-43 plan implication text:** Free plan not viable (cold CPU ≥ 38 ms vs 10 ms); data for Paid.
 7. **§6.2 config sketch:** `bindings.durableObject({ worker, exportName })`: `worker` is required in cf 1.0.0-rc.5.
 8. **Harness (§4.1 repo layout/notes):** `lib/measure.mjs`; `spike.json.smokePath`; the resolver order 1.1.1.1 → 8.8.8.8 → 9.9.9.9.
@@ -204,22 +206,30 @@ So **DO RPC and DO `fetch` methods did not need the pump in these tests** (seque
 3. **ICU vs invariant** startup (S1 measured upload only): +2.3 MB raw; cold CPU and Startup Time.
 4. **Orders skeleton** (HTTP + D1 + Counter DO + OrderWorkflow stub): the Orders cold budget (550/800), and a Workflow entry for the pump check.
 5. **Eager decision** restated with the above.
-6. Repeat the regional runs in more regions/times (IAD anomaly), a wake-up of an existing DO, and a DO under `hint` with `where` verification; extend teardown for queues/workflows (S5's follow-up).
+6. **DO `alarm()` and the timer pump** (untested in S2 and S5): an alarm after a cold activation and after a sequence of alarms; also hibernation wake-up of an existing DO.
+7. Repeat the regional runs in more regions/times (IAD anomaly), a wake-up of an existing DO, a DO under `hint` with `where` verification; extend teardown for queues/workflows (S5's follow-up); identify the shared-isolate pattern (log every instance's isolate id).
 
 ## 11. Teardown and resources
 
-`spike teardown` for `cfnet-s2-use` and then `cfnet-s2` (Worker incl. its DO classes `Counter`, `PlainCounter`, custom domain, Access app, both policies), each verified gone by exact name through complete listings:
+`spike teardown` for `cfnet-s2-use`, then `cfnet-s2` (Worker incl. its DO classes `Counter`, `PlainCounter`, custom domain, Access app, both policies). `cfnet-s2` was deployed once more in review fix 1 for the steady-state test and torn down again. Evidence: `spikes/S2/results/teardown-2026-11-25.log` (`node scripts/verify-evidence.mjs`, read-only, complete paginated listings):
 
 ```
-verify: worker cfnet-s2-use: gone
-verify: access app cfnet-s2-use: gone
-verify: access policies cfnet-s2-use-admin/-service: gone
-verify: custom domain cfnet-s2-use.cfapps.uk: gone
+== verify (read-only) cfnet-s2
 verify: worker cfnet-s2: gone (workers 0 listed over 1 page(s))
 verify: access app cfnet-s2: gone (apps 0 listed over 1 page(s))
 verify: access policies cfnet-s2-admin/-service: gone (policies 0 listed over 1 page(s))
 verify: custom domain cfnet-s2.cfapps.uk: gone (domains 0 listed over 1 page(s))
-verify: shared service token cfnet-spikes: present, kept by design
+== verify (read-only) cfnet-s2-use
+verify: worker cfnet-s2-use: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s2-use: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s2-use-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s2-use.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+durable object namespaces: none of cfnet-s2* (0 namespaces listed over 1 page(s))
 ```
 
 No decision entries are written (specs 00–03 are not edited); the decisions affected are in §7 and §9.
+
+## 12. Checks run
+
+`cd spikes/shared && npm test` (all unit tests: `cfw-scan` scanner, paginated listing, `measure`): 16 tests, 16 pass, 0 fail (`cfw-scan.test.mjs` 7, `cloudflare.test.mjs` 4, `measure.test.mjs` 5). `cfw-scan` on the S2 build output (`npm run build`): 8 files scanned, 0 findings, 11 accepted (reviewed).

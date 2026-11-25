@@ -15,7 +15,8 @@ node scripts/cold.mjs js | dojs          # controls without .NET
 node scripts/cold.mjs wasync --wpump none --runs 2 --n 5     # Worker needs the timer pump
 node scripts/cold.mjs pump --pump none --mode rpc --sep      # DO does not
 node scripts/table.mjs results/hello-default.json            # per-run table
-npx spike teardown && npx spike verify
+node scripts/steady.mjs --label 1                            # isolate churn on a warm deployment (keep-alive vs new connections)
+npx spike teardown && node scripts/verify-evidence.mjs        # complete, paginated read-only verification (also DO namespaces)
 ```
 
 Second region: `SPIKE_WORKER=cfnet-s2-use S2_PLACEMENT=aws:us-east-1 npx spike deploy --skip-smoke`, then the same `cold.mjs` commands with both variables exported; tear down with `SPIKE_WORKER=cfnet-s2-use npx spike teardown`.
