@@ -1,0 +1,5318 @@
+{
+ "scenario": "hello",
+ "label": "aot",
+ "mode": "rpc",
+ "worker": "cfnet-s2",
+ "generatedAt": "2026-11-25T19:32:43.712Z",
+ "note": "platform = Workers Logs invocation events (ms, integer resolution); ext = curl from the harness machine (external, includes WARP/Access/TLS)",
+ "coldRuns": [
+  {
+   "run": 1,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a6030f086df4c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 63,
+   "workerCpuMs": 62,
+   "workerWallMs": 63,
+   "extTtfbMs": 503.2,
+   "extTtfbAfterTlsMs": 451.4,
+   "extTotalMs": 520.6
+  },
+  {
+   "run": 2,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a6030f773faac45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 39,
+   "workerCpuMs": 35,
+   "workerWallMs": 35,
+   "extTtfbMs": 199.7,
+   "extTtfbAfterTlsMs": 139.1,
+   "extTotalMs": 218.5
+  },
+  {
+   "run": 3,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a6030fe23907c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 36,
+   "workerCpuMs": 156,
+   "workerWallMs": 157,
+   "extTtfbMs": 349,
+   "extTtfbAfterTlsMs": 297,
+   "extTotalMs": 365.4
+  },
+  {
+   "run": 4,
+   "valid": false,
+   "doOnPreviousVersion": null,
+   "workerWarm": true,
+   "colo": "AMS-DOG",
+   "cfRay": "a60310564cbbc45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 36,
+   "workerCpuMs": 0,
+   "workerWallMs": 2,
+   "extTtfbMs": 95.8,
+   "extTtfbAfterTlsMs": 46.9,
+   "extTotalMs": 115.3
+  },
+  {
+   "run": 5,
+   "valid": false,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a60310cc0d33c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 48,
+   "workerCpuMs": 143,
+   "workerWallMs": 145,
+   "extTtfbMs": 382.5,
+   "extTtfbAfterTlsMs": 329.4,
+   "extTotalMs": 402.8
+  },
+  {
+   "run": 6,
+   "valid": false,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a603113ea944c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 46,
+   "workerCpuMs": 79,
+   "workerWallMs": 80,
+   "extTtfbMs": 276.9,
+   "extTtfbAfterTlsMs": 227.6,
+   "extTotalMs": 293.9
+  },
+  {
+   "run": 7,
+   "valid": false,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a60311b2cbd1c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 40,
+   "workerCpuMs": 137,
+   "workerWallMs": 138,
+   "extTtfbMs": 350.4,
+   "extTtfbAfterTlsMs": 298.3,
+   "extTotalMs": 367.9
+  },
+  {
+   "run": 8,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a603122a2f01c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 35,
+   "workerCpuMs": 68,
+   "workerWallMs": 72,
+   "extTtfbMs": 354.3,
+   "extTtfbAfterTlsMs": 281.5,
+   "extTotalMs": 377.9
+  },
+  {
+   "run": 9,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a60312996c4cc45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 56,
+   "workerCpuMs": 61,
+   "workerWallMs": 61,
+   "extTtfbMs": 249.1,
+   "extTtfbAfterTlsMs": 188.9,
+   "extTotalMs": 384.4
+  },
+  {
+   "run": 10,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a60313087821c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 31,
+   "workerCpuMs": 93,
+   "workerWallMs": 94,
+   "extTtfbMs": 270.3,
+   "extTtfbAfterTlsMs": 221.9,
+   "extTotalMs": 287.8
+  },
+  {
+   "run": 11,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a603137be9f6c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 32,
+   "workerCpuMs": 128,
+   "workerWallMs": 131,
+   "extTtfbMs": 303.1,
+   "extTtfbAfterTlsMs": 254.6,
+   "extTotalMs": 321.3
+  },
+  {
+   "run": 12,
+   "valid": true,
+   "doOnPreviousVersion": null,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a60313e84923c45a-AMS-DOG",
+   "doIsolateFresh": null,
+   "startupTimeMs": 34,
+   "workerCpuMs": 34,
+   "workerWallMs": 35,
+   "extTtfbMs": 185.7,
+   "extTtfbAfterTlsMs": 132.6,
+   "extTotalMs": 203.2
+  }
+ ],
+ "summary": {
+  "validRuns": 8,
+  "excludedRuns": [
+   {
+    "run": 4,
+    "doIsolateFresh": null,
+    "workerWarm": true
+   },
+   {
+    "run": 5,
+    "doIsolateFresh": null,
+    "workerWarm": false
+   },
+   {
+    "run": 6,
+    "doIsolateFresh": null,
+    "workerWarm": false
+   },
+   {
+    "run": 7,
+    "doIsolateFresh": null,
+    "workerWarm": false
+   }
+  ],
+  "startupTimeMs": {
+   "n": 8,
+   "min": 31,
+   "p50": 35.5,
+   "p95": 60.55,
+   "max": 63,
+   "mean": 40.75
+  },
+  "platformWorkerCpuMs": {
+   "n": 8,
+   "min": 34,
+   "p50": 65,
+   "p95": 146.2,
+   "max": 156,
+   "mean": 79.63
+  },
+  "platformWorkerWallMs": {
+   "n": 8,
+   "min": 35,
+   "p50": 67.5,
+   "p95": 147.9,
+   "max": 157,
+   "mean": 81
+  },
+  "platformDoCpuMs": {
+   "n": 0,
+   "min": null,
+   "p50": null,
+   "p95": null,
+   "max": null,
+   "mean": null
+  },
+  "platformDoWallMs": {
+   "n": 0,
+   "min": null,
+   "p50": null,
+   "p95": null,
+   "max": null,
+   "mean": null
+  },
+  "platformSumCpuMs": {
+   "n": 0,
+   "min": null,
+   "p50": null,
+   "p95": null,
+   "max": null,
+   "mean": null
+  },
+  "externalTtfbMs": {
+   "n": 8,
+   "min": 185.7,
+   "p50": 286.7,
+   "p95": 451.09,
+   "max": 503.2,
+   "mean": 301.8
+  },
+  "externalTtfbAfterTlsMs": {
+   "n": 8,
+   "min": 132.6,
+   "p50": 238.25,
+   "p95": 397.36,
+   "max": 451.4,
+   "mean": 245.88
+  },
+  "externalTotalMs": {
+   "n": 8,
+   "min": 203.2,
+   "p50": 343.35,
+   "p95": 472.93,
+   "max": 520.6,
+   "mean": 334.89
+  },
+  "warmRequests": 89,
+  "warmWorkerCpuMs": {
+   "n": 89,
+   "min": 0,
+   "p50": 0,
+   "p95": 1,
+   "max": 2,
+   "mean": 0.2
+  },
+  "warmWorkerWallMs": {
+   "n": 89,
+   "min": 0,
+   "p50": 1,
+   "p95": 4,
+   "max": 23,
+   "mean": 1.37
+  },
+  "warmExternalTtfbAfterTlsMs": {
+   "n": 89,
+   "min": 29.6,
+   "p50": 37.4,
+   "p95": 52.32,
+   "max": 254.3,
+   "mean": 41.31
+  },
+  "warmRequest2": {
+   "n": 6,
+   "workerCpuMs": {
+    "n": 6,
+    "min": 0,
+    "p50": 1,
+    "p95": 1.75,
+    "max": 2,
+    "mean": 0.83
+   },
+   "extTtfbAfterTlsMs": {
+    "n": 6,
+    "min": 32.9,
+    "p50": 37.6,
+    "p95": 40.3,
+    "max": 41,
+    "mean": 36.9
+   }
+  },
+  "warmRequest10": {
+   "n": 12,
+   "workerCpuMs": {
+    "n": 12,
+    "min": 0,
+    "p50": 0,
+    "p95": 0.45,
+    "max": 1,
+    "mean": 0.08
+   },
+   "extTtfbAfterTlsMs": {
+    "n": 12,
+    "min": 31.1,
+    "p50": 37.3,
+    "p95": 42.21,
+    "max": 42.7,
+    "mean": 37.48
+   }
+  },
+  "fanOutColdRequests": 19,
+  "fanOutColdWorkerCpuMs": {
+   "n": 19,
+   "min": 32,
+   "p50": 52,
+   "p95": 87.1,
+   "max": 133,
+   "mean": 57.74
+  },
+  "fanOutColdWorkerWallMs": {
+   "n": 19,
+   "min": 32,
+   "p50": 52,
+   "p95": 98.1,
+   "max": 135,
+   "mean": 59.84
+  },
+  "warmDoCpuMs": {
+   "n": 0,
+   "min": null,
+   "p50": null,
+   "p95": null,
+   "max": null,
+   "mean": null
+  },
+  "warmDoWallMs": {
+   "n": 0,
+   "min": null,
+   "p50": null,
+   "p95": null,
+   "max": null,
+   "mean": null
+  },
+  "locations": [
+   {
+    "worker": {
+     "colo": "AMS-DOG",
+     "country": "GB",
+     "city": "Manchester",
+     "region": "England"
+    },
+    "do": null
+   }
+  ],
+  "memory": [
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4200768
+   }
+  ]
+ },
+ "runs": [
+  {
+   "run": 1,
+   "rid": "hello-mwwinysu-1",
+   "doName": "hello-mwwinysu-1",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-1",
+     "path": "/hello?rid=hello-mwwinysu-1&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22,
+      "tlsDoneMs": 51.8,
+      "ttfbMs": 503.2,
+      "totalMs": 520.6,
+      "ttfbAfterTlsMs": 451.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f086df4c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1",
+      "isolate": "6a8259f7",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 62,
+       "wallTimeMs": 63,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f086df4c45a",
+       "requestId": "fb8e86b6a0e324a769ed5c3eb47f0129",
+       "timestamp": 1795634930345
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-1-w2",
+     "path": "/hello?rid=hello-mwwinysu-1-w2&name=hello-mwwinysu-1&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 56,
+      "ttfbMs": 93.1,
+      "totalMs": 108.3,
+      "ttfbAfterTlsMs": 37.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f0bcf0ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w2",
+      "isolate": "6a8259f7",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f0bcf0ac45a",
+       "requestId": "2603b6b31f47f7cd78a181bb14143e9e",
+       "timestamp": 1795634930537
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-1-w3",
+     "path": "/hello?rid=hello-mwwinysu-1-w3&name=hello-mwwinysu-1&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 47.8,
+      "ttfbMs": 92.7,
+      "totalMs": 99.1,
+      "ttfbAfterTlsMs": 44.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f0c7f44c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w3",
+      "isolate": "6a8259f7",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 9,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f0c7f44c45a",
+       "requestId": "0ba014fe047fdb901eba61dc328eb01e",
+       "timestamp": 1795634930656
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-1-w4",
+     "path": "/hello?rid=hello-mwwinysu-1-w4&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.2,
+      "tlsDoneMs": 51.8,
+      "ttfbMs": 306.1,
+      "totalMs": 306.2,
+      "ttfbAfterTlsMs": 254.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f0d3fa2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w4",
+      "isolate": "6a8259f7",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f0d3fa2c45a",
+       "requestId": "a5973b69eb92378ae4561abe11b3f329",
+       "timestamp": 1795634930760
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-1-w5",
+     "path": "/hello?rid=hello-mwwinysu-1-w5&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 80.9,
+      "totalMs": 81.6,
+      "ttfbAfterTlsMs": 33.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f0f3875c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w5",
+      "isolate": "6a8259f7",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f0f3875c45a",
+       "requestId": "135bc2baa80cbacaf52af075bdb4cec4",
+       "timestamp": 1795634931078
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-1-w6",
+     "path": "/hello?rid=hello-mwwinysu-1-w6&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.6,
+      "tlsDoneMs": 52.5,
+      "ttfbMs": 82.3,
+      "totalMs": 93.2,
+      "ttfbAfterTlsMs": 29.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f0fd8aac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w6",
+      "isolate": "6a8259f7",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f0fd8aac45a",
+       "requestId": "c84230c24b7cb0ae41580bb2c31b76a7",
+       "timestamp": 1795634931182
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-1-w7",
+     "path": "/hello?rid=hello-mwwinysu-1-w7&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.7,
+      "tlsDoneMs": 46.7,
+      "ttfbMs": 86.3,
+      "totalMs": 86.4,
+      "ttfbAfterTlsMs": 39.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f1088ddc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w7",
+      "isolate": "6a8259f7",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f1088ddc45a",
+       "requestId": "0bcdbb1a52da56b08f89c528a2dba26f",
+       "timestamp": 1795634931298
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-1-w8",
+     "path": "/hello?rid=hello-mwwinysu-1-w8&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.6,
+      "tlsDoneMs": 49.2,
+      "ttfbMs": 85.8,
+      "totalMs": 91.2,
+      "ttfbAfterTlsMs": 36.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f113909c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w8",
+      "isolate": "6a8259f7",
+      "isolateRequest": 8,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f113909c45a",
+       "requestId": "77895abb77f1f76771f22a7465499839",
+       "timestamp": 1795634931404
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-1-w9",
+     "path": "/hello?rid=hello-mwwinysu-1-w9&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.3,
+      "tlsDoneMs": 55.6,
+      "ttfbMs": 90.8,
+      "totalMs": 95.2,
+      "ttfbAfterTlsMs": 35.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f11e938c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w9",
+      "isolate": "6a8259f7",
+      "isolateRequest": 9,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f11e938c45a",
+       "requestId": "0fc3b276be5a4030c288a2aeb75b7462",
+       "timestamp": 1795634931514
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-1-w10",
+     "path": "/hello?rid=hello-mwwinysu-1-w10&name=hello-mwwinysu-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.2,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 94.2,
+      "totalMs": 97.4,
+      "ttfbAfterTlsMs": 42.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f128960c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-1-w10",
+      "isolate": "6a8259f7",
+      "isolateRequest": 10,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+       "rayId": "a6030f128960c45a",
+       "requestId": "d6de55223ac7b3cf42430fbbac9788e4",
+       "timestamp": 1795634931622
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "b036fc9d-0d96-4f23-9fed-1e912dea0699",
+    "startupTimeMs": 63,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 14504
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 2,
+   "rid": "hello-mwwinysu-2",
+   "doName": "hello-mwwinysu-2",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-2",
+     "path": "/hello?rid=hello-mwwinysu-2&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.8,
+      "tlsDoneMs": 60.6,
+      "ttfbMs": 199.7,
+      "totalMs": 218.5,
+      "ttfbAfterTlsMs": 139.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f773faac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2",
+      "isolate": "3cbad19a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 35,
+       "wallTimeMs": 35,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f773faac45a",
+       "requestId": "26ff8a3bcc0223a96f54da0a93801f71",
+       "timestamp": 1795634947789
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-2-w2",
+     "path": "/hello?rid=hello-mwwinysu-2-w2&name=hello-mwwinysu-2&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.5,
+      "tlsDoneMs": 52.9,
+      "ttfbMs": 90.9,
+      "totalMs": 108.5,
+      "ttfbAfterTlsMs": 38,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f789852c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w2",
+      "isolate": "3cbad19a",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f789852c45a",
+       "requestId": "4b8edd24bc4d848f4ea33bd51063705e",
+       "timestamp": 1795634947942
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-2-w3",
+     "path": "/hello?rid=hello-mwwinysu-2-w3&name=hello-mwwinysu-2&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 47.8,
+      "ttfbMs": 82.1,
+      "totalMs": 83.9,
+      "ttfbAfterTlsMs": 34.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7948a0c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w3",
+      "isolate": "3cbad19a",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 4,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7948a0c45a",
+       "requestId": "bcd6828052a06a55b6defc09c8b0a216",
+       "timestamp": 1795634948055
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-2-w4",
+     "path": "/hello?rid=hello-mwwinysu-2-w4&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.9,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 89.3,
+      "totalMs": 101,
+      "ttfbAfterTlsMs": 39,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f79e8e9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w4",
+      "isolate": "3cbad19a",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f79e8e9c45a",
+       "requestId": "ce9a895eedf557a5f3ad832f4dadb5ec",
+       "timestamp": 1795634948157
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-2-w5",
+     "path": "/hello?rid=hello-mwwinysu-2-w5&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 48.9,
+      "ttfbMs": 85.7,
+      "totalMs": 103,
+      "ttfbAfterTlsMs": 36.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7a993cc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w5",
+      "isolate": "3cbad19a",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7a993cc45a",
+       "requestId": "d582d3818c004f148445b44f9bf182ba",
+       "timestamp": 1795634948265
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-2-w6",
+     "path": "/hello?rid=hello-mwwinysu-2-w6&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.8,
+      "tlsDoneMs": 48.4,
+      "ttfbMs": 81.5,
+      "totalMs": 84.7,
+      "ttfbAfterTlsMs": 33,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7b59a2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w6",
+      "isolate": "3cbad19a",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7b59a2c45a",
+       "requestId": "92d41f366cb42eb040d4ca79d6adf6bf",
+       "timestamp": 1795634948380
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-2-w7",
+     "path": "/hello?rid=hello-mwwinysu-2-w7&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.7,
+      "tlsDoneMs": 53.8,
+      "ttfbMs": 84,
+      "totalMs": 88,
+      "ttfbAfterTlsMs": 30.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7bf9eac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w7",
+      "isolate": "3cbad19a",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7bf9eac45a",
+       "requestId": "d0000b0d0f86b68b8cd4fbcc126c6212",
+       "timestamp": 1795634948479
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-2-w8",
+     "path": "/hello?rid=hello-mwwinysu-2-w8&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.7,
+      "tlsDoneMs": 50.8,
+      "ttfbMs": 91.8,
+      "totalMs": 109.6,
+      "ttfbAfterTlsMs": 41,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7c9a24c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w8",
+      "isolate": "3cbad19a",
+      "isolateRequest": 8,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7c9a24c45a",
+       "requestId": "b1477263279517e3d7603e395aac1f27",
+       "timestamp": 1795634948585
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-2-w9",
+     "path": "/hello?rid=hello-mwwinysu-2-w9&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 49.5,
+      "ttfbMs": 87.3,
+      "totalMs": 105.5,
+      "ttfbAfterTlsMs": 37.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7d5a8fc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w9",
+      "isolate": "3cbad19a",
+      "isolateRequest": 9,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7d5a8fc45a",
+       "requestId": "501b230802252d7f4723addb1a810b2b",
+       "timestamp": 1795634948702
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-2-w10",
+     "path": "/hello?rid=hello-mwwinysu-2-w10&name=hello-mwwinysu-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 57,
+      "ttfbMs": 90.2,
+      "totalMs": 93.1,
+      "ttfbAfterTlsMs": 33.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030f7e1afcc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-2-w10",
+      "isolate": "3cbad19a",
+      "isolateRequest": 10,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+       "rayId": "a6030f7e1afcc45a",
+       "requestId": "bf180e9eee909b0ae3f275d31e420966",
+       "timestamp": 1795634948822
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "1a4588d8-5218-4ee2-bd59-a7c0a338d767",
+    "startupTimeMs": 39,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 14482
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 3,
+   "rid": "hello-mwwinysu-3",
+   "doName": "hello-mwwinysu-3",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-3",
+     "path": "/hello?rid=hello-mwwinysu-3&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.6,
+      "tlsDoneMs": 52,
+      "ttfbMs": 349,
+      "totalMs": 365.4,
+      "ttfbAfterTlsMs": 297,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe23907c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 156,
+       "wallTimeMs": 157,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe23907c45a",
+       "requestId": "e2be446697723c0e5a29f5bfe0239e44",
+       "timestamp": 1795634964946
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-3-w2",
+     "path": "/hello?rid=hello-mwwinysu-3-w2&name=hello-mwwinysu-3&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.3,
+      "tlsDoneMs": 50.2,
+      "ttfbMs": 196,
+      "totalMs": 215.4,
+      "ttfbAfterTlsMs": 145.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe49bb8c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w2",
+      "isolate": "c9440fdb",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 39,
+       "wallTimeMs": 40,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe49bb8c45a",
+       "requestId": "fc48747dbc93393bc3984aadbd4d7438",
+       "timestamp": 1795634965287
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-3-w3",
+     "path": "/hello?rid=hello-mwwinysu-3-w3&name=hello-mwwinysu-3&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.2,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 109.6,
+      "totalMs": 131.3,
+      "ttfbAfterTlsMs": 59.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe5fd31c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w3",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 2,
+       "wallTimeMs": 23,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe5fd31c45a",
+       "requestId": "a5fbbdfde8cd94ea12f4af79d1c30d84",
+       "timestamp": 1795634965466
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-3-w4",
+     "path": "/hello?rid=hello-mwwinysu-3-w4&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.8,
+      "tlsDoneMs": 47.5,
+      "ttfbMs": 89.2,
+      "totalMs": 108.2,
+      "ttfbAfterTlsMs": 41.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe6ee4fc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w4",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe6ee4fc45a",
+       "requestId": "3e059e996215c8084f036cc48c5aeeb3",
+       "timestamp": 1795634965593
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-3-w5",
+     "path": "/hello?rid=hello-mwwinysu-3-w5&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 48.2,
+      "ttfbMs": 84.2,
+      "totalMs": 90.1,
+      "ttfbAfterTlsMs": 36,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe7af01c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w5",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe7af01c45a",
+       "requestId": "2bab98c23483ca3f31901c3bb5b1b65d",
+       "timestamp": 1795634965711
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-3-w6",
+     "path": "/hello?rid=hello-mwwinysu-3-w6&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.4,
+      "tlsDoneMs": 52.9,
+      "ttfbMs": 88.1,
+      "totalMs": 91.2,
+      "ttfbAfterTlsMs": 35.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe85fcbc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w6",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe85fcbc45a",
+       "requestId": "e39cbf5490f2b87a2421ad8e2f754775",
+       "timestamp": 1795634965817
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-3-w7",
+     "path": "/hello?rid=hello-mwwinysu-3-w7&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 47.4,
+      "ttfbMs": 98.1,
+      "totalMs": 103.9,
+      "ttfbAfterTlsMs": 50.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe8f898c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w7",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe8f898c45a",
+       "requestId": "b348a13b90a23a184206388a58f5f8a9",
+       "timestamp": 1795634965924
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-3-w8",
+     "path": "/hello?rid=hello-mwwinysu-3-w8&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.3,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 94.1,
+      "totalMs": 105.9,
+      "ttfbAfterTlsMs": 42.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fe9a93bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w8",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fe9a93bc45a",
+       "requestId": "3a1659a6b2192f88df7e5ed8ee7cf690",
+       "timestamp": 1795634966040
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-3-w9",
+     "path": "/hello?rid=hello-mwwinysu-3-w9&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.6,
+      "tlsDoneMs": 55.1,
+      "ttfbMs": 104.4,
+      "totalMs": 108,
+      "ttfbAfterTlsMs": 49.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030fea69dfc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w9",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 8,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030fea69dfc45a",
+       "requestId": "a5baa0714fe75626982e0cb2347048f1",
+       "timestamp": 1795634966168
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-3-w10",
+     "path": "/hello?rid=hello-mwwinysu-3-w10&name=hello-mwwinysu-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 33.2,
+      "tlsDoneMs": 62.2,
+      "ttfbMs": 103,
+      "totalMs": 118.7,
+      "ttfbAfterTlsMs": 40.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6030feb3ac0c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-3-w10",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 9,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6030feb3ac0c45a",
+       "requestId": "83746f444e6331f94a054c61edd59dc8",
+       "timestamp": 1795634966288
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+    "startupTimeMs": 36,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 14413
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 4,
+   "rid": "hello-mwwinysu-4",
+   "doName": "hello-mwwinysu-4",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-4",
+     "path": "/hello?rid=hello-mwwinysu-4&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.8,
+      "tlsDoneMs": 48.9,
+      "ttfbMs": 95.8,
+      "totalMs": 115.3,
+      "ttfbAfterTlsMs": 46.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310564cbbc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 10,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 2,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a60310564cbbc45a",
+       "requestId": "a250ca0bc55451c9f6011510fa650957",
+       "timestamp": 1795634983410
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-4-w2",
+     "path": "/hello?rid=hello-mwwinysu-4-w2&name=hello-mwwinysu-4&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.1,
+      "tlsDoneMs": 62.2,
+      "ttfbMs": 103.3,
+      "totalMs": 120,
+      "ttfbAfterTlsMs": 41,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310573dd6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w2",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 11,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 2,
+       "wallTimeMs": 4,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a60310573dd6c45a",
+       "requestId": "2a79110b773fb4f211dbd645cc189703",
+       "timestamp": 1795634983562
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-4-w3",
+     "path": "/hello?rid=hello-mwwinysu-4-w3&name=hello-mwwinysu-4&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.9,
+      "tlsDoneMs": 53.1,
+      "ttfbMs": 89.2,
+      "totalMs": 91,
+      "ttfbAfterTlsMs": 36.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310580edcc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w3",
+      "isolate": "c9440fdb",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 4,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a60310580edcc45a",
+       "requestId": "c3d156c1ffde4a6ae38df5d0a5ac55a6",
+       "timestamp": 1795634983691
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-4-w4",
+     "path": "/hello?rid=hello-mwwinysu-4-w4&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 35.6,
+      "tlsDoneMs": 64,
+      "ttfbMs": 116,
+      "totalMs": 116.9,
+      "ttfbAfterTlsMs": 51.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031058cfd5c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w4",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 12,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a6031058cfd5c45a",
+       "requestId": "f1369b108651cc77061546761a95d1f6",
+       "timestamp": 1795634983821
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-4-w5",
+     "path": "/hello?rid=hello-mwwinysu-4-w5&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 48.9,
+      "ttfbMs": 90.8,
+      "totalMs": 108.5,
+      "ttfbAfterTlsMs": 41.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105978b2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w5",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 13,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105978b2c45a",
+       "requestId": "42d62c8bd00cffa899956f68a68485bd",
+       "timestamp": 1795634983928
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-4-w6",
+     "path": "/hello?rid=hello-mwwinysu-4-w6&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.4,
+      "tlsDoneMs": 53.2,
+      "ttfbMs": 98.4,
+      "totalMs": 108.9,
+      "ttfbAfterTlsMs": 45.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105a499ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w6",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 14,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105a499ac45a",
+       "requestId": "da688840b11819aca0401133a702b9a3",
+       "timestamp": 1795634984056
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-4-w7",
+     "path": "/hello?rid=hello-mwwinysu-4-w7&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 47.8,
+      "ttfbMs": 83.2,
+      "totalMs": 101.4,
+      "ttfbAfterTlsMs": 35.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105b0a9cc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w7",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 15,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105b0a9cc45a",
+       "requestId": "7825f777b91be4eb8b81e77d415c8204",
+       "timestamp": 1795634984175
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-4-w8",
+     "path": "/hello?rid=hello-mwwinysu-4-w8&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 26.4,
+      "tlsDoneMs": 53.9,
+      "ttfbMs": 121.2,
+      "totalMs": 138.9,
+      "ttfbAfterTlsMs": 67.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105bdba2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w8",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 16,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105bdba2c45a",
+       "requestId": "0a1b099d11b2d724989ffa8a410a835d",
+       "timestamp": 1795634984329
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-4-w9",
+     "path": "/hello?rid=hello-mwwinysu-4-w9&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 48.8,
+      "ttfbMs": 94.9,
+      "totalMs": 107.7,
+      "ttfbAfterTlsMs": 46.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105cccaec45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w9",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 17,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105cccaec45a",
+       "requestId": "7e2194f11051c66f6fc0d26838b420c0",
+       "timestamp": 1795634984459
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-4-w10",
+     "path": "/hello?rid=hello-mwwinysu-4-w10&name=hello-mwwinysu-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.8,
+      "tlsDoneMs": 55.5,
+      "ttfbMs": 89.5,
+      "totalMs": 90.2,
+      "ttfbAfterTlsMs": 34,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603105d9dd6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-4-w10",
+      "isolate": "f6e6a75e",
+      "isolateRequest": 18,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "4e408201-b7f1-4a14-9b69-1958b7ca4620",
+       "rayId": "a603105d9dd6c45a",
+       "requestId": "420f8b1a7da48591e5fa3452c421061f",
+       "timestamp": 1795634984583
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+    "startupTimeMs": 36,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 15499
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 5,
+   "rid": "hello-mwwinysu-5",
+   "doName": "hello-mwwinysu-5",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-5",
+     "path": "/hello?rid=hello-mwwinysu-5&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 53.2,
+      "ttfbMs": 382.5,
+      "totalMs": 402.8,
+      "ttfbAfterTlsMs": 329.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310cc0d33c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5",
+      "isolate": "21ab3345",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 143,
+       "wallTimeMs": 145,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310cc0d33c45a",
+       "requestId": "48ac1d69ae80ce90b9ab2fb81ec3b35d",
+       "timestamp": 1795635002396
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-5-w2",
+     "path": "/hello?rid=hello-mwwinysu-5-w2&name=hello-mwwinysu-5&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 49.7,
+      "ttfbMs": 130.8,
+      "totalMs": 150.5,
+      "ttfbAfterTlsMs": 81.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310ce98bbc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w2",
+      "isolate": "3481a47d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 48,
+       "wallTimeMs": 49,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310ce98bbc45a",
+       "requestId": "e316ebd38e2a5d2ac0d519c605028c33",
+       "timestamp": 1795635002660
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-5-w3",
+     "path": "/hello?rid=hello-mwwinysu-5-w3&name=hello-mwwinysu-5&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.5,
+      "tlsDoneMs": 56.8,
+      "ttfbMs": 95.7,
+      "totalMs": 111.9,
+      "ttfbAfterTlsMs": 38.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310cfaa4cc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w3",
+      "isolate": "3481a47d",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 4,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310cfaa4cc45a",
+       "requestId": "a11efbcd6ef31b28fe76ecf2381c8606",
+       "timestamp": 1795635002830
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-5-w4",
+     "path": "/hello?rid=hello-mwwinysu-5-w4&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 28.1,
+      "tlsDoneMs": 55.5,
+      "ttfbMs": 91.9,
+      "totalMs": 111,
+      "ttfbAfterTlsMs": 36.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d06b3bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w4",
+      "isolate": "21ab3345",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d06b3bc45a",
+       "requestId": "b6dc819286a677ca50f0770b4fd296ca",
+       "timestamp": 1795635002953
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-5-w5",
+     "path": "/hello?rid=hello-mwwinysu-5-w5&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.7,
+      "tlsDoneMs": 50.4,
+      "ttfbMs": 93.6,
+      "totalMs": 110.6,
+      "ttfbAfterTlsMs": 43.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d12c4ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w5",
+      "isolate": "21ab3345",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d12c4ac45a",
+       "requestId": "efb10934b1fbce3741dc38f41a32f863",
+       "timestamp": 1795635003073
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-5-w6",
+     "path": "/hello?rid=hello-mwwinysu-5-w6&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 51.6,
+      "ttfbMs": 90.6,
+      "totalMs": 92.1,
+      "ttfbAfterTlsMs": 39,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d1ed6bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w6",
+      "isolate": "21ab3345",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d1ed6bc45a",
+       "requestId": "a029da7ad49beec30b7f845a72206f00",
+       "timestamp": 1795635003195
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-5-w7",
+     "path": "/hello?rid=hello-mwwinysu-5-w7&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 26.4,
+      "tlsDoneMs": 63.5,
+      "ttfbMs": 106.4,
+      "totalMs": 106.6,
+      "ttfbAfterTlsMs": 42.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d2ae78c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w7",
+      "isolate": "3481a47d",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d2ae78c45a",
+       "requestId": "95ed5a38fdeaedef069b3a0ed430e125",
+       "timestamp": 1795635003314
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-5-w8",
+     "path": "/hello?rid=hello-mwwinysu-5-w8&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.4,
+      "tlsDoneMs": 60.5,
+      "ttfbMs": 113.1,
+      "totalMs": 113.1,
+      "ttfbAfterTlsMs": 52.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d35fa6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w8",
+      "isolate": "21ab3345",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d35fa6c45a",
+       "requestId": "166f76fbde7341b7865679e1e9cd023b",
+       "timestamp": 1795635003433
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-5-w9",
+     "path": "/hello?rid=hello-mwwinysu-5-w9&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 58.8,
+      "ttfbMs": 104.2,
+      "totalMs": 114.3,
+      "ttfbAfterTlsMs": 45.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d418b8c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w9",
+      "isolate": "21ab3345",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d418b8c45a",
+       "requestId": "47835a481fe4c18b8578653edf0992d7",
+       "timestamp": 1795635003549
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-5-w10",
+     "path": "/hello?rid=hello-mwwinysu-5-w10&name=hello-mwwinysu-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.9,
+      "tlsDoneMs": 50.4,
+      "ttfbMs": 92,
+      "totalMs": 103.8,
+      "ttfbAfterTlsMs": 41.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60310d4d9e4c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-5-w10",
+      "isolate": "21ab3345",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "c6ea2373-5497-418c-af21-8d1bfd58020e",
+       "rayId": "a60310d4d9e4c45a",
+       "requestId": "beb8e9752b361bc7d0af861c69428620",
+       "timestamp": 1795635003663
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+    "startupTimeMs": 48,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 16064
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 6,
+   "rid": "hello-mwwinysu-6",
+   "doName": "hello-mwwinysu-6",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-6",
+     "path": "/hello?rid=hello-mwwinysu-6&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.3,
+      "tlsDoneMs": 49.4,
+      "ttfbMs": 276.9,
+      "totalMs": 293.9,
+      "ttfbAfterTlsMs": 227.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603113ea944c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6",
+      "isolate": "94d18699",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 79,
+       "wallTimeMs": 80,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a603113ea944c45a",
+       "requestId": "8184568bf1a1c759cddbf06bd29fd0e1",
+       "timestamp": 1795635020701
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-6-w2",
+     "path": "/hello?rid=hello-mwwinysu-6-w2&name=hello-mwwinysu-6&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.8,
+      "tlsDoneMs": 54.2,
+      "ttfbMs": 348.1,
+      "totalMs": 364.9,
+      "ttfbAfterTlsMs": 293.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311409be0c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w2",
+      "isolate": "44f106fd",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 133,
+       "wallTimeMs": 135,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a60311409be0c45a",
+       "requestId": "d96fc08a9c1dc98eb74c00894aaf5449",
+       "timestamp": 1795635021026
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-6-w3",
+     "path": "/hello?rid=hello-mwwinysu-6-w3&name=hello-mwwinysu-6&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 26.7,
+      "tlsDoneMs": 55.4,
+      "ttfbMs": 219.1,
+      "totalMs": 241.2,
+      "ttfbAfterTlsMs": 163.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031142fedfc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w3",
+      "isolate": "8a1e4b8c",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 39,
+       "wallTimeMs": 43,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a6031142fedfc45a",
+       "requestId": "62f9096ca92419d5fd7e6808dcc744bf",
+       "timestamp": 1795635021366
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-6-w4",
+     "path": "/hello?rid=hello-mwwinysu-6-w4&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 49.4,
+      "ttfbMs": 86.8,
+      "totalMs": 102.4,
+      "ttfbAfterTlsMs": 37.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603114488d9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w4",
+      "isolate": "44f106fd",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a603114488d9c45a",
+       "requestId": "4d2b5dc0c6a35390aa88469c73e2632a",
+       "timestamp": 1795635021535
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-6-w5",
+     "path": "/hello?rid=hello-mwwinysu-6-w5&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.2,
+      "tlsDoneMs": 53.9,
+      "ttfbMs": 97.9,
+      "totalMs": 105.5,
+      "ttfbAfterTlsMs": 44,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603114549c6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w5",
+      "isolate": "44f106fd",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a603114549c6c45a",
+       "requestId": "92635bbdb29fe796241f476d7592762a",
+       "timestamp": 1795635021660
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-6-w6",
+     "path": "/hello?rid=hello-mwwinysu-6-w6&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.1,
+      "tlsDoneMs": 51.4,
+      "ttfbMs": 92.4,
+      "totalMs": 103.6,
+      "ttfbAfterTlsMs": 40.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031145fa92c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w6",
+      "isolate": "44f106fd",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a6031145fa92c45a",
+       "requestId": "80bf4ddffded9e4f33c707a4225118b1",
+       "timestamp": 1795635021771
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-6-w7",
+     "path": "/hello?rid=hello-mwwinysu-6-w7&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 33,
+      "tlsDoneMs": 62.3,
+      "ttfbMs": 112.2,
+      "totalMs": 122.3,
+      "ttfbAfterTlsMs": 49.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031146cba4c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w7",
+      "isolate": "94d18699",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a6031146cba4c45a",
+       "requestId": "23ad65fc8ff2bc62572ea9dec3da82e5",
+       "timestamp": 1795635021902
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-6-w8",
+     "path": "/hello?rid=hello-mwwinysu-6-w8&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.1,
+      "tlsDoneMs": 50.2,
+      "ttfbMs": 82.3,
+      "totalMs": 90.1,
+      "ttfbAfterTlsMs": 32.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311478c9bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w8",
+      "isolate": "8a1e4b8c",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a60311478c9bc45a",
+       "requestId": "b9000141201150cb82692982ff5ef668",
+       "timestamp": 1795635022013
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-6-w9",
+     "path": "/hello?rid=hello-mwwinysu-6-w9&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 49.3,
+      "ttfbMs": 89.7,
+      "totalMs": 89.7,
+      "ttfbAfterTlsMs": 40.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311483d41c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w9",
+      "isolate": "8a1e4b8c",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a60311483d41c45a",
+       "requestId": "94b8841b551b125b2c2e6f37e789c325",
+       "timestamp": 1795635022116
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-6-w10",
+     "path": "/hello?rid=hello-mwwinysu-6-w10&name=hello-mwwinysu-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.1,
+      "tlsDoneMs": 48.3,
+      "ttfbMs": 90.1,
+      "totalMs": 109.2,
+      "ttfbAfterTlsMs": 41.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031148dde9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-6-w10",
+      "isolate": "44f106fd",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "284f4d66-2f69-4b77-a87f-41f41333d64d",
+       "rayId": "a6031148dde9c45a",
+       "requestId": "09933f9bd38ebb643baebd89e0312472",
+       "timestamp": 1795635022219
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+    "startupTimeMs": 46,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 15301
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 7,
+   "rid": "hello-mwwinysu-7",
+   "doName": "hello-mwwinysu-7",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-7",
+     "path": "/hello?rid=hello-mwwinysu-7&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 52,
+      "ttfbMs": 350.4,
+      "totalMs": 367.9,
+      "ttfbAfterTlsMs": 298.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311b2cbd1c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7",
+      "isolate": "0eaf5200",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 137,
+       "wallTimeMs": 138,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311b2cbd1c45a",
+       "requestId": "41cc4db743504554303d0262ccf38f3a",
+       "timestamp": 1795635039300
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-7-w2",
+     "path": "/hello?rid=hello-mwwinysu-7-w2&name=hello-mwwinysu-7&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23,
+      "tlsDoneMs": 52.5,
+      "ttfbMs": 90.7,
+      "totalMs": 108.2,
+      "ttfbAfterTlsMs": 38.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311b52f0ec45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w2",
+      "isolate": "0eaf5200",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 2,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311b52f0ec45a",
+       "requestId": "d312791510104f1e1080529b325f8045",
+       "timestamp": 1795635039554
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-7-w3",
+     "path": "/hello?rid=hello-mwwinysu-7-w3&name=hello-mwwinysu-7&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.4,
+      "tlsDoneMs": 54.4,
+      "ttfbMs": 329.6,
+      "totalMs": 355.5,
+      "ttfbAfterTlsMs": 275.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311b5f829c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w3",
+      "isolate": "532b86de",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 82,
+       "wallTimeMs": 94,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311b5f829c45a",
+       "requestId": "90c45306824326e2bf9fa1fd72cb913b",
+       "timestamp": 1795635039834
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-7-w4",
+     "path": "/hello?rid=hello-mwwinysu-7-w4&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.1,
+      "tlsDoneMs": 51.6,
+      "ttfbMs": 201.9,
+      "totalMs": 219.9,
+      "ttfbAfterTlsMs": 150.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311b83bb3c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w4",
+      "isolate": "a3f12bdb",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 43,
+       "wallTimeMs": 43,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311b83bb3c45a",
+       "requestId": "08f85aaedb0fea91149d27e03ea31bba",
+       "timestamp": 1795635040113
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-7-w5",
+     "path": "/hello?rid=hello-mwwinysu-7-w5&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 49.6,
+      "ttfbMs": 89.3,
+      "totalMs": 105.8,
+      "ttfbAfterTlsMs": 39.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311b9adcbc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w5",
+      "isolate": "0eaf5200",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311b9adcbc45a",
+       "requestId": "d540aae4215aed92e32606775dc54db0",
+       "timestamp": 1795635040270
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-7-w6",
+     "path": "/hello?rid=hello-mwwinysu-7-w6&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.8,
+      "tlsDoneMs": 55.8,
+      "ttfbMs": 101.5,
+      "totalMs": 110.2,
+      "ttfbAfterTlsMs": 45.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311ba6ec4c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w6",
+      "isolate": "0eaf5200",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311ba6ec4c45a",
+       "requestId": "73954515b2e77c2ddb8388a7edb00e4c",
+       "timestamp": 1795635040400
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-7-w7",
+     "path": "/hello?rid=hello-mwwinysu-7-w7&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 31.1,
+      "tlsDoneMs": 62.9,
+      "ttfbMs": 118.9,
+      "totalMs": 118.9,
+      "ttfbAfterTlsMs": 56,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311bb3815c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w7",
+      "isolate": "0eaf5200",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311bb3815c45a",
+       "requestId": "d64f03c11b9bb573867fa23fd2ca936b",
+       "timestamp": 1795635040532
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-7-w8",
+     "path": "/hello?rid=hello-mwwinysu-7-w8&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.3,
+      "tlsDoneMs": 53.8,
+      "ttfbMs": 283.4,
+      "totalMs": 300.7,
+      "ttfbAfterTlsMs": 229.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311bbf93ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w8",
+      "isolate": "95f71ce6",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 75,
+       "wallTimeMs": 76,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311bbf93ac45a",
+       "requestId": "474e3856cc61a3e940b8b397dfb6b000",
+       "timestamp": 1795635040759
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-7-w9",
+     "path": "/hello?rid=hello-mwwinysu-7-w9&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.9,
+      "tlsDoneMs": 51.7,
+      "ttfbMs": 91.8,
+      "totalMs": 91.8,
+      "ttfbAfterTlsMs": 40.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311bdfc30c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w9",
+      "isolate": "a3f12bdb",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311bdfc30c45a",
+       "requestId": "37f9f3cee359602617448fbb5bfec07d",
+       "timestamp": 1795635040959
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-7-w10",
+     "path": "/hello?rid=hello-mwwinysu-7-w10&name=hello-mwwinysu-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.5,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 90.5,
+      "totalMs": 92.2,
+      "ttfbAfterTlsMs": 39.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60311bead22c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-7-w10",
+      "isolate": "532b86de",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "13d1b2d5-afb2-4e25-966e-a1ee4dd829ff",
+       "rayId": "a60311bead22c45a",
+       "requestId": "bc89d58925f593da7a1c512102200009",
+       "timestamp": 1795635041076
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "c48150d2-6ec9-4a95-a1d7-570f3877b2b2",
+    "startupTimeMs": 40,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 15329
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 8,
+   "rid": "hello-mwwinysu-8",
+   "doName": "hello-mwwinysu-8",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-8",
+     "path": "/hello?rid=hello-mwwinysu-8&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.9,
+      "tlsDoneMs": 72.8,
+      "ttfbMs": 354.3,
+      "totalMs": 377.9,
+      "ttfbAfterTlsMs": 281.5,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603122a2f01c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8",
+      "isolate": "bb8dfc21",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 68,
+       "wallTimeMs": 72,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603122a2f01c45a",
+       "requestId": "7ee3d1152d2502f0a558c86b1a061c74",
+       "timestamp": 1795635058387
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-8-w2",
+     "path": "/hello?rid=hello-mwwinysu-8-w2&name=hello-mwwinysu-8&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.2,
+      "tlsDoneMs": 50.5,
+      "ttfbMs": 266.6,
+      "totalMs": 285.8,
+      "ttfbAfterTlsMs": 216.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603122c1fa5c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w2",
+      "isolate": "d1d97d15",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 73,
+       "wallTimeMs": 74,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603122c1fa5c45a",
+       "requestId": "3af58fbb4e380f725d226b40da8572f4",
+       "timestamp": 1795635058692
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-8-w3",
+     "path": "/hello?rid=hello-mwwinysu-8-w3&name=hello-mwwinysu-8&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.8,
+      "tlsDoneMs": 54.3,
+      "ttfbMs": 201.5,
+      "totalMs": 218.7,
+      "ttfbAfterTlsMs": 147.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603122e0862c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w3",
+      "isolate": "412607ab",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 33,
+       "wallTimeMs": 37,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603122e0862c45a",
+       "requestId": "70866b8104a3d157f304f62152ad1e8d",
+       "timestamp": 1795635058964
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-8-w4",
+     "path": "/hello?rid=hello-mwwinysu-8-w4&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.3,
+      "tlsDoneMs": 48.6,
+      "ttfbMs": 83.7,
+      "totalMs": 85.9,
+      "ttfbAfterTlsMs": 35,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603122f58e2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w4",
+      "isolate": "d1d97d15",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603122f58e2c45a",
+       "requestId": "252432730b8fa6a9698dc9a450db8345",
+       "timestamp": 1795635059107
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-8-w5",
+     "path": "/hello?rid=hello-mwwinysu-8-w5&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 48.8,
+      "ttfbMs": 81.9,
+      "totalMs": 92.3,
+      "ttfbAfterTlsMs": 33.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603122ff91dc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w5",
+      "isolate": "d1d97d15",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603122ff91dc45a",
+       "requestId": "3c4e55c838a6dc95cf6f7d18e04abcd7",
+       "timestamp": 1795635059202
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-8-w6",
+     "path": "/hello?rid=hello-mwwinysu-8-w6&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 49.4,
+      "ttfbMs": 82,
+      "totalMs": 88.3,
+      "ttfbAfterTlsMs": 32.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031230a955c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w6",
+      "isolate": "d1d97d15",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a6031230a955c45a",
+       "requestId": "bf9ce8bbbe7161433ff0671eed230ff3",
+       "timestamp": 1795635059307
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-8-w7",
+     "path": "/hello?rid=hello-mwwinysu-8-w7&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 48.9,
+      "ttfbMs": 81.4,
+      "totalMs": 94.2,
+      "ttfbAfterTlsMs": 32.5,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312314988c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w7",
+      "isolate": "d1d97d15",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a60312314988c45a",
+       "requestId": "6291f5835c61dd5ab35ac8e2a2ad1f56",
+       "timestamp": 1795635059410
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-8-w8",
+     "path": "/hello?rid=hello-mwwinysu-8-w8&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 47.3,
+      "ttfbMs": 81.1,
+      "totalMs": 88.9,
+      "ttfbAfterTlsMs": 33.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031231e9aac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w8",
+      "isolate": "d1d97d15",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a6031231e9aac45a",
+       "requestId": "bfca85399b70a76ee54cc7a69aab54fe",
+       "timestamp": 1795635059515
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-8-w9",
+     "path": "/hello?rid=hello-mwwinysu-8-w9&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 79.4,
+      "totalMs": 85.8,
+      "ttfbAfterTlsMs": 31.5,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603123299e3c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w9",
+      "isolate": "412607ab",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a603123299e3c45a",
+       "requestId": "6e43af20eb625db32f114eb08322bf7d",
+       "timestamp": 1795635059615
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-8-w10",
+     "path": "/hello?rid=hello-mwwinysu-8-w10&name=hello-mwwinysu-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 47.6,
+      "ttfbMs": 85.6,
+      "totalMs": 96.2,
+      "ttfbAfterTlsMs": 38,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312332a1fc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-8-w10",
+      "isolate": "d1d97d15",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+       "rayId": "a60312332a1fc45a",
+       "requestId": "bb8aeaf3a963e40b1f25e5037db18fbd",
+       "timestamp": 1795635059716
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "528c57d3-643d-4d3d-96fc-2644ef657d92",
+    "startupTimeMs": 35,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 15490
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 9,
+   "rid": "hello-mwwinysu-9",
+   "doName": "hello-mwwinysu-9",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-9",
+     "path": "/hello?rid=hello-mwwinysu-9&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 30,
+      "tlsDoneMs": 60.2,
+      "ttfbMs": 249.1,
+      "totalMs": 384.4,
+      "ttfbAfterTlsMs": 188.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312996c4cc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9",
+      "isolate": "e8b063b2",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 61,
+       "wallTimeMs": 61,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a60312996c4cc45a",
+       "requestId": "8d4e44e270d82a0981ed81079ab9f28d",
+       "timestamp": 1795635076167
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-9-w2",
+     "path": "/hello?rid=hello-mwwinysu-9-w2&name=hello-mwwinysu-9&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.2,
+      "tlsDoneMs": 48.1,
+      "ttfbMs": 139.2,
+      "totalMs": 156.1,
+      "ttfbAfterTlsMs": 91.2,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603129bdd13c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w2",
+      "isolate": "f91737c0",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 59,
+       "wallTimeMs": 60,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a603129bdd13c45a",
+       "requestId": "5f744c7f776f9bf826a51ca4b5ee3854",
+       "timestamp": 1795635076466
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-9-w3",
+     "path": "/hello?rid=hello-mwwinysu-9-w3&name=hello-mwwinysu-9&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 94,
+      "totalMs": 102.2,
+      "ttfbAfterTlsMs": 42.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603129cfd52c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w3",
+      "isolate": "f91737c0",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 9,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a603129cfd52c45a",
+       "requestId": "e7df70c88b2a57b1aa72eb6f44c1aa76",
+       "timestamp": 1795635076650
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-9-w4",
+     "path": "/hello?rid=hello-mwwinysu-9-w4&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 49.6,
+      "ttfbMs": 86.4,
+      "totalMs": 86.4,
+      "ttfbAfterTlsMs": 36.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603129dad8fc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w4",
+      "isolate": "f91737c0",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a603129dad8fc45a",
+       "requestId": "4e1cc95353a263b70bb2bd1e14486ac7",
+       "timestamp": 1795635076754
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-9-w5",
+     "path": "/hello?rid=hello-mwwinysu-9-w5&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 49.1,
+      "ttfbMs": 88.8,
+      "totalMs": 104.6,
+      "ttfbAfterTlsMs": 39.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603129e4db9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w5",
+      "isolate": "f91737c0",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a603129e4db9c45a",
+       "requestId": "3b8b1c862847eba3bc4e556414792f8a",
+       "timestamp": 1795635076855
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-9-w6",
+     "path": "/hello?rid=hello-mwwinysu-9-w6&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.4,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 247.6,
+      "totalMs": 264.7,
+      "ttfbAfterTlsMs": 197.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603129efde8c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w6",
+      "isolate": "d7520ee4",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 67,
+       "wallTimeMs": 68,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a603129efde8c45a",
+       "requestId": "7d22ac118c8496b39954348660caeb3b",
+       "timestamp": 1795635077064
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-9-w7",
+     "path": "/hello?rid=hello-mwwinysu-9-w7&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 53.7,
+      "ttfbMs": 85.8,
+      "totalMs": 88.1,
+      "ttfbAfterTlsMs": 32.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312a0ce6fc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w7",
+      "isolate": "f91737c0",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a60312a0ce6fc45a",
+       "requestId": "60b55ccb38241f1de895d86f880d636a",
+       "timestamp": 1795635077250
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-9-w8",
+     "path": "/hello?rid=hello-mwwinysu-9-w8&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.8,
+      "tlsDoneMs": 50.7,
+      "ttfbMs": 92.5,
+      "totalMs": 103.8,
+      "ttfbAfterTlsMs": 41.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312a17eabc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w8",
+      "isolate": "f91737c0",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a60312a17eabc45a",
+       "requestId": "9a482ea1e5d48ef25deae7631dde8d82",
+       "timestamp": 1795635077363
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-9-w9",
+     "path": "/hello?rid=hello-mwwinysu-9-w9&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.9,
+      "tlsDoneMs": 57.1,
+      "ttfbMs": 185.9,
+      "totalMs": 202.6,
+      "ttfbAfterTlsMs": 128.8,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312a24efec45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w9",
+      "isolate": "92531792",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 33,
+       "wallTimeMs": 33,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a60312a24efec45a",
+       "requestId": "bdb129aa112c64d0476df126677883c3",
+       "timestamp": 1795635077551
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-9-w10",
+     "path": "/hello?rid=hello-mwwinysu-9-w10&name=hello-mwwinysu-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 47.6,
+      "ttfbMs": 84.3,
+      "totalMs": 100.8,
+      "ttfbAfterTlsMs": 36.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60312a39f80c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-9-w10",
+      "isolate": "f91737c0",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "196dee32-e52e-4c74-b224-f2b075682cec",
+       "rayId": "a60312a39f80c45a",
+       "requestId": "4689ab746f3de30e8a80beea0a35599a",
+       "timestamp": 1795635077704
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "196dee32-e52e-4c74-b224-f2b075682cec",
+    "startupTimeMs": 56,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 14729
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 10,
+   "rid": "hello-mwwinysu-10",
+   "doName": "hello-mwwinysu-10",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-10",
+     "path": "/hello?rid=hello-mwwinysu-10&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 48.4,
+      "ttfbMs": 270.3,
+      "totalMs": 287.8,
+      "ttfbAfterTlsMs": 221.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313087821c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10",
+      "isolate": "bf45e90e",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 93,
+       "wallTimeMs": 94,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a60313087821c45a",
+       "requestId": "82dcc4059e4728567d24f05c59a6ccd7",
+       "timestamp": 1795635093936
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-10-w2",
+     "path": "/hello?rid=hello-mwwinysu-10-w2&name=hello-mwwinysu-10&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 85.3,
+      "totalMs": 102.1,
+      "ttfbAfterTlsMs": 34.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130a68c9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w2",
+      "isolate": "bf45e90e",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130a68c9c45a",
+       "requestId": "e83e697ccfdf643badf430f1e601fde6",
+       "timestamp": 1795635094148
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-10-w3",
+     "path": "/hello?rid=hello-mwwinysu-10-w3&name=hello-mwwinysu-10&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 48.8,
+      "ttfbMs": 97.2,
+      "totalMs": 101,
+      "ttfbAfterTlsMs": 48.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130b1903c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w3",
+      "isolate": "bf45e90e",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 11,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130b1903c45a",
+       "requestId": "696a6273fa450986df5f38e57a7bd05e",
+       "timestamp": 1795635094275
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-10-w4",
+     "path": "/hello?rid=hello-mwwinysu-10-w4&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 48.5,
+      "ttfbMs": 83.6,
+      "totalMs": 83.6,
+      "ttfbAfterTlsMs": 35.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130be94ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w4",
+      "isolate": "bf45e90e",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130be94ac45a",
+       "requestId": "90c63f8f6b64f45662fe03a63440a11d",
+       "timestamp": 1795635094387
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-10-w5",
+     "path": "/hello?rid=hello-mwwinysu-10-w5&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.3,
+      "tlsDoneMs": 50.8,
+      "ttfbMs": 250.5,
+      "totalMs": 268,
+      "ttfbAfterTlsMs": 199.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130c797ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w5",
+      "isolate": "5bafc662",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 67,
+       "wallTimeMs": 69,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130c797ac45a",
+       "requestId": "f514e0be2e15c0e3866ebf9e35292ae1",
+       "timestamp": 1795635094585
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-10-w6",
+     "path": "/hello?rid=hello-mwwinysu-10-w6&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.8,
+      "tlsDoneMs": 47.4,
+      "ttfbMs": 82.7,
+      "totalMs": 83.2,
+      "ttfbAfterTlsMs": 35.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130e4a2bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w6",
+      "isolate": "bf45e90e",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130e4a2bc45a",
+       "requestId": "19cac836102138d9da0099183b5aa43a",
+       "timestamp": 1795635094772
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-10-w7",
+     "path": "/hello?rid=hello-mwwinysu-10-w7&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.2,
+      "tlsDoneMs": 46.7,
+      "ttfbMs": 80.4,
+      "totalMs": 80.4,
+      "ttfbAfterTlsMs": 33.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130eea52c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w7",
+      "isolate": "bf45e90e",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130eea52c45a",
+       "requestId": "43bcef1f68ca86d01cc810026b3a48cd",
+       "timestamp": 1795635094874
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-10-w8",
+     "path": "/hello?rid=hello-mwwinysu-10-w8&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.6,
+      "tlsDoneMs": 58.6,
+      "ttfbMs": 92.3,
+      "totalMs": 93.2,
+      "ttfbAfterTlsMs": 33.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603130faa8dc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w8",
+      "isolate": "bf45e90e",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a603130faa8dc45a",
+       "requestId": "d5cafd4defb05b7a6cb974e1dc14f939",
+       "timestamp": 1795635094988
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-10-w9",
+     "path": "/hello?rid=hello-mwwinysu-10-w9&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 31.6,
+      "tlsDoneMs": 59.4,
+      "ttfbMs": 236,
+      "totalMs": 252.7,
+      "ttfbAfterTlsMs": 176.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313105ae1c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w9",
+      "isolate": "ce42066d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 57,
+       "wallTimeMs": 57,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a60313105ae1c45a",
+       "requestId": "16bc6b274a4be0538e178dbc1d6d5d95",
+       "timestamp": 1795635095188
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-10-w10",
+     "path": "/hello?rid=hello-mwwinysu-10-w10&name=hello-mwwinysu-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 49.8,
+      "ttfbMs": 86.1,
+      "totalMs": 87.6,
+      "ttfbAfterTlsMs": 36.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031311fb7dc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-10-w10",
+      "isolate": "bf45e90e",
+      "isolateRequest": 8,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e78438a4-38f2-4541-96e4-0eb39485263f",
+       "rayId": "a6031311fb7dc45a",
+       "requestId": "a188ea1e435765b4e2e3ddfbb2a49a3e",
+       "timestamp": 1795635095362
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "e78438a4-38f2-4541-96e4-0eb39485263f",
+    "startupTimeMs": 31,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 14527
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 11,
+   "rid": "hello-mwwinysu-11",
+   "doName": "hello-mwwinysu-11",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-11",
+     "path": "/hello?rid=hello-mwwinysu-11&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 48.5,
+      "ttfbMs": 303.1,
+      "totalMs": 321.3,
+      "ttfbAfterTlsMs": 254.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603137be9f6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11",
+      "isolate": "575c5752",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 128,
+       "wallTimeMs": 131,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a603137be9f6c45a",
+       "requestId": "1a8a64b5baad8711dcfe2da2e3891716",
+       "timestamp": 1795635112402
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-11-w2",
+     "path": "/hello?rid=hello-mwwinysu-11-w2&name=hello-mwwinysu-11&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.2,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 231.3,
+      "totalMs": 248.6,
+      "ttfbAfterTlsMs": 181,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603137e0b13c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w2",
+      "isolate": "4eeb8469",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 52,
+       "wallTimeMs": 52,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a603137e0b13c45a",
+       "requestId": "8cf9ac80dd537fe0319c8b4ad789f541",
+       "timestamp": 1795635112742
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-11-w3",
+     "path": "/hello?rid=hello-mwwinysu-11-w3&name=hello-mwwinysu-11&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.6,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 250.5,
+      "totalMs": 266.8,
+      "ttfbAfterTlsMs": 199.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a603137fabd9c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w3",
+      "isolate": "7182a2d0",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 62,
+       "wallTimeMs": 71,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a603137fabd9c45a",
+       "requestId": "0bc463edfb984e104fbf879905607417",
+       "timestamp": 1795635113014
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-11-w4",
+     "path": "/hello?rid=hello-mwwinysu-11-w4&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.6,
+      "tlsDoneMs": 48.3,
+      "ttfbMs": 82.1,
+      "totalMs": 84.7,
+      "ttfbAfterTlsMs": 33.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313815c93c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w4",
+      "isolate": "575c5752",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a60313815c93c45a",
+       "requestId": "7921d71f42bbd7e0d9b9207757fb158e",
+       "timestamp": 1795635113183
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-11-w5",
+     "path": "/hello?rid=hello-mwwinysu-11-w5&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.9,
+      "tlsDoneMs": 46.7,
+      "ttfbMs": 81.5,
+      "totalMs": 85.2,
+      "ttfbAfterTlsMs": 34.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031381fcd2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w5",
+      "isolate": "575c5752",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a6031381fcd2c45a",
+       "requestId": "a9c84e05114a449ed4e04f1926408f7b",
+       "timestamp": 1795635113278
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-11-w6",
+     "path": "/hello?rid=hello-mwwinysu-11-w6&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.5,
+      "tlsDoneMs": 50.1,
+      "ttfbMs": 178.4,
+      "totalMs": 195.3,
+      "ttfbAfterTlsMs": 128.3,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313829d0bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w6",
+      "isolate": "ab0d75ea",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 32,
+       "wallTimeMs": 32,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a60313829d0bc45a",
+       "requestId": "5f7d2b3ab5d05cf2e9a6d1d801344197",
+       "timestamp": 1795635113443
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-11-w7",
+     "path": "/hello?rid=hello-mwwinysu-11-w7&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 50.4,
+      "ttfbMs": 86.8,
+      "totalMs": 88.2,
+      "ttfbAfterTlsMs": 36.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031383ed91c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w7",
+      "isolate": "ab0d75ea",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a6031383ed91c45a",
+       "requestId": "28ac63199e9cefaade1abc3fbc5bf45a",
+       "timestamp": 1795635113586
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-11-w8",
+     "path": "/hello?rid=hello-mwwinysu-11-w8&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 46.6,
+      "ttfbMs": 219.5,
+      "totalMs": 237.7,
+      "ttfbAfterTlsMs": 172.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313847db6c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w8",
+      "isolate": "3d6559be",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 52,
+       "wallTimeMs": 52,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a60313847db6c45a",
+       "requestId": "c89b2c45b9bf2e037e23ad00ecd3b1be",
+       "timestamp": 1795635113769
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-11-w9",
+     "path": "/hello?rid=hello-mwwinysu-11-w9&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.4,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 83.5,
+      "totalMs": 83.5,
+      "ttfbAfterTlsMs": 35.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313863e5bc45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w9",
+      "isolate": "4eeb8469",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a60313863e5bc45a",
+       "requestId": "84f4037e16550eb7d2b2dd753e749f7a",
+       "timestamp": 1795635113965
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-11-w10",
+     "path": "/hello?rid=hello-mwwinysu-11-w10&name=hello-mwwinysu-11&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.9,
+      "tlsDoneMs": 51.6,
+      "ttfbMs": 86,
+      "totalMs": 107.2,
+      "ttfbAfterTlsMs": 34.5,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a6031386de9ac45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-11-w10",
+      "isolate": "4eeb8469",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+       "rayId": "a6031386de9ac45a",
+       "requestId": "f1b2056f86578693f836d6f78b101a35",
+       "timestamp": 1795635114063
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "f903401c-1b77-49eb-a944-3dbcbd4c8df3",
+    "startupTimeMs": 32,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 15343
+   },
+   "doId": null,
+   "platformDo": []
+  },
+  {
+   "run": 12,
+   "rid": "hello-mwwinysu-12",
+   "doName": "hello-mwwinysu-12",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "hello-mwwinysu-12",
+     "path": "/hello?rid=hello-mwwinysu-12&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.1,
+      "tlsDoneMs": 53.1,
+      "ttfbMs": 185.7,
+      "totalMs": 203.2,
+      "ttfbAfterTlsMs": 132.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313e84923c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 34,
+       "wallTimeMs": 35,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313e84923c45a",
+       "requestId": "dfa69486d58dc68a03cd9e2427f75318",
+       "timestamp": 1795635129722
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "hello-mwwinysu-12-w2",
+     "path": "/hello?rid=hello-mwwinysu-12-w2&name=hello-mwwinysu-12&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.1,
+      "tlsDoneMs": 49.8,
+      "ttfbMs": 82.7,
+      "totalMs": 87.9,
+      "ttfbAfterTlsMs": 32.9,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313e9a991c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w2",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4200768
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 1,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313e9a991c45a",
+       "requestId": "6b5c962ea7f1cdc103c2645d3880ad79",
+       "timestamp": 1795635129867
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "hello-mwwinysu-12-w3",
+     "path": "/hello?rid=hello-mwwinysu-12-w3&name=hello-mwwinysu-12&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 49.2,
+      "ttfbMs": 85.8,
+      "totalMs": 87.5,
+      "ttfbAfterTlsMs": 36.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ea49c2c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w3",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "location": {
+       "colo": "AMS-DOG",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 4,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ea49c2c45a",
+       "requestId": "27bb7e8100adf0376b6aedd56ca92c61",
+       "timestamp": 1795635129968
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "hello-mwwinysu-12-w4",
+     "path": "/hello?rid=hello-mwwinysu-12-w4&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.5,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 80.4,
+      "totalMs": 91.4,
+      "ttfbAfterTlsMs": 32.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ead9f3c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w4",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 4,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ead9f3c45a",
+       "requestId": "1d5ff1ece7a1ea5645ea9039e48e787b",
+       "timestamp": 1795635130062
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "hello-mwwinysu-12-w5",
+     "path": "/hello?rid=hello-mwwinysu-12-w5&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.6,
+      "tlsDoneMs": 47.6,
+      "ttfbMs": 87.1,
+      "totalMs": 91.7,
+      "ttfbAfterTlsMs": 39.4,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313eb8a24c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w5",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 5,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313eb8a24c45a",
+       "requestId": "5f9cdd8602d3fd8fe11840fe9eba4b42",
+       "timestamp": 1795635130170
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "hello-mwwinysu-12-w6",
+     "path": "/hello?rid=hello-mwwinysu-12-w6&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 28.3,
+      "tlsDoneMs": 53.5,
+      "ttfbMs": 83.5,
+      "totalMs": 91.6,
+      "ttfbAfterTlsMs": 30,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ec2a66c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w6",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 6,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ec2a66c45a",
+       "requestId": "ba567154ddebf965505f538d3f102c0b",
+       "timestamp": 1795635130271
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "hello-mwwinysu-12-w7",
+     "path": "/hello?rid=hello-mwwinysu-12-w7&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 26,
+      "tlsDoneMs": 51.8,
+      "ttfbMs": 236.5,
+      "totalMs": 254.7,
+      "ttfbAfterTlsMs": 184.7,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ecca93c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w7",
+      "isolate": "ff04eb2d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 51,
+       "wallTimeMs": 52,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ecca93c45a",
+       "requestId": "730658a4aed90a9ca3c2c10b507a5881",
+       "timestamp": 1795635130477
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "hello-mwwinysu-12-w8",
+     "path": "/hello?rid=hello-mwwinysu-12-w8&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 34.1,
+      "tlsDoneMs": 64,
+      "ttfbMs": 93.6,
+      "totalMs": 99.4,
+      "ttfbAfterTlsMs": 29.6,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ee8b43c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w8",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 7,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ee8b43c45a",
+       "requestId": "827f86b9f40b63729a4dc7913f34238c",
+       "timestamp": 1795635130652
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "hello-mwwinysu-12-w9",
+     "path": "/hello?rid=hello-mwwinysu-12-w9&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 45.8,
+      "ttfbMs": 75.9,
+      "totalMs": 80.9,
+      "ttfbAfterTlsMs": 30.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313ef2b82c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w9",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 8,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313ef2b82c45a",
+       "requestId": "d6cb748c319f8565cfe2ac83382b520c",
+       "timestamp": 1795635130749
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "hello-mwwinysu-12-w10",
+     "path": "/hello?rid=hello-mwwinysu-12-w10&name=hello-mwwinysu-12&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.8,
+      "tlsDoneMs": 50.1,
+      "ttfbMs": 81.2,
+      "totalMs": 87,
+      "ttfbAfterTlsMs": 31.1,
+      "remoteIp": "104.18.13.145"
+     },
+     "cfRay": "a60313efcbc3c45a-AMS-DOG",
+     "json": {
+      "rid": "hello-mwwinysu-12-w10",
+      "isolate": "3e3e8e18",
+      "isolateRequest": 9,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "hello",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 0,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+       "rayId": "a60313efcbc3c45a",
+       "requestId": "bfb3ff9cdeb5a4a41a10e9795bab7719",
+       "timestamp": 1795635130852
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "b0753fb7-c47c-4e39-b8cc-d12af62193b5",
+    "startupTimeMs": 34,
+    "uploadRawKiB": 7337.01,
+    "uploadGzipKiB": 2291.77,
+    "deployWallMs": 13966
+   },
+   "doId": null,
+   "platformDo": []
+  }
+ ]
+}

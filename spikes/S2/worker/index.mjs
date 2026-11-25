@@ -3,6 +3,8 @@
 //   GET /do?name=..&rid=..       (b) DO activation: the Worker only forwards; the DO starts its own .NET runtime
 //   GET /chain?name=..&rid=..    (c) Worker -> DO chain: the Worker starts .NET (hello) and then calls the DO
 //   GET /pump?name=..&pump=..    DO timer-pump verification (S1 proposal 4): n sequential async C# calls on one DO
+//   GET /orders?rid=..           Orders reference: D1 (100 rows) + C# STJ summary; /orders/workflow runs the OrderWorkflow stub
+//   GET /alarm?name=..&n=..&pump=..  DO alarm() running async C# (timer-pump check)
 //   GET /js?rid=.. and /dojs?name=..   controls: the same bundle without starting .NET (Worker, and a plain Durable Object)
 //   GET /async?ms=..&wpump=..    Worker-side async C# call (pump verification for the fetch handler)
 //   add &mem=1 to /hello, /do or /chain to include memory figures (linear memory, managed heap) in the body
@@ -11,8 +13,10 @@
 //
 // host.mjs / prelude.mjs / variant.generated.mjs are the S1 files, staged next to this file by scripts/build.mjs
 // (not edited). dotnet/ is the staged S1-style runtime output.
-import { DurableObject } from "cloudflare:workers";
-import { ensureRuntime, leak } from "./host.mjs";
+import "./phases.mjs"; // empty unless built with --variant phases (local instrumentation)
+import { DurableObject, WorkflowEntrypoint } from "cloudflare:workers";
+import nativeModule from "./dotnet/dotnet.native.wasm";
+import { ensureRuntime, leak, timing } from "./host.mjs";
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj) + "\n", { status, headers: { "content-type": "application/json" } });
@@ -73,12 +77,49 @@ export class Counter extends DurableObject {
     return body;
   }
 
+  /**
+   * DO alarm test (chunk B): arms `n` alarms in a row. Each alarm() runs an ASYNC C# call (Task.Delay) and records the
+   * outcome in memory only, with no awaited I/O after the C# call returns (S5 "strict": trailing I/O would mask a missing
+   * pump). The next alarm is armed BEFORE the C# call for the same reason.
+   */
+  async startAlarms(n, pump = "none", delayMs = 150) {
+    this.alarmsLeft = n;
+    this.alarmPump = pump;
+    this.alarmLog = [];
+    await this.ctx.storage.setAlarm(Date.now() + delayMs);
+    return { doId: this.ctx.id.toString(), isolate: isolate.id };
+  }
+
+  async alarm() {
+    const no = (this.alarmLog?.length ?? 0) + 1;
+    this.alarmsLeft--;
+    if (this.alarmsLeft > 0) await this.ctx.storage.setAlarm(Date.now() + 200);
+    const { exports } = await ensureRuntime();
+    const value = await exports.Counter.IncrementAsync(10);
+    this.alarmLog.push({ no, value, isolate: isolate.id });
+    await pumpAfter(this.alarmPump, this.ctx);
+  }
+
+  alarmState() {
+    return { isolate: isolate.id, left: this.alarmsLeft, log: this.alarmLog ?? [] };
+  }
+
   /** Same call through `fetch()` instead of RPC. */
   async fetch(request) {
     const url = new URL(request.url);
     const q = url.searchParams;
     const body = await this.hit(q.get("rid"), { pump: q.get("pump") ?? "none", asyncMs: Number(q.get("asyncMs") ?? -1), mem: q.get("mem") === "1", where: q.get("where") === "1" });
     return json(body);
+  }
+}
+
+/** Orders reference: a two-step Workflow whose steps call C# (one sync, one async). Stub: no persistence. */
+export class OrderWorkflow extends WorkflowEntrypoint {
+  async run(event, step) {
+    const orderId = String(event.payload?.orderId ?? "o-0");
+    const validated = await step.do("validate", async () => (await ensureRuntime()).exports.Orders.Validate(orderId));
+    const priced = await step.do("price", async () => (await ensureRuntime()).exports.Orders.PriceAsync(orderId, 10));
+    return { validated, priced, isolate: isolate.id };
   }
 }
 
@@ -132,6 +173,63 @@ export default {
           // Worker-side async C# call (Task.Delay): needs the timer pump (S1 §4a) on the second and later requests.
           const { exports } = await ensureRuntime();
           return json({ ...meta, kind: "async", value: await exports.Counter.IncrementAsync(Number(q.get("ms") ?? 10)) });
+        }
+        case "/orders": {
+          // Orders reference cold request: HTTP -> D1 (100 rows) -> C# STJ source-gen summary.
+          const { results } = await env.DB.prepare("SELECT id, customer, total_cents, status FROM orders ORDER BY id LIMIT 100").all();
+          if (q.get("part") === "d1") return json({ ...meta, kind: "orders-d1-only", rows: results.length }); // warm-cost breakdown: no C#
+          const { exports } = await ensureRuntime();
+          const summary = JSON.parse(exports.Orders.Summarize(JSON.stringify(results)));
+          return json({ ...meta, kind: "orders", rows: results.length, summary, ...(q.get("mem") === "1" ? { memory: await memory() } : {}) });
+        }
+        case "/jsonbench": {
+          // 1 MiB-class STJ source-gen deserialise on the interpreter vs AOT (the S9 "step" cell shape): the JSON is built in
+          // JS (cheap) and handed to C# as a string; C# deserialises it into Order[] and summarises.
+          const rows = Number(q.get("rows") ?? 12500);
+          const n = Number(q.get("n") ?? 1);
+          const data = Array.from({ length: rows }, (_, i) => ({ id: i + 1, customer: "cust-" + (i % 17), total_cents: 1000 + ((i * 37) % 9000), status: ["new", "paid", "shipped"][i % 3] }));
+          const text = JSON.stringify(data);
+          const { exports } = await ensureRuntime();
+          let summary;
+          for (let k = 0; k < n; k++) summary = exports.Orders.Summarize(text);
+          return json({ ...meta, kind: "jsonbench", bytes: text.length, n, summary: JSON.parse(summary) });
+        }
+        case "/orders/workflow": {
+          const id = q.get("name") ?? rid;
+          const instance = await env.ORDERS.create({ id, params: { orderId: id } });
+          let status;
+          for (let i = 0; i < 20; i++) {
+            status = await instance.status();
+            if (["complete", "errored", "terminated"].includes(status.status)) break;
+            await new Promise((r) => setTimeout(r, 500));
+          }
+          return json({ ...meta, kind: "workflow", status });
+        }
+        case "/alarm": {
+          // n alarms on a fresh DO instance; reports each alarm's outcome and the isolate it ran in.
+          const stub = stubFor(env, q.get("name") ?? rid, q.get("hint"));
+          const n = Number(q.get("n") ?? 4);
+          const started = await stub.startAlarms(n, q.get("pump") ?? "none");
+          let state;
+          for (let i = 0; i < 24; i++) {
+            await new Promise((r) => setTimeout(r, 500));
+            state = await stub.alarmState();
+            if (state.log.length >= n) break;
+          }
+          return json({ ...meta, kind: "alarm", n, pump: q.get("pump") ?? "none", started, state });
+        }
+        case "/_phases": {
+          // LOCAL instrumentation: instantiate timings (needs `--variant phases`) and a stub-instance micro benchmark.
+          const imports = {};
+          for (const { module, name } of WebAssembly.Module.imports(nativeModule)) (imports[module] ??= {})[name] = () => 0;
+          const stub = [];
+          for (let i = 0; i < 10; i++) {
+            const t = performance.now();
+            new WebAssembly.Instance(nativeModule, imports);
+            stub.push(Number((performance.now() - t).toFixed(3)));
+          }
+          await ensureRuntime();
+          return json({ ...meta, kind: "phases", initMs: timing.initMs, loaderInstantiateMs: globalThis.__cfwPhases?.instantiate ?? null, stubInstanceMs: stub });
         }
         case "/js":
           // Control: the same Worker bundle (3 MB of wasm/JS present) answering without starting .NET.

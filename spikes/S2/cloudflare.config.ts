@@ -3,6 +3,8 @@ import { spikeHostname, spikeWorkerName } from "@cfnet/spikes-shared/lib/spike.m
 
 // SPIKE_WORKER overrides the Worker name so variants can deploy side by side (cfnet-s2-<variant>).
 const NAME = spikeWorkerName("cfnet-s2");
+// Workflow names are unique per account: variants get their own so they never touch the primary Worker's workflow.
+const WORKFLOW = NAME === "cfnet-s2" ? "s2-order-workflow" : `${NAME}-order-workflow`;
 
 export default defineConfig({
   worker: {
@@ -22,10 +24,13 @@ export default defineConfig({
     env: {
       COUNTER: bindings.durableObject({ worker: NAME, exportName: "Counter" }),
       PLAIN: bindings.durableObject({ worker: NAME, exportName: "PlainCounter" }),
+      DB: bindings.d1({ name: "cfnet-s2-db" }),
+      ORDERS: bindings.workflow({ name: WORKFLOW, worker: NAME, exportName: "OrderWorkflow" }),
     },
     exports: {
       Counter: exports.durableObject({ storage: "sqlite" }),
       PlainCounter: exports.durableObject({ storage: "sqlite" }),
+      OrderWorkflow: exports.workflow({ name: WORKFLOW }),
     },
   },
 });

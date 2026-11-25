@@ -1,6 +1,6 @@
 # Spike S2 — startup and cold start: result (chunk A of 2)
 
-**Status: chunk A of 2 done (review fix round 1 applied: qualified isolate-churn figures, budgets from the worst region, pump matrix per entry kind, shared-isolate wording, teardown evidence).** Measured: (a) stateless first request, (b) Durable Object activation, (c) Worker → DO chain with both cold, using **platform-reported CPU and wall time per invocation** (Workers Logs). Not done (chunk B): partial-eager with a loader patch, JIT vs AOT, ICU vs invariant startup, the Orders skeleton (D1 + Workflow stub), the Eager decision restated with the full data set (restated provisionally in §7). Code: `spikes/S2/` (README there). Raw data: `spikes/S2/results/` (README with the regenerating commands). Date of measurements: 2026-11-25, one session.
+**Status: S2 complete (chunk A and chunk B).** Chunk A (§1–§12): stateless Worker, DO activation, Worker → DO chain with platform CPU/wall, pump per entry kind, qualified isolate churn, worst-region budgets. Chunk B (§13–§20): Orders skeleton (D1 + Counter DO + OrderWorkflow stub), JIT vs AOT, ICU vs invariant, partial-eager measurement, DO `alarm()` and the timer pump, Eager restated, **final calibration, final decision statuses, exit criteria, updated proposed spec changes and teardown**. Where chunk B and chunk A disagree, **§15–§18 are final**. Code: `spikes/S2/` (README there). Raw data: `spikes/S2/results/` (README with the regenerating commands). Measured on 2026-11-25.
 
 ## 1. Environment
 
@@ -199,7 +199,7 @@ So **DO RPC and DO `fetch` methods did not need the pump in these tests** (seque
 7. **§6.2 config sketch:** `bindings.durableObject({ worker, exportName })`: `worker` is required in cf 1.0.0-rc.5.
 8. **Harness (§4.1 repo layout/notes):** `lib/measure.mjs`; `spike.json.smokePath`; the resolver order 1.1.1.1 → 8.8.8.8 → 9.9.9.9.
 
-## 10. Outline of chunk B
+## 10. Outline of chunk B (superseded: done in §13; kept for the record)
 
 1. **Partial-eager with a loader patch** (S1's precondition): drive `create()` up to the point that needs a timer and measure whether wasm instantiate or runtime init dominates the 53 ms.
 2. **JIT vs AOT** (`RunAOTCompilation`): cold CPU, upload size, startup; needs `wasm-tools`.
@@ -209,7 +209,7 @@ So **DO RPC and DO `fetch` methods did not need the pump in these tests** (seque
 6. **DO `alarm()` and the timer pump** (untested in S2 and S5): an alarm after a cold activation and after a sequence of alarms; also hibernation wake-up of an existing DO.
 7. Repeat the regional runs in more regions/times (IAD anomaly), a wake-up of an existing DO, a DO under `hint` with `where` verification; extend teardown for queues/workflows (S5's follow-up); identify the shared-isolate pattern (log every instance's isolate id).
 
-## 11. Teardown and resources
+## 11. Teardown and resources (end of chunk A; the final teardown is §19)
 
 `spike teardown` for `cfnet-s2-use`, then `cfnet-s2` (Worker incl. its DO classes `Counter`, `PlainCounter`, custom domain, Access app, both policies). `cfnet-s2` was deployed once more in review fix 1 for the steady-state test and torn down again. Evidence: `spikes/S2/results/teardown-2026-11-25.log` (`node scripts/verify-evidence.mjs`, read-only, complete paginated listings):
 
@@ -233,3 +233,148 @@ No decision entries are written (specs 00–03 are not edited); the decisions af
 ## 12. Checks run
 
 `cd spikes/shared && npm test` (all unit tests: `cfw-scan` scanner, paginated listing, `measure`): 16 tests, 16 pass, 0 fail (`cfw-scan.test.mjs` 7, `cloudflare.test.mjs` 4, `measure.test.mjs` 5). `cfw-scan` on the S2 build output (`npm run build`): 8 files scanned, 0 findings, 11 accepted (reviewed).
+
+## 13. Chunk B: Orders skeleton (item 1)
+
+Build `orders` (S1 host, no S1 files edited): `dotnet/Orders.cs` adds **System.Text.Json source-gen** (`Order[]` → summary), a sync `Validate` and an async `PriceAsync` (Task.Delay); `worker/index.mjs` adds `GET /orders` (D1 query of **100 rows** → JSON → C# STJ deserialise → summary, one request), `GET /orders/workflow` (creates an `OrderWorkflow` instance and polls its status), the existing `Counter` DO (SQLite). D1 database `cfnet-s2-db` was created with `cf d1 create`, migration `migrations/0001_orders.sql` (table + 100 rows) applied with `cf d1 migrations apply <id>` (it takes the database **id**, not the name) and checked with a count query (100). The `OrderWorkflow` stub (`WorkflowEntrypoint`, two `step.do` calls, one sync and one async C# call) ran to `complete` on the deployed Worker; its isolate differed from the Worker's. Config: `bindings.d1({ name })`, `bindings.workflow({ name, worker, exportName })`, `exports.workflow({ name })` accepted by `cf` 1.0.0-rc.5; `cf deploy` provisioned nothing new and reported the Workflow trigger.
+
+**Bundle size (Orders, `cf deploy` Total Upload):** JIT/interpreter **3711.25 KiB raw (3.62 MiB) / 1319.11 KiB gzip** against the ≤ 9.0 MiB budget (hello: 3178 / 1140 KiB; STJ source-gen + Orders code add 533 KiB raw). AOT: §14.
+
+**Cold first `/orders` request, fresh version per run, default region (AMS), 24 runs in two batches (23 valid; one run answered by the previous version), platform numbers (Workers Logs), JIT/interpreter build:**
+
+| Metric (ms) | min | p50 | p95 | max |
+|---|---:|---:|---:|---:|
+| platform CPU | 90 | **143** | **296** | 389 |
+| platform wall | 119 | 163 | 328 | 431 |
+| Startup Time (deploy) | 17 | 19 | 28 | 40 |
+| ext TTFB | 246 | 312 | 614 | 1053 |
+
+Orders budgets (CPU ≤ 550 / wall ≤ 800 / startup ≤ 600): **pass in AMS by a wide margin**. Second region (IAD placement, 10 runs, same build): **CPU p50 417.5 / p95 541 (max 589), wall p50 518 / p95 655 (max 698)**, Startup Time 19.5 / 29: CPU is at 98 % of the 550 budget at p95; passes, with almost no margin. Orders cold CPU is ≈ 90 ms above hello's (STJ over 100 rows on the interpreter and the D1 round trip's JS side).
+
+**Warm Orders request (`/orders`, JIT):** requests 2…10 right after the cold start: CPU p50 **12**, p95 **27**, max 41 ms (pooled 24 runs); after 3 further warm-up requests the same route costs **p50 3.5 / p95 9.8 / max 12 ms** (12 requests); the D1 query alone (`part=d1`, no C#) costs p50 0 ms (< 1 ms). So the C# interpreter path for 100 rows costs ≈ 3.5 ms once warm, but the **first ≈ 10 requests on an isolate cost 3–4× more** (interpreter warm-up per method). Orders warm budget ≤ 10 ms p50: met in steady state, **not met in the first requests** (p50 12 ms); AOT (§14) removes the difference.
+
+## 14. Chunk B: JIT (interpreter) vs AOT (item 2)
+
+`RunAOTCompilation=true` (`wasm-tools` installed), variants `aot` (hello) and `orders-aot`. `dotnet publish` takes ≈ 29 s. Staged with S1's stager unchanged; **cfw-scan clean, all deploys accepted: no rejection (no size error, no 10021, startup far below the 1 s limit)**. The limits page (checked today) says Worker size is **64 MiB uncompressed on both plans, no compressed limit, startup 1 s**; this replaces S1's remembered "3 MB gzip" Free limit.
+
+| Build | Upload raw / gzip | `dotnet.native.wasm` | Startup Time p50 / p95 | Cold CPU p50 / p95 / max | Cold wall p50 / p95 | Warm CPU (req 2…10) |
+|---|---|---:|---|---|---|---|
+| hello JIT (36 runs, 3 batches) | 3.10 MiB / 1.11 MiB | 1.57 MB | 19 / 33 | 44 / 90 / 150 | 45 / 91.5 | 0 / 1 |
+| **hello AOT** (12) | **7.17 MiB / 2.24 MiB** | 5.8 MB | **34 / 49** | 56.5 / 81 / 85 | 57.5 / 83 | 0 / 1 |
+| Orders JIT (23 valid) | 3.62 / 1.29 MiB | | 19 / 28 | 143 / 296 / 389 | 163 / 328 | 12 / 27 |
+| **Orders AOT** (24) | **9.45 / 2.90 MiB** | | **44.5 / 71** (max 98) | **61 / 117 / 191** | 88 / 152 | **2 / 3** |
+| Orders JIT, IAD (10) | | | 19.5 / 29 | 417.5 / 541 / 589 | 518 / 655 | |
+| Orders AOT, IAD (10) | | | 41.5 / 69 | 281 / 442 / 446 | 385 / 554 | |
+
+- **Hello: AOT gives no cold-start benefit** (CPU p50 56.5 vs 44, within batch noise), costs +4 MiB upload and +15 ms Startup Time.
+- **Orders (STJ): AOT cuts cold CPU by 57 % at p50 (143 → 61) and 61 % at p95 in AMS (296 → 117); 31 % at p95 in IAD (541 → 442)**, and warm CPU from 3.5 ms steady / 12 ms early to 1–2 ms. It costs +5.8 MiB upload (**9.45 MiB raw: over the 9.0 MiB Orders size budget**; 2.90 MiB gzip) and +25 ms Startup Time (still ≪ 600).
+- **S9's slow JSON path:** I did not touch S9; a same-shape cell was built in S2 (`/jsonbench`: 15,400 `Order` rows = **1,052,700 bytes**, built in JS, deserialised by C# STJ source-gen, 12 requests per build after 3 warm-ups; platform CPU): **interpreter p50 693.5 ms (range 225–734: two isolates, one at ≈ 230 ms and one at ≈ 695 ms), AOT p50 36.5 ms (33–40)**; 19× at the median, 6× against the faster interpreter isolate. S9's own 1 MiB STJ cell was 411 ms on its payload; the S2 shape differs, so compare ratios, not absolute ms. **AOT therefore turns STJ deserialisation of 1 MiB from "uses the whole plan CPU budget" into the same order as S9's JS-parse route (27 ms).** Not tested: serialise, AOT on S9's own payloads, the IL-vs-AOT trimming interplay with other libraries.
+- A first AOT hello batch (settle 1.5 s) had 4 of 12 runs answered by the previous version (bigger versions take longer to go live); re-run with `--settle 8000` (`results/hello-aot-settle1500.json` is kept as evidence).
+- Memory sample at request 2 under AOT: linear memory 32 MiB (no change), managed heap 4.2–4.3 MB.
+
+## 15. Chunk B: ICU vs invariant (item 3), partial-eager (item 4), DO alarm (item 5), Eager (item 6)
+
+**ICU (S1 prebuilt variant, `WasmBuildNative=false`, EFIGS shard) vs invariant (relink), hello, 12 runs each, same session:** ICU upload 5.34 MiB raw / 1.98 MiB gzip (invariant 3.10 / 1.11), Startup Time p50 25 / p95 47 (invariant 18.5 / 33), **cold CPU p50 78 / p95 272 / max 380 (invariant, same session: 43.5 / 114 / 150)**, cold wall 78.5 / 274, warm CPU 0 / 1. **ICU costs ≈ +35 ms CPU at p50 and has a heavier tail; invariant stays the default** (DEC-48 confirmed). Culture-dependent behaviour was not exercised.
+
+**Partial-eager: not worth it.** Local `cf dev` (clocks advance locally; 1 ms resolution; `scripts/phases.mjs` wraps `WebAssembly.instantiate`; 4 fresh isolates, `results/partial-eager-local.json`): runtime init (`initMs`) **46–62 ms**, of which the loader's `WebAssembly.instantiate` of `dotnet.native.wasm` took **0–1 ms**; a stub-import `new WebAssembly.Instance` of the same module costs 0–2 ms. Instantiate is **< 2 % of init**; the cost is .NET runtime initialisation (assembly loading, Mono init), which needs `setTimeout` and cannot move to global scope. Deployed, the control Worker with the same bundle but no .NET start used 0 ms CPU (§4.1), so module compile/instantiate is not visible per request either. No loader patch was built. **Closed.** Caveat: local, not deployed; the deployed Startup Time (14–36 ms) is the only deployed view of compile/instantiate.
+
+**DO `alarm()` and the timer pump:** the Counter DO arms `n = 4` alarms in a row; each `alarm()` runs an async C# call (`Task.Delay(10)`) with **no awaited I/O after it returns** (the next alarm is armed before the C# call; the outcome is kept in memory), so a missing pump would not be masked (S5's lesson). 3 fresh DO instances with pump `none`, 3 with an `await setTimeout(0)` pump: **all 6 instances completed 4 of 4 alarms in one isolate each** (isolate id recorded with every alarm, counter values 1, 2, 3, 4); platform alarm events: first alarm CPU 37–60 ms (first async call, Task machinery), later alarms 0–2 ms, wall 94–165 ms (`results/alarm.json`). **`alarm()` does not need the pump** (same as DO RPC and DO `fetch`).
+
+**Eager (restated, no new experiment):** rejected. S1 showed the runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and the memoised init promise cannot cross requests. S2's data bounds what Eager could ever win: .NET init is the whole ≈ 45–55 ms hello cold CPU (p50, §14); the platform part is ≈ 0, instantiate < 2 % (§15), Startup Time 14–36 ms. Even a working Eager would move at most ≈ 45–55 ms (hello) or ≈ 140 ms (Orders interpreter) of CPU out of the first request and into a startup path charged to deploy, in exchange for the global-scope stubbing S1 rejected as too risky. Not worth reopening; AOT is the bigger lever for Orders-class apps.
+
+## 16. Final calibration (item 7; supersedes §7's budget numbers where different)
+
+Rule: budget = **p95 × 1.5 in the slowest region measured** (AMS or IAD placement), on Workers Logs numbers (external TTFB is informational). IAD for hello is the 10-run batch of chunk A; for Orders the 10-run batches above; DO activation and chain were measured in AMS and IAD in chunk A (AOT/ICU not measured for DOs).
+
+| Budget (§5.2) | Provisional | Worst-region p95 (JIT default) | **Final (× 1.5, rounded up)** | AOT build (where it differs) |
+|---|---|---|---|---|
+| Hello cold CPU / wall | 400 / 600 | CPU 344 (IAD), wall 367 | **520 / 600** (wall: 367 × 1.5 = 551) | same (no benefit) |
+| Orders cold CPU / wall | 550 / 800 | CPU 541, wall 655 (IAD) | **820 / 990** | 442, 554 → **665 / 835** |
+| DO activation CPU / wall (Worker-observed) | 450 / 650 | 201 / 506 | **310 / 760** | not measured |
+| Chain CPU (sum) / wall | 850 / 1,250 | 340 / 640 | **510 / 960** | not measured |
+| Startup gate warn / fail | 450 / 700 | JIT p95 ≤ 35 (hello), 28 (Orders), max 40 | **60 / 120 ms (final for JIT)** | AOT p95 71 (max 98): **110 / 200 ms** |
+| Total upload, hello / Orders | ≤ 6.0 / ≤ 9.0 MiB | 3.10 / 3.62 MiB JIT | keep 6.0 / 9.0 for JIT | **AOT: 7.17 / 9.45 MiB: budgets ≤ 8.0 / ≤ 10.5 MiB if AOT is offered** |
+| Warm CPU p50 hello / Orders | ≤ 5 / ≤ 10 | 0 / 3.5 steady (12 in requests 2…10) | keep; state the first-10-requests exception for the interpreter | 0 / 1–2 |
+| Memory | ≤ 64 / ≤ 90 MiB | 32 MiB linear + 4.2–4.3 MB managed (one sample at request 2) | keep, not a high-water measurement | same |
+| Fail lines (wall) | 900 / 1,200 / 1,000 / 1,900 | | keep | |
+
+The IAD placement is the binding region for CPU everywhere (2–5× AMS), so these budgets are generous in Europe and tight in IAD; one batch per cell, n = 10–36. **The startup gate recommendation is final: ≤ 60 ms warn / 120 ms fail for the JIT build** (p95 28–35, max 40 over all JIT deploys of hello and Orders; the old 450/700 never fires), **110 / 200 ms for AOT builds**.
+
+## 17. Plan implication (item 7)
+
+Current limits page (fetched today): **Workers Free CPU time 10 ms per HTTP request; Paid default 30 s (up to 5 min)**; memory 128 MB both; worker size 64 MiB uncompressed; startup 1 s. Measured cold CPU: hello **44 ms p50 / 90 p95, minimum 34–38 ms**; Orders **143 / 296 (AOT 61 / 117, minimum 57)**; DO activation 112 / 188; chain 169 / 333. **Every cold request exceeds the Free plan's 10 ms by 4–30×** (it would end in error 1102), and cold requests are not rare (21–52 % of requests after a deploy, 8 % of the first 100 after idling, §4.6). Even warm, the first ≈ 10 requests of an Orders isolate cost 12 ms (JIT) and a 1 MiB STJ deserialise 225–734 ms (AOT 37 ms) against 10 ms. **The Free plan is not viable for the Lazy design; Paid is the baseline** (DEC-16), where the 30 s default CPU limit leaves ≥ 50× margin over the worst cold request measured (589 ms). Under Eager Free is moot (Eager rejected).
+
+## 18. Exit criteria and final decision statuses
+
+### 18.1 §12.2 exit criteria (final)
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| p95 over ≥ 10 runs in ≥ 2 regions for all three scenarios | **met**: (a) 36, (b) 24, (c) 24 runs in AMS/LHR; 10 each in IAD/EWR (+ Orders 10 + 10 in IAD, DO hint apac 9); one client vantage (Manchester behind WARP) | §4, §13 |
+| Lazy within DEC-37/DEC-41 budgets, or recalibrated with justification | **met and recalibrated**: all scenarios pass the provisional budgets in AMS; IAD Orders CPU 541 vs 550 (no margin); budgets recalibrated by the worst-region rule (§16) | §16 |
+| Eager decision (default / opt-in / reject) recorded | **recorded: reject** (S1 mechanism; S2 bounds the possible gain at ≈ 45–140 ms) | §15 |
+| Startup gates tightened per measurement | **final recommendation: 60 / 120 ms (JIT), 110 / 200 ms (AOT)**; applying it to the spec is a proposed change | §16 |
+| Plan implication restated with data | **done**: Free not viable, Paid baseline | §17 |
+| Orders skeleton (HTTP + D1 + Counter DO + OrderWorkflow stub) | built, deployed, D1 100 rows, Workflow completed; Orders cold budgets measured | §13 |
+| JIT vs AOT; ICU vs invariant | measured (§14, §15) | |
+| Partial-eager | measured and closed "not worth it" (§15) | |
+| Timer pump per entry kind | settled for `fetch`, `queue`, `scheduled` (local), DO RPC/`fetch`/`alarm()` (not needed), Workflow (deployed no, local yes); S5 + S2 | §6.3, §15 |
+| Fallback (if cold start unacceptable): publish plan implication and treat as headline limitation | **not triggered** for Paid; the Free-plan limitation is published in §17 | |
+
+### 18.2 Decisions (final)
+
+| ID | Final status |
+|---|---|
+| **DEC-15** | **Settled: Lazy is the default; Eager rejected; partial-eager closed (instantiate < 2 % of init); DO and Workflow classes await readiness in their first event.** |
+| **DEC-37** | **Settled with calibrated budgets:** hello 520 ms CPU / 600 wall; Orders 820 / 990 (JIT), 665 / 835 (AOT); fail lines unchanged; measured by Workers Logs (§16). |
+| **DEC-41** | **Settled (confirmed):** DO activation ≤ 310 CPU / 760 wall, chain ≤ 510 / 960; ≈ 240 ms of DO activation wall is platform overhead independent of .NET; DO instances occasionally share an isolate (2/90; statics shared; rate not established); cold-start frequency is qualified (§4.6). |
+| **DEC-65** (pump) | **Settled per entry kind:** required for `fetch` and `queue` (deployed), `scheduled` (local proof), and **not** for DO RPC, DO `fetch`, DO `alarm()`; Workflow steps: not needed deployed, needed under `cf dev` (S5). Emit it everywhere except DO methods. Concurrent async calls are a separate open defect (S5). |
+| **DEC-43** (no snapshots) | **Restated, unchanged:** startup cost is permanent; the measured levers are size/trimming and **AOT for Orders-class code** (cold CPU −57 % p50, 1 MiB STJ 19×), not a platform feature. |
+| DEC-48 (ICU) | invariant stays default (ICU +35 ms cold CPU p50, +2.2 MiB). |
+| **New proposal:** AOT | **Offer `RunAOTCompilation` as an opt-in publish property (default off for hello-class Workers: no benefit, +4 MiB; recommended when the app uses STJ/heavy BCL code)**, with its own size and startup budgets (§16). |
+
+## 19. Teardown and resources (final)
+
+Resources of chunk B: Worker `cfnet-s2` (with DO classes `Counter`, `PlainCounter` and Workflow class `OrderWorkflow`), its custom domain and Access app/policies; Worker `cfnet-s2-use` (IAD placement; its own Workflow `cfnet-s2-use-order-workflow`), domain, Access, policies; **D1 `cfnet-s2-db`** (id `11d1c04a-…`); **Workflows `s2-order-workflow` and `cfnet-s2-use-order-workflow`**. `spike teardown` removed the Workers, domains, Access apps and policies; the **Workflows and the D1 database were deleted with `cf workflows delete <name> --force` and `cf d1 delete <id> --force` (the harness does not do either)**. Verification (`scripts/verify-evidence.mjs`, now also listing workflows and D1 by exact name; `results/teardown-chunk-b.log`):
+
+```
+verify: worker cfnet-s2: gone (workers 6 listed over 1 page(s))          [others' Workers remain]
+verify: access app cfnet-s2: gone (apps 6 listed over 1 page(s))
+verify: access policies cfnet-s2-admin/-service: gone (policies 12 listed over 1 page(s))
+verify: custom domain cfnet-s2.cfapps.uk: gone (domains 6 listed over 1 page(s))
+(same four lines for cfnet-s2-use: gone)
+durable object namespaces: none of cfnet-s2* (6 namespaces listed over 1 page(s))
+workflows s2-order-workflow, cfnet-s2-use-order-workflow: gone (0 workflows listed over 1 page(s))
+d1 database cfnet-s2-db: gone (0 databases listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design
+```
+
+**Remaining: only the service token `cfnet-spikes`.**
+
+## 20. Updated proposed spec changes (replace §9 where they overlap)
+
+1. **§5.2 tables:** use §16's final budgets (hello 520/600; Orders 820/990 JIT, 665/835 AOT; DO activation 310/760; chain 510/960; startup gate 60/120 (110/200 AOT)); budgets are on Workers Logs numbers; add an AOT size budget (≤ 8.0 / ≤ 10.5 MiB) and state the Orders ≤ 9.0 MiB budget applies to the interpreter build.
+2. **§12.2/§6.9, DEC-37/41:** measurement method as in §9 item 3 (telemetry query API; DO events separate; version check; fresh-isolate check; fresh DO name; `--settle` after large deploys).
+3. **New decision (AOT):** `CloudflareAot` (default `false`) → `RunAOTCompilation=true`; document that it needs `wasm-tools`, adds ≈ +4 MiB (hello) / +5.8 MiB (Orders) raw and ≈ +25 ms Startup Time, and cuts cold CPU 57 % (Orders) and 1 MiB STJ deserialise 19×; no benefit for hello.
+4. **Limits text:** replace any "3 MB gzip Free limit" statement by the current limits (64 MiB uncompressed, no compressed limit, 1 s startup, Free CPU 10 ms).
+5. **DEC-65 / WT-ASYNC-SEQ:** per entry kind as in §18.2; the test must have no awaited I/O after the managed call returns; DO `alarm()` added to the verified-not-needed list.
+6. **DEC-15:** close partial-eager; Eager rejected with the S1 mechanism and S2's bound.
+7. **DEC-41 text and §3.7:** as §9 item 4 (qualified churn figures, shared isolates, 240 ms platform overhead).
+8. **Plan implication (§3.5/§6.9/DEC-16):** §17 numbers; Free not viable.
+9. **cf 1.0.0-rc.5 notes:** `bindings.durableObject` requires `worker`; `bindings.d1`, `bindings.workflow`, `exports.workflow` shapes as used in `spikes/S2/cloudflare.config.ts`; `cf d1 migrations apply` takes the database id; Workflow names are account-unique (a variant Worker needs its own); `cf workflows delete --force` and `cf d1 delete --force` are needed for teardown.
+10. **Harness:** `spike teardown` should also delete Workflows, D1 databases created by a spike and Queues/consumers (S5), by exact name from `spike.json`.
+
+## 21. Chunk B data-quality notes and open issues
+
+1. One client vantage; AMS vs IAD differ 2–5× in cold CPU; IAD results are single batches of 10 per cell (Orders JIT/AOT only; DO and AOT-DO in IAD not measured).
+2. AOT DO activation, AOT chain and ICU for Orders were not measured; the AOT/ICU claims are for hello and Orders on the stateless route (and alarm/DO under JIT only).
+3. The 1 MiB STJ cell is S2's own shape (S9's payload was not rerun); the interpreter result varies 3× between isolates (225–240 vs 674–734 ms), AOT does not (33–40 ms).
+4. Local profiling clock resolution is 1 ms; "instantiate < 2 %" is an upper bound from 4 fresh isolates.
+5. A first `orders-aot` cold run attempt failed with a JSON `SyntaxError` in the harness (cause not found; a one-run retry and the full 12-run re-run both succeeded); nothing from the failed attempt is in the results.
+6. Bigger versions take longer to go live after `cf deploy` (AOT: 4 of 12 first requests hit the previous version at 1.5 s settle); the harness now has `--settle`.
+7. Warm CPU in the first requests after a cold start (12 ms p50 for Orders JIT) is a real cost not covered by the "warm" budget wording.
+8. Concurrent async managed calls (S5) and the isolate-level wedge are untested here and are the next investigation.
+
+## 22. Checks run (chunk B)
+
+`cd spikes/shared && npm test`: 16 tests, 16 pass, 0 fail (no change to `spikes/shared` in chunk B). `cfw-scan` ran as part of every `node scripts/build.mjs --variant …` (release, orders, aot, orders-aot, icu, phases): 0 findings, 11 accepted each.

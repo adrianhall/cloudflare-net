@@ -1,6 +1,7 @@
 // S2 cold-start harness.
 //
 //   node scripts/cold.mjs hello  [--runs 10] [--label L]            (a) stateless Worker, fresh version per run
+//   node scripts/cold.mjs orders [--runs 12] [--label L]            Orders reference first request (D1 + C# STJ); build with --variant orders
 //   node scripts/cold.mjs js | dojs   controls: the same bundle answering WITHOUT starting .NET (stateless / plain Durable Object)
 //   node scripts/cold.mjs chain  [--runs 10] [--mode rpc|fetch]      (c) Worker -> DO, fresh version AND fresh DO name per run
 //   node scripts/cold.mjs do     [--runs 10] [--mode rpc|fetch]      (b) DO activation: one deploy, fresh DO name per run, Worker warm
@@ -26,8 +27,8 @@ const argv = process.argv.slice(2);
 const scenario = argv[0];
 const opt = (name, dflt) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : dflt);
 const flag = (name) => argv.includes(`--${name}`);
-if (!["hello", "js", "chain", "do", "dojs", "pump", "wasync"].includes(scenario)) {
-  console.error("usage: node scripts/cold.mjs <hello|js|chain|do|dojs|pump|wasync> [--runs N] [--mode rpc|fetch] [--label L] [--no-deploy] [--warm N] [--pump none|waituntil|await]");
+if (!["hello", "orders", "js", "chain", "do", "dojs", "pump", "wasync"].includes(scenario)) {
+  console.error("usage: node scripts/cold.mjs <hello|orders|js|chain|do|dojs|pump|wasync> [--runs N] [--mode rpc|fetch] [--label L] [--no-deploy] [--warm N] [--pump none|waituntil|await]");
   process.exit(2);
 }
 const runs = Number(opt("runs", scenario === "pump" ? 3 : 10));
@@ -78,9 +79,9 @@ async function oneRun(i, shared) {
   const base = `${scenario}-${stamp}-${i}`;
   const name = `${base}`;
   const rec = { run: i, rid: base, doName: name, requests: [] };
-  if (scenario === "hello" || scenario === "js" || scenario === "chain") {
+  if (scenario === "hello" || scenario === "orders" || scenario === "js" || scenario === "chain") {
     rec.deploy = deploy(`s2 ${scenario} run ${i}`);
-    await sleep(1500); // let the new version take over the route before the measured request
+    await sleep(Number(opt("settle", 1500))); // let the new version take over the route before the measured request (--settle ms; larger bundles need longer)
   } else {
     rec.deploy = shared.deploy;
   }

@@ -18,7 +18,12 @@
     <UseMonoRuntime>true</UseMonoRuntime>
     <WasmEnableThreads>false</WasmEnableThreads>
     <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Switches shared with S1's variants (scripts/variants.mjs): S1Invariant (default true), S1Hybrid, plus S2Aot / S2Orders -->
+    <S1Invariant Condition="'$(S1Invariant)' == ''">true</S1Invariant>
+    <InvariantGlobalization>$(S1Invariant)</InvariantGlobalization>
+    <HybridGlobalization Condition="'$(S1Hybrid)' == 'true'">true</HybridGlobalization>
+    <RunAOTCompilation Condition="'$(S2Aot)' == 'true'">true</RunAOTCompilation>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>full</TrimMode>
     <WasmEnableWebcil>false</WasmEnableWebcil>
@@ -29,6 +34,7 @@
 
   <ItemGroup>
     <Compile Include="../../S1/dotnet/Program.cs" Link="S1/Program.cs" />
+    <Compile Remove="Orders.cs" Condition="'$(S2Orders)' != 'true'" />
     <Compile Remove="out/**;obj/**;obj-*/**" />
     <None Remove="out/**;obj/**;obj-*/**" />
     <Content Remove="out/**;obj/**;obj-*/**" />
