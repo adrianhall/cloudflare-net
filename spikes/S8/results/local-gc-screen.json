@@ -1,0 +1,513 @@
+{
+ "label": "gc-screen",
+ "when": "2026-11-25T19:34:00.985Z",
+ "note": "one fresh cf dev isolate per (config, workload); localMs is noisy and not authoritative; memory and GC counts are the result",
+ "rows": [
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=1.0",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "1b5a9dd4"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 55.2,
+   "gcTotals": [
+    325,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 58631808,
+    "committed": 56801744,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1830064,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9310
+  },
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=1.0",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "3a199b9f"
+   ],
+   "peakLinearMB": 66.5,
+   "endLinearMB": 66.5,
+   "endManagedMB": 23.3,
+   "gcTotals": [
+    292,
+    79,
+    79
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 24573416,
+    "committed": 23291536,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1281880,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9502
+  },
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=1.5",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "ad54a410"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 55.2,
+   "gcTotals": [
+    325,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 58631808,
+    "committed": 56801744,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1830064,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9326
+  },
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=1.5",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "b877d019"
+   ],
+   "peakLinearMB": 66.5,
+   "endLinearMB": 66.5,
+   "endManagedMB": 22.4,
+   "gcTotals": [
+    292,
+    80,
+    80
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 23647696,
+    "committed": 23886112,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -238416,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9536
+  },
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=4",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "0b3f0e8f"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 45.8,
+   "gcTotals": [
+    326,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 48604048,
+    "committed": 46900528,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1703520,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9366
+  },
+  {
+   "gc": "nursery-size=1m,default-allowance-ratio=4",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "81ac0afa"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 22.3,
+   "gcTotals": [
+    287,
+    75,
+    75
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 23557608,
+    "committed": 22294096,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1263512,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9529
+  },
+  {
+   "gc": "nursery-size=1m,mode=pause:30",
+   "workload": "liveChurn",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,mode=pause:30",
+   "workload": "mixed",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,mode=throughput",
+   "workload": "liveChurn",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,mode=throughput",
+   "workload": "mixed",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,evacuation-threshold=50",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "d6b420e2"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 45.8,
+   "gcTotals": [
+    326,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 48604048,
+    "committed": 46900528,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1703520,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9391
+  },
+  {
+   "gc": "nursery-size=1m,evacuation-threshold=50",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "39f9002d"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 24.5,
+   "gcTotals": [
+    290,
+    76,
+    76
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 25950184,
+    "committed": 24665952,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1284232,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9491
+  },
+  {
+   "gc": "nursery-size=1m,minor=split",
+   "workload": "liveChurn",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,minor=split",
+   "workload": "mixed",
+   "error": "Cannot read properties of undefined (reading 'linearBytes')"
+  },
+  {
+   "gc": "nursery-size=1m,no-dynamic-nursery",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "e6f2a50e"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 45.8,
+   "gcTotals": [
+    326,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 48604048,
+    "committed": 46900464,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1703584,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9319
+  },
+  {
+   "gc": "nursery-size=1m,no-dynamic-nursery",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "bdc5cfa3"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 23.3,
+   "gcTotals": [
+    291,
+    75,
+    75
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 24573416,
+    "committed": 23291536,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1281880,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9447
+  },
+  {
+   "gc": "nursery-size=1m,max-heap-size=96m",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "cfb189f2"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 45.8,
+   "gcTotals": [
+    326,
+    40,
+    40
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 48604048,
+    "committed": 46900528,
+    "available": 100663296,
+    "highLoadThreshold": 90596966,
+    "memoryLoad": 0,
+    "fragmented": 1703520,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9384
+  },
+  {
+   "gc": "nursery-size=1m,max-heap-size=96m",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "73b6e17a"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 22.5,
+   "gcTotals": [
+    289,
+    76,
+    76
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 23836648,
+    "committed": 22569392,
+    "available": 100663296,
+    "highLoadThreshold": 90596966,
+    "memoryLoad": 0,
+    "fragmented": 1267256,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9451
+  },
+  {
+   "gc": "nursery-size=1m,max-heap-size=64m,soft-heap-limit=40m",
+   "workload": "liveChurn",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "2e0f7ef8"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 46.1,
+   "gcTotals": [
+    275,
+    124,
+    124
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 49014160,
+    "committed": 47307264,
+    "available": 67108864,
+    "highLoadThreshold": 60397977,
+    "memoryLoad": 0,
+    "fragmented": 1706896,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 10081
+  },
+  {
+   "gc": "nursery-size=1m,max-heap-size=64m,soft-heap-limit=40m",
+   "workload": "mixed",
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "72197eb8"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 22.4,
+   "gcTotals": [
+    291,
+    76,
+    76
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 23647696,
+    "committed": 23886112,
+    "available": 67108864,
+    "highLoadThreshold": 60397977,
+    "memoryLoad": 0,
+    "fragmented": -238416,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9472
+  }
+ ]
+}

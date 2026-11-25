@@ -1,0 +1,4324 @@
+{
+ "label": "link-matrix",
+ "when": "2026-11-25T19:24:43.000Z",
+ "note": "one fresh cf dev isolate per scenario; firstRequestMs is local and noisy",
+ "rows": [
+  {
+   "variant": "base",
+   "gc": "(default)",
+   "wasmBytes": 1565447,
+   "baseline": {
+    "firstRequestMs": 101,
+    "linearMB": 32,
+    "managedMB": 4,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "67f4d764"
+    ],
+    "peakLinearMB": 66.5,
+    "endLinearMB": 66.5,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6697504,
+     "committed": 12281680,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": -5584176,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "296b6495"
+    ],
+    "peakLinearMB": 95.8,
+    "endLinearMB": 95.8,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933424,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1317032,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 92,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 104,
+      "linearMB": 138,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 116,
+      "linearMB": 138,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 128,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 140,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 152,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 164,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 176,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 188,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 200,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 212,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 224,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 236,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 248,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 260,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 272,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 284,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 296,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     },
+     {
+      "managedMB": 300,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "227b9a58"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 300,
+    "lastLinearMB": 343.5,
+    "requests": 74
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 41.8,
+      "linearMB": 115,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 60.2,
+      "linearMB": 138,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 74.9,
+      "linearMB": 198.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 94.3,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 109,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 127.4,
+      "linearMB": 286.3,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 142.1,
+      "linearMB": 343.5,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 162.5,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 177.2,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 195.6,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 214,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 228.7,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 247.1,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 261.8,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 280.2,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 294.9,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "b04172cd"
+     },
+     {
+      "managedMB": 310.2,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "b04172cd"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 310.2,
+    "lastLinearMB": 686.9,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 38.4,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 115,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 59.8,
+      "linearMB": 138,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 68.6,
+      "linearMB": 165.6,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 86.5,
+      "linearMB": 165.6,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 105.4,
+      "linearMB": 198.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 123.2,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 134.7,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 142.8,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 153.4,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 155.5,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 190.6,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 194.7,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 189.8,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 224.9,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 216.8,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 254.7,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 240.9,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 276,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 295,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     },
+     {
+      "managedMB": 303.1,
+      "linearMB": 590.8,
+      "done": 1,
+      "isolate": "38a5e66c"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 303.1,
+    "lastLinearMB": 590.8,
+    "requests": 84
+   }
+  },
+  {
+   "variant": "init16",
+   "gc": "(default)",
+   "wasmBytes": 1565447,
+   "baseline": {
+    "firstRequestMs": 78,
+    "linearMB": 24.125,
+    "managedMB": 4,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "36cd6698"
+    ],
+    "peakLinearMB": 72.3,
+    "endLinearMB": 72.3,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6697504,
+     "committed": 12281680,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": -5584176,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "63e292cd"
+    ],
+    "peakLinearMB": 86.8,
+    "endLinearMB": 86.8,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933488,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1316968,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 29,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 41.8,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 60.3,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 72.3,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 86.8,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 104.2,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 104.2,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 92,
+      "linearMB": 125.1,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 104,
+      "linearMB": 150.1,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 116,
+      "linearMB": 150.1,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 128,
+      "linearMB": 150.1,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 140,
+      "linearMB": 180.2,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 152,
+      "linearMB": 180.2,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 164,
+      "linearMB": 216.3,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 176,
+      "linearMB": 216.3,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 188,
+      "linearMB": 216.3,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 200,
+      "linearMB": 259.5,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 212,
+      "linearMB": 259.5,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 224,
+      "linearMB": 259.5,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 236,
+      "linearMB": 311.4,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 248,
+      "linearMB": 311.4,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 260,
+      "linearMB": 311.4,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 272,
+      "linearMB": 311.4,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 284,
+      "linearMB": 311.4,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 296,
+      "linearMB": 373.8,
+      "done": 4,
+      "isolate": "692f9398"
+     },
+     {
+      "managedMB": 300,
+      "linearMB": 373.8,
+      "done": 4,
+      "isolate": "692f9398"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 300,
+    "lastLinearMB": 373.8,
+    "requests": 74
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 34.8,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 72.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 41.8,
+      "linearMB": 104.2,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 60.2,
+      "linearMB": 150.1,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 74.9,
+      "linearMB": 180.2,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 94.3,
+      "linearMB": 216.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 109,
+      "linearMB": 259.5,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 127.4,
+      "linearMB": 311.4,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 142.1,
+      "linearMB": 311.4,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 162.5,
+      "linearMB": 373.8,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 177.2,
+      "linearMB": 373.8,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 195.6,
+      "linearMB": 448.5,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 214,
+      "linearMB": 448.5,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 228.7,
+      "linearMB": 538.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 247.1,
+      "linearMB": 538.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 261.8,
+      "linearMB": 634.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 280.2,
+      "linearMB": 634.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 294.9,
+      "linearMB": 634.3,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     },
+     {
+      "managedMB": 310.2,
+      "linearMB": 730.4,
+      "done": 20000,
+      "isolate": "e45c3f60"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 310.2,
+    "lastLinearMB": 730.4,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 41.8,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 72.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 86.8,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 104.2,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 59.8,
+      "linearMB": 125.1,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 68.6,
+      "linearMB": 150.1,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 86.5,
+      "linearMB": 180.2,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 105.4,
+      "linearMB": 216.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 123.2,
+      "linearMB": 216.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 134.7,
+      "linearMB": 259.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 142.8,
+      "linearMB": 259.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 153.4,
+      "linearMB": 311.4,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 155.5,
+      "linearMB": 311.4,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 190.6,
+      "linearMB": 373.8,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 194.7,
+      "linearMB": 373.8,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 190.3,
+      "linearMB": 448.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 225.4,
+      "linearMB": 448.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 216.6,
+      "linearMB": 448.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 254.6,
+      "linearMB": 448.5,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 240.5,
+      "linearMB": 538.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 278.4,
+      "linearMB": 538.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 294.7,
+      "linearMB": 538.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     },
+     {
+      "managedMB": 302.6,
+      "linearMB": 538.3,
+      "done": 1,
+      "isolate": "64343a0b"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 302.6,
+    "lastLinearMB": 538.3,
+    "requests": 84
+   }
+  },
+  {
+   "variant": "init64",
+   "gc": "(default)",
+   "wasmBytes": 1565447,
+   "baseline": {
+    "firstRequestMs": 74,
+    "linearMB": 64,
+    "managedMB": 4,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "a828e282"
+    ],
+    "peakLinearMB": 64,
+    "endLinearMB": 64,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6697504,
+     "committed": 12281680,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": -5584176,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "9abdbb6b"
+    ],
+    "peakLinearMB": 92.2,
+    "endLinearMB": 92.2,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933488,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1316968,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 76.8,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 92.2,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 110.6,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 92,
+      "linearMB": 132.8,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 104,
+      "linearMB": 132.8,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 116,
+      "linearMB": 159.3,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 128,
+      "linearMB": 159.3,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 140,
+      "linearMB": 191.2,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 152,
+      "linearMB": 191.2,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 164,
+      "linearMB": 191.2,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 176,
+      "linearMB": 229.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 188,
+      "linearMB": 229.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 200,
+      "linearMB": 229.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 212,
+      "linearMB": 275.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 224,
+      "linearMB": 275.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 236,
+      "linearMB": 275.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 248,
+      "linearMB": 275.4,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 260,
+      "linearMB": 330.5,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 272,
+      "linearMB": 330.5,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 284,
+      "linearMB": 330.5,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 296,
+      "linearMB": 330.5,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     },
+     {
+      "managedMB": 300,
+      "linearMB": 330.5,
+      "done": 4,
+      "isolate": "56f9c7aa"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 300,
+    "lastLinearMB": 330.5,
+    "requests": 74
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 64,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 76.8,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 41.8,
+      "linearMB": 110.6,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 60.2,
+      "linearMB": 159.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 74.9,
+      "linearMB": 191.2,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 94.3,
+      "linearMB": 229.4,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 109,
+      "linearMB": 275.4,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 127.4,
+      "linearMB": 275.4,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 142.1,
+      "linearMB": 330.5,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 162.5,
+      "linearMB": 396.6,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 177.2,
+      "linearMB": 396.6,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 195.6,
+      "linearMB": 476,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 214,
+      "linearMB": 476,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 228.7,
+      "linearMB": 571.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 247.1,
+      "linearMB": 571.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 261.8,
+      "linearMB": 571.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 280.2,
+      "linearMB": 667.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 294.9,
+      "linearMB": 667.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     },
+     {
+      "managedMB": 310.2,
+      "linearMB": 667.3,
+      "done": 20000,
+      "isolate": "724a1bd5"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 310.2,
+    "lastLinearMB": 667.3,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 64,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 64,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 92.2,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 110.6,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 59.8,
+      "linearMB": 132.8,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 68.6,
+      "linearMB": 159.3,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 86.5,
+      "linearMB": 191.2,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 105.4,
+      "linearMB": 191.2,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 123.2,
+      "linearMB": 229.4,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 134.7,
+      "linearMB": 275.4,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 142.8,
+      "linearMB": 275.4,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 153.4,
+      "linearMB": 275.4,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 155.5,
+      "linearMB": 330.5,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 190.6,
+      "linearMB": 330.5,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 194.7,
+      "linearMB": 396.6,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 190.3,
+      "linearMB": 396.6,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 225.4,
+      "linearMB": 396.6,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 216.6,
+      "linearMB": 476,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 254.6,
+      "linearMB": 476,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 240.5,
+      "linearMB": 476,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 278.4,
+      "linearMB": 476,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 294.7,
+      "linearMB": 571.3,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     },
+     {
+      "managedMB": 302.6,
+      "linearMB": 571.3,
+      "done": 1,
+      "isolate": "ee9d5ab0"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 302.6,
+    "lastLinearMB": 571.3,
+    "requests": 84
+   }
+  },
+  {
+   "variant": "init128",
+   "gc": "(default)",
+   "wasmBytes": 1565447,
+   "baseline": {
+    "firstRequestMs": 59,
+    "linearMB": 128,
+    "managedMB": 4,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "7442b55f"
+    ],
+    "peakLinearMB": 128,
+    "endLinearMB": 128,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6697504,
+     "committed": 12281680,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": -5584176,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "80aaf771"
+    ],
+    "peakLinearMB": 128,
+    "endLinearMB": 128,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933488,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1316968,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 92,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 104,
+      "linearMB": 128,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 116,
+      "linearMB": 153.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 128,
+      "linearMB": 153.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 140,
+      "linearMB": 184.4,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 152,
+      "linearMB": 184.4,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 164,
+      "linearMB": 221.3,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 176,
+      "linearMB": 221.3,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 188,
+      "linearMB": 221.3,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 200,
+      "linearMB": 265.5,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 212,
+      "linearMB": 265.5,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 224,
+      "linearMB": 265.5,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 236,
+      "linearMB": 265.5,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 248,
+      "linearMB": 318.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 260,
+      "linearMB": 318.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 272,
+      "linearMB": 318.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 284,
+      "linearMB": 318.6,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 296,
+      "linearMB": 382.4,
+      "done": 4,
+      "isolate": "bd7f6449"
+     },
+     {
+      "managedMB": 300,
+      "linearMB": 382.4,
+      "done": 4,
+      "isolate": "bd7f6449"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 300,
+    "lastLinearMB": 382.4,
+    "requests": 74
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 128,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 128,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 41.8,
+      "linearMB": 128,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 60.2,
+      "linearMB": 153.6,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 74.9,
+      "linearMB": 184.4,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 94.3,
+      "linearMB": 221.3,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 109,
+      "linearMB": 265.5,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 127.4,
+      "linearMB": 318.6,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 142.1,
+      "linearMB": 318.6,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 162.5,
+      "linearMB": 382.4,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 177.2,
+      "linearMB": 382.4,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 195.6,
+      "linearMB": 458.9,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 214,
+      "linearMB": 458.9,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 228.7,
+      "linearMB": 550.7,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 247.1,
+      "linearMB": 550.7,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 261.8,
+      "linearMB": 550.7,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 280.2,
+      "linearMB": 646.8,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 294.9,
+      "linearMB": 646.8,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     },
+     {
+      "managedMB": 310.2,
+      "linearMB": 646.8,
+      "done": 20000,
+      "isolate": "e0330ad2"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 310.2,
+    "lastLinearMB": 646.8,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 128,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 128,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 128,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 128,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 59.8,
+      "linearMB": 128,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 68.6,
+      "linearMB": 153.6,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 86.5,
+      "linearMB": 184.4,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 105.4,
+      "linearMB": 221.3,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 123.2,
+      "linearMB": 221.3,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 134.7,
+      "linearMB": 265.5,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 142.8,
+      "linearMB": 265.5,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 153.4,
+      "linearMB": 318.6,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 155.5,
+      "linearMB": 318.6,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 190.6,
+      "linearMB": 382.4,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 194.7,
+      "linearMB": 382.4,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 189.8,
+      "linearMB": 382.4,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 224.9,
+      "linearMB": 382.4,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 216.8,
+      "linearMB": 458.9,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 254.7,
+      "linearMB": 458.9,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 240.9,
+      "linearMB": 550.7,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 276,
+      "linearMB": 550.7,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 295,
+      "linearMB": 550.7,
+      "done": 1,
+      "isolate": "207fc61e"
+     },
+     {
+      "managedMB": 303.1,
+      "linearMB": 550.7,
+      "done": 1,
+      "isolate": "207fc61e"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 303.1,
+    "lastLinearMB": 550.7,
+    "requests": 84
+   }
+  },
+  {
+   "variant": "max64",
+   "gc": "(default)",
+   "wasmBytes": 1565446,
+   "baseline": {
+    "firstRequestMs": 66,
+    "linearMB": 32,
+    "managedMB": 4,
+    "availableMB": 64
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "371faa9c"
+    ],
+    "peakLinearMB": 64,
+    "endLinearMB": 64,
+    "endManagedMB": 10.5,
+    "gcTotals": [
+     61,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 7861768,
+     "committed": 15689568,
+     "available": 67108864,
+     "highLoadThreshold": 60397977,
+     "memoryLoad": 0,
+     "fragmented": -7827800,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 58,
+    "firstFailure": {
+     "index": 7,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "isolates": [
+     "1190a4bf"
+    ],
+    "peakLinearMB": 64,
+    "endLinearMB": null,
+    "endManagedMB": null,
+    "gcTotals": null,
+    "allocTotalMB": null
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 12,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 16,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 24,
+      "linearMB": 46.1,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 28,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 36,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 40,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 64,
+      "done": 4,
+      "isolate": "ac46149b"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 64,
+      "done": 0,
+      "isolate": "ac46149b",
+      "err": "OutOfMemoryException",
+      "errMsg": "Out of memory"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 44,
+     "managedError": "OutOfMemoryException",
+     "message": "Out of memory",
+     "doneOfRequested": "0/4"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "ac46149b",
+      "linearMB": 64,
+      "heapMB": 44
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "ac46149b",
+      "linearMB": 64
+     },
+     {
+      "path": "/collect",
+      "status": 200,
+      "isolate": "ac46149b",
+      "linearMB": 64,
+      "heapMB": 4
+     },
+     {
+      "path": "/alloc",
+      "status": 200,
+      "isolate": "ac46149b",
+      "linearMB": 64,
+      "heapMB": 5
+     },
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "ac46149b",
+      "linearMB": 64,
+      "heapMB": 5
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "ac46149b",
+      "head": []
+     }
+    ],
+    "lastManagedMB": 44,
+    "lastLinearMB": 64,
+    "requests": 11
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "b93b2cc9"
+     },
+     {
+      "managedMB": 15.5,
+      "linearMB": 46.1,
+      "done": 20000,
+      "isolate": "b93b2cc9"
+     },
+     {
+      "managedMB": 19.2,
+      "linearMB": 55.4,
+      "done": 20000,
+      "isolate": "b93b2cc9"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 19.2,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "b93b2cc9",
+      "linearMB": 64
+     },
+     {
+      "path": "/collect",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/alloc",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "b93b2cc9",
+      "head": [
+       "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-nOWLFO/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-nOWLFO/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-nOWLFO/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-nOWLFO/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d"
+      ]
+     }
+    ],
+    "lastManagedMB": 19.2,
+    "lastLinearMB": 55.4,
+    "requests": 3
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 38.4,
+      "done": 1,
+      "isolate": "d5b43167"
+     },
+     {
+      "managedMB": 12.8,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "d5b43167"
+     },
+     {
+      "managedMB": 20.9,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "d5b43167"
+     },
+     {
+      "managedMB": 18.4,
+      "linearMB": 64,
+      "done": 1,
+      "isolate": "d5b43167"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 64,
+      "done": 1,
+      "isolate": "d5b43167"
+     },
+     {
+      "managedMB": 29.7,
+      "linearMB": 64,
+      "done": 0,
+      "isolate": "d5b43167",
+      "err": "OutOfMemoryException",
+      "errMsg": "Out of memory"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 29.7,
+     "managedError": "OutOfMemoryException",
+     "message": "Out of memory",
+     "doneOfRequested": "0/1"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "d5b43167",
+      "linearMB": 64,
+      "heapMB": 29.7
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "d5b43167",
+      "linearMB": 64
+     },
+     {
+      "path": "/collect",
+      "status": 200,
+      "isolate": "d5b43167",
+      "linearMB": 64,
+      "heapMB": 4
+     },
+     {
+      "path": "/alloc",
+      "status": 200,
+      "isolate": "d5b43167",
+      "linearMB": 64,
+      "heapMB": 5
+     },
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "d5b43167",
+      "linearMB": 64,
+      "heapMB": 5
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "d5b43167",
+      "head": []
+     }
+    ],
+    "lastManagedMB": 29.7,
+    "lastLinearMB": 64,
+    "requests": 6
+   }
+  },
+  {
+   "variant": "max96",
+   "gc": "(default)",
+   "wasmBytes": 1565446,
+   "baseline": {
+    "firstRequestMs": 60,
+    "linearMB": 32,
+    "managedMB": 4,
+    "availableMB": 96
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "9097058b"
+    ],
+    "peakLinearMB": 66.5,
+    "endLinearMB": 66.5,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6681120,
+     "committed": 12195328,
+     "available": 100663296,
+     "highLoadThreshold": 90596966,
+     "memoryLoad": 0,
+     "fragmented": -5514208,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "707274a4"
+    ],
+    "peakLinearMB": 95.8,
+    "endLinearMB": 95.8,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933488,
+     "available": 100663296,
+     "highLoadThreshold": 90596966,
+     "memoryLoad": 0,
+     "fragmented": 1316968,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 12,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 16,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 24,
+      "linearMB": 46.1,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 28,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 36,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 40,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 48,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 52,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 60,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 64,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 72,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "5f1c78bc"
+     },
+     {
+      "managedMB": 75,
+      "linearMB": 95.8,
+      "done": 3,
+      "isolate": "5f1c78bc",
+      "err": "OutOfMemoryException",
+      "errMsg": "Out of memory"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 75,
+     "managedError": "OutOfMemoryException",
+     "message": "Out of memory",
+     "doneOfRequested": "3/4"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "linearMB": 95.8,
+      "heapMB": 75
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "linearMB": 95.8
+     },
+     {
+      "path": "/collect",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "linearMB": 95.8,
+      "heapMB": 4
+     },
+     {
+      "path": "/alloc",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "linearMB": 95.8,
+      "heapMB": 5
+     },
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "linearMB": 95.8,
+      "heapMB": 5
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "5f1c78bc",
+      "head": []
+     }
+    ],
+    "lastManagedMB": 75,
+    "lastLinearMB": 95.8,
+    "requests": 18
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "2925c633"
+     },
+     {
+      "managedMB": 15.5,
+      "linearMB": 46.1,
+      "done": 20000,
+      "isolate": "2925c633"
+     },
+     {
+      "managedMB": 19.2,
+      "linearMB": 55.4,
+      "done": 20000,
+      "isolate": "2925c633"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "2925c633"
+     },
+     {
+      "managedMB": 30.2,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "2925c633"
+     },
+     {
+      "managedMB": 37.6,
+      "linearMB": 95.8,
+      "done": 20000,
+      "isolate": "2925c633"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 37.6,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/release",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/collect",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/alloc",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "2925c633",
+      "head": [
+       "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-79Ktwz/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-79Ktwz/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-79Ktwz/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-79Ktwz/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-79Ktwz/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d"
+      ]
+     }
+    ],
+    "lastManagedMB": 37.6,
+    "lastLinearMB": 95.8,
+    "requests": 6
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 38.4,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 12.8,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 20.9,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 18.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 25.5,
+      "linearMB": 79.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 33.6,
+      "linearMB": 79.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 30.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 49.1,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     },
+     {
+      "managedMB": 42,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "fbaecec7"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 42,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "fbaecec7",
+      "linearMB": 96,
+      "heapMB": 50.2
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "fbaecec7",
+      "linearMB": 96
+     },
+     {
+      "path": "/collect",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/alloc",
+      "status": 200,
+      "isolate": "fbaecec7",
+      "linearMB": 96,
+      "heapMB": 50.2,
+      "err": "OutOfMemoryException"
+     },
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "fbaecec7",
+      "linearMB": 96,
+      "heapMB": 50.2
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "fbaecec7",
+      "head": [
+       "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-v13Rso/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d"
+      ]
+     }
+    ],
+    "lastManagedMB": 42,
+    "lastLinearMB": 95.8,
+    "requests": 11
+   }
+  },
+  {
+   "variant": "max112",
+   "gc": "(default)",
+   "wasmBytes": 1565446,
+   "baseline": {
+    "firstRequestMs": 64,
+    "linearMB": 32,
+    "managedMB": 4,
+    "availableMB": 112
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "a83b4e79"
+    ],
+    "peakLinearMB": 66.5,
+    "endLinearMB": 66.5,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6681120,
+     "committed": 12195328,
+     "available": 117440512,
+     "highLoadThreshold": 105696460,
+     "memoryLoad": 0,
+     "fragmented": -5514208,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "1120191c"
+    ],
+    "peakLinearMB": 95.8,
+    "endLinearMB": 95.8,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933248,
+     "available": 117440512,
+     "highLoadThreshold": 105696460,
+     "memoryLoad": 0,
+     "fragmented": 1317208,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 12,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 16,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 24,
+      "linearMB": 46.1,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 28,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 36,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 40,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 48,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 52,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 60,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 64,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 72,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 76,
+      "linearMB": 112,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 112,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 84,
+      "linearMB": 112,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 88,
+      "linearMB": 112,
+      "done": 4,
+      "isolate": "3e96adbe"
+     },
+     {
+      "managedMB": 91,
+      "linearMB": 112,
+      "done": 3,
+      "isolate": "3e96adbe",
+      "err": "OutOfMemoryException",
+      "errMsg": "Out of memory"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 91,
+     "managedError": "OutOfMemoryException",
+     "message": "Out of memory",
+     "doneOfRequested": "3/4"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "linearMB": 112,
+      "heapMB": 91
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "linearMB": 112
+     },
+     {
+      "path": "/collect",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "linearMB": 112,
+      "heapMB": 4
+     },
+     {
+      "path": "/alloc",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "linearMB": 112,
+      "heapMB": 5
+     },
+     {
+      "path": "/stats",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "linearMB": 112,
+      "heapMB": 5
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "3e96adbe",
+      "head": []
+     }
+    ],
+    "lastManagedMB": 91,
+    "lastLinearMB": 112,
+    "requests": 22
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 15.5,
+      "linearMB": 46.1,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 19.2,
+      "linearMB": 55.4,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 30.2,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 37.6,
+      "linearMB": 95.8,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     },
+     {
+      "managedMB": 42.3,
+      "linearMB": 112,
+      "done": 20000,
+      "isolate": "e8e46a7b"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 42.3,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/release",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/collect",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/alloc",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "e8e46a7b",
+      "head": [
+       "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-qf4E4q/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-qf4E4q/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-qf4E4q/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-qf4E4q/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-qf4E4q/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d"
+      ]
+     }
+    ],
+    "lastManagedMB": 42.3,
+    "lastLinearMB": 112,
+    "requests": 7
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 38.4,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 12.8,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 20.9,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 18.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 25.5,
+      "linearMB": 79.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 33.6,
+      "linearMB": 79.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 30.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 49.1,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 42,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 42.6,
+      "linearMB": 112,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 112,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 48.2,
+      "linearMB": 112,
+      "done": 1,
+      "isolate": "9beef56f"
+     },
+     {
+      "managedMB": 56.2,
+      "linearMB": 112,
+      "done": 1,
+      "isolate": "9beef56f"
+     }
+    ],
+    "stop": {
+     "atManagedMB": 56.2,
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    "after": [
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/release",
+      "status": 200,
+      "isolate": "9beef56f",
+      "linearMB": 112
+     },
+     {
+      "path": "/collect",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/alloc",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/stats",
+      "status": 500,
+      "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+     },
+     {
+      "path": "/hostlog",
+      "status": 200,
+      "isolate": "9beef56f",
+      "head": [
+       "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-kPmVQI/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-kPmVQI/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-kPmVQI/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d",
+       "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-kPmVQI/index.js:6378:32)\n    at wasm://wasm/005f8c1a:wasm-function[5334]:0x10a90c\n    at wasm://wasm/005f8c1a:wasm-function[921]:0x3d"
+      ]
+     }
+    ],
+    "lastManagedMB": 56.2,
+    "lastLinearMB": 112,
+    "requests": 15
+   }
+  },
+  {
+   "variant": "icu",
+   "gc": "(default)",
+   "wasmBytes": 3150989,
+   "baseline": {
+    "firstRequestMs": 70,
+    "linearMB": 32,
+    "managedMB": 4,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "ed304bee"
+    ],
+    "peakLinearMB": 66.5,
+    "endLinearMB": 66.5,
+    "endManagedMB": 9.4,
+    "gcTotals": [
+     60,
+     30,
+     30
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 6681120,
+     "committed": 12195176,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": -5514056,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "e1434537"
+    ],
+    "peakLinearMB": 95.8,
+    "endLinearMB": 95.8,
+    "endManagedMB": 32.8,
+    "gcTotals": [
+     66,
+     32,
+     32
+    ],
+    "allocTotalMB": 662.3,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 26250456,
+     "committed": 24933400,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1317056,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 8,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 20,
+      "linearMB": 46.1,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 32,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 44,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 56,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 68,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 80,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 92,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 104,
+      "linearMB": 138,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 116,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 128,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 140,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 152,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 164,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 176,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 188,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 200,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 212,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 224,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 236,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 248,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 260,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 272,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 284,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 296,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     },
+     {
+      "managedMB": 300,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "e1ad66bb"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 300,
+    "lastLinearMB": 343.5,
+    "requests": 74
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 7.9,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 26.6,
+      "linearMB": 79.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 41.8,
+      "linearMB": 115,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 60.2,
+      "linearMB": 138,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 74.9,
+      "linearMB": 198.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 94.3,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 109,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 127.4,
+      "linearMB": 286.3,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 142.1,
+      "linearMB": 343.5,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 162.5,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 177.2,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 195.6,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 214,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 228.7,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 247.1,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 261.8,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 280.2,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 294.9,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     },
+     {
+      "managedMB": 310.2,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "0bfc14de"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 310.2,
+    "lastLinearMB": 686.9,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 12.1,
+      "linearMB": 38.4,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 26.4,
+      "linearMB": 66.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 38.3,
+      "linearMB": 95.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 50.7,
+      "linearMB": 115,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 63.6,
+      "linearMB": 138,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 68.6,
+      "linearMB": 165.6,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 86.7,
+      "linearMB": 198.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 105.4,
+      "linearMB": 198.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 123.2,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 134.7,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 142.8,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 153.4,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 156.5,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 191.6,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 194.7,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 188.8,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 223.9,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 216.8,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 254.7,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 240.9,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 276,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 295,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     },
+     {
+      "managedMB": 303.1,
+      "linearMB": 590.8,
+      "done": 1,
+      "isolate": "c8ff3470"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 303.1,
+    "lastLinearMB": 590.8,
+    "requests": 84
+   }
+  },
+  {
+   "variant": "bootgc",
+   "gc": "(default)",
+   "wasmBytes": 1565447,
+   "baseline": {
+    "firstRequestMs": 70,
+    "linearMB": 32,
+    "managedMB": 1,
+    "availableMB": 2048
+   },
+   "step60": {
+    "requests": 60,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "27ed90ee"
+    ],
+    "peakLinearMB": 46.1,
+    "endLinearMB": 46.1,
+    "endManagedMB": 7.7,
+    "gcTotals": [
+     240,
+     119,
+     119
+    ],
+    "allocTotalMB": 611.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 8017952,
+     "committed": 7029712,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 988240,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "mixed": {
+    "requests": 65,
+    "failures": 0,
+    "firstFailure": null,
+    "isolates": [
+     "623892b6"
+    ],
+    "peakLinearMB": 79.8,
+    "endLinearMB": 79.8,
+    "endManagedMB": 22.3,
+    "gcTotals": [
+     287,
+     75,
+     75
+    ],
+    "allocTotalMB": 662.4,
+    "gcMemoryInfo": {
+     "ok": true,
+     "heapSize": 23557608,
+     "committed": 22293728,
+     "available": 2147483648,
+     "highLoadThreshold": 1932735283,
+     "memoryLoad": 0,
+     "fragmented": 1263880,
+     "generation": 0,
+     "index": 0,
+     "compacted": false
+    }
+   },
+   "fill-large": {
+    "steps": [
+     {
+      "managedMB": 5,
+      "linearMB": 32,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 17,
+      "linearMB": 38.4,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 29,
+      "linearMB": 55.4,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 41,
+      "linearMB": 66.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 53,
+      "linearMB": 79.8,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 65,
+      "linearMB": 95.8,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 77,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 89,
+      "linearMB": 115,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 101,
+      "linearMB": 138,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 113,
+      "linearMB": 138,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 125,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 137,
+      "linearMB": 165.6,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 149,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 161,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 173,
+      "linearMB": 198.8,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 185,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 197,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 209,
+      "linearMB": 238.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 221,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 233,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 245,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 257,
+      "linearMB": 286.3,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 269,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 281,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 293,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 297,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     },
+     {
+      "managedMB": 301,
+      "linearMB": 343.5,
+      "done": 4,
+      "isolate": "0edd1959"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 301,
+    "lastLinearMB": 343.5,
+    "requests": 75
+   },
+   "fill-small": {
+    "steps": [
+     {
+      "managedMB": 6.7,
+      "linearMB": 32,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 23.5,
+      "linearMB": 66.5,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 40.9,
+      "linearMB": 115,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 56.9,
+      "linearMB": 138,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 74.3,
+      "linearMB": 198.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 92.6,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 108.1,
+      "linearMB": 238.5,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 125.4,
+      "linearMB": 286.3,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 141.9,
+      "linearMB": 343.5,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 162.4,
+      "linearMB": 343.5,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 176.9,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 194.3,
+      "linearMB": 412.3,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 210.7,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 227.2,
+      "linearMB": 494.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 243.7,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 261.1,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 277.6,
+      "linearMB": 590.8,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 294,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "98e4f959"
+     },
+     {
+      "managedMB": 307.5,
+      "linearMB": 686.9,
+      "done": 20000,
+      "isolate": "98e4f959"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 307.5,
+    "lastLinearMB": 686.9,
+    "requests": 53
+   },
+   "fill-step": {
+    "steps": [
+     {
+      "managedMB": 7.5,
+      "linearMB": 32,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 19.3,
+      "linearMB": 55.4,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 31.3,
+      "linearMB": 79.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 50.9,
+      "linearMB": 115,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 56.4,
+      "linearMB": 138,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 75.2,
+      "linearMB": 165.6,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 85.5,
+      "linearMB": 165.6,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 102.5,
+      "linearMB": 198.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 116.7,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 133.2,
+      "linearMB": 238.5,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 146.2,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 153.7,
+      "linearMB": 286.3,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 158.2,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 163.1,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 198.3,
+      "linearMB": 343.5,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 200.4,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 236.1,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 230,
+      "linearMB": 412.3,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 265.8,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 253.4,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 289.2,
+      "linearMB": 494.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 272.9,
+      "linearMB": 590.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 299.2,
+      "linearMB": 590.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     },
+     {
+      "managedMB": 308,
+      "linearMB": 590.8,
+      "done": 1,
+      "isolate": "0919a1d5"
+     }
+    ],
+    "stop": null,
+    "after": [],
+    "lastManagedMB": 308,
+    "lastLinearMB": 590.8,
+    "requests": 89
+   }
+  }
+ ]
+}

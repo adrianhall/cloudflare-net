@@ -1,0 +1,109 @@
+{
+ "when": "2026-11-25T20:18:13.135Z",
+ "note": "cf dev (workerd): all instances of the DO class and the Worker share one isolate",
+ "rows": [
+  {
+   "label": "worker stats",
+   "status": 200,
+   "who": "worker",
+   "isolate": "6ce51016",
+   "linearMB": 32,
+   "heapMB": 4,
+   "retained": {},
+   "doInstancesInIsolate": []
+  },
+  {
+   "label": "DO a retain 20 MiB",
+   "status": 200,
+   "who": "do:a",
+   "isolate": "6ce51016",
+   "linearMB": 46.1,
+   "heapMB": 24
+  },
+  {
+   "label": "DO b retain 20 MiB",
+   "status": 200,
+   "who": "do:b",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 44
+  },
+  {
+   "label": "DO a stats",
+   "status": 200,
+   "who": "do:a",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 44,
+   "retained": {
+    "do:a": 20,
+    "do:b": 20
+   },
+   "doInstancesInIsolate": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "label": "DO b stats",
+   "status": 200,
+   "who": "do:b",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 44,
+   "retained": {
+    "do:a": 20,
+    "do:b": 20
+   },
+   "doInstancesInIsolate": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "label": "DO a release",
+   "status": 200,
+   "who": "do:a",
+   "isolate": "6ce51016",
+   "linearMB": 66.5
+  },
+  {
+   "label": "DO a collect",
+   "status": 200,
+   "who": "do:a",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 24
+  },
+  {
+   "label": "DO b stats after a released+collected",
+   "status": 200,
+   "who": "do:b",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 24,
+   "retained": {
+    "do:b": 20
+   },
+   "doInstancesInIsolate": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "label": "worker stats",
+   "status": 200,
+   "who": "worker",
+   "isolate": "6ce51016",
+   "linearMB": 66.5,
+   "heapMB": 24,
+   "retained": {
+    "do:b": 20
+   },
+   "doInstancesInIsolate": [
+    "a",
+    "b"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "label": "deployed-1102-base-n600",
+ "when": "2026-11-25T20:17:34.227Z",
+ "worker": "cfnet-s8",
+ "kind": "touch",
+ "n": 600,
+ "prefix": "",
+ "calls": [
+  {
+   "name": "before",
+   "path": "/stats",
+   "status": 200,
+   "contentType": "application/json",
+   "isolate": "ced0918e",
+   "isolateRequests": 2,
+   "linearMB": 32,
+   "managedMB": 4,
+   "ms": 121,
+   "cfRay": "a6033d5ccef18b29-AMS-DOG",
+   "rid": "mwwjszfz-0"
+  },
+  {
+   "name": "allocate",
+   "path": "/alloc?kind=touch&n=600&size=1048576&retain=1&bucket=x",
+   "status": 503,
+   "contentType": "text/plain; charset=UTF-8",
+   "isolate": null,
+   "ms": 239,
+   "bodyHead": "error code: 1102\n",
+   "cfRay": "a6033d5dbf398b29-AMS-DOG",
+   "rid": "mwwjszfz-1"
+  },
+  {
+   "name": "next1",
+   "path": "/stats",
+   "status": 200,
+   "contentType": "application/json",
+   "isolate": "286bbaf2",
+   "isolateRequests": 1,
+   "linearMB": 32,
+   "managedMB": 4,
+   "ms": 217,
+   "cfRay": "a6033d5f7fb28b29-AMS-DOG",
+   "rid": "mwwjszfz-2"
+  },
+  {
+   "name": "next2",
+   "path": "/stats",
+   "status": 200,
+   "contentType": "application/json",
+   "isolate": "286bbaf2",
+   "isolateRequests": 2,
+   "linearMB": 32,
+   "managedMB": 4,
+   "ms": 115,
+   "cfRay": "a6033d60f82f8b29-AMS-DOG",
+   "rid": "mwwjszfz-3"
+  }
+ ],
+ "platform": [
+  {
+   "name": "before",
+   "rid": "mwwjszfz-0",
+   "found": true,
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 0,
+   "status": 200,
+   "level": "info",
+   "message": "GET https://cfnet-s8.cfapps.uk/stats?rid=mwwjszfz-0",
+   "workersKeys": [
+    "truncated",
+    "event",
+    "scriptName",
+    "scriptVersion",
+    "eventType",
+    "executionModel",
+    "outcome",
+    "wallTimeMs",
+    "cpuTimeMs"
+   ],
+   "scriptVersion": "c86b6ed5-b127-4dd4-a53e-e4bf52b7ff57"
+  },
+  {
+   "name": "allocate",
+   "rid": "mwwjszfz-1",
+   "found": true,
+   "outcome": "exceededMemory",
+   "cpuTimeMs": 122,
+   "wallTimeMs": 122,
+   "status": 503,
+   "level": "error",
+   "message": "GET https://cfnet-s8.cfapps.uk/alloc?kind=touch&n=600&size=1048576&retain=1&bucket=x&rid=mwwjszfz-1",
+   "error": "GET https://cfnet-s8.cfapps.uk/alloc?kind=touch&n=600&size=1048576&retain=1&bucket=x&rid=mwwjszfz-1",
+   "workersKeys": [
+    "truncated",
+    "event",
+    "scriptName",
+    "scriptVersion",
+    "eventType",
+    "executionModel",
+    "outcome",
+    "wallTimeMs",
+    "cpuTimeMs"
+   ],
+   "scriptVersion": "c86b6ed5-b127-4dd4-a53e-e4bf52b7ff57"
+  },
+  {
+   "name": "next1",
+   "rid": "mwwjszfz-2",
+   "found": true,
+   "outcome": "ok",
+   "cpuTimeMs": 45,
+   "wallTimeMs": 45,
+   "status": 200,
+   "level": "info",
+   "message": "GET https://cfnet-s8.cfapps.uk/stats?rid=mwwjszfz-2",
+   "workersKeys": [
+    "truncated",
+    "event",
+    "scriptName",
+    "scriptVersion",
+    "eventType",
+    "executionModel",
+    "outcome",
+    "wallTimeMs",
+    "cpuTimeMs"
+   ],
+   "scriptVersion": "c86b6ed5-b127-4dd4-a53e-e4bf52b7ff57"
+  },
+  {
+   "name": "next2",
+   "rid": "mwwjszfz-3",
+   "found": true,
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 0,
+   "status": 200,
+   "level": "info",
+   "message": "GET https://cfnet-s8.cfapps.uk/stats?rid=mwwjszfz-3",
+   "workersKeys": [
+    "truncated",
+    "event",
+    "scriptName",
+    "scriptVersion",
+    "eventType",
+    "executionModel",
+    "outcome",
+    "wallTimeMs",
+    "cpuTimeMs"
+   ],
+   "scriptVersion": "c86b6ed5-b127-4dd4-a53e-e4bf52b7ff57"
+  }
+ ],
+ "nonOkEvents": [
+  {
+   "outcome": "exceededMemory",
+   "level": "error",
+   "message": "GET https://cfnet-s8.cfapps.uk/alloc?kind=touch&n=600&size=1048576&retain=1&bucket=x&rid=mwwjszfz-1",
+   "error": "GET https://cfnet-s8.cfapps.uk/alloc?kind=touch&n=600&size=1048576&retain=1&bucket=x&rid=mwwjszfz-1",
+   "rid": "mwwjszfz-1"
+  },
+  {
+   "level": "error",
+   "message": "Worker exceeded memory limit.",
+   "error": "Worker exceeded memory limit."
+  }
+ ]
+}

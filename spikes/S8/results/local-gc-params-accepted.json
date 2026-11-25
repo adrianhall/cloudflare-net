@@ -1,0 +1,87 @@
+{
+ "when": "2026-11-25T21:05:47.675Z",
+ "rows": [
+  {
+   "gc": "nursery-size=2m",
+   "status": 200,
+   "ok": true,
+   "head": []
+  },
+  {
+   "gc": "bogus=1",
+   "status": 200,
+   "ok": true,
+   "head": [
+    "error: Warning: In environment variable `MONO_GC_PARAMS': Unknown option `bogus=1`. - Ignoring.",
+    "error: "
+   ]
+  },
+  {
+   "gc": "mode=throughput",
+   "status": 500,
+   "ok": false,
+   "text": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "head": [
+    "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3341 <disabled>",
+    "error: MONO_WASM: mono_wasm_load_runtime () failed [object Object]"
+   ]
+  },
+  {
+   "gc": "mode=pause:30",
+   "status": 500,
+   "ok": false,
+   "text": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "head": [
+    "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3341 <disabled>",
+    "error: MONO_WASM: mono_wasm_load_runtime () failed [object Object]"
+   ]
+  },
+  {
+   "gc": "minor=split",
+   "status": 500,
+   "ok": false,
+   "text": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "head": [
+    "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3348 <disabled>",
+    "error: MONO_WASM: mono_wasm_load_runtime () failed [object Object]"
+   ]
+  },
+  {
+   "gc": "major=marksweep-conc",
+   "status": 500,
+   "ok": false,
+   "text": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "head": [
+    "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3369 <disabled>",
+    "error: MONO_WASM: mono_wasm_load_runtime () failed [object Object]"
+   ]
+  },
+  {
+   "gc": "default-allowance-ratio=1.5",
+   "status": 200,
+   "ok": true,
+   "head": []
+  },
+  {
+   "gc": "soft-heap-limit=48m",
+   "status": 200,
+   "ok": true,
+   "head": []
+  },
+  {
+   "gc": "max-heap-size=96m",
+   "status": 200,
+   "ok": true,
+   "head": []
+  },
+  {
+   "gc": "wbarrier=remset",
+   "status": 200,
+   "ok": true,
+   "head": [
+    "error: Warning: In environment variable `MONO_GC_PARAMS': Unknown option `wbarrier=remset`. - Ignoring.",
+    "error: "
+   ]
+  }
+ ]
+}

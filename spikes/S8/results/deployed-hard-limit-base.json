@@ -1,0 +1,57 @@
+{
+ "label": "deployed-hard-limit-base",
+ "when": "2026-11-25T20:17:53.486Z",
+ "worker": "cfnet-s8",
+ "prefix": "",
+ "rows": [
+  {
+   "n": 205,
+   "preIsolateRequests": 3,
+   "status": 200,
+   "linearMB": 238.5,
+   "postIsolateRequests": 1,
+   "samePostIsolate": false,
+   "ms": 216
+  },
+  {
+   "n": 210,
+   "preIsolateRequests": 2,
+   "status": 503,
+   "linearMB": null,
+   "body": "error code: 1102",
+   "postIsolateRequests": 1,
+   "samePostIsolate": false,
+   "ms": 210
+  },
+  {
+   "n": 215,
+   "preIsolateRequests": 2,
+   "status": 503,
+   "linearMB": null,
+   "body": "error code: 1102",
+   "postIsolateRequests": 1,
+   "samePostIsolate": false,
+   "ms": 237
+  },
+  {
+   "n": 220,
+   "preIsolateRequests": 2,
+   "status": 503,
+   "linearMB": null,
+   "body": "error code: 1102",
+   "postIsolateRequests": 1,
+   "samePostIsolate": false,
+   "ms": 372
+  },
+  {
+   "n": 230,
+   "preIsolateRequests": 2,
+   "status": 503,
+   "linearMB": null,
+   "body": "error code: 1102",
+   "postIsolateRequests": 1,
+   "samePostIsolate": false,
+   "ms": 222
+  }
+ ]
+}

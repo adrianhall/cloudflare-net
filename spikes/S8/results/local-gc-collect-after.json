@@ -1,0 +1,217 @@
+{
+ "label": "gc-collect-after",
+ "when": "2026-11-25T19:35:20.444Z",
+ "note": "one fresh cf dev isolate per (config, workload); localMs is noisy and not authoritative; memory and GC counts are the result",
+ "rows": [
+  {
+   "gc": "(default)",
+   "workload": "step60",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 4,
+   "requests": 60,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "d92dd94e"
+   ],
+   "peakLinearMB": 38.4,
+   "endLinearMB": 38.4,
+   "endManagedMB": 4,
+   "gcTotals": [
+    60,
+    60,
+    60
+   ],
+   "allocTotalMB": 611.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 948160,
+    "committed": 3158344,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -2210184,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 8729
+  },
+  {
+   "gc": "(default)",
+   "workload": "mixed",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 4,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "766422a4"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 18.9,
+   "gcTotals": [
+    65,
+    63,
+    63
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 17029000,
+    "committed": 18778984,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -1749984,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9660
+  },
+  {
+   "gc": "(default)",
+   "workload": "liveChurn",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 4,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "7cab372f"
+   ],
+   "peakLinearMB": 115,
+   "endLinearMB": 115,
+   "endManagedMB": 42.4,
+   "gcTotals": [
+    68,
+    62,
+    62
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 41944368,
+    "committed": 43442488,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -1498120,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9986
+  },
+  {
+   "gc": "nursery-size=1m",
+   "workload": "step60",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 60,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "8fe3435c"
+   ],
+   "peakLinearMB": 38.4,
+   "endLinearMB": 38.4,
+   "endManagedMB": 1,
+   "gcTotals": [
+    240,
+    121,
+    121
+   ],
+   "allocTotalMB": 611.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 948160,
+    "committed": 1376824,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -428664,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 8779
+  },
+  {
+   "gc": "nursery-size=1m",
+   "workload": "mixed",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "3c34efbb"
+   ],
+   "peakLinearMB": 66.5,
+   "endLinearMB": 66.5,
+   "endManagedMB": 15.9,
+   "gcTotals": [
+    261,
+    128,
+    128
+   ],
+   "allocTotalMB": 662.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 16865160,
+    "committed": 16997464,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -132304,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9734
+  },
+  {
+   "gc": "nursery-size=1m",
+   "workload": "liveChurn",
+   "collectAfterEachStep": true,
+   "baseLinearMB": 32,
+   "baseManagedMB": 1,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "7137e4be"
+   ],
+   "peakLinearMB": 115,
+   "endLinearMB": 115,
+   "endManagedMB": 39.4,
+   "gcTotals": [
+    334,
+    66,
+    66
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 41944368,
+    "committed": 44117352,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": -2172984,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   },
+   "localMs": 9962
+  }
+ ]
+}

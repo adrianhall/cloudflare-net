@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- S8: same runtime/trim settings as S1/S9 (DEC-01/02/04/17/48). Heap properties come from the command line
+       (scripts/build.mjs): EmccInitialHeapSize, EmccMaximumHeapSize, S8Invariant, WasmBuildNative, S8GcParams. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <S8Invariant Condition="'$(S8Invariant)' == ''">true</S8Invariant>
+    <InvariantGlobalization>$(S8Invariant)</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+  </PropertyGroup>
+
+  <!-- Build-time route for MONO_GC_PARAMS: written to the boot config's environmentVariables. -->
+  <ItemGroup Condition="'$(S8GcParams)' != ''">
+    <WasmEnvironmentVariable Include="MONO_GC_PARAMS" Value="$(S8GcParams)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="out/**;obj/**;obj-*/**" />
+    <None Remove="out/**;obj/**;obj-*/**" />
+    <Content Remove="out/**;obj/**;obj-*/**" />
+    <EmbeddedResource Remove="out/**;obj/**;obj-*/**" />
+  </ItemGroup>
+
+</Project>

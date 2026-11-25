@@ -1,0 +1,210 @@
+{
+ "label": "deployed-load-base",
+ "when": "2026-11-25T20:43:23.428Z",
+ "worker": "cfnet-s8-v",
+ "variant": "base",
+ "gcRequested": "",
+ "collectAfterEachStep": false,
+ "note": "fresh isolate per workload (JS /suicide before it); wallMs is external and includes network",
+ "rows": [
+  {
+   "workload": "step60",
+   "startIsolate": "405fb335",
+   "startLinearMB": 32,
+   "wallMs": 29504,
+   "requests": 60,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "405fb335",
+    "bbe20559"
+   ],
+   "peakLinearMB": 66.5,
+   "endLinearMB": 66.5,
+   "endManagedMB": 18.7,
+   "gcTotals": [
+    59,
+    29,
+    29
+   ],
+   "allocTotalMB": 601.2,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 16458704,
+    "committed": 15357288,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1101416,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "d1",
+   "startIsolate": "441d2261",
+   "startLinearMB": 32,
+   "wallMs": 27572,
+   "requests": 100,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "441d2261"
+   ],
+   "peakLinearMB": 46.1,
+   "endLinearMB": 46.1,
+   "endManagedMB": 6.3,
+   "gcTotals": [
+    45,
+    4,
+    4
+   ],
+   "allocTotalMB": 254.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 3325128,
+    "committed": 1687640,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1637488,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "small",
+   "startIsolate": "78302ac5",
+   "startLinearMB": 32,
+   "wallMs": 20717,
+   "requests": 100,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "78302ac5"
+   ],
+   "peakLinearMB": 32,
+   "endLinearMB": 32,
+   "endManagedMB": 4.1,
+   "gcTotals": [
+    284,
+    0,
+    0
+   ],
+   "allocTotalMB": 1136.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 688128,
+    "committed": 148464,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 539664,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "large",
+   "startIsolate": "effb8508",
+   "startLinearMB": 32,
+   "wallMs": 12431,
+   "requests": 100,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "effb8508"
+   ],
+   "peakLinearMB": 46.1,
+   "endLinearMB": 46.1,
+   "endManagedMB": 20,
+   "gcTotals": [
+    0,
+    49,
+    49
+   ],
+   "allocTotalMB": 800.1,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 540672,
+    "committed": 10456,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 530216,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "mixed",
+   "startIsolate": "4eb69db8",
+   "startLinearMB": 32,
+   "wallMs": 32643,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "4eb69db8"
+   ],
+   "peakLinearMB": 95.8,
+   "endLinearMB": 95.8,
+   "endManagedMB": 32.8,
+   "gcTotals": [
+    66,
+    32,
+    32
+   ],
+   "allocTotalMB": 662.3,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 26250456,
+    "committed": 24932960,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1317496,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "liveChurn",
+   "startIsolate": "e81da349",
+   "startLinearMB": 32,
+   "wallMs": 29917,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "e81da349"
+   ],
+   "peakLinearMB": 165.6,
+   "endLinearMB": 165.6,
+   "endManagedMB": 68.7,
+   "gcTotals": [
+    69,
+    31,
+    31
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 69773168,
+    "committed": 67827920,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1945248,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  }
+ ]
+}

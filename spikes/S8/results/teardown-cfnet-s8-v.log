@@ -1,0 +1,21 @@
+== teardown cfnet-s8-v
+
+$ cf workers delete cfnet-s8-v --force
+
+$ <repo>/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file <repo>/.env --yes
+result_info: {"page":1,"per_page":100,"count":14,"total_count":14,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":7,"total_count":7,"total_pages":1}
+delete    application cfnet-s8-v
+delete    policy cfnet-s8-v-admin
+delete    policy cfnet-s8-v-service
+verify: worker cfnet-s8-v: gone (workers 6 listed over 1 page(s))
+verify: access app cfnet-s8-v: gone (apps 6 listed over 1 page(s))
+verify: access policies cfnet-s8-v-admin/-service: gone (policies 12 listed over 1 page(s))
+verify: custom domain cfnet-s8-v.cfapps.uk: gone (domains 6 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+== verify (read-only) cfnet-s8-v
+verify: worker cfnet-s8-v: gone (workers 5 listed over 1 page(s))
+verify: access app cfnet-s8-v: gone (apps 5 listed over 1 page(s))
+verify: access policies cfnet-s8-v-admin/-service: gone (policies 10 listed over 1 page(s))
+verify: custom domain cfnet-s8-v.cfapps.uk: gone (domains 5 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)

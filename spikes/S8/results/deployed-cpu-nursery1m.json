@@ -1,0 +1,33 @@
+{
+ "label": "deployed-cpu-nursery1m",
+ "when": "2026-11-25T20:57:07.960Z",
+ "worker": "cfnet-s8-v",
+ "reps": 40,
+ "note": "platform cpuTimeMs per invocation (Workers Logs); first request in an isolate excluded",
+ "out": {
+  "step": {
+   "n": 40,
+   "medianCpuMs": 716.5,
+   "p95CpuMs": 757.5,
+   "sumCpuMs": 28486
+  },
+  "d1": {
+   "n": 40,
+   "medianCpuMs": 281.5,
+   "p95CpuMs": 304,
+   "sumCpuMs": 11271
+  },
+  "small": {
+   "n": 40,
+   "medianCpuMs": 144.5,
+   "p95CpuMs": 161.14999999999998,
+   "sumCpuMs": 5849
+  },
+  "large": {
+   "n": 40,
+   "medianCpuMs": 38.5,
+   "p95CpuMs": 44,
+   "sumCpuMs": 1270
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@cfnet/spike-s8",
+  "private": true,
+  "type": "module",
+  "description": "S8: heap and GC sizing of .NET 11 on Workers under the 128 MB isolate limit (MONO_GC_PARAMS, link-time heap flags, limit behaviour, Durable Objects).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "cf dev",
+    "deploy": "spike deploy",
+    "teardown": "spike teardown",
+    "verify": "spike verify",
+    "req": "spike req"
+  },
+  "devDependencies": {
+    "@cfnet/spikes-shared": "*",
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

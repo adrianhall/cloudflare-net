@@ -1,0 +1,683 @@
+{
+ "label": "live-curve",
+ "when": "2026-11-25T19:36:21.418Z",
+ "note": "managed heap after a full GC (= live data) versus linear memory; fresh isolate per curve",
+ "rows": [
+  {
+   "gc": "(default)",
+   "kind": "small",
+   "points": [
+    {
+     "liveMB": 9.5,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 20.4,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 31.4,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 42.4,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 53.3,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 64.1,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 74.9,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 86.3,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 97.1,
+     "linearMB": 238.5
+    }
+   ]
+  },
+  {
+   "gc": "(default)",
+   "kind": "large",
+   "points": [
+    {
+     "liveMB": 6,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 10,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 14,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 18,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 22,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 26,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 30,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 34,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 38,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 42,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 46,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 50,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 54,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 58,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 62,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 66,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 70,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 74,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 78,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 82,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 86,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 90,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 94,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 98,
+     "linearMB": 138
+    }
+   ]
+  },
+  {
+   "gc": "(default)",
+   "kind": "step",
+   "points": [
+    {
+     "liveMB": 7,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 13,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 18.9,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 24.9,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 30.8,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 36.8,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 42.8,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 48.7,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 54.7,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 60.6,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 66.6,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 72.6,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 78.5,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 84.5,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 90.4,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 96.4,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 102.3,
+     "linearMB": 198.8
+    }
+   ]
+  },
+  {
+   "gc": "(default)",
+   "kind": "d1",
+   "points": [
+    {
+     "liveMB": 5.8,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 9.4,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 13,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 16.5,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 20.1,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 23.7,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 27.3,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 30.8,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 34.4,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 38,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 41.6,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 45.1,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 48.7,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 52.3,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 55.9,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 59.4,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 63,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 66.6,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 70.2,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 73.7,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 77.3,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 80.9,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 84.5,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 88.1,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 91.6,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 95.2,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 98.8,
+     "linearMB": 238.5
+    }
+   ]
+  },
+  {
+   "gc": "nursery-size=1m",
+   "kind": "small",
+   "points": [
+    {
+     "liveMB": 6.5,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 17.4,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 28.4,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 39.4,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 50.3,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 61.1,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 71.9,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 83.3,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 94.1,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 104.9,
+     "linearMB": 238.5
+    }
+   ]
+  },
+  {
+   "gc": "nursery-size=1m",
+   "kind": "large",
+   "points": [
+    {
+     "liveMB": 3,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 7,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 11,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 15,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 19,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 23,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 27,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 31,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 35,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 39,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 43,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 47,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 51,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 55,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 59,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 63,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 67,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 71,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 75,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 79,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 83,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 87,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 91,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 95,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 99,
+     "linearMB": 138
+    }
+   ]
+  },
+  {
+   "gc": "nursery-size=1m",
+   "kind": "step",
+   "points": [
+    {
+     "liveMB": 4,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 10,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 15.9,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 21.9,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 27.8,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 33.8,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 39.8,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 45.7,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 51.7,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 57.6,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 63.6,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 69.6,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 75.5,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 81.5,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 87.4,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 93.4,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 99.3,
+     "linearMB": 198.8
+    }
+   ]
+  },
+  {
+   "gc": "nursery-size=1m",
+   "kind": "d1",
+   "points": [
+    {
+     "liveMB": 2.8,
+     "linearMB": 32
+    },
+    {
+     "liveMB": 6.4,
+     "linearMB": 38.4
+    },
+    {
+     "liveMB": 10,
+     "linearMB": 46.1
+    },
+    {
+     "liveMB": 13.5,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 17.1,
+     "linearMB": 55.4
+    },
+    {
+     "liveMB": 20.7,
+     "linearMB": 66.5
+    },
+    {
+     "liveMB": 24.3,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 27.8,
+     "linearMB": 79.8
+    },
+    {
+     "liveMB": 31.4,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 35,
+     "linearMB": 95.8
+    },
+    {
+     "liveMB": 38.6,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 42.1,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 45.7,
+     "linearMB": 115
+    },
+    {
+     "liveMB": 49.3,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 52.9,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 56.4,
+     "linearMB": 138
+    },
+    {
+     "liveMB": 60,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 63.6,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 67.2,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 70.7,
+     "linearMB": 165.6
+    },
+    {
+     "liveMB": 74.3,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 77.9,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 81.5,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 85.1,
+     "linearMB": 198.8
+    },
+    {
+     "liveMB": 88.6,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 92.2,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 95.8,
+     "linearMB": 238.5
+    },
+    {
+     "liveMB": 99.4,
+     "linearMB": 238.5
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "label": "deployed-limit-max64-large",
+ "when": "2026-11-25T20:39:29.652Z",
+ "worker": "cfnet-s8-v",
+ "kind": "large",
+ "chunk": 4,
+ "prefix": "",
+ "steps": [
+  {
+   "i": 0,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 92,
+   "rid": "mwwl6d0p-0"
+  }
+ ],
+ "failure": {
+  "i": 0,
+  "status": 500,
+  "isolate": "2099a456",
+  "linearMB": null,
+  "managedMB": null,
+  "ms": 92,
+  "rid": "mwwl6d0p-0",
+  "contentType": "text/plain",
+  "cfRay": "a603759afb07c45a-AMS-DOG",
+  "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+  "curlExit": 0
+ },
+ "replacement": null,
+ "follow": [
+  {
+   "k": 0,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 88,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl6d0p-1"
+  },
+  {
+   "k": 1,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 90,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl6d0p-2"
+  },
+  {
+   "k": 2,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 102,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl6d0p-3"
+  },
+  {
+   "k": 3,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 94,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl6d0p-4"
+  }
+ ],
+ "platform": [
+  {
+   "rid": "mwwl6d0p-4",
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-4",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-4",
+   "status": 500
+  },
+  {
+   "rid": "mwwl6d0p-3",
+   "outcome": "ok",
+   "cpuTimeMs": 1,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-3",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-3",
+   "status": 500
+  },
+  {
+   "rid": "mwwl6d0p-2",
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-2",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-2",
+   "status": 500
+  },
+  {
+   "rid": "mwwl6d0p-1",
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-1",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl6d0p-1",
+   "status": 500
+  },
+  {
+   "rid": "mwwl6d0p-0",
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/alloc?kind=large&n=4&size=1048576&retain=1&bucket=fill&rid=mwwl6d0p-0",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/alloc?kind=large&n=4&size=1048576&retain=1&bucket=fill&rid=mwwl6d0p-0",
+   "status": 500
+  }
+ ],
+ "nonOkEvents": []
+}

@@ -1,0 +1,173 @@
+{
+ "label": "deployed-limit-max64-small",
+ "when": "2026-11-25T20:38:51.144Z",
+ "worker": "cfnet-s8-v",
+ "kind": "small",
+ "chunk": 4,
+ "prefix": "",
+ "steps": [
+  {
+   "i": 0,
+   "status": 200,
+   "isolate": "2099a456",
+   "linearMB": 32,
+   "managedMB": 7.9,
+   "ms": 518,
+   "isolateRequests": 1,
+   "rid": "mwwl5ia4-0"
+  },
+  {
+   "i": 1,
+   "status": 200,
+   "isolate": "2099a456",
+   "linearMB": 46.1,
+   "managedMB": 15.5,
+   "ms": 291,
+   "isolateRequests": 2,
+   "rid": "mwwl5ia4-1"
+  },
+  {
+   "i": 2,
+   "status": 200,
+   "isolate": "2099a456",
+   "linearMB": 55.4,
+   "managedMB": 19.2,
+   "ms": 203,
+   "isolateRequests": 3,
+   "rid": "mwwl5ia4-2"
+  },
+  {
+   "i": 3,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 204,
+   "rid": "mwwl5ia4-3"
+  }
+ ],
+ "failure": {
+  "i": 3,
+  "status": 500,
+  "isolate": "2099a456",
+  "linearMB": null,
+  "managedMB": null,
+  "ms": 204,
+  "rid": "mwwl5ia4-3",
+  "contentType": "text/plain",
+  "cfRay": "a60374a8cc3dc45a-AMS-DOG",
+  "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+  "curlExit": 0
+ },
+ "replacement": null,
+ "follow": [
+  {
+   "k": 0,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 89,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl5ia4-4"
+  },
+  {
+   "k": 1,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 88,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl5ia4-5"
+  },
+  {
+   "k": 2,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 108,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl5ia4-6"
+  },
+  {
+   "k": 3,
+   "status": 500,
+   "isolate": "2099a456",
+   "linearMB": null,
+   "managedMB": null,
+   "ms": 105,
+   "bodyHead": "host caught ExitStatus: Program terminated with exit(1)\n",
+   "rid": "mwwl5ia4-7"
+  }
+ ],
+ "platform": [
+  {
+   "rid": "mwwl5ia4-7",
+   "outcome": "ok",
+   "cpuTimeMs": 1,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-7",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-7",
+   "status": 500
+  },
+  {
+   "rid": "mwwl5ia4-6",
+   "outcome": "ok",
+   "cpuTimeMs": 1,
+   "wallTimeMs": 2,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-6",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-6",
+   "status": 500
+  },
+  {
+   "rid": "mwwl5ia4-5",
+   "outcome": "ok",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 1,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-5",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-5",
+   "status": 500
+  },
+  {
+   "rid": "mwwl5ia4-4",
+   "outcome": "ok",
+   "cpuTimeMs": 2,
+   "wallTimeMs": 2,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-4",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/stats?rid=mwwl5ia4-4",
+   "status": 500
+  },
+  {
+   "rid": "mwwl5ia4-3",
+   "outcome": "ok",
+   "cpuTimeMs": 104,
+   "wallTimeMs": 105,
+   "executionModel": "stateless",
+   "level": "error",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/alloc?kind=small&n=20000&size=5&retain=1&bucket=fill&rid=mwwl5ia4-3",
+   "error": "GET https://cfnet-s8-v.cfapps.uk/alloc?kind=small&n=20000&size=5&retain=1&bucket=fill&rid=mwwl5ia4-3",
+   "status": 500
+  },
+  {
+   "rid": "mwwl5ia4-2",
+   "outcome": "ok",
+   "cpuTimeMs": 79,
+   "wallTimeMs": 80,
+   "executionModel": "stateless",
+   "level": "info",
+   "message": "GET https://cfnet-s8-v.cfapps.uk/alloc?kind=small&n=20000&size=5&retain=1&bucket=fill&rid=mwwl5ia4-2",
+   "status": 200
+  }
+ ],
+ "nonOkEvents": []
+}

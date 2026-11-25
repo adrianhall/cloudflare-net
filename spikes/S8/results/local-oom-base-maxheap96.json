@@ -1,0 +1,170 @@
+{
+ "label": "base-maxheap96",
+ "gc": "max-heap-size=96m",
+ "when": "2026-11-25T19:37:05.863Z",
+ "rows": [
+  {
+   "label": "base-maxheap96",
+   "gc": "max-heap-size=96m",
+   "kind": "large",
+   "stop": {
+    "atManagedMB": 94,
+    "managedError": "OutOfMemoryException",
+    "message": "Out of memory",
+    "doneOfRequested": "2/4"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "linearMB": 138,
+     "heapMB": 94
+    },
+    {
+     "path": "/release",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "linearMB": 138
+    },
+    {
+     "path": "/collect",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "linearMB": 138,
+     "heapMB": 4
+    },
+    {
+     "path": "/alloc",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "linearMB": 138,
+     "heapMB": 5
+    },
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "linearMB": 138,
+     "heapMB": 5
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "fcffe8af",
+     "head": []
+    }
+   ],
+   "lastManagedMB": 94,
+   "lastLinearMB": 138,
+   "requests": 23
+  },
+  {
+   "label": "base-maxheap96",
+   "gc": "max-heap-size=96m",
+   "kind": "small",
+   "stop": {
+    "atManagedMB": 93.9,
+    "status": 500,
+    "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/release",
+     "status": 200,
+     "isolate": "e934b1bb",
+     "linearMB": 238.5
+    },
+    {
+     "path": "/collect",
+     "status": 500,
+     "text": "host caught ManagedError: Out of memory\n"
+    },
+    {
+     "path": "/alloc",
+     "status": 500,
+     "text": "host caught ManagedError: Out of memory\n"
+    },
+    {
+     "path": "/stats",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "e934b1bb",
+     "head": [
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-1ASqiR/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-1ASqiR/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-1ASqiR/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at"
+     ]
+    }
+   ],
+   "lastManagedMB": 93.9,
+   "lastLinearMB": 238.5,
+   "requests": 16
+  },
+  {
+   "label": "base-maxheap96",
+   "gc": "max-heap-size=96m",
+   "kind": "step",
+   "stop": {
+    "atManagedMB": 93.3,
+    "managedError": "OutOfMemoryException",
+    "message": "Out of memory",
+    "doneOfRequested": "0/1"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "ba259f21",
+     "linearMB": 198.8,
+     "heapMB": 93.3
+    },
+    {
+     "path": "/release",
+     "status": 200,
+     "isolate": "ba259f21",
+     "linearMB": 198.8
+    },
+    {
+     "path": "/collect",
+     "status": 200,
+     "isolate": "ba259f21",
+     "linearMB": 198.8,
+     "heapMB": 4
+    },
+    {
+     "path": "/alloc",
+     "status": 200,
+     "isolate": "ba259f21",
+     "linearMB": 198.8,
+     "heapMB": 5
+    },
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "ba259f21",
+     "linearMB": 198.8,
+     "heapMB": 5
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "ba259f21",
+     "head": []
+    }
+   ],
+   "lastManagedMB": 93.3,
+   "lastLinearMB": 198.8,
+   "requests": 30
+  }
+ ]
+}

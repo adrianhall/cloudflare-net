@@ -1,0 +1,33 @@
+{
+ "label": "deployed-cpu-default-gc-v",
+ "when": "2026-11-25T21:03:19.565Z",
+ "worker": "cfnet-s8-v",
+ "reps": 40,
+ "note": "platform cpuTimeMs per invocation (Workers Logs); first request in an isolate excluded",
+ "out": {
+  "step": {
+   "n": 38,
+   "medianCpuMs": 299,
+   "p95CpuMs": 320.6,
+   "sumCpuMs": 11521
+  },
+  "d1": {
+   "n": 40,
+   "medianCpuMs": 116.5,
+   "p95CpuMs": 126.29999999999998,
+   "sumCpuMs": 4683
+  },
+  "small": {
+   "n": 40,
+   "medianCpuMs": 76.5,
+   "p95CpuMs": 88.1,
+   "sumCpuMs": 3108
+  },
+  "large": {
+   "n": 40,
+   "medianCpuMs": 1,
+   "p95CpuMs": 1,
+   "sumCpuMs": 24
+  }
+ }
+}

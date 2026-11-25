@@ -1,0 +1,164 @@
+{
+ "label": "deployed-limit-base-small",
+ "when": "2026-11-25T19:42:17.025Z",
+ "worker": "cfnet-s8",
+ "kind": "small",
+ "chunk": 4,
+ "prefix": "",
+ "steps": [
+  {
+   "i": 0,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 38.4,
+   "managedMB": 11.9,
+   "ms": 2436,
+   "isolateRequests": 2,
+   "rid": "mwwj4xwv-0"
+  },
+  {
+   "i": 1,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 55.4,
+   "managedMB": 19.5,
+   "ms": 631,
+   "isolateRequests": 3,
+   "rid": "mwwj4xwv-1"
+  },
+  {
+   "i": 2,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 66.5,
+   "managedMB": 23,
+   "ms": 169,
+   "isolateRequests": 4,
+   "rid": "mwwj4xwv-2"
+  },
+  {
+   "i": 3,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 79.8,
+   "managedMB": 30.8,
+   "ms": 176,
+   "isolateRequests": 5,
+   "rid": "mwwj4xwv-3"
+  },
+  {
+   "i": 4,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 79.8,
+   "managedMB": 34.5,
+   "ms": 181,
+   "isolateRequests": 6,
+   "rid": "mwwj4xwv-4"
+  },
+  {
+   "i": 5,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 95.8,
+   "managedMB": 41.8,
+   "ms": 182,
+   "isolateRequests": 7,
+   "rid": "mwwj4xwv-5"
+  },
+  {
+   "i": 6,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 115,
+   "managedMB": 46,
+   "ms": 187,
+   "isolateRequests": 8,
+   "rid": "mwwj4xwv-6"
+  },
+  {
+   "i": 7,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 138,
+   "managedMB": 53.3,
+   "ms": 188,
+   "isolateRequests": 9,
+   "rid": "mwwj4xwv-7"
+  },
+  {
+   "i": 8,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 138,
+   "managedMB": 57,
+   "ms": 168,
+   "isolateRequests": 10,
+   "rid": "mwwj4xwv-8"
+  },
+  {
+   "i": 9,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 165.6,
+   "managedMB": 64.4,
+   "ms": 197,
+   "isolateRequests": 11,
+   "rid": "mwwj4xwv-9"
+  },
+  {
+   "i": 10,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 165.6,
+   "managedMB": 67.5,
+   "ms": 210,
+   "isolateRequests": 12,
+   "rid": "mwwj4xwv-10"
+  },
+  {
+   "i": 11,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 165.6,
+   "managedMB": 74.9,
+   "ms": 198,
+   "isolateRequests": 13,
+   "rid": "mwwj4xwv-11"
+  },
+  {
+   "i": 12,
+   "status": 200,
+   "isolate": "ac4966b6",
+   "linearMB": 198.8,
+   "managedMB": 78.6,
+   "ms": 192,
+   "isolateRequests": 14,
+   "rid": "mwwj4xwv-12"
+  }
+ ],
+ "failure": null,
+ "replacement": {
+  "afterIsolate": "ac4966b6",
+  "lastLinearMB": 198.8,
+  "lastManagedMB": 78.6,
+  "lastIsolateRequests": 14,
+  "newIsolate": "d2cdbc5c",
+  "newIsolateRequests": 1,
+  "ms": 241
+ },
+ "follow": [],
+ "platform": [
+  {
+   "rid": "mwwj4xwv-11",
+   "outcome": "ok",
+   "cpuTimeMs": 83,
+   "wallTimeMs": 83,
+   "executionModel": "stateless",
+   "level": "info",
+   "message": "GET https://cfnet-s8.cfapps.uk/alloc?kind=small&n=20000&size=5&retain=1&bucket=fill&rid=mwwj4xwv-11",
+   "status": 200
+  }
+ ],
+ "nonOkEvents": []
+}

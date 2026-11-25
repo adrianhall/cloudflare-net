@@ -1,0 +1,143 @@
+{
+ "label": "deployed-load-nursery2m",
+ "when": "2026-11-25T21:01:17.339Z",
+ "worker": "cfnet-s8-v",
+ "variant": "rec2",
+ "gcRequested": "nursery-size=2m",
+ "collectAfterEachStep": false,
+ "note": "fresh isolate per workload (JS /suicide before it); wallMs is external and includes network",
+ "rows": [
+  {
+   "workload": "step60",
+   "startIsolate": "23aa1510",
+   "startLinearMB": 32,
+   "wallMs": 33672,
+   "requests": 60,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "23aa1510"
+   ],
+   "peakLinearMB": 46.1,
+   "endLinearMB": 46.1,
+   "endManagedMB": 8.7,
+   "gcTotals": [
+    122,
+    60,
+    60
+   ],
+   "allocTotalMB": 611.4,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 8017952,
+    "committed": 7030288,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 987664,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "mixed",
+   "startIsolate": "878317bc",
+   "startLinearMB": 32,
+   "wallMs": 37767,
+   "requests": 65,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "878317bc"
+   ],
+   "peakLinearMB": 79.8,
+   "endLinearMB": 79.8,
+   "endManagedMB": 25.2,
+   "gcTotals": [
+    132,
+    58,
+    58
+   ],
+   "allocTotalMB": 662.3,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 25548408,
+    "committed": 24290672,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1257736,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "liveChurn",
+   "startIsolate": "0a7adc6c",
+   "startLinearMB": 32,
+   "wallMs": 37961,
+   "requests": 67,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "0a7adc6c"
+   ],
+   "peakLinearMB": 138,
+   "endLinearMB": 138,
+   "endManagedMB": 46.8,
+   "gcTotals": [
+    159,
+    39,
+    39
+   ],
+   "allocTotalMB": 651.9,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 48604048,
+    "committed": 46904288,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 1699760,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  },
+  {
+   "workload": "large",
+   "startIsolate": "133c1701",
+   "startLinearMB": 32,
+   "wallMs": 12954,
+   "requests": 100,
+   "failures": 0,
+   "firstFailure": null,
+   "isolates": [
+    "133c1701"
+   ],
+   "peakLinearMB": 32,
+   "endLinearMB": 32,
+   "endManagedMB": 10,
+   "gcTotals": [
+    0,
+    99,
+    99
+   ],
+   "allocTotalMB": 800.1,
+   "gcMemoryInfo": {
+    "ok": true,
+    "heapSize": 540672,
+    "committed": 10456,
+    "available": 2147483648,
+    "highLoadThreshold": 1932735283,
+    "memoryLoad": 0,
+    "fragmented": 530216,
+    "generation": 0,
+    "index": 0,
+    "compacted": false
+   }
+  }
+ ]
+}

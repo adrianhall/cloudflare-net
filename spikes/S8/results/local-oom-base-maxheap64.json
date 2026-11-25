@@ -1,0 +1,171 @@
+{
+ "label": "base-maxheap64",
+ "gc": "max-heap-size=64m",
+ "when": "2026-11-25T19:36:54.784Z",
+ "rows": [
+  {
+   "label": "base-maxheap64",
+   "gc": "max-heap-size=64m",
+   "kind": "large",
+   "stop": {
+    "atManagedMB": 62,
+    "managedError": "OutOfMemoryException",
+    "message": "Out of memory",
+    "doneOfRequested": "2/4"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "5a98931d",
+     "linearMB": 95.8,
+     "heapMB": 62
+    },
+    {
+     "path": "/release",
+     "status": 200,
+     "isolate": "5a98931d",
+     "linearMB": 95.8
+    },
+    {
+     "path": "/collect",
+     "status": 200,
+     "isolate": "5a98931d",
+     "linearMB": 95.8,
+     "heapMB": 4
+    },
+    {
+     "path": "/alloc",
+     "status": 200,
+     "isolate": "5a98931d",
+     "linearMB": 95.8,
+     "heapMB": 5
+    },
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "5a98931d",
+     "linearMB": 95.8,
+     "heapMB": 5
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "5a98931d",
+     "head": []
+    }
+   ],
+   "lastManagedMB": 62,
+   "lastLinearMB": 95.8,
+   "requests": 15
+  },
+  {
+   "label": "base-maxheap64",
+   "gc": "max-heap-size=64m",
+   "kind": "small",
+   "stop": {
+    "atManagedMB": 60.2,
+    "status": 500,
+    "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/release",
+     "status": 500,
+     "text": "host caught RuntimeError: memory access out of bounds\n"
+    },
+    {
+     "path": "/collect",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/alloc",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/stats",
+     "status": 500,
+     "text": "host caught ExitStatus: Program terminated with exit(1)\n"
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "51707778",
+     "head": [
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-jJnLd7/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-jJnLd7/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-jJnLd7/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-jJnLd7/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at",
+      "error: [MONO] * Assertion at /__w/1/s/src/runtime/src/mono/mono/mini/mini-exceptions.c:1748, condition `<disabled>' not met\n\nError\n    at xc (file://<repo>/spikes/S8/.wrangler/tmp/dev-jJnLd7/index.js:6378:32)\n    at wasm://wasm/005f8c1e:wasm-function[5334]:0x10a90d\n    at"
+     ]
+    }
+   ],
+   "lastManagedMB": 60.2,
+   "lastLinearMB": 138,
+   "requests": 10
+  },
+  {
+   "label": "base-maxheap64",
+   "gc": "max-heap-size=64m",
+   "kind": "step",
+   "stop": {
+    "atManagedMB": 62.5,
+    "managedError": "OutOfMemoryException",
+    "message": "Out of memory",
+    "doneOfRequested": "0/1"
+   },
+   "after": [
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "d81a571c",
+     "linearMB": 138,
+     "heapMB": 62.5
+    },
+    {
+     "path": "/release",
+     "status": 200,
+     "isolate": "d81a571c",
+     "linearMB": 138
+    },
+    {
+     "path": "/collect",
+     "status": 200,
+     "isolate": "d81a571c",
+     "linearMB": 138,
+     "heapMB": 4
+    },
+    {
+     "path": "/alloc",
+     "status": 200,
+     "isolate": "d81a571c",
+     "linearMB": 138,
+     "heapMB": 5
+    },
+    {
+     "path": "/stats",
+     "status": 200,
+     "isolate": "d81a571c",
+     "linearMB": 138,
+     "heapMB": 5
+    },
+    {
+     "path": "/hostlog",
+     "status": 200,
+     "isolate": "d81a571c",
+     "head": []
+    }
+   ],
+   "lastManagedMB": 62.5,
+   "lastLinearMB": 138,
+   "requests": 19
+  }
+ ]
+}
