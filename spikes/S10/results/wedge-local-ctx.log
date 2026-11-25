@@ -1,0 +1,12 @@
+ctx worker abort-all#0: burst [0,0,0,0] probes ok ok ok ok => recovers
+ctx worker abort-all#1: burst [0,0,0,0] probes ok ok ok ok => recovers
+ctx worker abort-first#0: burst [0,200,200,200] probes ok ok ok ok => recovers
+ctx worker abort-first#1: burst [0,200,200,200] probes ok ok ok ok => recovers
+ctx worker abort-others#0: burst [200,0,0,0] probes ok ok ok ok => recovers
+ctx worker abort-others#1: burst [200,0,0,0] probes ok ok ok ok => recovers
+ctx worker short-then-long#0: burst [200,200,200] probes ok ok ok ok => recovers
+ctx worker short-then-long#1: burst [200,200,200] probes ok ok ok ok => recovers
+ctx worker cold-burst#0: burst [200,200,0,200] probes ok ok ok ok => recovers
+ctx worker cold-burst#1: burst [200,200,200,200] probes ok ok ok ok => recovers
+ctx worker burst-then-abort#0: burst [200,200,200,200,0] probes ok ok ok ok => recovers
+ctx worker burst-then-abort#1: burst [200,200,200,200,0] probes ok ok ok ok => recovers

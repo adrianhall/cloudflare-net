@@ -1,0 +1,15 @@
+== teardown cfnet-s10-mutexpoll
+
+$ cf workers delete cfnet-s10-mutexpoll --force
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+result_info: {"page":1,"per_page":100,"count":8,"total_count":8,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+delete    application cfnet-s10-mutexpoll
+delete    policy cfnet-s10-mutexpoll-admin
+delete    policy cfnet-s10-mutexpoll-service
+verify: worker cfnet-s10-mutexpoll: gone (workers 3 listed over 1 page(s))
+verify: access app cfnet-s10-mutexpoll: gone (apps 3 listed over 1 page(s))
+verify: access policies cfnet-s10-mutexpoll-admin/-service: gone (policies 6 listed over 1 page(s))
+verify: custom domain cfnet-s10-mutexpoll.<domain>: gone (domains 3 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)

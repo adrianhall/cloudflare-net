@@ -1,0 +1,1592 @@
+{
+  "when": "2026-11-25T21:22:26.876Z",
+  "mode": "ctx",
+  "k": 4,
+  "reps": 3,
+  "results": [
+    {
+      "target": "do-rpc",
+      "scenario": "abort-all",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "49fa0ec8"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "49fa0ec8"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "49fa0ec8"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "49fa0ec8"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-all",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "434cf7e6"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "434cf7e6"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "434cf7e6"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "434cf7e6"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-all",
+      "rep": 2,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "0208db79"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "0208db79"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "0208db79"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "0208db79"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-first",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a178e880"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a178e880"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a178e880"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a178e880"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-first",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3282ba6b"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3282ba6b"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3282ba6b"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3282ba6b"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-first",
+      "rep": 2,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ab1e7834"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ab1e7834"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ab1e7834"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ab1e7834"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-others",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "93fde0b3"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "93fde0b3"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "93fde0b3"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "93fde0b3"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-others",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fea1857c"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fea1857c"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fea1857c"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fea1857c"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-others",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "701d3a2b"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "701d3a2b"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "701d3a2b"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "701d3a2b"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "short-then-long",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd72657c"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd72657c"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd72657c"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd72657c"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "short-then-long",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "de6bf3d2"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "de6bf3d2"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "de6bf3d2"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "de6bf3d2"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "short-then-long",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "331d074e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "331d074e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "331d074e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "331d074e"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "cold-burst",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "41c257ed"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "41c257ed"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "41c257ed"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "41c257ed"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "cold-burst",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d886f38"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d886f38"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d886f38"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d886f38"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "cold-burst",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "be83b707"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "be83b707"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "be83b707"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "be83b707"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "burst-then-abort",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "78c0fa96"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "78c0fa96"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "78c0fa96"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "78c0fa96"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "burst-then-abort",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "26bbdf00"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "26bbdf00"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "26bbdf00"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "26bbdf00"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "burst-then-abort",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "65015ca7"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "65015ca7"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "65015ca7"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "65015ca7"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-all",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "86fabcb8"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "86fabcb8"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "86fabcb8"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "86fabcb8"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-all",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "35519037"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "35519037"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "35519037"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "35519037"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-all",
+      "rep": 2,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "8884ec34"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "8884ec34"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "8884ec34"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "8884ec34"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-first",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4aa942de"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4aa942de"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4aa942de"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4aa942de"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-first",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "22e01a50"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "22e01a50"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "22e01a50"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "22e01a50"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-first",
+      "rep": 2,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2efea42f"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2efea42f"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2efea42f"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2efea42f"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-others",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "643daeef"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "643daeef"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "643daeef"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "643daeef"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-others",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "42414d8a"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "42414d8a"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "42414d8a"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "42414d8a"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "abort-others",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "85ec3f7c"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "85ec3f7c"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "85ec3f7c"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "85ec3f7c"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "short-then-long",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d8a9c68"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d8a9c68"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d8a9c68"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1d8a9c68"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "short-then-long",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a7a9ab9e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a7a9ab9e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a7a9ab9e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "a7a9ab9e"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "short-then-long",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9e267258"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9e267258"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9e267258"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9e267258"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "cold-burst",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "47a8fb36"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "47a8fb36"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "47a8fb36"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "47a8fb36"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "cold-burst",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "eefc8b5b"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "eefc8b5b"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "eefc8b5b"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "eefc8b5b"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "cold-burst",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "30774834"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "30774834"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "30774834"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "30774834"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "burst-then-abort",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1b4aa357"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1b4aa357"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1b4aa357"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "1b4aa357"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "burst-then-abort",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "13f76c7e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "13f76c7e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "13f76c7e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "13f76c7e"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-fetch",
+      "scenario": "burst-then-abort",
+      "rep": 2,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "54110450"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "54110450"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "54110450"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "54110450"
+        }
+      ],
+      "verdict": "recovers"
+    }
+  ]
+}

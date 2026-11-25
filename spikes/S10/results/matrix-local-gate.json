@@ -1,0 +1,322 @@
+{
+ "when": "2026-11-25T21:49:58.026Z",
+ "mode": "gate",
+ "base": "local cf dev",
+ "bursts": 10,
+ "runId": "txfx1",
+ "results": [
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 10,
+   "failTexts": {
+    "": 7,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 2
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "169285f3"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 1,
+    "min": 108,
+    "p50": 108,
+    "p95": 108,
+    "max": 108,
+    "mean": 108
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 8,
+    "p50": 8,
+    "p95": 8,
+    "max": 8,
+    "mean": 8
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 20,
+   "failTexts": {
+    "": 15,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 4
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "f2afafff"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 1,
+    "min": 112,
+    "p50": 112,
+    "p95": 112,
+    "max": 112,
+    "mean": 112
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 12,
+    "p50": 12,
+    "p95": 12,
+    "max": 12,
+    "mean": 12
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 80,
+   "failTexts": {
+    "": 63,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 16
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "510f4592"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 1,
+    "min": 110,
+    "p50": 110,
+    "p95": 110,
+    "max": 110,
+    "mean": 110
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 10,
+    "p50": 10,
+    "p95": 10,
+    "max": 10,
+    "mean": 10
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 10,
+   "failTexts": {
+    "": 8,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 2
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 20,
+   "failTexts": {
+    "": 16,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 4
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 80,
+   "failTexts": {
+    "": 64,
+    "A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca": 16
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "stoppedEarly": 5
+  }
+ ],
+ "throughput": []
+}

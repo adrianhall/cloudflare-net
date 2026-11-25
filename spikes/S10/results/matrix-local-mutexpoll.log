@@ -1,0 +1,4 @@
+mutexpoll worker equal K=4: bursts ok 10/10 (of 10); requests ok 40/40; recovered 10/10; async p50/p95 266.5/431.05 ms; isolates 1
+mutexpoll worker equal K=16: bursts ok 10/10 (of 10); requests ok 160/160; recovered 10/10; async p50/p95 893.5/1679.2 ms; isolates 1
+mutexpoll worker mixed K=4: bursts ok 10/10 (of 10); requests ok 40/40; recovered 10/10; async p50/p95 156/214.05 ms; isolates 1
+mutexpoll worker mixed K=16: bursts ok 10/10 (of 10); requests ok 160/160; recovered 10/10; async p50/p95 461/824.05 ms; isolates 1

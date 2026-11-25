@@ -1,0 +1,2038 @@
+{
+ "when": "2026-11-25T20:48:55.673Z",
+ "mode": "pump",
+ "base": "<deployed custom domain>",
+ "bursts": 50,
+ "runId": "s6cm1",
+ "results": [
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 7,
+   "wedgedProbes": 43,
+   "isolates": [
+    "8679e0c7",
+    "0f5b115b",
+    "fb9c8593"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 72,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 10,
+   "wedgedProbes": 40,
+   "isolates": [
+    "8679e0c7",
+    "fb9c8593",
+    "dce8d5b7",
+    "0f5b115b"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 159,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 5,
+   "wedgedProbes": 45,
+   "isolates": [
+    "0f5b115b",
+    "fb9c8593",
+    "8679e0c7",
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 329,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "8679e0c7",
+    "0f5b115b",
+    "fb9c8593",
+    "dce8d5b7",
+    "8ba251a4"
+   ],
+   "grp": {
+    "groups": 4,
+    "inGroups": 8,
+    "okInGroups": 4,
+    "unattributedFails": 789,
+    "groupBursts": 2,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 99,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 199,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 1,
+   "wedgedProbes": 49,
+   "isolates": [],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 400,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 798,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 3,
+   "okBursts": 0,
+   "reqOk": 3,
+   "reqTotal": 6,
+   "failTexts": {
+    "error code: 1101": 3
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "132f3e61",
+    "e303edcb",
+    "7241b8ab",
+    "fb9c8593",
+    "e4cb1bf2",
+    "8ba251a4",
+    "8679e0c7",
+    "0f5b115b",
+    "808c3a27"
+   ],
+   "grp": {
+    "groups": 3,
+    "inGroups": 6,
+    "okInGroups": 3,
+    "unattributedFails": 47,
+    "groupBursts": 3,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 3,
+    "min": 99,
+    "p50": 100,
+    "p95": 104.5,
+    "max": 105,
+    "mean": 101.33
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "8679e0c7",
+    "7241b8ab",
+    "132f3e61",
+    "e303edcb",
+    "8ba251a4",
+    "fb9c8593",
+    "0f5b115b",
+    "808c3a27",
+    "e4cb1bf2",
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 26,
+    "inGroups": 52,
+    "okInGroups": 34,
+    "unattributedFails": 81,
+    "groupBursts": 26,
+    "groupBurstsOk": 8
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "132f3e61",
+    "808c3a27",
+    "e4cb1bf2",
+    "7241b8ab",
+    "fb9c8593",
+    "8679e0c7",
+    "0f5b115b",
+    "dce8d5b7",
+    "e303edcb",
+    "8ba251a4"
+   ],
+   "grp": {
+    "groups": 54,
+    "inGroups": 142,
+    "okInGroups": 82,
+    "unattributedFails": 140,
+    "groupBursts": 41,
+    "groupBurstsOk": 5
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 500,
+   "bursts": 50,
+   "countedBursts": 0,
+   "okBursts": 0,
+   "reqOk": 0,
+   "reqTotal": 0,
+   "failTexts": {},
+   "recoveredBursts": 0,
+   "wedgedProbes": 50,
+   "isolates": [
+    "e4cb1bf2",
+    "132f3e61",
+    "8679e0c7",
+    "7241b8ab",
+    "8ba251a4",
+    "0f5b115b",
+    "e303edcb",
+    "808c3a27",
+    "fb9c8593",
+    "dce8d5b7"
+   ],
+   "grp": {
+    "groups": 130,
+    "inGroups": 471,
+    "okInGroups": 293,
+    "unattributedFails": 220,
+    "groupBursts": 50,
+    "groupBurstsOk": 1
+   },
+   "latencyAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "44d45919"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 208,
+    "p50": 220,
+    "p95": 236.05,
+    "max": 323,
+    "mean": 222.89
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 108,
+    "p50": 120,
+    "p95": 136.05,
+    "max": 223,
+    "mean": 122.89
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "2fac9848"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 206,
+    "p50": 216.5,
+    "p95": 237,
+    "max": 520,
+    "mean": 223.91
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 106,
+    "p50": 116.5,
+    "p95": 137,
+    "max": 420,
+    "mean": 123.91
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "10901d83"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 202,
+    "p50": 220,
+    "p95": 238,
+    "max": 259,
+    "mean": 221.01
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 102,
+    "p50": 120,
+    "p95": 138,
+    "max": 159,
+    "mean": 121.01
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "d51c1d18"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 203,
+    "p50": 222,
+    "p95": 243.05,
+    "max": 308,
+    "mean": 224.64
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 103,
+    "p50": 122,
+    "p95": 143.05,
+    "max": 208,
+    "mean": 124.64
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "f8c2be36"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 104,
+    "p50": 280.5,
+    "p95": 346.05,
+    "max": 425,
+    "mean": 228.31
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 94,
+    "p50": 113.5,
+    "p95": 141,
+    "max": 234,
+    "mean": 118.31
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "b636732c"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 105,
+    "p50": 314,
+    "p95": 430.05,
+    "max": 620,
+    "mean": 280.81
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 91,
+    "p50": 116,
+    "p95": 141.2,
+    "max": 315,
+    "mean": 120.81
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "855ff539"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 103,
+    "p50": 317.5,
+    "p95": 478.1,
+    "max": 894,
+    "mean": 311.9
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 78,
+    "p50": 116,
+    "p95": 191.5,
+    "max": 589,
+    "mean": 127.15
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "4a8ac581"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 103,
+    "p50": 329,
+    "p95": 502.1,
+    "max": 1446,
+    "mean": 342.77
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 82,
+    "p50": 122,
+    "p95": 160.05,
+    "max": 1095,
+    "mean": 145.64
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "be37fa37"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 50,
+    "min": 203,
+    "p50": 215,
+    "p95": 232,
+    "max": 348,
+    "mean": 219.42
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 87,
+    "p50": 108,
+    "p95": 131.05,
+    "max": 196,
+    "mean": 108.9
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 103,
+    "p50": 115,
+    "p95": 132,
+    "max": 248,
+    "mean": 119.42
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "2662fcf0"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 200,
+    "p50": 217.5,
+    "p95": 337.35,
+    "max": 633,
+    "mean": 230.42
+   },
+   "latencySync": {
+    "n": 100,
+    "min": 87,
+    "p50": 111,
+    "p95": 222.95,
+    "max": 498,
+    "mean": 122.32
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 100,
+    "p50": 117.5,
+    "p95": 237.35,
+    "max": 533,
+    "mean": 130.42
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "97f22ef9"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 205,
+    "p50": 220,
+    "p95": 237,
+    "max": 268,
+    "mean": 221.38
+   },
+   "latencySync": {
+    "n": 200,
+    "min": 89,
+    "p50": 115,
+    "p95": 133,
+    "max": 148,
+    "mean": 113.74
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 105,
+    "p50": 120,
+    "p95": 137,
+    "max": 168,
+    "mean": 121.38
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "7558f9de"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 203,
+    "p50": 220,
+    "p95": 245.05,
+    "max": 364,
+    "mean": 223.9
+   },
+   "latencySync": {
+    "n": 400,
+    "min": 85,
+    "p50": 113,
+    "p95": 133.05,
+    "max": 262,
+    "mean": 115.53
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 103,
+    "p50": 120,
+    "p95": 145.05,
+    "max": 264,
+    "mean": 123.9
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "25e622b3"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 215,
+    "p50": 242,
+    "p95": 339.45,
+    "max": 464,
+    "mean": 249.08
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 115,
+    "p50": 142,
+    "p95": 239.45,
+    "max": 364,
+    "mean": 149.08
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "a9985b6e"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 201,
+    "p50": 216,
+    "p95": 242.05,
+    "max": 262,
+    "mean": 219.04
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 101,
+    "p50": 116,
+    "p95": 142.05,
+    "max": 162,
+    "mean": 119.04
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "bee5546c"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 208,
+    "p50": 232,
+    "p95": 258,
+    "max": 572,
+    "mean": 238.4
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 108,
+    "p50": 132,
+    "p95": 158,
+    "max": 472,
+    "mean": 138.4
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "780ff274"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 205,
+    "p50": 233,
+    "p95": 259,
+    "max": 1832,
+    "mean": 265.36
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 105,
+    "p50": 133,
+    "p95": 159,
+    "max": 1732,
+    "mean": 165.36
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "f90b423a"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 103,
+    "p50": 315.5,
+    "p95": 354.1,
+    "max": 1677,
+    "mean": 265.97
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 93,
+    "p50": 123,
+    "p95": 167.4,
+    "max": 1667,
+    "mean": 155.97
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "38e54b9b"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 109,
+    "p50": 325.5,
+    "p95": 469.6,
+    "max": 2746,
+    "mean": 353.5
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 99,
+    "p50": 133,
+    "p95": 215.3,
+    "max": 2736,
+    "mean": 193.5
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "110d562c"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 109,
+    "p50": 318.5,
+    "p95": 485.1,
+    "max": 688,
+    "mean": 316.54
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 98,
+    "p50": 130,
+    "p95": 153,
+    "max": 347,
+    "mean": 131.79
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "3a86a70d"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 105,
+    "p50": 333.5,
+    "p95": 513,
+    "max": 1314,
+    "mean": 339.9
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 95,
+    "p50": 122,
+    "p95": 231.05,
+    "max": 1124,
+    "mean": 142.78
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "65a67a74"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 50,
+    "min": 203,
+    "p50": 215,
+    "p95": 242.3,
+    "max": 2223,
+    "mean": 262.72
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 89,
+    "p50": 108,
+    "p95": 143.1,
+    "max": 2003,
+    "mean": 152.32
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 103,
+    "p50": 115,
+    "p95": 142.3,
+    "max": 2123,
+    "mean": 162.72
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "33e916a7"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 206,
+    "p50": 218,
+    "p95": 235.7,
+    "max": 430,
+    "mean": 225.31
+   },
+   "latencySync": {
+    "n": 100,
+    "min": 88,
+    "p50": 109,
+    "p95": 130.45,
+    "max": 215,
+    "mean": 110.44
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 106,
+    "p50": 118,
+    "p95": 135.7,
+    "max": 330,
+    "mean": 125.31
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "e225ba50"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 207,
+    "p50": 223,
+    "p95": 285.45,
+    "max": 433,
+    "mean": 231.94
+   },
+   "latencySync": {
+    "n": 200,
+    "min": 88,
+    "p50": 115,
+    "p95": 247.05,
+    "max": 390,
+    "mean": 125.56
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 107,
+    "p50": 123,
+    "p95": 185.45,
+    "max": 333,
+    "mean": 131.94
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "9248a2d1"
+   ],
+   "grp": {
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 205,
+    "p50": 224,
+    "p95": 330.1,
+    "max": 463,
+    "mean": 235.62
+   },
+   "latencySync": {
+    "n": 400,
+    "min": 87,
+    "p50": 115,
+    "p95": 141.05,
+    "max": 336,
+    "mean": 119
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 105,
+    "p50": 124,
+    "p95": 230.1,
+    "max": 363,
+    "mean": 135.62
+   }
+  }
+ ],
+ "throughput": [
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 120,
+   "ok": 0,
+   "fail": 120,
+   "seconds": 15.83,
+   "reqPerSec": 0,
+   "latency": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 120,
+   "ok": 0,
+   "fail": 120,
+   "seconds": 3.31,
+   "reqPerSec": 0,
+   "latency": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 0,
+   "fail": 120,
+   "seconds": 0.95,
+   "reqPerSec": 0,
+   "latency": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 0.92,
+   "reqPerSec": 130.4,
+   "latency": {
+    "n": 120,
+    "min": 83,
+    "p50": 93,
+    "p95": 114.05,
+    "max": 131,
+    "mean": 96.16
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 23.37,
+   "reqPerSec": 5.1,
+   "latency": {
+    "n": 120,
+    "min": 161,
+    "p50": 177,
+    "p95": 199.1,
+    "max": 433,
+    "mean": 180.91
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 5.94,
+   "reqPerSec": 20.2,
+   "latency": {
+    "n": 120,
+    "min": 158,
+    "p50": 178,
+    "p95": 214.8,
+    "max": 494,
+    "mean": 186.63
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 1.77,
+   "reqPerSec": 67.9,
+   "latency": {
+    "n": 120,
+    "min": 156,
+    "p50": 187,
+    "p95": 425.2,
+    "max": 454,
+    "mean": 212.01
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 1.02,
+   "reqPerSec": 118.1,
+   "latency": {
+    "n": 120,
+    "min": 85,
+    "p50": 110,
+    "p95": 128.05,
+    "max": 136,
+    "mean": 108.17
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 22.5,
+   "reqPerSec": 5.3,
+   "latency": {
+    "n": 120,
+    "min": 152,
+    "p50": 166,
+    "p95": 183.15,
+    "max": 468,
+    "mean": 169.86
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 5.37,
+   "reqPerSec": 22.4,
+   "latency": {
+    "n": 120,
+    "min": 150,
+    "p50": 165,
+    "p95": 180.05,
+    "max": 203,
+    "mean": 166.01
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 1.48,
+   "reqPerSec": 81.2,
+   "latency": {
+    "n": 120,
+    "min": 153,
+    "p50": 171,
+    "p95": 186.05,
+    "max": 199,
+    "mean": 171.46
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 1.23,
+   "reqPerSec": 97.9,
+   "latency": {
+    "n": 120,
+    "min": 91,
+    "p50": 120,
+    "p95": 199.15,
+    "max": 217,
+    "mean": 129.52
+   }
+  }
+ ]
+}

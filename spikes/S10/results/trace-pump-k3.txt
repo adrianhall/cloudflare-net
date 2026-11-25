@@ -1,0 +1,33 @@
+# pump, K=3 overlapping async calls (ms=200)
+# mode=pump, local cf dev, TRACE=1. t = performance.now() ms (epoch based); req w<n> = request id; "-" = no request context (Mono code run from a promise continuation).
+
+## responses
+200 211 ms {"ok":true,"req":"w2","kind":"async","isolate":"95d52612","mode":"pump","result":"async hello w2 after 200 ms 
+500 6 ms Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and woul
+500 5 ms Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and woul
+## follow-up
+{"s":200,"ms":209,"b":"{\"ok\":true,\"req\":\"w5\",\"kind\":\"async\",\"isolate\":\"95d52612\",\"mode\":\"pump\",\"result\":\"async hello w5 after 200 ms "}
+
+## trace events
+{"n":1,"t":1795643742196,"ev":"call","req":"w2","isAsync":true}
+{"n":2,"t":1795643742196,"ev":"sched","kind":"timer","ms":200,"by":"w2"}
+{"n":3,"t":1795643742197,"ev":"call","req":"w3","isAsync":true}
+{"n":4,"t":1795643742197,"ev":"call","req":"w4","isAsync":true}
+{"n":5,"t":1795643742399,"ev":"fire","kind":"timer","owner":"w2","runs":"w2"}
+{"n":6,"t":1795643742399,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":7,"t":1795643742399,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":8,"t":1795643742399,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":9,"t":1795643742400,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":10,"t":1795643742401,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":11,"t":1795643742402,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":12,"t":1795643742402,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":13,"t":1795643742403,"ev":"settle","req":"w2","ok":true}
+{"n":14,"t":1795643742404,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":15,"t":1795643742407,"ev":"call","req":"w5","isAsync":true}
+{"n":16,"t":1795643742407,"ev":"sched","kind":"timer","ms":200,"by":"w5"}
+{"n":17,"t":1795643742609,"ev":"fire","kind":"timer","owner":"w5","runs":"w5"}
+{"n":18,"t":1795643742612,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":19,"t":1795643742612,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":20,"t":1795643742612,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":21,"t":1795643742612,"ev":"settle","req":"w5","ok":true}
+{"n":22,"t":1795643742613,"ev":"fire","kind":"bg","owner":"-","runs":"-"}

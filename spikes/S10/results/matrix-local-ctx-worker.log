@@ -1,0 +1,16 @@
+ctx worker equal K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 113/118.05 ms; isolates 1
+ctx worker equal K=4: bursts ok 49/50 (of 50); requests ok 197/200; recovered 50/50; async p50/p95 114/120 ms; isolates 1; fails {"":3}
+ctx worker equal K=8: bursts ok 45/50 (of 50); requests ok 381/400; recovered 50/50; async p50/p95 110/119 ms; isolates 1; fails {"":19}
+ctx worker equal K=16: bursts ok 0/5 (of 5, stopped early); requests ok 61/80; recovered 5/5; async p50/p95 109/112 ms; isolates 1; fails {"":19}
+ctx worker uneven K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 122.5/229 ms; isolates 1
+ctx worker uneven K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 171.5/321 ms; isolates 1
+ctx worker uneven K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 194.5/367 ms; isolates 1
+ctx worker uneven K=16: bursts ok 48/50 (of 50); requests ok 798/800; recovered 50/50; async p50/p95 201.5/382 ms; isolates 1; fails {"":2}
+ctx worker mixed K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 114/116 ms; isolates 1
+ctx worker mixed K=4: bursts ok 47/50 (of 50); requests ok 197/200; recovered 50/50; async p50/p95 108/115 ms; isolates 1; fails {"":3}
+ctx worker mixed K=8: bursts ok 47/50 (of 50); requests ok 396/400; recovered 50/50; async p50/p95 108/116 ms; isolates 1; fails {"":4}
+ctx worker mixed K=16: bursts ok 37/50 (of 50); requests ok 780/800; recovered 50/50; async p50/p95 108/115 ms; isolates 1; fails {"":20}
+ctx throughput worker async C=1: 11.3 req/s ok 120 fail 0 p50/p95 65/67 ms
+ctx throughput worker async C=4: 32.1 req/s ok 118 fail 2 p50/p95 58.5/66.15 ms
+ctx throughput worker async C=16: 33.9 req/s ok 116 fail 4 p50/p95 56/61 ms
+ctx throughput worker sync C=16: 314.5 req/s ok 120 fail 0 p50/p95 2/3 ms

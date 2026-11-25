@@ -1,0 +1,1736 @@
+{
+ "when": "2026-11-25T20:46:45.555Z",
+ "mode": "mutex",
+ "base": "local cf dev",
+ "bursts": 50,
+ "runId": "xywa3",
+ "results": [
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 10,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 9
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "97b9f7c6"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 109,
+    "p50": 109,
+    "p95": 109,
+    "max": 109,
+    "mean": 109
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 9,
+    "p50": 9,
+    "p95": 9,
+    "max": 9,
+    "mean": 9
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 20,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 19
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "256f04cf"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 110,
+    "p50": 110,
+    "p95": 110,
+    "max": 110,
+    "mean": 110
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 10,
+    "p50": 10,
+    "p95": 10,
+    "max": 10,
+    "mean": 10
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 40,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 39
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "c29aeaf7"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 110,
+    "p50": 110,
+    "p95": 110,
+    "max": 110,
+    "mean": 110
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 10,
+    "p50": 10,
+    "p95": 10,
+    "max": 10,
+    "mean": 10
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 80,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 79
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "5f6ed098"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 111,
+    "p50": 111,
+    "p95": 111,
+    "max": 111,
+    "mean": 111
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 11,
+    "p50": 11,
+    "p95": 11,
+    "max": 11,
+    "mean": 11
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 10,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 9
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "b107f569"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 17,
+    "p50": 17,
+    "p95": 17,
+    "max": 17,
+    "mean": 17
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 7,
+    "p50": 7,
+    "p95": 7,
+    "max": 7,
+    "mean": 7
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 20,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 19
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "844e2a7a"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 19,
+    "p50": 19,
+    "p95": 19,
+    "max": 19,
+    "mean": 19
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 9,
+    "p50": 9,
+    "p95": 9,
+    "max": 9,
+    "mean": 9
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 40,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 39
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "471444df"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 16,
+    "p50": 16,
+    "p95": 16,
+    "max": 16,
+    "mean": 16
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 6,
+    "p50": 6,
+    "p95": 6,
+    "max": 6,
+    "mean": 6
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 1,
+   "reqTotal": 80,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 79
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "db7031db"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 15,
+    "p50": 15,
+    "p95": 15,
+    "max": 15,
+    "mean": 15
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 5,
+    "p50": 5,
+    "p95": 5,
+    "max": 5,
+    "mean": 5
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "1e6dfc77"
+   ],
+   "latencyAsync": {
+    "n": 50,
+    "min": 106,
+    "p50": 109,
+    "p95": 110.55,
+    "max": 111,
+    "mean": 108.66
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 1,
+    "p50": 2,
+    "p95": 2,
+    "max": 4,
+    "mean": 1.68
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 6,
+    "p50": 9,
+    "p95": 10.55,
+    "max": 11,
+    "mean": 8.66
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 11,
+   "reqTotal": 20,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 9
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "dc7d001d"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 108,
+    "p50": 108,
+    "p95": 108,
+    "max": 108,
+    "mean": 108
+   },
+   "latencySync": {
+    "n": 10,
+    "min": 2,
+    "p50": 2,
+    "p95": 5.55,
+    "max": 6,
+    "mean": 2.8
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 8,
+    "p50": 8,
+    "p95": 8,
+    "max": 8,
+    "mean": 8
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 21,
+   "reqTotal": 40,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 19
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "e2c5dda7"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 106,
+    "p50": 106,
+    "p95": 106,
+    "max": 106,
+    "mean": 106
+   },
+   "latencySync": {
+    "n": 20,
+    "min": 2,
+    "p50": 4,
+    "p95": 6,
+    "max": 6,
+    "mean": 3.9
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 6,
+    "p50": 6,
+    "p95": 6,
+    "max": 6,
+    "mean": 6
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 5,
+   "countedBursts": 5,
+   "okBursts": 0,
+   "reqOk": 41,
+   "reqTotal": 80,
+   "failTexts": {
+    "Error: The Workers runtime canceled this request because it detected that your Worker's co": 39
+   },
+   "recoveredBursts": 0,
+   "wedgedProbes": 5,
+   "isolates": [
+    "7d0b9281"
+   ],
+   "latencyAsync": {
+    "n": 1,
+    "min": 110,
+    "p50": 110,
+    "p95": 110,
+    "max": 110,
+    "mean": 110
+   },
+   "latencySync": {
+    "n": 40,
+    "min": 2,
+    "p50": 4,
+    "p95": 7.1,
+    "max": 9,
+    "mean": 3.9
+   },
+   "overheadAsync": {
+    "n": 1,
+    "min": 10,
+    "p50": 10,
+    "p95": 10,
+    "max": 10,
+    "mean": 10
+   },
+   "stoppedEarly": 5
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "62909456"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 107,
+    "p50": 161.5,
+    "p95": 221,
+    "max": 222,
+    "mean": 163.96
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 7,
+    "p50": 61.5,
+    "p95": 121,
+    "max": 122,
+    "mean": 63.96
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "acebd06a"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 108,
+    "p50": 271,
+    "p95": 432,
+    "max": 436,
+    "mean": 270.46
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 8,
+    "p50": 171,
+    "p95": 332,
+    "max": 336,
+    "mean": 170.46
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "04618ce9"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 108,
+    "p50": 479,
+    "p95": 852,
+    "max": 861,
+    "mean": 480.89
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 8,
+    "p50": 379,
+    "p95": 752,
+    "max": 761,
+    "mean": 380.89
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "034bb6b4"
+   ],
+   "latencyAsync": {
+    "n": 800,
+    "min": 107,
+    "p50": 891.5,
+    "p95": 1671.05,
+    "max": 1711,
+    "mean": 894.38
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 7,
+    "p50": 791.5,
+    "p95": 1571.05,
+    "max": 1611,
+    "mean": 794.38
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "33df6a00"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 16,
+    "p50": 223,
+    "p95": 234.05,
+    "max": 254,
+    "mean": 129.41
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 6,
+    "p50": 16,
+    "p95": 25.05,
+    "max": 220,
+    "mean": 19.41
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "e8e4dc8d"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 16,
+    "p50": 335.5,
+    "p95": 658,
+    "max": 664,
+    "mean": 314.28
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 6,
+    "p50": 77.5,
+    "p95": 447.05,
+    "max": 539,
+    "mean": 154.28
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "739d39a9"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 15,
+    "p50": 583.5,
+    "p95": 1506,
+    "max": 1513,
+    "mean": 653.09
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 5,
+    "p50": 371.5,
+    "p95": 1203.15,
+    "max": 1391,
+    "mean": 468.34
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "aba67f9c"
+   ],
+   "latencyAsync": {
+    "n": 800,
+    "min": 15,
+    "p50": 1148,
+    "p95": 3192.05,
+    "max": 3210,
+    "mean": 1327.88
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 5,
+    "p50": 934.5,
+    "p95": 2848.15,
+    "max": 3125,
+    "mean": 1130.75
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "d5a2ec32"
+   ],
+   "latencyAsync": {
+    "n": 50,
+    "min": 106,
+    "p50": 109,
+    "p95": 110,
+    "max": 111,
+    "mean": 108.48
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 2,
+    "p50": 2,
+    "p95": 3,
+    "max": 5,
+    "mean": 2.2
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 6,
+    "p50": 9,
+    "p95": 10,
+    "max": 11,
+    "mean": 8.48
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "1b60b700"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 107,
+    "p50": 155,
+    "p95": 215,
+    "max": 217,
+    "mean": 159.15
+   },
+   "latencySync": {
+    "n": 100,
+    "min": 2,
+    "p50": 3,
+    "p95": 5,
+    "max": 6,
+    "mean": 3.1
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 7,
+    "p50": 55,
+    "p95": 115,
+    "max": 117,
+    "mean": 59.15
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "1928695f"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 107,
+    "p50": 251.5,
+    "p95": 420,
+    "max": 428,
+    "mean": 261.65
+   },
+   "latencySync": {
+    "n": 200,
+    "min": 2,
+    "p50": 4,
+    "p95": 6,
+    "max": 8,
+    "mean": 3.89
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 7,
+    "p50": 151.5,
+    "p95": 320,
+    "max": 328,
+    "mean": 161.65
+   }
+  },
+  {
+   "target": "do-rpc",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "6eac2279"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 107,
+    "p50": 458.5,
+    "p95": 827,
+    "max": 834,
+    "mean": 464.66
+   },
+   "latencySync": {
+    "n": 400,
+    "min": 1,
+    "p50": 5,
+    "p95": 9,
+    "max": 12,
+    "mean": 5.02
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 7,
+    "p50": 358.5,
+    "p95": 727,
+    "max": 734,
+    "mean": 364.66
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "7a1a53a7"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 107,
+    "p50": 158.5,
+    "p95": 216,
+    "max": 219,
+    "mean": 161.84
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 7,
+    "p50": 58.5,
+    "p95": 116,
+    "max": 119,
+    "mean": 61.84
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "248856f0"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 107,
+    "p50": 256,
+    "p95": 428,
+    "max": 434,
+    "mean": 266.89
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 7,
+    "p50": 156,
+    "p95": 328,
+    "max": 334,
+    "mean": 166.89
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "0bd3d4b6"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 107,
+    "p50": 469.5,
+    "p95": 848,
+    "max": 858,
+    "mean": 477.65
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 7,
+    "p50": 369.5,
+    "p95": 748,
+    "max": 758,
+    "mean": 377.65
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "1adc514c"
+   ],
+   "latencyAsync": {
+    "n": 800,
+    "min": 108,
+    "p50": 893,
+    "p95": 1676,
+    "max": 1693,
+    "mean": 895.6
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 8,
+    "p50": 793,
+    "p95": 1576,
+    "max": 1593,
+    "mean": 795.6
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "7486a4c6"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 16,
+    "p50": 122,
+    "p95": 233,
+    "max": 235,
+    "mean": 124.06
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 6,
+    "p50": 12,
+    "p95": 23,
+    "max": 25,
+    "mean": 14.06
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "be5c0f6a"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 16,
+    "p50": 330.5,
+    "p95": 658,
+    "max": 661,
+    "mean": 313.72
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 6,
+    "p50": 74.5,
+    "p95": 445.1,
+    "max": 540,
+    "mean": 153.72
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "df2269a2"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 15,
+    "p50": 582.5,
+    "p95": 1504,
+    "max": 1514,
+    "mean": 654.28
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 5,
+    "p50": 383.5,
+    "p95": 1204,
+    "max": 1429,
+    "mean": 469.53
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "b4ba079b"
+   ],
+   "latencyAsync": {
+    "n": 800,
+    "min": 16,
+    "p50": 1219,
+    "p95": 3191,
+    "max": 3212,
+    "mean": 1353.59
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 6,
+    "p50": 938.5,
+    "p95": 2860.35,
+    "max": 3133,
+    "mean": 1156.47
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "897d6e4e"
+   ],
+   "latencyAsync": {
+    "n": 50,
+    "min": 106,
+    "p50": 109,
+    "p95": 110,
+    "max": 112,
+    "mean": 108.66
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 2,
+    "p50": 2,
+    "p95": 3,
+    "max": 5,
+    "mean": 2.14
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 6,
+    "p50": 9,
+    "p95": 10,
+    "max": 12,
+    "mean": 8.66
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "6d497875"
+   ],
+   "latencyAsync": {
+    "n": 100,
+    "min": 106,
+    "p50": 147,
+    "p95": 213,
+    "max": 216,
+    "mean": 158.91
+   },
+   "latencySync": {
+    "n": 100,
+    "min": 2,
+    "p50": 3,
+    "p95": 4.05,
+    "max": 8,
+    "mean": 3.18
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 6,
+    "p50": 47,
+    "p95": 113,
+    "max": 116,
+    "mean": 58.91
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "6290f661"
+   ],
+   "latencyAsync": {
+    "n": 200,
+    "min": 107,
+    "p50": 260,
+    "p95": 419,
+    "max": 425,
+    "mean": 261.49
+   },
+   "latencySync": {
+    "n": 200,
+    "min": 2,
+    "p50": 4,
+    "p95": 6,
+    "max": 8,
+    "mean": 4.03
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 7,
+    "p50": 160,
+    "p95": 319,
+    "max": 325,
+    "mean": 161.49
+   }
+  },
+  {
+   "target": "do-fetch",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "4a94853a"
+   ],
+   "latencyAsync": {
+    "n": 400,
+    "min": 107,
+    "p50": 463,
+    "p95": 829,
+    "max": 840,
+    "mean": 466.17
+   },
+   "latencySync": {
+    "n": 400,
+    "min": 1,
+    "p50": 5,
+    "p95": 8,
+    "max": 10,
+    "mean": 4.73
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 7,
+    "p50": 363,
+    "p95": 729,
+    "max": 740,
+    "mean": 366.17
+   }
+  }
+ ],
+ "throughput": [
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 11.22,
+   "reqPerSec": 14.3,
+   "latency": {
+    "n": 160,
+    "min": 56,
+    "p50": 58,
+    "p95": 59,
+    "max": 61,
+    "mean": 57.69
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 160,
+   "ok": 1,
+   "fail": 159,
+   "seconds": 0.76,
+   "reqPerSec": 1.3,
+   "latency": {
+    "n": 1,
+    "min": 58,
+    "p50": 58,
+    "p95": 58,
+    "max": 58,
+    "mean": 58
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 1,
+   "fail": 159,
+   "seconds": 0.48,
+   "reqPerSec": 2.1,
+   "latency": {
+    "n": 1,
+    "min": 60,
+    "p50": 60,
+    "p95": 60,
+    "max": 60,
+    "mean": 60
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 0.57,
+   "reqPerSec": 278.6,
+   "latency": {
+    "n": 160,
+    "min": 1,
+    "p50": 2,
+    "p95": 2,
+    "max": 6,
+    "mean": 1.58
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 12.01,
+   "reqPerSec": 13.3,
+   "latency": {
+    "n": 160,
+    "min": 56,
+    "p50": 59,
+    "p95": 60,
+    "max": 84,
+    "mean": 59.09
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 8.93,
+   "reqPerSec": 17.9,
+   "latency": {
+    "n": 160,
+    "min": 60,
+    "p50": 213,
+    "p95": 217,
+    "max": 224,
+    "mean": 210.53
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 8.91,
+   "reqPerSec": 18,
+   "latency": {
+    "n": 160,
+    "min": 60,
+    "p50": 880,
+    "p95": 884,
+    "max": 885,
+    "mean": 837.38
+   }
+  },
+  {
+   "target": "do-rpc",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 0.57,
+   "reqPerSec": 278.6,
+   "latency": {
+    "n": 160,
+    "min": 1,
+    "p50": 2,
+    "p95": 4,
+    "max": 7,
+    "mean": 2.42
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 11.4,
+   "reqPerSec": 14,
+   "latency": {
+    "n": 160,
+    "min": 57,
+    "p50": 59,
+    "p95": 60,
+    "max": 62,
+    "mean": 58.62
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 8.94,
+   "reqPerSec": 17.9,
+   "latency": {
+    "n": 160,
+    "min": 60,
+    "p50": 214,
+    "p95": 217.05,
+    "max": 221,
+    "mean": 211.43
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 8.96,
+   "reqPerSec": 17.9,
+   "latency": {
+    "n": 160,
+    "min": 60,
+    "p50": 882,
+    "p95": 888,
+    "max": 890,
+    "mean": 841.61
+   }
+  },
+  {
+   "target": "do-fetch",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 160,
+   "ok": 160,
+   "fail": 0,
+   "seconds": 0.55,
+   "reqPerSec": 290.9,
+   "latency": {
+    "n": 160,
+    "min": 1,
+    "p50": 2,
+    "p95": 3,
+    "max": 6,
+    "mean": 2.23
+   }
+  }
+ ]
+}

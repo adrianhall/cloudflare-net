@@ -1,0 +1,15 @@
+== teardown cfnet-s10-pump
+
+$ cf workers delete cfnet-s10-pump --force
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+result_info: {"page":1,"per_page":100,"count":10,"total_count":10,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":5,"total_count":5,"total_pages":1}
+delete    application cfnet-s10-pump
+delete    policy cfnet-s10-pump-admin
+delete    policy cfnet-s10-pump-service
+verify: worker cfnet-s10-pump: gone (workers 4 listed over 1 page(s))
+verify: access app cfnet-s10-pump: gone (apps 4 listed over 1 page(s))
+verify: access policies cfnet-s10-pump-admin/-service: gone (policies 8 listed over 1 page(s))
+verify: custom domain cfnet-s10-pump.<domain>: gone (domains 4 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)

@@ -1,0 +1,4 @@
+keepalive worker equal K=4: bursts ok 1/10 (of 10); requests ok 6/40; recovered 1/10; async p50/p95 109/109 ms; isolates 1; fails {"":34}
+keepalive worker equal K=16: bursts ok 0/5 (of 5, stopped early); requests ok 7/80; recovered 0/5; async p50/p95 109/110 ms; isolates 1; fails {"":73}
+keepalive worker uneven K=4: bursts ok 0/5 (of 5, stopped early); requests ok 1/20; recovered 0/5; async p50/p95 15/15 ms; isolates 1; fails {"":19}
+keepalive worker uneven K=16: bursts ok 0/5 (of 5, stopped early); requests ok 1/80; recovered 0/5; async p50/p95 16/16 ms; isolates 1; fails {"":79}

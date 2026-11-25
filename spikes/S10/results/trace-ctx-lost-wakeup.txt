@@ -1,0 +1,105 @@
+# ctx mode, K=16 async 100 ms, local, TRACE=1, with monotonic clock and shared JS timers. w16 never settles: after the last background callback nothing is scheduled (a lost wake-up), the next fire is 6 s later when a later request arrives.
+warm {
+  s: 200,
+  ms: 172,
+  b: '{"ok":true,"req":"w1","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w1 after 100 ms (managed thread 1)","inFlightMax":1,"serverMs":169}'
+}
+200 109ms {"ok":true,"req":"w2","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w2 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":105
+200 115ms {"ok":true,"req":"w5","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w5 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":105
+200 109ms {"ok":true,"req":"w3","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w3 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":102
+200 114ms {"ok":true,"req":"w4","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w4 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":105
+200 115ms {"ok":true,"req":"w7","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w7 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":104
+200 113ms {"ok":true,"req":"w6","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w6 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":104
+200 116ms {"ok":true,"req":"w9","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w9 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":104
+200 115ms {"ok":true,"req":"w8","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w8 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":104
+200 115ms {"ok":true,"req":"w10","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w10 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+200 116ms {"ok":true,"req":"w12","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w12 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+200 115ms {"ok":true,"req":"w11","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w11 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+200 115ms {"ok":true,"req":"w13","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w13 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+200 116ms {"ok":true,"req":"w14","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w14 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+200 116ms {"ok":true,"req":"w15","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w15 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+0 undefinedms TimeoutError: The operation was aborted due to timeout
+200 116ms {"ok":true,"req":"w17","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w17 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1
+{"n":1,"t":1795635254926,"ev":"call","req":"w2","isAsync":true}
+{"n":2,"t":1795635254927,"ev":"sched","kind":"timer","ms":100,"by":"w2"}
+{"n":3,"t":1795635254927,"ev":"fire","kind":"bg","owner":"w1","runs":"w2","cross":true}
+{"n":4,"t":1795635254929,"ev":"call","req":"w3","isAsync":true}
+{"n":5,"t":1795635254932,"ev":"call","req":"w4","isAsync":true}
+{"n":6,"t":1795635254932,"ev":"call","req":"w5","isAsync":true}
+{"n":7,"t":1795635254933,"ev":"call","req":"w6","isAsync":true}
+{"n":8,"t":1795635254933,"ev":"call","req":"w7","isAsync":true}
+{"n":9,"t":1795635254933,"ev":"call","req":"w8","isAsync":true}
+{"n":10,"t":1795635254933,"ev":"call","req":"w9","isAsync":true}
+{"n":11,"t":1795635254933,"ev":"call","req":"w10","isAsync":true}
+{"n":12,"t":1795635254933,"ev":"call","req":"w11","isAsync":true}
+{"n":13,"t":1795635254933,"ev":"call","req":"w12","isAsync":true}
+{"n":14,"t":1795635254933,"ev":"call","req":"w13","isAsync":true}
+{"n":15,"t":1795635254933,"ev":"call","req":"w14","isAsync":true}
+{"n":16,"t":1795635254933,"ev":"call","req":"w15","isAsync":true}
+{"n":17,"t":1795635254934,"ev":"call","req":"w16","isAsync":true}
+{"n":18,"t":1795635254934,"ev":"call","req":"w17","isAsync":true}
+{"n":19,"t":1795635255028,"ev":"fire","kind":"timer","owner":"w2","runs":"w4","cross":true}
+{"n":20,"t":1795635255028,"ev":"sched","kind":"bg","ms":0,"by":"w4"}
+{"n":21,"t":1795635255028,"ev":"sched","kind":"timer","ms":4,"by":"w4"}
+{"n":22,"t":1795635255028,"ev":"fire","kind":"bg","owner":"w4","runs":"w4","cross":false}
+{"n":23,"t":1795635255028,"ev":"sched","kind":"bg","ms":0,"by":"w4"}
+{"n":24,"t":1795635255028,"ev":"fire","kind":"bg","owner":"w4","runs":"w5","cross":true}
+{"n":25,"t":1795635255029,"ev":"fire","kind":"js","runs":"w4"}
+{"n":26,"t":1795635255029,"ev":"fire","kind":"js","runs":"w4"}
+{"n":27,"t":1795635255029,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":28,"t":1795635255031,"ev":"fire","kind":"bg","owner":"-","runs":"w5","cross":true}
+{"n":29,"t":1795635255031,"ev":"sched","kind":"bg","ms":0,"by":"w5"}
+{"n":30,"t":1795635255031,"ev":"fire","kind":"bg","owner":"w5","runs":"w2","cross":true}
+{"n":31,"t":1795635255031,"ev":"settle","req":"w2","ok":true}
+{"n":32,"t":1795635255031,"ev":"settle","req":"w3","ok":true}
+{"n":33,"t":1795635255032,"ev":"fire","kind":"timer","owner":"w4","runs":"w4","cross":false}
+{"n":34,"t":1795635255032,"ev":"sched","kind":"bg","ms":0,"by":"w4"}
+{"n":35,"t":1795635255032,"ev":"sched","kind":"timer","ms":2,"by":"w4"}
+{"n":36,"t":1795635255032,"ev":"fire","kind":"bg","owner":"w4","runs":"w4","cross":false}
+{"n":37,"t":1795635255032,"ev":"sched","kind":"bg","ms":0,"by":"w4"}
+{"n":38,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":39,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":40,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":41,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":42,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":43,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":44,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":45,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":46,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":47,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":48,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":49,"t":1795635255033,"ev":"fire","kind":"js","runs":"w6"}
+{"n":50,"t":1795635255033,"ev":"fire","kind":"bg","owner":"w4","runs":"w6","cross":true}
+{"n":51,"t":1795635255034,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":52,"t":1795635255036,"ev":"fire","kind":"timer","owner":"w4","runs":"w6","cross":true}
+{"n":53,"t":1795635255036,"ev":"fire","kind":"bg","owner":"-","runs":"w6","cross":true}
+{"n":54,"t":1795635255036,"ev":"sched","kind":"bg","ms":0,"by":"w6"}
+{"n":55,"t":1795635255037,"ev":"settle","req":"w6","ok":true}
+{"n":56,"t":1795635255037,"ev":"fire","kind":"js","runs":"w7"}
+{"n":57,"t":1795635255037,"ev":"fire","kind":"bg","owner":"w6","runs":"w7","cross":true}
+{"n":58,"t":1795635255037,"ev":"settle","req":"w4","ok":true}
+{"n":59,"t":1795635255037,"ev":"settle","req":"w5","ok":true}
+{"n":60,"t":1795635255037,"ev":"settle","req":"w7","ok":true}
+{"n":61,"t":1795635255037,"ev":"settle","req":"w8","ok":true}
+{"n":62,"t":1795635255037,"ev":"settle","req":"w9","ok":true}
+{"n":63,"t":1795635255037,"ev":"settle","req":"w10","ok":true}
+{"n":64,"t":1795635255037,"ev":"settle","req":"w11","ok":true}
+{"n":65,"t":1795635255037,"ev":"settle","req":"w12","ok":true}
+{"n":66,"t":1795635255037,"ev":"settle","req":"w13","ok":true}
+{"n":67,"t":1795635255037,"ev":"settle","req":"w14","ok":true}
+{"n":68,"t":1795635255037,"ev":"settle","req":"w15","ok":true}
+{"n":69,"t":1795635255037,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":70,"t":1795635255039,"ev":"fire","kind":"js","runs":"w16"}
+{"n":71,"t":1795635255039,"ev":"fire","kind":"bg","owner":"-","runs":"w16","cross":true}
+{"n":72,"t":1795635255039,"ev":"sched","kind":"bg","ms":0,"by":"w16"}
+{"n":73,"t":1795635255039,"ev":"fire","kind":"bg","owner":"w16","runs":"w17","cross":true}
+{"n":74,"t":1795635255040,"ev":"settle","req":"w17","ok":true}
+{"n":75,"t":1795635261614,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":76,"t":1795635261621,"ev":"fire","kind":"bg","owner":"-","runs":"w16","cross":true}
+{"n":77,"t":1795635261621,"ev":"sched","kind":"bg","ms":0,"by":"w16"}
+{"n":78,"t":1795635261625,"ev":"fire","kind":"bg","owner":"w16","runs":"w16","cross":false}
+followup {
+  s: 200,
+  ms: 111,
+  b: '{"ok":true,"req":"w18","kind":"async","isolate":"3c52a34f","mode":"ctx","result":"async hello w18 after 100 ms (managed thread 1)","inFlightMax":16,"serverMs":1'
+}

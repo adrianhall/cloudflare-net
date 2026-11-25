@@ -1,0 +1,10 @@
+# Deployed cfnet-s10-pump (MODE=pump) after the burst matrix, sequential single requests, 2026-11-25T21:38:49Z. The isolate that answered /sync (served ~2000 requests) fails every async call with 'error code: 1101'; a different isolate answers /info normally.
+/sync 200 523 {"ok":true,"req":"w1637","kind":"sync","isolate":"7241b8ab","mode":"pump","result":"Hello, w1637, from .NET 11.0.0 (browser-wasm); s","inFlightMax":1263,"serverMs":0}
+/async?ms=20 500 91 "error code: 1101"
+/async?ms=20 500 93 "error code: 1101"
+/sync 200 89 {"ok":true,"req":"w416","kind":"sync","isolate":"8679e0c7","mode":"pump","result":"Hello, w416, from .NET 11.0.0 (browser-wasm); su","inFlightMax":252,"serverMs":0}
+/async?ms=20 500 86 "error code: 1101"
+/async?ms=20 500 85 "error code: 1101"
+/sync 200 87 {"ok":true,"req":"w410","kind":"sync","isolate":"fb9c8593","mode":"pump","result":"Hello, w410, from .NET 11.0.0 (browser-wasm); su","inFlightMax":246,"serverMs":0}
+/async?ms=20 500 113 "error code: 1101"
+/async?ms=20 500 105 "error code: 1101"

@@ -1,0 +1,31 @@
+# Post-matrix health of the deployed variants, 2026-11-25T21:38:57Z: 3 isolate samples each, one sync + two async (20 ms) sequential requests per sample.
+## mutexlinger
+/sync 200 108 {"ok":true,"req":"w199","kind":"sync","isolate":"fbe55c0e","mode":"mutexling
+/async?ms=20 200 112 {"ok":true,"req":"w847","kind":"async","isolate":"3c4bacd9","mode":"m
+/async?ms=20 200 117 {"ok":true,"req":"w51","kind":"async","isolate":"f6f3bc75","mode":"mu
+/sync 200 93 {"ok":true,"req":"w208","kind":"sync","isolate":"7c2d2c0f","mode":"mutexlinge
+/async?ms=20 200 107 {"ok":true,"req":"w52","kind":"async","isolate":"f6f3bc75","mode":"mu
+/async?ms=20 200 156 {"ok":true,"req":"w136","kind":"async","isolate":"eb4ebefc","mode":"m
+/sync 200 109 {"ok":true,"req":"w53","kind":"sync","isolate":"f6f3bc75","mode":"mutexlinge
+/async?ms=20 200 109 {"ok":true,"req":"w54","kind":"async","isolate":"f6f3bc75","mode":"mu
+/async?ms=20 200 105 {"ok":true,"req":"w55","kind":"async","isolate":"f6f3bc75","mode":"mu
+## ctx
+/sync 200 95 {"ok":true,"req":"w1668","kind":"sync","isolate":"024d5359","mode":"ctx","res
+/async?ms=20 200 109 {"ok":true,"req":"w1953","kind":"async","isolate":"cf4f6df9","mode":"
+/async?ms=20 200 131 {"ok":true,"req":"w376","kind":"async","isolate":"1c3f90ed","mode":"c
+/sync 200 91 {"ok":true,"req":"w377","kind":"sync","isolate":"a0a222e7","mode":"ctx","resu
+/async?ms=20 200 131 {"ok":true,"req":"w1954","kind":"async","isolate":"cf4f6df9","mode":"
+/async?ms=20 200 132 {"ok":true,"req":"w1955","kind":"async","isolate":"cf4f6df9","mode":"
+/sync 200 94 {"ok":true,"req":"w1669","kind":"sync","isolate":"024d5359","mode":"ctx","res
+/async?ms=20 200 123 {"ok":true,"req":"w1670","kind":"async","isolate":"024d5359","mode":"
+/async?ms=20 200 127 {"ok":true,"req":"w1671","kind":"async","isolate":"024d5359","mode":"
+## gate
+/sync 200 111 {"ok":true,"req":"w327","kind":"sync","isolate":"86486dee","mode":"gate","re
+/async?ms=20 500 89 "error code: 1101"
+/async?ms=20 500 117 "error code: 1101"
+/sync 200 91 {"ok":true,"req":"w419","kind":"sync","isolate":"e7dadbb0","mode":"gate","res
+/async?ms=20 500 92 "error code: 1101"
+/async?ms=20 500 110 "error code: 1101"
+/sync 200 106 {"ok":true,"req":"w329","kind":"sync","isolate":"86486dee","mode":"gate","re
+/async?ms=20 500 86 "error code: 1101"
+/async?ms=20 500 92 "error code: 1101"

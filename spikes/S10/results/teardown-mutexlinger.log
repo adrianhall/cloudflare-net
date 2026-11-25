@@ -1,0 +1,15 @@
+== teardown cfnet-s10-mutexlinger
+
+$ cf workers delete cfnet-s10-mutexlinger --force
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+result_info: {"page":1,"per_page":100,"count":6,"total_count":6,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":3,"total_count":3,"total_pages":1}
+delete    application cfnet-s10-mutexlinger
+delete    policy cfnet-s10-mutexlinger-admin
+delete    policy cfnet-s10-mutexlinger-service
+verify: worker cfnet-s10-mutexlinger: gone (workers 2 listed over 1 page(s))
+verify: access app cfnet-s10-mutexlinger: gone (apps 2 listed over 1 page(s))
+verify: access policies cfnet-s10-mutexlinger-admin/-service: gone (policies 4 listed over 1 page(s))
+verify: custom domain cfnet-s10-mutexlinger.<domain>: gone (domains 2 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)

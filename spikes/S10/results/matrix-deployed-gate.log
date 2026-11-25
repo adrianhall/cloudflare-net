@@ -1,0 +1,6 @@
+gate do-rpc equal K=2: bursts ok 0/10 (of 10); requests ok 1/20; recovered 0/10; async p50/p95 210/210 ms; isolates 1; fails {"":19}
+gate do-rpc equal K=4: bursts ok 0/10 (of 10); requests ok 2/40; recovered 0/10; async p50/p95 956.5/1630.15 ms; isolates 2; fails {"":34,"A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca":4}
+gate do-rpc equal K=16: bursts ok 0/10 (of 10); requests ok 1/160; recovered 0/10; async p50/p95 201/201 ms; isolates 1; fails {"":143,"A call to blockConcurrencyWhile() in a Durable Object waited for too long. The call was ca":16}
+gate do-fetch equal K=2: bursts ok 0/10 (of 10); requests ok 0/20; recovered 0/10; async p50/p95 null/null ms; isolates 0; fails {"":20}
+gate do-fetch equal K=4: bursts ok 0/10 (of 10); requests ok 0/40; recovered 0/10; async p50/p95 null/null ms; isolates 0; fails {"":40}
+gate do-fetch equal K=16: bursts ok 0/10 (of 10); requests ok 0/160; recovered 0/10; async p50/p95 null/null ms; isolates 0; fails {"":160}

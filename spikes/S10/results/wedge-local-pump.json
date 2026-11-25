@@ -1,0 +1,1064 @@
+{
+  "when": "2026-11-25T22:00:21.502Z",
+  "mode": "pump",
+  "k": 4,
+  "reps": 2,
+  "results": [
+    {
+      "target": "worker",
+      "scenario": "abort-all",
+      "rep": 0,
+      "burstStatuses": [
+        500,
+        0,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        28,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e36b8a52"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e36b8a52"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e36b8a52"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e36b8a52"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "worker",
+      "scenario": "abort-all",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e5530ca2"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e5530ca2"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e5530ca2"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "e5530ca2"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "worker",
+      "scenario": "abort-first",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "0f61aa7e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0f61aa7e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0f61aa7e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0f61aa7e"
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "target": "worker",
+      "scenario": "abort-first",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "56ca115f"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "56ca115f"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "56ca115f"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "56ca115f"
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "target": "worker",
+      "scenario": "abort-others",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0a59791f"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0a59791f"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0a59791f"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "0a59791f"
+        }
+      ],
+      "verdict": "WEDGED"
+    },
+    {
+      "target": "worker",
+      "scenario": "abort-others",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 500,
+          "isolate": "6645f886"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "6645f886"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "6645f886"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "6645f886"
+        }
+      ],
+      "verdict": "WEDGED"
+    },
+    {
+      "target": "worker",
+      "scenario": "short-then-long",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "58c4e40a"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "58c4e40a"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "58c4e40a"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "58c4e40a"
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "target": "worker",
+      "scenario": "short-then-long",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "7dcca5ca"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "7dcca5ca"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "7dcca5ca"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "7dcca5ca"
+        }
+      ],
+      "verdict": "degraded"
+    },
+    {
+      "target": "worker",
+      "scenario": "cold-burst",
+      "rep": 0,
+      "burstStatuses": [
+        500,
+        500,
+        500,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 500,
+          "isolate": "27f32b9e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "27f32b9e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "27f32b9e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 500,
+          "isolate": "27f32b9e"
+        }
+      ],
+      "verdict": "WEDGED"
+    },
+    {
+      "target": "worker",
+      "scenario": "cold-burst",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        500,
+        500,
+        500
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00ff5b99"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00ff5b99"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00ff5b99"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00ff5b99"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "worker",
+      "scenario": "burst-then-abort",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        500,
+        500,
+        500,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2828fc40"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2828fc40"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2828fc40"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "2828fc40"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "worker",
+      "scenario": "burst-then-abort",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        500,
+        500,
+        500,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ead820af"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ead820af"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ead820af"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "ead820af"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-all",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00aa0cb0"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00aa0cb0"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00aa0cb0"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "00aa0cb0"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-all",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd136651"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd136651"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd136651"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "bd136651"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-first",
+      "rep": 0,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4fa18e2d"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4fa18e2d"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4fa18e2d"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "4fa18e2d"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-first",
+      "rep": 1,
+      "burstStatuses": [
+        0,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        28,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "c2d9de0e"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "c2d9de0e"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "c2d9de0e"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "c2d9de0e"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-others",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cf676e2c"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cf676e2c"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cf676e2c"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cf676e2c"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "abort-others",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        0,
+        0,
+        0
+      ],
+      "burstExit": [
+        0,
+        28,
+        28,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fe10b6dc"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fe10b6dc"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fe10b6dc"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "fe10b6dc"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "short-then-long",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "f5853e7a"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "f5853e7a"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "f5853e7a"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "f5853e7a"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "short-then-long",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3cceb0fb"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3cceb0fb"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3cceb0fb"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "3cceb0fb"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "cold-burst",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cac475da"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cac475da"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cac475da"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "cac475da"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "cold-burst",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9f94fd58"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9f94fd58"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9f94fd58"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "9f94fd58"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "burst-then-abort",
+      "rep": 0,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "27bf3391"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "27bf3391"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "27bf3391"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "27bf3391"
+        }
+      ],
+      "verdict": "recovers"
+    },
+    {
+      "target": "do-rpc",
+      "scenario": "burst-then-abort",
+      "rep": 1,
+      "burstStatuses": [
+        200,
+        200,
+        200,
+        200,
+        0
+      ],
+      "burstExit": [
+        0,
+        0,
+        0,
+        0,
+        28
+      ],
+      "probes": [
+        {
+          "afterMs": 0,
+          "sync": 200,
+          "async": 200,
+          "isolate": "99bc73a9"
+        },
+        {
+          "afterMs": 1000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "99bc73a9"
+        },
+        {
+          "afterMs": 2000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "99bc73a9"
+        },
+        {
+          "afterMs": 5000,
+          "sync": 200,
+          "async": 200,
+          "isolate": "99bc73a9"
+        }
+      ],
+      "verdict": "recovers"
+    }
+  ]
+}

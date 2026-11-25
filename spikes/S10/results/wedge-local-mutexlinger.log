@@ -1,0 +1,12 @@
+mutexlinger worker abort-all#0: burst [0,0,0,0] probes ok ok ok ok => recovers
+mutexlinger worker abort-all#1: burst [0,0,0,0] probes ok ok ok ok => recovers
+mutexlinger worker abort-first#0: burst [0,200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker abort-first#1: burst [0,200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker abort-others#0: burst [200,0,0,0] probes ok ok ok ok => recovers
+mutexlinger worker abort-others#1: burst [200,0,0,0] probes ok ok ok ok => recovers
+mutexlinger worker short-then-long#0: burst [200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker short-then-long#1: burst [200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker cold-burst#0: burst [200,200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker cold-burst#1: burst [200,200,200,200] probes ok ok ok ok => recovers
+mutexlinger worker burst-then-abort#0: burst [200,200,200,200,0] probes ok ok ok ok => recovers
+mutexlinger worker burst-then-abort#1: burst [200,200,200,200,0] probes ok ok ok ok => recovers
