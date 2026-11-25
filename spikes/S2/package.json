@@ -1,0 +1,20 @@
+{
+  "name": "@cfnet/spike-s2",
+  "private": true,
+  "type": "module",
+  "description": "S2: startup and cold start of .NET 11 on Workers (stateless Worker, Durable Object activation, Worker to DO chain).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "cf dev",
+    "deploy": "spike deploy",
+    "teardown": "spike teardown",
+    "verify": "spike verify",
+    "req": "spike req",
+    "cold": "node scripts/cold.mjs"
+  },
+  "devDependencies": {
+    "@cfnet/spikes-shared": "*",
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

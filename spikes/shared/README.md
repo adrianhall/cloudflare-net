@@ -45,7 +45,7 @@ Set `SPIKE_WORKER=cfnet-<spike>-<variant>` to deploy/tear down a variant of a sp
 
 ## A spike directory provides
 
-- `spike.json`: `{ "worker": "cfnet-<spike>" }` (must match `cfnet-[a-z0-9-]+`)
+- `spike.json`: `{ "worker": "cfnet-<spike>", "smokePath": "/" }` (`worker` must match `cfnet-[a-z0-9-]+`; `smokePath` is optional, the URL path the deploy smoke check requests and expects 200 on)
 - `cloudflare.config.ts`: `name`, `domains: [spikeHostname(NAME)]` (from `@cfnet/spikes-shared/lib/spike.mjs`), `workersDev: false`
 - `access.config.ts`: `export default spikeAccessConfig("cfnet-<spike>")` (from `lib/access.mjs`)
 
@@ -57,3 +57,9 @@ Resources per spike: Worker `cfnet-<spike>`, Access app `cfnet-<spike>`, policie
 - **Service token needs the OAuth login, not the `.env` token.** The `.env` API token returns `403 / 1010` on `POST access/service_tokens` and lists zero tokens even when some exist. The developer's `cf auth login` OAuth profile can create/list/delete them, so `lib/service-token.mjs` shells out to `cf ... --profile default` from outside the repo (so `.env` is not picked up). The `.env` token's missing permission is "Access: Service Tokens Write"; adding it would allow plain REST.
 - `cf-access-policy` requires the application's `domain` to appear in `destinations` (we pass the bare hostname, covering all paths).
 - `.secrets/` (service-token.json, access-headers.txt; mode 0600) is git-ignored; nothing prints the client secret.
+
+## Measurement helpers (`lib/measure.mjs`, added in S2-A)
+
+`resolveHost` (public resolvers 1.1.1.1, 8.8.8.8, 9.9.9.9, then a sibling custom domain; 1.1.1.1 alone served a stale NXDOMAIN for a new hostname while 8.8.8.8 answered), `timedCurl` (service-token request with curl timings: connect, TLS, TTFB, total, `cf-ray`), `queryInvocationEvents` (Workers Logs telemetry API: CPU time and wall time per invocation; the repo `.env` token has the read permission), `matchRunEvents`, `percentile`/`summarize`. `spike req`/`deploy` now resolve through `resolveHost`. Unit tests: `test/measure.test.mjs`.
+
+Follow-up (not implemented): `spike teardown` does not delete Queues, Workflows or queue consumers; `cf workers delete` fails with 10064 while a queue consumer exists.

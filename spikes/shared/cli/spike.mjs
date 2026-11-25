@@ -13,9 +13,9 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { Resolver } from "node:dns/promises";
 import { ENV_FILE, loadRepoEnv, spikeHostname, spikeWorkerName } from "../lib/spike.mjs";
 import { accountId, cfApi, cfApiList } from "../lib/cloudflare.mjs";
+import { resolveHost } from "../lib/measure.mjs";
 import { HEADERS_FILE, ensureServiceToken, listServiceTokenNames, readTokenFile } from "../lib/service-token.mjs";
 
 loadRepoEnv();
@@ -29,7 +29,9 @@ function spikeInfo() {
   const f = join(dir, "spike.json");
   if (!existsSync(f)) fail(`no spike.json in ${dir}`);
   const worker = spikeWorkerName(JSON.parse(readFileSync(f, "utf8")).worker);
-  return { worker, host: spikeHostname(worker) };
+  // spike.json may set "smokePath" (default "/") for Workers whose root is not a 200 route.
+  const smokePath = JSON.parse(readFileSync(f, "utf8")).smokePath ?? "/";
+  return { worker, host: spikeHostname(worker), smokePath };
 }
 
 function fail(msg) {
@@ -53,22 +55,10 @@ const accessPolicyBin = resolve(import.meta.dirname, "../node_modules/.bin/cf-ac
  * Credentials go through `-H @file` so they never appear in argv or output.
  */
 async function curlReq(host, { auth, path = "/", method = "GET", headers = false }) {
-  const resolver = new Resolver();
-  resolver.setServers(["1.1.1.1"]);
-  let ips = await resolver.resolve4(host).catch(() => []);
-  if (!ips.length) {
-    // 1.1.1.1 still negatively caches the brand-new name. Observed: pinning to the address of another hostname in the
-    // SAME zone works (HTTP 200 for cfnet-s1-var via cfnet-s1's address) because zone-proxied custom domains are
-    // routed by SNI/Host; pinning to an unrelated Cloudflare address (cloudflare.com) does NOT (error 1034). So borrow
-    // the address of any other Workers custom domain in this account that resolves, listed via the API.
-    const domains = await cfApiList(`/accounts/${accountId()}/workers/domains`).then((r) => r.items.map((d) => d.hostname)).catch(() => []);
-    for (const sibling of domains.filter((h) => h !== host)) {
-      ips = await resolver.resolve4(sibling).catch(() => []);
-      if (ips.length) break;
-    }
-  }
+  // Resolution (public resolvers, then a sibling custom domain's address) lives in lib/measure.mjs.
+  const pinned = await resolveHost(host);
   const args = ["-s", "-m", "30", "-X", method, "-w", "\n__STATUS__%{http_code} %{redirect_url}", ...(headers ? ["-D", "-"] : [])];
-  if (ips[0]) args.push("--resolve", `${host}:443:${ips[0]}`);
+  if (pinned) args.push("--resolve", `${host}:443:${pinned}`);
   if (auth) {
     if (!existsSync(HEADERS_FILE)) fail("no service token yet: run `spike deploy` first");
     args.push("-H", `@${HEADERS_FILE}`);
@@ -83,7 +73,7 @@ async function curlReq(host, { auth, path = "/", method = "GET", headers = false
   return { status: Number(code), ms, location: loc.join(" ") || null, text: i >= 0 ? out.slice(0, i) : out, curlExit: r.status };
 }
 
-const status = (host, { auth }) => curlReq(host, { auth });
+const status = (host, { auth, path }) => curlReq(host, { auth, path });
 
 async function waitFor(fn, ok, { tries = 30, delayMs = 4000 } = {}) {
   let last;
@@ -95,7 +85,7 @@ async function waitFor(fn, ok, { tries = 30, delayMs = 4000 } = {}) {
 }
 
 async function deploy() {
-  const { worker, host } = spikeInfo();
+  const { worker, host, smokePath } = spikeInfo();
   console.log(`== deploy ${worker} -> https://${host}`);
   const tok = await ensureServiceToken({ rotate: flags.has("--rotate-token") });
   console.log(`service token cfnet-spikes: ${tok.created ? "created" : "present"} (id ${tok.id.slice(0, 8)}…, secret stored in spikes/.secrets, not printed)`);
@@ -105,11 +95,11 @@ async function deploy() {
   run("cf", ["deploy"]);
   if (flags.has("--skip-smoke")) return console.log("smoke checks skipped (--skip-smoke)");
   // 3. Smoke: unauthenticated must be stopped by *our* Access app; token request must reach the Worker.
-  const anon = await waitFor(() => status(host, { auth: false }), (r) => r.status === 302 || r.status === 403);
+  const anon = await waitFor(() => status(host, { auth: false, path: smokePath }), (r) => r.status === 302 || r.status === 403);
   console.log(`unauthenticated: HTTP ${anon.status}${anon.location ? " -> " + anon.location.split("?")[0] : ""}`);
-  const authed = await waitFor(() => status(host, { auth: true }), (r) => r.status === 200);
+  const authed = await waitFor(() => status(host, { auth: true, path: smokePath }), (r) => r.status === 200);
   console.log(`service token:   HTTP ${authed.status} in ${authed.ms} ms (first successful request, includes cold start when it is the first) ${authed.text.trim().slice(0, 120)}`);
-  const warm = await status(host, { auth: true });
+  const warm = await status(host, { auth: true, path: smokePath });
   console.log(`service token (warm repeat): HTTP ${warm.status} in ${warm.ms} ms`);
   if (authed.status !== 200) fail("service-token request did not return 200");
 }

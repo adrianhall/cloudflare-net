@@ -1,0 +1,43 @@
+{
+ "wpump": "none",
+ "runs": [
+  {
+   "run": 1,
+   "results": [
+    {
+     "call": 1,
+     "status": 200,
+     "isolateRequest": 1,
+     "ok": true,
+     "ms": 262.5
+    },
+    {
+     "call": 2,
+     "status": 500,
+     "ok": false,
+     "ms": 113.1,
+     "error": "error code: 1101\n"
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "results": [
+    {
+     "call": 1,
+     "status": 200,
+     "isolateRequest": 1,
+     "ok": true,
+     "ms": 233.1
+    },
+    {
+     "call": 2,
+     "status": 500,
+     "ok": false,
+     "ms": 112.9,
+     "error": "error code: 1101\n"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,6606 @@
+{
+ "scenario": "chain",
+ "label": "rpc-use",
+ "mode": "rpc",
+ "worker": "cfnet-s2-use",
+ "generatedAt": "2026-11-25T18:56:10.398Z",
+ "note": "platform = Workers Logs invocation events (ms, integer resolution); ext = curl from the harness machine (external, includes WARP/Access/TLS)",
+ "coldRuns": [
+  {
+   "run": 1,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602da28da1ac45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 18,
+   "workerCpuMs": 131,
+   "workerWallMs": 386,
+   "doCpuMs": 101,
+   "doWallMs": 118,
+   "sumCpuMs": 232,
+   "extTtfbMs": 625.6,
+   "extTtfbAfterTlsMs": 571.9,
+   "extTotalMs": 642.9
+  },
+  {
+   "run": 2,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602da99ed4cc45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 24,
+   "workerCpuMs": 115,
+   "workerWallMs": 370,
+   "doCpuMs": 101,
+   "doWallMs": 109,
+   "sumCpuMs": 216,
+   "extTtfbMs": 597.8,
+   "extTtfbAfterTlsMs": 546,
+   "extTotalMs": 620.2
+  },
+  {
+   "run": 3,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602db0bfdc2c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 16,
+   "workerCpuMs": 124,
+   "workerWallMs": 479,
+   "doCpuMs": 101,
+   "doWallMs": 168,
+   "sumCpuMs": 225,
+   "extTtfbMs": 714,
+   "extTtfbAfterTlsMs": 663.7,
+   "extTotalMs": 730.7
+  },
+  {
+   "run": 4,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602db7cac41c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 21,
+   "workerCpuMs": 112,
+   "workerWallMs": 365,
+   "doCpuMs": 111,
+   "doWallMs": 121,
+   "sumCpuMs": 223,
+   "extTtfbMs": 586.8,
+   "extTtfbAfterTlsMs": 537.1,
+   "extTotalMs": 603.7
+  },
+  {
+   "run": 5,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602dbebfaaec45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 15,
+   "workerCpuMs": 252,
+   "workerWallMs": 578,
+   "doCpuMs": 94,
+   "doWallMs": 132,
+   "sumCpuMs": 346,
+   "extTtfbMs": 826.8,
+   "extTtfbAfterTlsMs": 775.2,
+   "extTotalMs": 843.5
+  },
+  {
+   "run": 6,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602dc5fe8efc45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 19,
+   "workerCpuMs": 231,
+   "workerWallMs": 527,
+   "doCpuMs": 101,
+   "doWallMs": 145,
+   "sumCpuMs": 332,
+   "extTtfbMs": 805,
+   "extTtfbAfterTlsMs": 755.2,
+   "extTotalMs": 823
+  },
+  {
+   "run": 7,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602dcd1af80c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 20,
+   "workerCpuMs": 112,
+   "workerWallMs": 334,
+   "doCpuMs": 90,
+   "doWallMs": 96,
+   "sumCpuMs": 202,
+   "extTtfbMs": 572.9,
+   "extTtfbAfterTlsMs": 519.8,
+   "extTotalMs": 593.8
+  },
+  {
+   "run": 8,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602dd3ee860c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 16,
+   "workerCpuMs": 115,
+   "workerWallMs": 438,
+   "doCpuMs": 104,
+   "doWallMs": 118,
+   "sumCpuMs": 219,
+   "extTtfbMs": 681.7,
+   "extTtfbAfterTlsMs": 623.9,
+   "extTotalMs": 699.2
+  },
+  {
+   "run": 9,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602ddb9a9f9c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 29,
+   "workerCpuMs": 220,
+   "workerWallMs": 545,
+   "doCpuMs": 95,
+   "doWallMs": 102,
+   "sumCpuMs": 315,
+   "extTtfbMs": 834.8,
+   "extTtfbAfterTlsMs": 777.8,
+   "extTotalMs": 852.3
+  },
+  {
+   "run": 10,
+   "valid": true,
+   "doOnPreviousVersion": false,
+   "workerWarm": false,
+   "colo": "AMS-DOG",
+   "cfRay": "a602de2eaf72c45a-AMS-DOG",
+   "doIsolateFresh": true,
+   "startupTimeMs": 18,
+   "workerCpuMs": 128,
+   "workerWallMs": 488,
+   "doCpuMs": 98,
+   "doWallMs": 106,
+   "sumCpuMs": 226,
+   "extTtfbMs": 728.6,
+   "extTtfbAfterTlsMs": 677.5,
+   "extTotalMs": 745.2
+  }
+ ],
+ "summary": {
+  "validRuns": 10,
+  "excludedRuns": [],
+  "startupTimeMs": {
+   "n": 10,
+   "min": 15,
+   "p50": 18.5,
+   "p95": 26.75,
+   "max": 29,
+   "mean": 19.6
+  },
+  "platformWorkerCpuMs": {
+   "n": 10,
+   "min": 112,
+   "p50": 126,
+   "p95": 242.55,
+   "max": 252,
+   "mean": 154
+  },
+  "platformWorkerWallMs": {
+   "n": 10,
+   "min": 334,
+   "p50": 458.5,
+   "p95": 563.15,
+   "max": 578,
+   "mean": 451
+  },
+  "platformDoCpuMs": {
+   "n": 10,
+   "min": 90,
+   "p50": 101,
+   "p95": 107.85,
+   "max": 111,
+   "mean": 99.6
+  },
+  "platformDoWallMs": {
+   "n": 10,
+   "min": 96,
+   "p50": 118,
+   "p95": 157.65,
+   "max": 168,
+   "mean": 121.5
+  },
+  "platformSumCpuMs": {
+   "n": 10,
+   "min": 202,
+   "p50": 225.5,
+   "p95": 339.7,
+   "max": 346,
+   "mean": 253.6
+  },
+  "externalTtfbMs": {
+   "n": 10,
+   "min": 572.9,
+   "p50": 697.85,
+   "p95": 831.2,
+   "max": 834.8,
+   "mean": 697.4
+  },
+  "externalTtfbAfterTlsMs": {
+   "n": 10,
+   "min": 519.8,
+   "p50": 643.8,
+   "p95": 776.63,
+   "max": 777.8,
+   "mean": 644.81
+  },
+  "externalTotalMs": {
+   "n": 10,
+   "min": 593.8,
+   "p50": 714.95,
+   "p95": 848.34,
+   "max": 852.3,
+   "mean": 715.45
+  },
+  "warmRequests": 17,
+  "warmWorkerCpuMs": {
+   "n": 17,
+   "min": 0,
+   "p50": 1,
+   "p95": 3.2,
+   "max": 4,
+   "mean": 1.41
+  },
+  "warmWorkerWallMs": {
+   "n": 17,
+   "min": 15,
+   "p50": 20,
+   "p95": 45,
+   "max": 45,
+   "mean": 24.76
+  },
+  "warmExternalTtfbAfterTlsMs": {
+   "n": 17,
+   "min": 143.5,
+   "p50": 155.4,
+   "p95": 177.7,
+   "max": 180.9,
+   "mean": 157.64
+  },
+  "warmRequest2": {
+   "n": 2,
+   "workerCpuMs": {
+    "n": 2,
+    "min": 3,
+    "p50": 3.5,
+    "p95": 3.95,
+    "max": 4,
+    "mean": 3.5
+   },
+   "extTtfbAfterTlsMs": {
+    "n": 2,
+    "min": 146.5,
+    "p50": 159.25,
+    "p95": 170.73,
+    "max": 172,
+    "mean": 159.25
+   }
+  },
+  "warmRequest10": {
+   "n": 1,
+   "workerCpuMs": {
+    "n": 1,
+    "min": 1,
+    "p50": 1,
+    "p95": 1,
+    "max": 1,
+    "mean": 1
+   },
+   "extTtfbAfterTlsMs": {
+    "n": 1,
+    "min": 174.1,
+    "p50": 174.1,
+    "p95": 174.1,
+    "max": 174.1,
+    "mean": 174.1
+   }
+  },
+  "fanOutColdRequests": 73,
+  "fanOutColdWorkerCpuMs": {
+   "n": 73,
+   "min": 63,
+   "p50": 131,
+   "p95": 260.8,
+   "max": 415,
+   "mean": 164.21
+  },
+  "fanOutColdWorkerWallMs": {
+   "n": 73,
+   "min": 123,
+   "p50": 159,
+   "p95": 292,
+   "max": 1033,
+   "mean": 199.52
+  },
+  "warmDoCpuMs": {
+   "n": 90,
+   "min": 0,
+   "p50": 0,
+   "p95": 2,
+   "max": 4,
+   "mean": 0.23
+  },
+  "warmDoWallMs": {
+   "n": 90,
+   "min": 3,
+   "p50": 7,
+   "p95": 17.55,
+   "max": 323,
+   "mean": 11.9
+  },
+  "locations": [
+   {
+    "worker": {
+     "colo": "IAD",
+     "country": "GB",
+     "city": "Manchester",
+     "region": "England"
+    },
+    "do": {
+     "colo": "IAD",
+     "country": "GB",
+     "city": "Manchester",
+     "region": "England"
+    }
+   },
+   {
+    "worker": {
+     "colo": "IAD",
+     "country": "GB",
+     "city": "Manchester",
+     "region": "England"
+    },
+    "do": {
+     "colo": "EWR",
+     "country": "GB",
+     "city": "Manchester",
+     "region": "England"
+    }
+   }
+  ],
+  "memory": [
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   },
+   {
+    "linearMemoryBytes": 33554432,
+    "managedBytes": 4202656
+   }
+  ]
+ },
+ "runs": [
+  {
+   "run": 1,
+   "rid": "chain-mwwhdlpk-1",
+   "doName": "chain-mwwhdlpk-1",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-1",
+     "path": "/chain?rid=chain-mwwhdlpk-1&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.9,
+      "tlsDoneMs": 53.8,
+      "ttfbMs": 625.6,
+      "totalMs": 642.9,
+      "ttfbAfterTlsMs": 571.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da28da1ac45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1",
+      "isolate": "2a29e070",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1",
+       "value": 1,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "4db70258",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 131,
+       "wallTimeMs": 386,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da28da1ac45a",
+       "requestId": "bee9d424224624970b2552be240c1d12",
+       "timestamp": 1795632764683
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-1-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w2&name=chain-mwwhdlpk-1&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.2,
+      "tlsDoneMs": 61.4,
+      "ttfbMs": 387.2,
+      "totalMs": 407.7,
+      "ttfbAfterTlsMs": 325.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da2eac6bc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w2",
+      "isolate": "976bf3eb",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w2",
+       "value": 2,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "4db70258",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 117,
+       "wallTimeMs": 137,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da2eac6bc45a",
+       "requestId": "33ec7ad7913a18b89eca5b279cf6480c",
+       "timestamp": 1795632765360
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-1-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w3&name=chain-mwwhdlpk-1&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 52.9,
+      "ttfbMs": 569,
+      "totalMs": 586.7,
+      "ttfbAfterTlsMs": 516.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da315d51c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w3",
+      "isolate": "d2c9246f",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w3",
+       "value": 3,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "4db70258",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 179,
+       "wallTimeMs": 225,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da315d51c45a",
+       "requestId": "002bdf2f882cf3a6934a29470c6cede2",
+       "timestamp": 1795632765902
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-1-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w4&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.1,
+      "tlsDoneMs": 49.4,
+      "ttfbMs": 474.7,
+      "totalMs": 493.7,
+      "ttfbAfterTlsMs": 425.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da350eb2c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w4",
+      "isolate": "5687e5d6",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w4",
+       "value": 4,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "4db70258",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 130,
+       "wallTimeMs": 149,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da350eb2c45a",
+       "requestId": "e44116b50f17c1531cc426fc0d11139f",
+       "timestamp": 1795632766458
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-1-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w5&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 52.9,
+      "ttfbMs": 209.4,
+      "totalMs": 226.6,
+      "ttfbAfterTlsMs": 156.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da385fd5c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w5",
+      "isolate": "976bf3eb",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w5",
+       "value": 5,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "4db70258",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 17,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da385fd5c45a",
+       "requestId": "110d07807914f31d038284bb5d925883",
+       "timestamp": 1795632766852
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-1-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w6&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.9,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 521,
+      "totalMs": 538.9,
+      "ttfbAfterTlsMs": 473.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da39e858c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w6",
+      "isolate": "7810abbe",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w6",
+       "value": 6,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "4db70258",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 212,
+       "wallTimeMs": 236,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da39e858c45a",
+       "requestId": "8fa0c1e61d3f3c860c0818bdce686f16",
+       "timestamp": 1795632767204
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-1-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w7&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.6,
+      "tlsDoneMs": 57.2,
+      "ttfbMs": 573.4,
+      "totalMs": 591.7,
+      "ttfbAfterTlsMs": 516.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da3d797dc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w7",
+      "isolate": "9d55dd67",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w7",
+       "value": 7,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "4db70258",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 206,
+       "wallTimeMs": 242,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da3d797dc45a",
+       "requestId": "2b5bf6951c594aba24dcfe8a42c7d93f",
+       "timestamp": 1795632767768
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-1-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w8&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.1,
+      "tlsDoneMs": 64.9,
+      "ttfbMs": 571.4,
+      "totalMs": 588.4,
+      "ttfbAfterTlsMs": 506.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da415a8ac45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w8",
+      "isolate": "570f7bdc",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w8",
+       "value": 8,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "4db70258",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 239,
+       "wallTimeMs": 265,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da415a8ac45a",
+       "requestId": "7bdbb07191831a76ba581c3b3d1e09bf",
+       "timestamp": 1795632768412
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-1-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w9&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.4,
+      "tlsDoneMs": 54.1,
+      "ttfbMs": 210.9,
+      "totalMs": 228.5,
+      "ttfbAfterTlsMs": 156.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da453ba6c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w9",
+      "isolate": "2a29e070",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w9",
+       "value": 9,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "4db70258",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 15,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da453ba6c45a",
+       "requestId": "6a52a67a10bd3a4e77fc41986486712c",
+       "timestamp": 1795632768907
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-1-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-1-w10&name=chain-mwwhdlpk-1&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 49.2,
+      "ttfbMs": 376.4,
+      "totalMs": 393.6,
+      "ttfbAfterTlsMs": 327.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da46cc19c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-1-w10",
+      "isolate": "26c69753",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-1-w10",
+       "value": 10,
+       "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "4db70258",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 124,
+       "wallTimeMs": 147,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+       "rayId": "a602da46cc19c45a",
+       "requestId": "577a4353f2d4068e3e7ad7e191183df1",
+       "timestamp": 1795632769212
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+    "startupTimeMs": 18,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11990
+   },
+   "doId": "e3dfc0f81358f1a3c12070f9d51634d5ca671b5ce4a50146302c2815c666b410",
+   "platformDo": [
+    {
+     "cpuTimeMs": 101,
+     "wallTimeMs": 118,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "e82faf8ac6cea55b01366ed724c2d6e2",
+     "timestamp": 1795632764678
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "2af6d7c63472dc86af6f39afa65c097b",
+     "timestamp": 1795632765419
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 15,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "944324f8a8f9d1289165769b2ade6e08",
+     "timestamp": 1795632766024
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "fa7bb53b5625aa1a227ffcc69d2d7307",
+     "timestamp": 1795632766564
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "1834ece87e1e7e6bf968d062b19a9d06",
+     "timestamp": 1795632766835
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "e1c15565d151da6d698192f8f03f3f21",
+     "timestamp": 1795632767396
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "a732621057304c992a15cd0bb87e46e2",
+     "timestamp": 1795632767955
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "6274cd3d27f3f83c85c63be930f78725",
+     "timestamp": 1795632768637
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "cf5be0ac1b9d9b938b9b554ad1ee3965",
+     "timestamp": 1795632768903
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "2e7675ea-fc9c-4ff0-acf5-1706764d8868",
+     "rayId": null,
+     "requestId": "5242667e35cab3cfa4c3b08c0673f63a",
+     "timestamp": 1795632769329
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "rid": "chain-mwwhdlpk-2",
+   "doName": "chain-mwwhdlpk-2",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-2",
+     "path": "/chain?rid=chain-mwwhdlpk-2&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.5,
+      "tlsDoneMs": 51.7,
+      "ttfbMs": 597.8,
+      "totalMs": 620.2,
+      "ttfbAfterTlsMs": 546,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da99ed4cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2",
+      "isolate": "83e413db",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2",
+       "value": 1,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "b49a9692",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 115,
+       "wallTimeMs": 370,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602da99ed4cc45a",
+       "requestId": "69896c218de74af0b369f29c58251159",
+       "timestamp": 1795632782775
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-2-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w2&name=chain-mwwhdlpk-2&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 50.1,
+      "ttfbMs": 580.9,
+      "totalMs": 599.2,
+      "ttfbAfterTlsMs": 530.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602da9dfeabc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w2",
+      "isolate": "df2c06b9",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w2",
+       "value": 2,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "b49a9692",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 194,
+       "wallTimeMs": 231,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602da9dfeabc45a",
+       "requestId": "2078a20de0f7532b9a55d4428ec39ce6",
+       "timestamp": 1795632783202
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-2-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w3&name=chain-mwwhdlpk-2&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.4,
+      "tlsDoneMs": 53.3,
+      "ttfbMs": 397,
+      "totalMs": 414.9,
+      "ttfbAfterTlsMs": 343.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daa1f82ec45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w3",
+      "isolate": "ecddd643",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w3",
+       "value": 3,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "b49a9692",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 123,
+       "wallTimeMs": 167,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daa1f82ec45a",
+       "requestId": "92299fdbb70f7a0b3823b930ed9c2152",
+       "timestamp": 1795632783821
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-2-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w4&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 49.4,
+      "ttfbMs": 208.4,
+      "totalMs": 228.5,
+      "ttfbAfterTlsMs": 159,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daa4b90dc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w4",
+      "isolate": "83e413db",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w4",
+       "value": 4,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "b49a9692",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 21,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daa4b90dc45a",
+       "requestId": "5e317d45d0da2bb9f0c073bb2e9af3cd",
+       "timestamp": 1795632784198
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-2-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w5&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 72.8,
+      "ttfbMs": 547.4,
+      "totalMs": 566.4,
+      "ttfbAfterTlsMs": 474.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daa689bbc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w5",
+      "isolate": "2ac8bf37",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w5",
+       "value": 5,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "b49a9692",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 221,
+       "wallTimeMs": 260,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daa689bbc45a",
+       "requestId": "5ae00f1be68c2af6ffa15a4da7441787",
+       "timestamp": 1795632784596
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-2-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w6&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 52.9,
+      "ttfbMs": 206.9,
+      "totalMs": 223.9,
+      "ttfbAfterTlsMs": 154,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daaa3b14c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w6",
+      "isolate": "83e413db",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w6",
+       "value": 6,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "b49a9692",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 0,
+       "wallTimeMs": 16,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daaa3b14c45a",
+       "requestId": "475156a736b0a3f8161dd694a51c1e18",
+       "timestamp": 1795632785063
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-2-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w7&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.2,
+      "tlsDoneMs": 52.3,
+      "ttfbMs": 541.9,
+      "totalMs": 559.7,
+      "ttfbAfterTlsMs": 489.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daabdbc6c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w7",
+      "isolate": "c9c8cc68",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w7",
+       "value": 7,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "b49a9692",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 231,
+       "wallTimeMs": 268,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daabdbc6c45a",
+       "requestId": "a6efc900f7dc445ed3c7a8921ff57b7e",
+       "timestamp": 1795632785450
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-2-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w8&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.6,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 442.3,
+      "totalMs": 462.3,
+      "ttfbAfterTlsMs": 390.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602daaf8d34c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w8",
+      "isolate": "be4b4eb9",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w8",
+       "value": 8,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "b49a9692",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 112,
+       "wallTimeMs": 130,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602daaf8d34c45a",
+       "requestId": "d7dfe23d3959df2b7e370928ce4b0397",
+       "timestamp": 1795632785964
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-2-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w9&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 49.7,
+      "ttfbMs": 374.1,
+      "totalMs": 391.5,
+      "ttfbAfterTlsMs": 324.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dab2ae93c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w9",
+      "isolate": "4fca80f6",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w9",
+       "value": 9,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "b49a9692",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 106,
+       "wallTimeMs": 123,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602dab2ae93c45a",
+       "requestId": "b19bca2ef480d35217047231a3ce666e",
+       "timestamp": 1795632786482
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-2-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-2-w10&name=chain-mwwhdlpk-2&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.3,
+      "tlsDoneMs": 55.5,
+      "ttfbMs": 423.7,
+      "totalMs": 440.5,
+      "ttfbAfterTlsMs": 368.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dab55fc5c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-2-w10",
+      "isolate": "cf7c6a12",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-2-w10",
+       "value": 10,
+       "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "b49a9692",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 142,
+       "wallTimeMs": 174,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+       "rayId": "a602dab55fc5c45a",
+       "requestId": "e237bef33c4fce666ccca482a407ba48",
+       "timestamp": 1795632786924
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+    "startupTimeMs": 24,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11373
+   },
+   "doId": "1724afcd4b5b116904219f805f661de8edb61a266791e54eb08c26ab1069c053",
+   "platformDo": [
+    {
+     "cpuTimeMs": 101,
+     "wallTimeMs": 109,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "719bc57bc249452df53e219d9939eaeb",
+     "timestamp": 1795632782760
+    },
+    {
+     "cpuTimeMs": 2,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "12021f7df8f6307137b843410cb174ab",
+     "timestamp": 1795632783320
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 16,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "52c37ae5e4245d2f32dd3c6356253231",
+     "timestamp": 1795632783886
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "727c991d1eb88e8572e25661e2e0bac5",
+     "timestamp": 1795632784167
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "0e6dd88aac3c66e039ce3cd8ee4a0f65",
+     "timestamp": 1795632784790
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "75e49bc9e477c1d9b73f60c7efbd5752",
+     "timestamp": 1795632785048
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "dbc56b7f149f4bd03b71994274a83a30",
+     "timestamp": 1795632785662
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "7f368e385cb45236ebd01ec277461fa6",
+     "timestamp": 1795632786067
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "6637647f987aa77d3f197bf73a7ee9d3",
+     "timestamp": 1795632786579
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 8,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0f48f788-2e18-43d7-8823-1d6e716e1c0d",
+     "rayId": null,
+     "requestId": "16a07913e8a71cd63e8137d1ea4b15c7",
+     "timestamp": 1795632787055
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "rid": "chain-mwwhdlpk-3",
+   "doName": "chain-mwwhdlpk-3",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-3",
+     "path": "/chain?rid=chain-mwwhdlpk-3&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 714,
+      "totalMs": 730.7,
+      "ttfbAfterTlsMs": 663.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db0bfdc2c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3",
+      "isolate": "61e4ba93",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3",
+       "value": 1,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "8073d1ed",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 124,
+       "wallTimeMs": 479,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db0bfdc2c45a",
+       "requestId": "1f651c83f34912cdc3dd488eb0dd9dd4",
+       "timestamp": 1795632801139
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-3-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w2&name=chain-mwwhdlpk-3&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.6,
+      "tlsDoneMs": 48.7,
+      "ttfbMs": 195.3,
+      "totalMs": 212.6,
+      "ttfbAfterTlsMs": 146.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db109f97c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w2",
+      "isolate": "61e4ba93",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w2",
+       "value": 2,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "8073d1ed",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 3,
+       "wallTimeMs": 19,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db109f97c45a",
+       "requestId": "52243e425f95b2978747193dd8243e2c",
+       "timestamp": 1795632801449
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-3-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w3&name=chain-mwwhdlpk-3&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 52.1,
+      "ttfbMs": 435.4,
+      "totalMs": 453.3,
+      "ttfbAfterTlsMs": 383.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db121848c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w3",
+      "isolate": "2bc45359",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w3",
+       "value": 3,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "8073d1ed",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 131,
+       "wallTimeMs": 170,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db121848c45a",
+       "requestId": "3a74a86e9207b7962ee38a6b95ac6e25",
+       "timestamp": 1795632801772
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-3-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w4&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22,
+      "tlsDoneMs": 56.6,
+      "ttfbMs": 399.2,
+      "totalMs": 421.6,
+      "ttfbAfterTlsMs": 342.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db152986c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w4",
+      "isolate": "914cb162",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w4",
+       "value": 4,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "8073d1ed",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 134,
+       "wallTimeMs": 151,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db152986c45a",
+       "requestId": "9c99481259839ba40f947c8fa913bd2a",
+       "timestamp": 1795632802249
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-3-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w5&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.8,
+      "tlsDoneMs": 47,
+      "ttfbMs": 372.7,
+      "totalMs": 392.6,
+      "ttfbAfterTlsMs": 325.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db17ea9ac45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w5",
+      "isolate": "51af4547",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w5",
+       "value": 5,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "8073d1ed",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 127,
+       "wallTimeMs": 144,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db17ea9ac45a",
+       "requestId": "a947fa156135ec3979a21df9fdde882e",
+       "timestamp": 1795632802668
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-3-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w6&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 47.6,
+      "ttfbMs": 511.5,
+      "totalMs": 529.8,
+      "ttfbAfterTlsMs": 463.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db1a7b7fc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w6",
+      "isolate": "7cdd3636",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w6",
+       "value": 6,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "8073d1ed",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 228,
+       "wallTimeMs": 264,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db1a7b7fc45a",
+       "requestId": "0864dc19300f9160e3441c1f47d10770",
+       "timestamp": 1795632803122
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-3-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w7&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.6,
+      "tlsDoneMs": 47.7,
+      "ttfbMs": 706.2,
+      "totalMs": 723.8,
+      "ttfbAfterTlsMs": 658.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db1ddca4c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w7",
+      "isolate": "c5ecb806",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w7",
+       "value": 7,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "8073d1ed",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 332,
+       "wallTimeMs": 353,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db1ddca4c45a",
+       "requestId": "c0b9bc26d23eda7349203530f3a91bb5",
+       "timestamp": 1795632803692
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-3-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w8&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 50.3,
+      "ttfbMs": 371.5,
+      "totalMs": 388.1,
+      "ttfbAfterTlsMs": 321.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db22cec6c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w8",
+      "isolate": "8b4c63a3",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w8",
+       "value": 8,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "8073d1ed",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 122,
+       "wallTimeMs": 141,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db22cec6c45a",
+       "requestId": "58193450d3c958867191ef37e1a06ffe",
+       "timestamp": 1795632804413
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-3-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w9&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 33.7,
+      "tlsDoneMs": 62.6,
+      "ttfbMs": 218,
+      "totalMs": 234.9,
+      "ttfbAfterTlsMs": 155.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db257fc7c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w9",
+      "isolate": "2bc45359",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w9",
+       "value": 9,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "8073d1ed",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 18,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db257fc7c45a",
+       "requestId": "2ea8f8f456455762a829b0ec04498a2c",
+       "timestamp": 1795632804793
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-3-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-3-w10&name=chain-mwwhdlpk-3&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.3,
+      "tlsDoneMs": 60.8,
+      "ttfbMs": 234.9,
+      "totalMs": 458.1,
+      "ttfbAfterTlsMs": 174.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db271851c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-3-w10",
+      "isolate": "51af4547",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-3-w10",
+       "value": 10,
+       "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "8073d1ed",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 31,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+       "rayId": "a602db271851c45a",
+       "requestId": "fe93d18df18c7696add5c6e98aa6f5a5",
+       "timestamp": 1795632805068
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+    "startupTimeMs": 16,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11889
+   },
+   "doId": "e4f1e3e016c9a0a4bfb28d55cd8691ef86e2b4043154a245843ecc982239d122",
+   "platformDo": [
+    {
+     "cpuTimeMs": 101,
+     "wallTimeMs": 168,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "837de1709cb61e85b78e80df6576bbde",
+     "timestamp": 1795632801108
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 8,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "fbc55229e637367a5404fd579ecafd0e",
+     "timestamp": 1795632801365
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 12,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "fdd9db2cd9a33d47ac6bc14171606b71",
+     "timestamp": 1795632801831
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "7e02861ee4f2693af40af508b16815f7",
+     "timestamp": 1795632802346
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "6e98840670513006cbb3c9b7555d1d44",
+     "timestamp": 1795632802767
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "33cfb66dbb50b0399274ebf3e1e1bc83",
+     "timestamp": 1795632803326
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "c46d1290da2b35385d9f4c331c9cb41c",
+     "timestamp": 1795632804009
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "8f7e1ffa1240c4d4b86635e6b16be0bc",
+     "timestamp": 1795632804526
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 3,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "019d1f10abbfab5c856571ebda174b72",
+     "timestamp": 1795632804788
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 9,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "43424d8b-6b91-43ea-a69c-44f2dc9cff7a",
+     "rayId": null,
+     "requestId": "f7f4142e04d7f7f98695192fa5063b48",
+     "timestamp": 1795632805061
+    }
+   ]
+  },
+  {
+   "run": 4,
+   "rid": "chain-mwwhdlpk-4",
+   "doName": "chain-mwwhdlpk-4",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-4",
+     "path": "/chain?rid=chain-mwwhdlpk-4&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 49.7,
+      "ttfbMs": 586.8,
+      "totalMs": 603.7,
+      "ttfbAfterTlsMs": 537.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db7cac41c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4",
+      "isolate": "797ca679",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4",
+       "value": 1,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 112,
+       "wallTimeMs": 365,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db7cac41c45a",
+       "requestId": "414246902a59692ab34cd1c8fc417776",
+       "timestamp": 1795632819049
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-4-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w2&name=chain-mwwhdlpk-4&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.2,
+      "tlsDoneMs": 54.3,
+      "ttfbMs": 428.9,
+      "totalMs": 446.6,
+      "ttfbAfterTlsMs": 374.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db80bd60c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w2",
+      "isolate": "8daf339b",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w2",
+       "value": 2,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 137,
+       "wallTimeMs": 168,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db80bd60c45a",
+       "requestId": "a7e4b83e2a07daed2f885cbaf2d6bbea",
+       "timestamp": 1795632819477
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-4-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w3&name=chain-mwwhdlpk-4&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 47,
+      "ttfbMs": 223.9,
+      "totalMs": 241.2,
+      "ttfbAfterTlsMs": 176.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db83ae2dc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w3",
+      "isolate": "797ca679",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w3",
+       "value": 3,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 45,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db83ae2dc45a",
+       "requestId": "52309e9269f16777a72b679fc356312d",
+       "timestamp": 1795632819890
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-4-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w4&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22,
+      "tlsDoneMs": 47.8,
+      "ttfbMs": 566,
+      "totalMs": 582.8,
+      "ttfbAfterTlsMs": 518.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db855ea4c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w4",
+      "isolate": "346bc11c",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w4",
+       "value": 4,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 221,
+       "wallTimeMs": 247,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db855ea4c45a",
+       "requestId": "235a3f611bff8f95f613cc94c9f5c005",
+       "timestamp": 1795632820276
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-4-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w5&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.7,
+      "tlsDoneMs": 51.4,
+      "ttfbMs": 374,
+      "totalMs": 392.2,
+      "ttfbAfterTlsMs": 322.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db892f94c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w5",
+      "isolate": "ed829715",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w5",
+       "value": 5,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 124,
+       "wallTimeMs": 141,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db892f94c45a",
+       "requestId": "a0cca6633d3e39e9f38599cfdd70a958",
+       "timestamp": 1795632820790
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-4-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w6&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 362,
+      "totalMs": 379,
+      "ttfbAfterTlsMs": 310.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db8bd850c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w6",
+      "isolate": "93815a9c",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w6",
+       "value": 6,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 110,
+       "wallTimeMs": 129,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db8bd850c45a",
+       "requestId": "f29f1231ea409a7321c274deb79377af",
+       "timestamp": 1795632821225
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-4-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w7&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 28.9,
+      "tlsDoneMs": 56,
+      "ttfbMs": 512.3,
+      "totalMs": 531.8,
+      "ttfbAfterTlsMs": 456.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db8e7914c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w7",
+      "isolate": "23ce2773",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w7",
+       "value": 7,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 135,
+       "wallTimeMs": 157,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db8e7914c45a",
+       "requestId": "e08b7e947017a4a2395287c48eccf15e",
+       "timestamp": 1795632821644
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-4-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w8&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.2,
+      "tlsDoneMs": 51.9,
+      "ttfbMs": 561.5,
+      "totalMs": 579.8,
+      "ttfbAfterTlsMs": 509.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db91fa2cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w8",
+      "isolate": "214b981d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w8",
+       "value": 8,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 193,
+       "wallTimeMs": 216,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db91fa2cc45a",
+       "requestId": "f247db3f4a2385680569c8a3bc6afa0c",
+       "timestamp": 1795632822226
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-4-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w9&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 56,
+      "ttfbMs": 200.4,
+      "totalMs": 217.2,
+      "ttfbAfterTlsMs": 144.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db95db81c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w9",
+      "isolate": "8daf339b",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w9",
+       "value": 9,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 23,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db95db81c45a",
+       "requestId": "d9a9b818c2e4c963be6dc15caac9c4de",
+       "timestamp": 1795632822767
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-4-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-4-w10&name=chain-mwwhdlpk-4&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.4,
+      "tlsDoneMs": 50.1,
+      "ttfbMs": 365.2,
+      "totalMs": 383.6,
+      "ttfbAfterTlsMs": 315.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602db974bdbc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-4-w10",
+      "isolate": "03dee7a2",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-4-w10",
+       "value": 10,
+       "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "e0ead5c4",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 124,
+       "wallTimeMs": 143,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+       "rayId": "a602db974bdbc45a",
+       "requestId": "06476fa979a18ac6da54639b7992ed04",
+       "timestamp": 1795632823049
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "8b43474f-8239-435e-baef-d43631f31326",
+    "startupTimeMs": 21,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11712
+   },
+   "doId": "4659bcdde47c83ef83fda12061bd2589cef6e68f72ed756c8c5e4ce57509c96d",
+   "platformDo": [
+    {
+     "cpuTimeMs": 111,
+     "wallTimeMs": 121,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "3561c3b86d51cb6e74ba3078dee71c56",
+     "timestamp": 1795632819020
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 9,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "3c20692ff0479a9c38a447e9fdf8725c",
+     "timestamp": 1795632819534
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 19,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "836e24563189e11d3a2648bef2b3a1b6",
+     "timestamp": 1795632819824
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "08e3030703d8dca57d31e30961b6e6f9",
+     "timestamp": 1795632820456
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "61151eb37b69240cd5af972328721f72",
+     "timestamp": 1795632820890
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "b4fbb19c029980ce5065fa2c58f941b7",
+     "timestamp": 1795632821317
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 3,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "537da505b955b70fe9e1bb1430c28bef",
+     "timestamp": 1795632821765
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "01dcfe99a480f5d399c625d24abab02c",
+     "timestamp": 1795632822406
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "69bb8a6983449526897967ee5b181e6c",
+     "timestamp": 1795632822762
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "8b43474f-8239-435e-baef-d43631f31326",
+     "rayId": null,
+     "requestId": "d415b1793c221cac447abb6b91872d30",
+     "timestamp": 1795632823164
+    }
+   ]
+  },
+  {
+   "run": 5,
+   "rid": "chain-mwwhdlpk-5",
+   "doName": "chain-mwwhdlpk-5",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-5",
+     "path": "/chain?rid=chain-mwwhdlpk-5&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.1,
+      "tlsDoneMs": 51.6,
+      "ttfbMs": 826.8,
+      "totalMs": 843.5,
+      "ttfbAfterTlsMs": 775.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbebfaaec45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5",
+      "isolate": "875d7c88",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5",
+       "value": 1,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "e45f0885",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 252,
+       "wallTimeMs": 578,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbebfaaec45a",
+       "requestId": "58c26010d049d83a57bb1bdd6be4c08a",
+       "timestamp": 1795632837003
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-5-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w2&name=chain-mwwhdlpk-5&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 50.4,
+      "ttfbMs": 222.4,
+      "totalMs": 239.7,
+      "ttfbAfterTlsMs": 172,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbf17c46c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w2",
+      "isolate": "875d7c88",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w2",
+       "value": 2,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "e45f0885",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 4,
+       "wallTimeMs": 45,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbf17c46c45a",
+       "requestId": "e555ddaf9b5624e8b1fe179f052c928f",
+       "timestamp": 1795632837453
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-5-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w3&name=chain-mwwhdlpk-5&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 51,
+      "ttfbMs": 401.6,
+      "totalMs": 418.2,
+      "ttfbAfterTlsMs": 350.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbf31ce5c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w3",
+      "isolate": "47d76a8f",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w3",
+       "value": 3,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "e45f0885",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "EWR",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 120,
+       "wallTimeMs": 164,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbf31ce5c45a",
+       "requestId": "efa47b23415a5e174184dbbdfaac7695",
+       "timestamp": 1795632837780
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-5-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w4&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.1,
+      "tlsDoneMs": 54.7,
+      "ttfbMs": 617.2,
+      "totalMs": 635.9,
+      "ttfbAfterTlsMs": 562.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbf5fdf4c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w4",
+      "isolate": "a8f2c25e",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w4",
+       "value": 4,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "e45f0885",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 235,
+       "wallTimeMs": 262,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbf5fdf4c45a",
+       "requestId": "38f74573e92fe3047d3ec2e7737799c4",
+       "timestamp": 1795632838333
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-5-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w5&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 48.6,
+      "ttfbMs": 582.8,
+      "totalMs": 601.4,
+      "ttfbAfterTlsMs": 534.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbfa1f14c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w5",
+      "isolate": "3b406a57",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w5",
+       "value": 5,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "e45f0885",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 260,
+       "wallTimeMs": 282,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbfa1f14c45a",
+       "requestId": "25c5cc8a3e23536c3f559130aa3eb6cd",
+       "timestamp": 1795632838908
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-5-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w6&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.7,
+      "tlsDoneMs": 53.7,
+      "ttfbMs": 521.2,
+      "totalMs": 538.9,
+      "ttfbAfterTlsMs": 467.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dbfe2892c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w6",
+      "isolate": "dfe4448a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w6",
+       "value": 6,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "e45f0885",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 194,
+       "wallTimeMs": 239,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dbfe2892c45a",
+       "requestId": "be3d807221ef7cf782c2f76e8472be6e",
+       "timestamp": 1795632839588
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-5-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w7&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.9,
+      "tlsDoneMs": 57.2,
+      "ttfbMs": 203,
+      "totalMs": 219.8,
+      "ttfbAfterTlsMs": 145.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc01b9b7c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w7",
+      "isolate": "3b406a57",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w7",
+       "value": 7,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "e45f0885",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 19,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dc01b9b7c45a",
+       "requestId": "3560ba5f1b0dd36084b3d96d0d2e9cf0",
+       "timestamp": 1795632840023
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-5-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w8&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.5,
+      "tlsDoneMs": 57.4,
+      "ttfbMs": 394.7,
+      "totalMs": 412.8,
+      "ttfbAfterTlsMs": 337.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc033a38c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w8",
+      "isolate": "f7789fc6",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w8",
+       "value": 8,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "e45f0885",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 118,
+       "wallTimeMs": 141,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dc033a38c45a",
+       "requestId": "ea2c0bc34f974dc8ba7585419becf5be",
+       "timestamp": 1795632840344
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-5-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w9&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24,
+      "tlsDoneMs": 53.8,
+      "ttfbMs": 539.9,
+      "totalMs": 559,
+      "ttfbAfterTlsMs": 486,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc05fb36c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w9",
+      "isolate": "08662930",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w9",
+       "value": 9,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "e45f0885",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 171,
+       "wallTimeMs": 200,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dc05fb36c45a",
+       "requestId": "edd4e3121753c5ca1a2cc0f0d5eb20e9",
+       "timestamp": 1795632840872
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-5-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-5-w10&name=chain-mwwhdlpk-5&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.8,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 409.3,
+      "totalMs": 427.4,
+      "ttfbAfterTlsMs": 358,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc09ac99c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-5-w10",
+      "isolate": "082ddeb4",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-5-w10",
+       "value": 10,
+       "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "e45f0885",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 131,
+       "wallTimeMs": 154,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+       "rayId": "a602dc09ac99c45a",
+       "requestId": "470869af31971bb12ed27f8e60b3b121",
+       "timestamp": 1795632841365
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+    "startupTimeMs": 15,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11630
+   },
+   "doId": "15456b8c710b2568a7255b75a054a67254a40c8de16079ab24ef9a33f7ba9c07",
+   "platformDo": [
+    {
+     "cpuTimeMs": 94,
+     "wallTimeMs": 132,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "720c6e7b074f8214c97842b2e1ff9fea",
+     "timestamp": 1795632837080
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 30,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "9699e86a73fe8279a26cae49933337c0",
+     "timestamp": 1795632837374
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 20,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "40102ff3edf0b0907b54b927a0caa36d",
+     "timestamp": 1795632837827
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "09f4480d0482ddd6db31488824df6864",
+     "timestamp": 1795632838532
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "ff019f3256dfdf30252488778b87fa5e",
+     "timestamp": 1795632839141
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 18,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "2a7025459a6ec9a1d6f5c1b8b885969f",
+     "timestamp": 1795632839755
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "54818046be8fe0bcf47c01cfcd051725",
+     "timestamp": 1795632840012
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 14,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "1449cada073a1725f9f37c5365fee795",
+     "timestamp": 1795632840449
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 17,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "9aeb4488cec59709122ca6f27f536c9f",
+     "timestamp": 1795632841027
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "0445cbef-7140-4ca5-b3a7-d9ff50e9888a",
+     "rayId": null,
+     "requestId": "93b51eac4857daf90a1792d1f880ccdd",
+     "timestamp": 1795632841487
+    }
+   ]
+  },
+  {
+   "run": 6,
+   "rid": "chain-mwwhdlpk-6",
+   "doName": "chain-mwwhdlpk-6",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-6",
+     "path": "/chain?rid=chain-mwwhdlpk-6&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.2,
+      "tlsDoneMs": 49.8,
+      "ttfbMs": 805,
+      "totalMs": 823,
+      "ttfbAfterTlsMs": 755.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc5fe8efc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6",
+      "isolate": "df3e270a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6",
+       "value": 1,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "9b9cd424",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 231,
+       "wallTimeMs": 527,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc5fe8efc45a",
+       "requestId": "9e7c8bc5a0dd470e59e9800aad307436",
+       "timestamp": 1795632855536
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-6-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w2&name=chain-mwwhdlpk-6&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.1,
+      "tlsDoneMs": 53.1,
+      "ttfbMs": 538.5,
+      "totalMs": 555.6,
+      "ttfbAfterTlsMs": 485.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc655ad9c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w2",
+      "isolate": "53d0f87f",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w2",
+       "value": 2,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "9b9cd424",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 216,
+       "wallTimeMs": 245,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc655ad9c45a",
+       "requestId": "f216ddbbc63df3f56d8f5078af3c8c30",
+       "timestamp": 1795632856062
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-6-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w3&name=chain-mwwhdlpk-6&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 60.4,
+      "ttfbMs": 580.5,
+      "totalMs": 597,
+      "ttfbAfterTlsMs": 520.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc690c02c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w3",
+      "isolate": "7963e992",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w3",
+       "value": 3,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "9b9cd424",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 170,
+       "wallTimeMs": 211,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc690c02c45a",
+       "requestId": "c3f55b8f1a8bfe198a90212d7195d838",
+       "timestamp": 1795632856642
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-6-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w4&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.2,
+      "tlsDoneMs": 48.6,
+      "ttfbMs": 387.5,
+      "totalMs": 404.3,
+      "ttfbAfterTlsMs": 338.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc6cdd4cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w4",
+      "isolate": "5fc2a3fe",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w4",
+       "value": 4,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "9b9cd424",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 127,
+       "wallTimeMs": 151,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc6cdd4cc45a",
+       "requestId": "5d0c649b5442d9b243b19f99517463a5",
+       "timestamp": 1795632857243
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-6-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w5&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.3,
+      "tlsDoneMs": 53,
+      "ttfbMs": 202.7,
+      "totalMs": 219.7,
+      "ttfbAfterTlsMs": 149.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc6f9e3cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w5",
+      "isolate": "53d0f87f",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w5",
+       "value": 5,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "9b9cd424",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 2,
+       "wallTimeMs": 24,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc6f9e3cc45a",
+       "requestId": "666558daf6406af699e4d10223f21c97",
+       "timestamp": 1795632857607
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-6-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w6&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 110.2,
+      "ttfbMs": 497.6,
+      "totalMs": 514.6,
+      "ttfbAfterTlsMs": 387.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc717ec1c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w6",
+      "isolate": "d1f01710",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w6",
+       "value": 6,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "9b9cd424",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 117,
+       "wallTimeMs": 134,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc717ec1c45a",
+       "requestId": "b29dab4ee00e7deb3e4efd50a097c580",
+       "timestamp": 1795632857963
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-6-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w7&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 50.7,
+      "ttfbMs": 382.3,
+      "totalMs": 399.3,
+      "ttfbAfterTlsMs": 331.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc748f97c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w7",
+      "isolate": "52b3f543",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w7",
+       "value": 7,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "9b9cd424",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 123,
+       "wallTimeMs": 146,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc748f97c45a",
+       "requestId": "31ff3dd177dfa667362e03c8a8747ed5",
+       "timestamp": 1795632858464
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-6-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w8&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.4,
+      "tlsDoneMs": 52.2,
+      "ttfbMs": 438.8,
+      "totalMs": 456.7,
+      "ttfbAfterTlsMs": 386.6,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc773889c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w8",
+      "isolate": "b6c499a4",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w8",
+       "value": 8,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "9b9cd424",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 130,
+       "wallTimeMs": 151,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc773889c45a",
+       "requestId": "f4b415472c579499d2dcb4056e3bf4db",
+       "timestamp": 1795632858885
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-6-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w9&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.1,
+      "tlsDoneMs": 50.4,
+      "ttfbMs": 498.3,
+      "totalMs": 516.1,
+      "ttfbAfterTlsMs": 447.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc7a4983c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w9",
+      "isolate": "bc8968e7",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w9",
+       "value": 9,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "9b9cd424",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 219,
+       "wallTimeMs": 244,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc7a4983c45a",
+       "requestId": "e3d350fc9f992d1fa7859a0440b1f540",
+       "timestamp": 1795632859407
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-6-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-6-w10&name=chain-mwwhdlpk-6&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.6,
+      "tlsDoneMs": 57.2,
+      "ttfbMs": 523.1,
+      "totalMs": 540.8,
+      "ttfbAfterTlsMs": 465.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dc7dbadbc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-6-w10",
+      "isolate": "518849bd",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-6-w10",
+       "value": 10,
+       "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "9b9cd424",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 187,
+       "wallTimeMs": 224,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+       "rayId": "a602dc7dbadbc45a",
+       "requestId": "1f3a19ce44d708590cd20e9d77aba396",
+       "timestamp": 1795632859967
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+    "startupTimeMs": 19,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11856
+   },
+   "doId": "39a0595e913f67bf2c78a2df42b97c59bfaf1377a5090176108ad92558b99f30",
+   "platformDo": [
+    {
+     "cpuTimeMs": 101,
+     "wallTimeMs": 145,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "0d1489283abe9cb32f686f2f8ec85dd2",
+     "timestamp": 1795632855603
+    },
+    {
+     "cpuTimeMs": 4,
+     "wallTimeMs": 13,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "a143a0408c854a2aa9c29731ba2ff896",
+     "timestamp": 1795632856202
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 12,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "ec125a2052389f9e0cb199382424953b",
+     "timestamp": 1795632856748
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "70aee8b3aa61638f9673e5319aff9074",
+     "timestamp": 1795632857343
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "3c9339106b3bbbe033b7e5fc1e48b214",
+     "timestamp": 1795632857588
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "337be16fd817fe235549d2490138377d",
+     "timestamp": 1795632858065
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "17d39ddd31bf225b1aabe16f4f712374",
+     "timestamp": 1795632858574
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "0016fd70e29c733b3efd9f702ac396a4",
+     "timestamp": 1795632859004
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "c3f6a29a0d2d9384b86fa5e377d30075",
+     "timestamp": 1795632859612
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 13,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "b689d95b-ab2b-4584-8783-d30f8e9b3c12",
+     "rayId": null,
+     "requestId": "d18f9c4829291f3a6510e7e91d0fbbef",
+     "timestamp": 1795632860136
+    }
+   ]
+  },
+  {
+   "run": 7,
+   "rid": "chain-mwwhdlpk-7",
+   "doName": "chain-mwwhdlpk-7",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-7",
+     "path": "/chain?rid=chain-mwwhdlpk-7&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.1,
+      "tlsDoneMs": 53.2,
+      "ttfbMs": 572.9,
+      "totalMs": 593.8,
+      "ttfbAfterTlsMs": 519.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dcd1af80c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7",
+      "isolate": "6125169e",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7",
+       "value": 1,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 112,
+       "wallTimeMs": 334,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dcd1af80c45a",
+       "requestId": "82604f90e386735c0a222057404fc3a9",
+       "timestamp": 1795632873577
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-7-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w2&name=chain-mwwhdlpk-7&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.4,
+      "tlsDoneMs": 48.1,
+      "ttfbMs": 603.9,
+      "totalMs": 622.6,
+      "ttfbAfterTlsMs": 555.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dcd5889bc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w2",
+      "isolate": "8a958bde",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w2",
+       "value": 2,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 208,
+       "wallTimeMs": 233,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dcd5889bc45a",
+       "requestId": "942003d89b5707a5ba3f8ef7ea18e54b",
+       "timestamp": 1795632874033
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-7-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w3&name=chain-mwwhdlpk-7&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 50.8,
+      "ttfbMs": 555.3,
+      "totalMs": 573.3,
+      "ttfbAfterTlsMs": 504.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dcd9a9d4c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w3",
+      "isolate": "751cc10d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w3",
+       "value": 3,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 214,
+       "wallTimeMs": 257,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dcd9a9d4c45a",
+       "requestId": "4e479e0ef9badbf848c98c989e6b9501",
+       "timestamp": 1795632874695
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-7-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w4&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 51.8,
+      "ttfbMs": 459.3,
+      "totalMs": 478.9,
+      "ttfbAfterTlsMs": 407.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dcdd7b5cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w4",
+      "isolate": "5c11666c",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w4",
+       "value": 4,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 149,
+       "wallTimeMs": 165,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dcdd7b5cc45a",
+       "requestId": "1bed82ff30898b7a63774d7352de9d9c",
+       "timestamp": 1795632875245
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-7-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w5&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23,
+      "tlsDoneMs": 52,
+      "ttfbMs": 432.7,
+      "totalMs": 453.4,
+      "ttfbAfterTlsMs": 380.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dce09c95c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w5",
+      "isolate": "53dbfd0a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w5",
+       "value": 5,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 165,
+       "wallTimeMs": 181,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dce09c95c45a",
+       "requestId": "6762e4f93c7818661444b763130b2546",
+       "timestamp": 1795632875763
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-7-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w6&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 24.8,
+      "tlsDoneMs": 58,
+      "ttfbMs": 215.5,
+      "totalMs": 235.1,
+      "ttfbAfterTlsMs": 157.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dce3add7c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w6",
+      "isolate": "53dbfd0a",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w6",
+       "value": 6,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 27,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dce3add7c45a",
+       "requestId": "44c464c2722aa82638fb5eea68c3f513",
+       "timestamp": 1795632876188
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-7-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w7&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25.9,
+      "tlsDoneMs": 56.1,
+      "ttfbMs": 199.6,
+      "totalMs": 218.1,
+      "ttfbAfterTlsMs": 143.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dce55ecec45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w7",
+      "isolate": "6125169e",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w7",
+       "value": 7,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 17,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dce55ecec45a",
+       "requestId": "8e3093b3cfdeafc0d69cb90e3c14eb5f",
+       "timestamp": 1795632876448
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-7-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w8&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 49.8,
+      "ttfbMs": 388.1,
+      "totalMs": 405.4,
+      "ttfbAfterTlsMs": 338.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dce6ef70c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w8",
+      "isolate": "6d45be56",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w8",
+       "value": 8,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 126,
+       "wallTimeMs": 149,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dce6ef70c45a",
+       "requestId": "996c4d77ff7b023513edc3ac890a9595",
+       "timestamp": 1795632876756
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-7-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w9&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 53.1,
+      "ttfbMs": 406.9,
+      "totalMs": 424,
+      "ttfbAfterTlsMs": 353.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dce9a862c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w9",
+      "isolate": "82981d5a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w9",
+       "value": 9,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 135,
+       "wallTimeMs": 159,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dce9a862c45a",
+       "requestId": "41e15aa3b7e0e0aebe2f983ec45ad9a7",
+       "timestamp": 1795632877211
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-7-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-7-w10&name=chain-mwwhdlpk-7&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 54.7,
+      "ttfbMs": 376.9,
+      "totalMs": 400.7,
+      "ttfbAfterTlsMs": 322.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dcec896ec45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-7-w10",
+      "isolate": "673b7927",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-7-w10",
+       "value": 10,
+       "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "35e9c5fb",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 125,
+       "wallTimeMs": 144,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+       "rayId": "a602dcec896ec45a",
+       "requestId": "6970f466b853aca181dd6d2c5fd04fa5",
+       "timestamp": 1795632877650
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "e71929ea-644f-486d-af42-9c17cd23d641",
+    "startupTimeMs": 20,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11350
+   },
+   "doId": "a534f76c5970b158307c95c1dc91947ae802f2072939f0a2798145bbb169419f",
+   "platformDo": [
+    {
+     "cpuTimeMs": 90,
+     "wallTimeMs": 96,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "ca78d00d6cb79871032b101ea8a407fe",
+     "timestamp": 1795632873574
+    },
+    {
+     "cpuTimeMs": 2,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "b42c5f03c6700ea4a87c0d0bf9c62e6c",
+     "timestamp": 1795632874177
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 11,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "ed3799f34b45a337cb8cd7b119090450",
+     "timestamp": 1795632874849
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 3,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "fd19423fa8a78f4cb84f69b4910e7be5",
+     "timestamp": 1795632875372
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 3,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "4721e4707b7a6c15bbf34640cf0c49fb",
+     "timestamp": 1795632875912
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 9,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "dfdbffe481b8397b7daf07d08231e521",
+     "timestamp": 1795632876174
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "d1da8153427c776340fb04541a7aefb2",
+     "timestamp": 1795632876439
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "4cf4f0a564603130bf11bda37b8b3e65",
+     "timestamp": 1795632876873
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 3,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "58a63d5fba4b65f5b9e600411baa6916",
+     "timestamp": 1795632877339
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "e71929ea-644f-486d-af42-9c17cd23d641",
+     "rayId": null,
+     "requestId": "7e6a9fffab73a8d6d830fce2607ed40c",
+     "timestamp": 1795632877767
+    }
+   ]
+  },
+  {
+   "run": 8,
+   "rid": "chain-mwwhdlpk-8",
+   "doName": "chain-mwwhdlpk-8",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-8",
+     "path": "/chain?rid=chain-mwwhdlpk-8&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 27.7,
+      "tlsDoneMs": 57.8,
+      "ttfbMs": 681.7,
+      "totalMs": 699.2,
+      "ttfbAfterTlsMs": 623.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd3ee860c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8",
+      "isolate": "d7d7213e",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8",
+       "value": 1,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "80cb3837",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 115,
+       "wallTimeMs": 438,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd3ee860c45a",
+       "requestId": "27b238c9e00721b823f8fbfb4c84d313",
+       "timestamp": 1795632891172
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-8-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w2&name=chain-mwwhdlpk-8&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.1,
+      "tlsDoneMs": 49.7,
+      "ttfbMs": 368.9,
+      "totalMs": 388.5,
+      "ttfbAfterTlsMs": 319.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd4369f1c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w2",
+      "isolate": "a09f65a2",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w2",
+       "value": 2,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "80cb3837",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 114,
+       "wallTimeMs": 133,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd4369f1c45a",
+       "requestId": "6533f28f1b73b9c18720578c18421c6b",
+       "timestamp": 1795632891565
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-8-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w3&name=chain-mwwhdlpk-8&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.5,
+      "tlsDoneMs": 54.5,
+      "ttfbMs": 410.2,
+      "totalMs": 427.7,
+      "ttfbAfterTlsMs": 355.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd461ae3c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w3",
+      "isolate": "abdd21d5",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w3",
+       "value": 3,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "80cb3837",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "EWR",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 123,
+       "wallTimeMs": 170,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd461ae3c45a",
+       "requestId": "eaa226853d515afbd6274c7d45297415",
+       "timestamp": 1795632892010
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-8-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w4&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.6,
+      "tlsDoneMs": 57.7,
+      "ttfbMs": 424.5,
+      "totalMs": 442,
+      "ttfbAfterTlsMs": 366.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd490c11c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w4",
+      "isolate": "6f579848",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w4",
+       "value": 4,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "80cb3837",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 113,
+       "wallTimeMs": 136,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd490c11c45a",
+       "requestId": "04af55415741f69be54fe3c96ac240d7",
+       "timestamp": 1795632892503
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-8-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w5&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.5,
+      "tlsDoneMs": 49.5,
+      "ttfbMs": 504,
+      "totalMs": 524.3,
+      "ttfbAfterTlsMs": 454.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd4bfd41c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w5",
+      "isolate": "08bb65b6",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w5",
+       "value": 5,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "80cb3837",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 124,
+       "wallTimeMs": 142,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd4bfd41c45a",
+       "requestId": "375d957337210b55cfcc29fd99b3a471",
+       "timestamp": 1795632892959
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-8-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w6&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.8,
+      "tlsDoneMs": 53.2,
+      "ttfbMs": 375.9,
+      "totalMs": 394.3,
+      "ttfbAfterTlsMs": 322.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd4f7e79c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w6",
+      "isolate": "e87f3957",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w6",
+       "value": 6,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "80cb3837",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 114,
+       "wallTimeMs": 138,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd4f7e79c45a",
+       "requestId": "cd88c0074038fc478c01eba7741d4830",
+       "timestamp": 1795632893491
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-8-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w7&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 57.4,
+      "ttfbMs": 396.7,
+      "totalMs": 414.5,
+      "ttfbAfterTlsMs": 339.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd522f91c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w7",
+      "isolate": "162a4587",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w7",
+       "value": 7,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "80cb3837",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 130,
+       "wallTimeMs": 153,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd522f91c45a",
+       "requestId": "3809679e5cf579100d6a181bb1c0343f",
+       "timestamp": 1795632893933
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-8-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w8&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 46.3,
+      "tlsDoneMs": 77.2,
+      "ttfbMs": 428.2,
+      "totalMs": 445.8,
+      "ttfbAfterTlsMs": 351,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd5548a3c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w8",
+      "isolate": "7b9946ad",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w8",
+       "value": 8,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "80cb3837",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 142,
+       "wallTimeMs": 160,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd5548a3c45a",
+       "requestId": "11f15c2b75b41e1fb1c32ef7a5519d80",
+       "timestamp": 1795632894424
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-8-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w9&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22,
+      "tlsDoneMs": 50.7,
+      "ttfbMs": 803.8,
+      "totalMs": 814.1,
+      "ttfbAfterTlsMs": 753.2,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd5829b4c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w9",
+      "isolate": "72589727",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w9",
+       "value": 9,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "80cb3837",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 262,
+       "wallTimeMs": 307,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd5829b4c45a",
+       "requestId": "6e308ae2c09b1073bc9f70ea6c1cca26",
+       "timestamp": 1795632894954
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-8-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-8-w10&name=chain-mwwhdlpk-8&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20,
+      "tlsDoneMs": 54.3,
+      "ttfbMs": 462.8,
+      "totalMs": 483,
+      "ttfbAfterTlsMs": 408.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602dd5d7b66c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-8-w10",
+      "isolate": "b40721c3",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-8-w10",
+       "value": 10,
+       "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "80cb3837",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 133,
+       "wallTimeMs": 156,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+       "rayId": "a602dd5d7b66c45a",
+       "requestId": "0982b7e6f39b697560f1d75330d116c7",
+       "timestamp": 1795632895724
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "cd223808-c82b-4fd7-846b-648a4460fb84",
+    "startupTimeMs": 16,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 11260
+   },
+   "doId": "d8b4da0268e6ba15c7ab9ff36781a2d321c8783dbc5806b3428460c91781ef1f",
+   "platformDo": [
+    {
+     "cpuTimeMs": 104,
+     "wallTimeMs": 118,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "ca5a104c4d968889c9cc82541e4dafa3",
+     "timestamp": 1795632891143
+    },
+    {
+     "cpuTimeMs": 2,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "aa2f2cb727d76c8d118fe8a94b4e5109",
+     "timestamp": 1795632891601
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 15,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "4fce847f8b007fb8ebc99ef5279a9862",
+     "timestamp": 1795632892065
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 9,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "3dc5220e67d98c54d1ec6bf8a9caa59d",
+     "timestamp": 1795632892580
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "c6e4d0419be7e920fc4ce2a3919757d6",
+     "timestamp": 1795632893059
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 9,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "a20ae6a68d17c6061a91ec2c13950cf3",
+     "timestamp": 1795632893586
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "b6a41559735ee1f3a47da8eb9f96d242",
+     "timestamp": 1795632894047
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 8,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "7d21e36d32ef1f1f6c8502800469ca02",
+     "timestamp": 1795632894555
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "cd0919ec2a0876e384ac644a1831a3db",
+     "timestamp": 1795632895197
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "cd223808-c82b-4fd7-846b-648a4460fb84",
+     "rayId": null,
+     "requestId": "12a5632c8723b3a5ecf0c81b28011ac5",
+     "timestamp": 1795632895847
+    }
+   ]
+  },
+  {
+   "run": 9,
+   "rid": "chain-mwwhdlpk-9",
+   "doName": "chain-mwwhdlpk-9",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-9",
+     "path": "/chain?rid=chain-mwwhdlpk-9&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25,
+      "tlsDoneMs": 56.9,
+      "ttfbMs": 834.8,
+      "totalMs": 852.3,
+      "ttfbAfterTlsMs": 777.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddb9a9f9c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9",
+      "isolate": "398aac3c",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9",
+       "value": 1,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "fbe15374",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 220,
+       "wallTimeMs": 545,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddb9a9f9c45a",
+       "requestId": "24b4b5ee88eb562d49748192c44837b8",
+       "timestamp": 1795632910880
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-9-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w2&name=chain-mwwhdlpk-9&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.6,
+      "tlsDoneMs": 50.9,
+      "ttfbMs": 406.4,
+      "totalMs": 424,
+      "ttfbAfterTlsMs": 355.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddbf1c35c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w2",
+      "isolate": "87dab96a",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w2",
+       "value": 2,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "fbe15374",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 121,
+       "wallTimeMs": 143,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddbf1c35c45a",
+       "requestId": "075925e218d2a9a17cecae292b1e00e3",
+       "timestamp": 1795632911330
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-9-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w3&name=chain-mwwhdlpk-9&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.7,
+      "tlsDoneMs": 58.6,
+      "ttfbMs": 520.9,
+      "totalMs": 538.1,
+      "ttfbAfterTlsMs": 462.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddc1fd5cc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w3",
+      "isolate": "6568873d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w3",
+       "value": 3,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "fbe15374",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 198,
+       "wallTimeMs": 246,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddc1fd5cc45a",
+       "requestId": "645e2303f8fd24b3eded0f218c03e0b4",
+       "timestamp": 1795632911871
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-9-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w4&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21,
+      "tlsDoneMs": 49.9,
+      "ttfbMs": 408.1,
+      "totalMs": 425.7,
+      "ttfbAfterTlsMs": 358.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddc57e91c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w4",
+      "isolate": "6998277f",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w4",
+       "value": 4,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "fbe15374",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 126,
+       "wallTimeMs": 144,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddc57e91c45a",
+       "requestId": "a946cddd9093d427cf206d7db3e37695",
+       "timestamp": 1795632912379
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-9-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w5&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 455.7,
+      "totalMs": 473.3,
+      "ttfbAfterTlsMs": 404.1,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddc86fa8c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w5",
+      "isolate": "2a57032b",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w5",
+       "value": 5,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "fbe15374",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 120,
+       "wallTimeMs": 140,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddc86fa8c45a",
+       "requestId": "2dab52e056442323782be86a2a9fb29a",
+       "timestamp": 1795632912868
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-9-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w6&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 65.1,
+      "ttfbMs": 392.9,
+      "totalMs": 411.8,
+      "ttfbAfterTlsMs": 327.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddcb9905c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w6",
+      "isolate": "e0bbcc63",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w6",
+       "value": 6,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "fbe15374",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 127,
+       "wallTimeMs": 139,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddcb9905c45a",
+       "requestId": "962814e96a1ac851223baef15f78c667",
+       "timestamp": 1795632913341
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-9-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w7&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.4,
+      "tlsDoneMs": 51.2,
+      "ttfbMs": 346,
+      "totalMs": 363.8,
+      "ttfbAfterTlsMs": 294.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddce4a10c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w7",
+      "isolate": "2e95f6ba",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w7",
+       "value": 7,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "fbe15374",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 116,
+       "wallTimeMs": 130,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddce4a10c45a",
+       "requestId": "2b1c6bf8e391fbdc44b866f49fcdbc74",
+       "timestamp": 1795632913755
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-9-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w8&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.7,
+      "tlsDoneMs": 55.2,
+      "ttfbMs": 547.4,
+      "totalMs": 564.2,
+      "ttfbAfterTlsMs": 492.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddd0cae0c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w8",
+      "isolate": "3305be18",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w8",
+       "value": 8,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "fbe15374",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 259,
+       "wallTimeMs": 279,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddd0cae0c45a",
+       "requestId": "4b7f3057c4a34e5270a499efc5ec9a73",
+       "timestamp": 1795632914216
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-9-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w9&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 130.2,
+      "ttfbMs": 282.8,
+      "totalMs": 301.7,
+      "ttfbAfterTlsMs": 152.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddd50ceec45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w9",
+      "isolate": "87dab96a",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w9",
+       "value": 9,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "fbe15374",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 1,
+       "wallTimeMs": 19,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddd50ceec45a",
+       "requestId": "a76277158443fb7f176c986c89eefb99",
+       "timestamp": 1795632914794
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-9-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-9-w10&name=chain-mwwhdlpk-9&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 23.5,
+      "tlsDoneMs": 51.6,
+      "ttfbMs": 361.5,
+      "totalMs": 378.8,
+      "ttfbAfterTlsMs": 309.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602ddd69dacc45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-9-w10",
+      "isolate": "d9903721",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-9-w10",
+       "value": 10,
+       "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "fbe15374",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 121,
+       "wallTimeMs": 139,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+       "rayId": "a602ddd69dacc45a",
+       "requestId": "c71ccf76a3a4fcb3fb8ccf9a13b984b5",
+       "timestamp": 1795632915100
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "66277452-afa5-4789-a8d9-26df75edd170",
+    "startupTimeMs": 29,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 12708
+   },
+   "doId": "7573f945f9711b3ad0511cd1d315e5a736861aeeadf330b1789d1d5afdc4047f",
+   "platformDo": [
+    {
+     "cpuTimeMs": 95,
+     "wallTimeMs": 102,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "b0ce84949212ded383ddd5c01e6087e4",
+     "timestamp": 1795632910941
+    },
+    {
+     "cpuTimeMs": 2,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "29892f331450d0ea4df184d095553b15",
+     "timestamp": 1795632911378
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 14,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "aec242ff6a96a5b67fd36f7f9cf56bc0",
+     "timestamp": 1795632911997
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "f7d31fafdddccefa1addd90bcc29112f",
+     "timestamp": 1795632912475
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "45e186624798b38aca67b9aa108e4f25",
+     "timestamp": 1795632912967
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "28c5d9cad71026d2c0e776fe758db42b",
+     "timestamp": 1795632913454
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 5,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "091d8b4d8adfa02c760e29eebd74c13f",
+     "timestamp": 1795632913860
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "1788f1935db3866a212817eb39217e2a",
+     "timestamp": 1795632914464
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "44f02bd2c10f0727dd7522e07fa88849",
+     "timestamp": 1795632914788
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "66277452-afa5-4789-a8d9-26df75edd170",
+     "rayId": null,
+     "requestId": "108abfef4a0b4068231844e593e6a6b2",
+     "timestamp": 1795632915214
+    }
+   ]
+  },
+  {
+   "run": 10,
+   "rid": "chain-mwwhdlpk-10",
+   "doName": "chain-mwwhdlpk-10",
+   "requests": [
+    {
+     "k": 1,
+     "rid": "chain-mwwhdlpk-10",
+     "path": "/chain?rid=chain-mwwhdlpk-10&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.3,
+      "tlsDoneMs": 51.1,
+      "ttfbMs": 728.6,
+      "totalMs": 745.2,
+      "ttfbAfterTlsMs": 677.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de2eaf72c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10",
+      "isolate": "48e743d8",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10",
+       "value": 1,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": true,
+       "instanceCall": 1,
+       "isolate": "445e4bc9",
+       "isolateRequest": 1
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 128,
+       "wallTimeMs": 488,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de2eaf72c45a",
+       "requestId": "dfe879b8b67b9b9db6470bc7e3073aa0",
+       "timestamp": 1795632929581
+      }
+     }
+    },
+    {
+     "k": 2,
+     "rid": "chain-mwwhdlpk-10-w2",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w2&name=chain-mwwhdlpk-10&mode=rpc&mem=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 25,
+      "tlsDoneMs": 53,
+      "ttfbMs": 536.9,
+      "totalMs": 554.3,
+      "ttfbAfterTlsMs": 483.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de336912c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w2",
+      "isolate": "420ede4d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w2",
+       "value": 2,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 2,
+       "isolate": "445e4bc9",
+       "isolateRequest": 2,
+       "memory": {
+        "linearMemoryBytes": 33554432,
+        "managedBytes": 4199872
+       }
+      },
+      "memory": {
+       "linearMemoryBytes": 33554432,
+       "managedBytes": 4202656
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 218,
+       "wallTimeMs": 241,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de336912c45a",
+       "requestId": "2110fdae60208cad6081b04642a0c9c7",
+       "timestamp": 1795632929995
+      }
+     }
+    },
+    {
+     "k": 3,
+     "rid": "chain-mwwhdlpk-10-w3",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w3&name=chain-mwwhdlpk-10&mode=rpc&where=1",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.2,
+      "tlsDoneMs": 57,
+      "ttfbMs": 237.9,
+      "totalMs": 257.9,
+      "ttfbAfterTlsMs": 180.9,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de371a47c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w3",
+      "isolate": "420ede4d",
+      "isolateRequest": 2,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w3",
+       "value": 3,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 3,
+       "isolate": "445e4bc9",
+       "isolateRequest": 3,
+       "location": {
+        "colo": "IAD",
+        "country": "GB",
+        "city": "Manchester",
+        "region": "England"
+       }
+      },
+      "location": {
+       "colo": "IAD",
+       "country": "GB",
+       "city": "Manchester",
+       "region": "England"
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 3,
+       "wallTimeMs": 45,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de371a47c45a",
+       "requestId": "1d135562e46adff12862eef2741bdf76",
+       "timestamp": 1795632930524
+      }
+     }
+    },
+    {
+     "k": 4,
+     "rid": "chain-mwwhdlpk-10-w4",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w4&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.5,
+      "tlsDoneMs": 53.1,
+      "ttfbMs": 1501.6,
+      "totalMs": 1518.6,
+      "ttfbAfterTlsMs": 1448.4,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de38fb28c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w4",
+      "isolate": "d9b7b0ef",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w4",
+       "value": 4,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 4,
+       "isolate": "445e4bc9",
+       "isolateRequest": 4
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 415,
+       "wallTimeMs": 1033,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de38fb28c45a",
+       "requestId": "63c8e8bdf448235ff04f34dadeccedf3",
+       "timestamp": 1795632931708
+      }
+     }
+    },
+    {
+     "k": 5,
+     "rid": "chain-mwwhdlpk-10-w5",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w5&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.9,
+      "tlsDoneMs": 51.4,
+      "ttfbMs": 205.9,
+      "totalMs": 223.1,
+      "ttfbAfterTlsMs": 154.5,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de429e24c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w5",
+      "isolate": "420ede4d",
+      "isolateRequest": 3,
+      "firstRequestInIsolate": false,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w5",
+       "value": 5,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 5,
+       "isolate": "445e4bc9",
+       "isolateRequest": 5
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 2,
+       "wallTimeMs": 20,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de429e24c45a",
+       "requestId": "f4ba1bcda1f447e3530f309d10fb85a2",
+       "timestamp": 1795632932335
+      }
+     }
+    },
+    {
+     "k": 6,
+     "rid": "chain-mwwhdlpk-10-w6",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w6&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.9,
+      "tlsDoneMs": 54,
+      "ttfbMs": 907.3,
+      "totalMs": 924.3,
+      "ttfbAfterTlsMs": 853.3,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de441ea1c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w6",
+      "isolate": "5e348ce3",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w6",
+       "value": 6,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 6,
+       "isolate": "445e4bc9",
+       "isolateRequest": 6
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 400,
+       "wallTimeMs": 485,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de441ea1c45a",
+       "requestId": "16d38847a2d5fbe87570acf688a4e8c0",
+       "timestamp": 1795632932893
+      }
+     }
+    },
+    {
+     "k": 7,
+     "rid": "chain-mwwhdlpk-10-w7",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w7&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 20.9,
+      "tlsDoneMs": 47.9,
+      "ttfbMs": 344.6,
+      "totalMs": 362.6,
+      "ttfbAfterTlsMs": 296.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de49f8d2c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w7",
+      "isolate": "e058f35d",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w7",
+       "value": 7,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 7,
+       "isolate": "445e4bc9",
+       "isolateRequest": 7
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 63,
+       "wallTimeMs": 128,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de49f8d2c45a",
+       "requestId": "41b03804297b58a443d5415728ff402b",
+       "timestamp": 1795632933608
+      }
+     }
+    },
+    {
+     "k": 8,
+     "rid": "chain-mwwhdlpk-10-w8",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w8&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 22.8,
+      "tlsDoneMs": 52.6,
+      "ttfbMs": 380.3,
+      "totalMs": 397.3,
+      "ttfbAfterTlsMs": 327.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de4c89a3c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w8",
+      "isolate": "97141cd1",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w8",
+       "value": 8,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 8,
+       "isolate": "445e4bc9",
+       "isolateRequest": 8
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 121,
+       "wallTimeMs": 144,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de4c89a3c45a",
+       "requestId": "e57592c8247a5e7140d26ee820938caf",
+       "timestamp": 1795632933975
+      }
+     }
+    },
+    {
+     "k": 9,
+     "rid": "chain-mwwhdlpk-10-w9",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w9&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 19.9,
+      "tlsDoneMs": 50.8,
+      "ttfbMs": 389.7,
+      "totalMs": 409.6,
+      "ttfbAfterTlsMs": 338.8,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de4f3a95c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w9",
+      "isolate": "cddafdad",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w9",
+       "value": 9,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 9,
+       "isolate": "445e4bc9",
+       "isolateRequest": 9
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 108,
+       "wallTimeMs": 125,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de4f3a95c45a",
+       "requestId": "afaa2d8651fb41e6128e96477954d70a",
+       "timestamp": 1795632934421
+      }
+     }
+    },
+    {
+     "k": 10,
+     "rid": "chain-mwwhdlpk-10-w10",
+     "path": "/chain?rid=chain-mwwhdlpk-10-w10&name=chain-mwwhdlpk-10&mode=rpc",
+     "status": 200,
+     "external": {
+      "status": 200,
+      "connectMs": 21.4,
+      "tlsDoneMs": 51.5,
+      "ttfbMs": 459.3,
+      "totalMs": 475.9,
+      "ttfbAfterTlsMs": 407.7,
+      "remoteIp": "104.18.12.145"
+     },
+     "cfRay": "a602de51fb81c45a-AMS-DOG",
+     "json": {
+      "rid": "chain-mwwhdlpk-10-w10",
+      "isolate": "c1dbc1ba",
+      "isolateRequest": 1,
+      "firstRequestInIsolate": true,
+      "colo": "AMS-DOG",
+      "kind": "chain",
+      "mode": "rpc",
+      "greeting": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500",
+      "do": {
+       "rid": "chain-mwwhdlpk-10-w10",
+       "value": 10,
+       "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+       "firstCallOnInstance": false,
+       "instanceCall": 10,
+       "isolate": "445e4bc9",
+       "isolateRequest": 10
+      }
+     },
+     "curlExit": 0,
+     "platform": {
+      "worker": {
+       "cpuTimeMs": 125,
+       "wallTimeMs": 140,
+       "outcome": "ok",
+       "eventType": "fetch",
+       "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+       "rayId": "a602de51fb81c45a",
+       "requestId": "1d1068b09937eb23ba729020192e383d",
+       "timestamp": 1795632934839
+      }
+     }
+    }
+   ],
+   "deploy": {
+    "versionId": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+    "startupTimeMs": 18,
+    "uploadRawKiB": 3174.4,
+    "uploadGzipKiB": 1138.66,
+    "deployWallMs": 12165
+   },
+   "doId": "53b55f61ab4b9d319d9b275d875e091304ee69ce278226fb42b80f0e3467b854",
+   "platformDo": [
+    {
+     "cpuTimeMs": 98,
+     "wallTimeMs": 106,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "57ae258fb963b9a13acdd4faf40074dd",
+     "timestamp": 1795632929568
+    },
+    {
+     "cpuTimeMs": 2,
+     "wallTimeMs": 10,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "27d86dd6b007b0daf96d115ddc99d42e",
+     "timestamp": 1795632930141
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 13,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "9d1b54637485802f2800ac681ea918b3",
+     "timestamp": 1795632930460
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 323,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "ab141a8c895e655fbf3fe25a1c150a81",
+     "timestamp": 1795632931738
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 13,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "0ee8ed4b83fb377878e54b432f58d159",
+     "timestamp": 1795632932321
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 15,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "ca05dc5d3699274343083e7c54708e71",
+     "timestamp": 1795632933258
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "0b97fe85cdf00fd3020e91a0218b455f",
+     "timestamp": 1795632933662
+    },
+    {
+     "cpuTimeMs": 1,
+     "wallTimeMs": 7,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "e0dadf3fe146d639ee580e1cf1584082",
+     "timestamp": 1795632934086
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 4,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "974b1d6f2d164f8d017dc85cc5f2285f",
+     "timestamp": 1795632934524
+    },
+    {
+     "cpuTimeMs": 0,
+     "wallTimeMs": 6,
+     "outcome": "ok",
+     "eventType": "jsrpc",
+     "scriptVersion": "45b8afdf-b02e-4733-9126-a7ff97e150fc",
+     "rayId": null,
+     "requestId": "d0c42858800e8481a45b24ed80e0062f",
+     "timestamp": 1795632934957
+    }
+   ]
+  }
+ ]
+}

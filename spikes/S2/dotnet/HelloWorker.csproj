@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    S2 project. The file is named HelloWorker.csproj because the S1 build/stage scripts (spikes/S1/scripts/*.mjs,
+    invoked with this directory as cwd) publish "dotnet/HelloWorker.csproj". Properties mirror the S1 Release baseline
+    (Mono, single-threaded, no jiterpreter, invariant globalization, trimmed, no Webcil, no fingerprinting).
+    The S1 hello source is compiled in unchanged (Link), so scenario (a) is byte-for-byte the S1 Release Worker plus
+    the small Counter class below.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../S1/dotnet/Program.cs" Link="S1/Program.cs" />
+    <Compile Remove="out/**;obj/**;obj-*/**" />
+    <None Remove="out/**;obj/**;obj-*/**" />
+    <Content Remove="out/**;obj/**;obj-*/**" />
+    <EmbeddedResource Remove="out/**;obj/**;obj-*/**" />
+  </ItemGroup>
+
+</Project>
