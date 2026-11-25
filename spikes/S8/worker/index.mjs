@@ -8,6 +8,7 @@
 //   GET /release?bucket=          drop a retained bucket (no GC)
 //   GET /collect[?finalize=1]     full GC
 //   GET /strict-alloc?...         like /alloc but a managed OutOfMemoryException (or a runtime abort) becomes HTTP 500 with a text body
+//   GET /do/<name>/abort          the DO calls ctx.abort() (instance reset); `autoabort=1` on any DO route aborts when the runtime is dead
 //   GET /do/<name>/<route>?...    the same routes inside the Durable Object instance <name>
 //   `gc=<MONO_GC_PARAMS>` on any request counts only when it is the one that starts the runtime (init-time input).
 // Every JSON response carries isolateId and the isolate's request counter. Requests must be sequential per isolate
@@ -73,7 +74,8 @@ async function safeHandle(path, q, who) {
 // x-isolate lets a client see which isolate answered even when the body is an error text.
 const respond = (r) => {
   const res = r.text ? new Response(r.body, { status: r.status, headers: { "content-type": "text/plain" } }) : json(r.body, r.status);
-  res.headers.set("x-isolate", isolateId);
+  res.headers.set("x-isolate", r.isolate ?? isolateId); // the isolate that produced the answer (the DO's, for DO calls)
+  res.headers.set("x-worker-isolate", isolateId);
   return res;
 };
 
@@ -85,11 +87,19 @@ export class Stress extends DurableObject {
     doInstances.push(this.label);
   }
 
-  /** RPC entry: path and query string in, {status, body, text?} out. */
+  /**
+   * RPC entry: path and query string in, {status, body, text?} out.
+   * `/abort` (and `autoabort=1` when the runtime turns out to be dead) calls ctx.abort(): the platform resets the instance
+   * (recovery experiment for a dead .NET runtime).
+   */
   async call(path, search) {
     counters.requests++;
+    const q = new URLSearchParams(search);
+    if (path === "/abort") this.ctx.abort("s8: abort requested");
     try {
-      return await safeHandle(path, new URLSearchParams(search), { label: `do:${this.label}`, bucket: `do:${this.label}` });
+      const result = { ...(await safeHandle(path, q, { label: `do:${this.label}`, bucket: `do:${this.label}` })), isolate: isolateId };
+      if (q.get("autoabort") === "1" && result.text && /ExitStatus|Runtime module already loaded/.test(result.body)) this.ctx.abort("s8: dead .NET runtime");
+      return result;
     } finally {
       this.ctx.waitUntil(new Promise((resolve) => setTimeout(resolve, 0)));
     }

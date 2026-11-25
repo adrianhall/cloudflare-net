@@ -1,0 +1,907 @@
+{
+  "label": "deployed-dead-runtime",
+  "worker": "cfnet-s8-v",
+  "when": "2026-11-25T21:17:26.098Z",
+  "worker_part": {
+    "baseline": {
+      "tSec": 0,
+      "status": 200,
+      "isolate": "64ca5e6d",
+      "isolateRequests": 1,
+      "retained": {},
+      "linearMB": 32,
+      "ms": 234
+    },
+    "poison": [
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "64ca5e6d",
+        "isolateRequests": 2,
+        "linearMB": 32,
+        "ms": 300
+      },
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "64ca5e6d",
+        "isolateRequests": 3,
+        "linearMB": 46.1,
+        "ms": 218
+      },
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "64ca5e6d",
+        "isolateRequests": 4,
+        "linearMB": 55.4,
+        "ms": 181
+      },
+      {
+        "tSec": 1,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 196,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "poisonIsolate": "64ca5e6d",
+    "reinit": {
+      "tSec": 1,
+      "status": 500,
+      "isolate": "64ca5e6d",
+      "ms": 185,
+      "body": "host caught ExitStatus: Program terminated with exit(1)"
+    },
+    "reinitAfter": {
+      "tSec": 3,
+      "status": 500,
+      "isolate": "64ca5e6d",
+      "ms": 1494,
+      "body": "host caught ExitStatus: Program terminated with exit(1)"
+    },
+    "hostlog": [
+      "error: Error: Garbage collector could not allocate 16384u bytes of memory for major heap section.",
+      "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>",
+      "error: [MONO] /__w/1/s/src/runtime/src/mono/mono/sgen/sgen-gc.c:3950 <disabled>"
+    ],
+    "probes": [
+      {
+        "gapMs": 1000,
+        "tSec": 6,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 7,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 108,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 8,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 9,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 10,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 11,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 13,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 90,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 14,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 15,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 16,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 17,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 106,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 18,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 19,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 114,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 20,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 85,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 21,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 90,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 23,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 24,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 25,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 90,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 26,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 27,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 28,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 29,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 84,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 30,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 31,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 103,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 35,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 2269,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 36,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 354,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 37,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 38,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 105,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 39,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 126,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 41,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 110,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 42,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 107,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 43,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 44,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 45,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 86,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 46,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 100,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 47,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 84,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 48,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 49,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 92,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 51,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 114,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 52,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 86,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 53,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 54,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 55,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 56,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 57,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 103,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 58,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 82,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 59,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 91,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 61,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 108,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 62,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 93,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 65,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 2634,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 67,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 233,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 68,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 84,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 69,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 70,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 201,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 71,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 72,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 86,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 73,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 74,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 94,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 76,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 86,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 1000,
+        "tSec": 77,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 85,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 87,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 84,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 97,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 84,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 107,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 98,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 117,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 113,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 127,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 104,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 137,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 88,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 147,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 103,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 158,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 123,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 168,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 178,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 89,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 188,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 87,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 10000,
+        "tSec": 198,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 93,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 30000,
+        "tSec": 228,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 93,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 30000,
+        "tSec": 258,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 94,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 30000,
+        "tSec": 288,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 108,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "gapMs": 30000,
+        "tSec": 319,
+        "status": 500,
+        "isolate": "64ca5e6d",
+        "ms": 97,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "probeSummary": {
+      "count": 76,
+      "sameIsolateAll": true,
+      "statuses": [
+        500
+      ],
+      "seconds": 318,
+      "recoveredByPlatform": false
+    },
+    "recovery": {
+      "suicide": {
+        "tSec": 319,
+        "status": 503,
+        "isolate": null,
+        "ms": 238,
+        "body": "error code: 1102"
+      },
+      "next": [
+        {
+          "tSec": 319,
+          "status": 200,
+          "isolate": "ab90e663",
+          "isolateRequests": 1,
+          "retained": {},
+          "linearMB": 32,
+          "ms": 209
+        },
+        {
+          "tSec": 319,
+          "status": 200,
+          "isolate": "ab90e663",
+          "isolateRequests": 2,
+          "retained": {},
+          "linearMB": 32,
+          "ms": 87
+        }
+      ]
+    }
+  },
+  "do_part": {
+    "baseline": {
+      "tSec": 320,
+      "status": 200,
+      "isolate": "3f99ff05",
+      "isolateRequests": 1,
+      "retained": {},
+      "linearMB": 32,
+      "ms": 470
+    },
+    "poison": [
+      {
+        "tSec": 320,
+        "status": 200,
+        "isolate": "3f99ff05",
+        "isolateRequests": 2,
+        "linearMB": 32,
+        "ms": 291
+      },
+      {
+        "tSec": 320,
+        "status": 200,
+        "isolate": "3f99ff05",
+        "isolateRequests": 3,
+        "linearMB": 46.1,
+        "ms": 190
+      },
+      {
+        "tSec": 320,
+        "status": 200,
+        "isolate": "3f99ff05",
+        "isolateRequests": 4,
+        "linearMB": 55.4,
+        "ms": 189
+      },
+      {
+        "tSec": 321,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 192,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "probes": [
+      {
+        "tSec": 326,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 131,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 331,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 109,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 336,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 116,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 341,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 105,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 346,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 115,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 351,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 109,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "abort": {
+      "tSec": 352,
+      "status": 502,
+      "isolate": "ab90e663",
+      "ms": 108,
+      "body": "DO call failed: Error: s8: abort requested (remote=undefined retryable=undefined overloaded=undefined)"
+    },
+    "afterAbort": [
+      {
+        "tSec": 352,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 142,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 352,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 109,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 352,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 108,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 352,
+        "status": 500,
+        "isolate": "ab90e663",
+        "ms": 109,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "afterAbortAlloc": {
+      "tSec": 352,
+      "status": 500,
+      "isolate": "ab90e663",
+      "ms": 120,
+      "body": "host caught ExitStatus: Program terminated with exit(1)"
+    },
+    "auto": {
+      "poison": [
+        {
+          "tSec": 353,
+          "status": 200,
+          "isolate": "10c7f92d",
+          "isolateRequests": 1,
+          "linearMB": 32,
+          "ms": 746
+        },
+        {
+          "tSec": 353,
+          "status": 200,
+          "isolate": "10c7f92d",
+          "isolateRequests": 2,
+          "linearMB": 46.1,
+          "ms": 239
+        },
+        {
+          "tSec": 353,
+          "status": 200,
+          "isolate": "10c7f92d",
+          "isolateRequests": 3,
+          "linearMB": 55.4,
+          "ms": 232
+        },
+        {
+          "tSec": 354,
+          "status": 500,
+          "isolate": "ab90e663",
+          "ms": 259,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        }
+      ],
+      "detect": {
+        "tSec": 354,
+        "status": 502,
+        "isolate": "ab90e663",
+        "ms": 110,
+        "body": "DO call failed: Error: s8: dead .NET runtime (remote=undefined retryable=undefined overloaded=undefined)"
+      },
+      "next": [
+        {
+          "tSec": 354,
+          "status": 500,
+          "isolate": "5d7f22ab",
+          "ms": 278,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        },
+        {
+          "tSec": 354,
+          "status": 500,
+          "isolate": "ab90e663",
+          "ms": 132,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        }
+      ]
+    }
+  }
+}

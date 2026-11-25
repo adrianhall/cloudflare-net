@@ -34,7 +34,7 @@ export async function makeRemote(workerBase = "cfnet-s8") {
     const header = (n) => new RegExp(`^${n}:\\s*(.*)$`, "im").exec(head)?.[1]?.trim() ?? null;
     let json;
     try { json = JSON.parse(text); } catch { /* not JSON */ }
-    return { status: Number(status), json, text, rid: id, totalMs: Math.round(Number(total) * 1000), isolateHeader: header("x-isolate"), cfRay: header("cf-ray"), contentType: header("content-type"), curlExit: r.status };
+    return { status: Number(status), json, text, rid: id, totalMs: Math.round(Number(total) * 1000), isolateHeader: header("x-isolate"), workerIsolateHeader: header("x-worker-isolate"), cfRay: header("cf-ray"), contentType: header("content-type"), curlExit: r.status };
   };
   return { worker, host, ip, get, stamp };
 }

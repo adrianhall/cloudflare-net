@@ -1,0 +1,77 @@
+{
+  "label": "deployed-load-base-collect",
+  "when": "2026-11-25T21:14:21.843Z",
+  "worker": "cfnet-s8-v",
+  "variant": "base",
+  "gcRequested": "",
+  "collectAfterEachStep": true,
+  "note": "fresh isolate per workload (JS /suicide before it); wallMs is external and includes network",
+  "rows": [
+    {
+      "workload": "mixed",
+      "startIsolate": "97bc4442",
+      "startLinearMB": 32,
+      "wallMs": 37216,
+      "requests": 65,
+      "failures": 0,
+      "firstFailure": null,
+      "isolates": [
+        "07e4656c"
+      ],
+      "peakLinearMB": 79.8,
+      "endLinearMB": 79.8,
+      "endManagedMB": 18.9,
+      "gcTotals": [
+        65,
+        63,
+        63
+      ],
+      "allocTotalMB": 662.4,
+      "gcMemoryInfo": {
+        "ok": true,
+        "heapSize": 17012616,
+        "committed": 18778328,
+        "available": 2147483648,
+        "highLoadThreshold": 1932735283,
+        "memoryLoad": 0,
+        "fragmented": -1765712,
+        "generation": 0,
+        "index": 0,
+        "compacted": false
+      }
+    },
+    {
+      "workload": "liveChurn",
+      "startIsolate": "d017a528",
+      "startLinearMB": 32,
+      "wallMs": 36893,
+      "requests": 67,
+      "failures": 0,
+      "firstFailure": null,
+      "isolates": [
+        "d017a528"
+      ],
+      "peakLinearMB": 138,
+      "endLinearMB": 138,
+      "endManagedMB": 42.4,
+      "gcTotals": [
+        68,
+        62,
+        62
+      ],
+      "allocTotalMB": 651.9,
+      "gcMemoryInfo": {
+        "ok": true,
+        "heapSize": 41944368,
+        "committed": 43442152,
+        "available": 2147483648,
+        "highLoadThreshold": 1932735283,
+        "memoryLoad": 0,
+        "fragmented": -1497784,
+        "generation": 0,
+        "index": 0,
+        "compacted": false
+      }
+    }
+  ]
+}

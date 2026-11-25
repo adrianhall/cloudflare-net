@@ -1,0 +1,67 @@
+{
+  "label": "deployed-hard-limit-base-2",
+  "when": "2026-11-25T21:13:06.592Z",
+  "worker": "cfnet-s8-v",
+  "prefix": "",
+  "rows": [
+    {
+      "n": 200,
+      "preIsolateRequests": 1,
+      "status": 200,
+      "linearMB": 238.5,
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 214
+    },
+    {
+      "n": 240,
+      "preIsolateRequests": 2,
+      "status": 503,
+      "linearMB": null,
+      "body": "error code: 1102",
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 234
+    },
+    {
+      "n": 300,
+      "preIsolateRequests": 2,
+      "status": 503,
+      "linearMB": null,
+      "body": "error code: 1102",
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 228
+    },
+    {
+      "n": 400,
+      "preIsolateRequests": 2,
+      "status": 503,
+      "linearMB": null,
+      "body": "error code: 1102",
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 237
+    },
+    {
+      "n": 500,
+      "preIsolateRequests": 2,
+      "status": 503,
+      "linearMB": null,
+      "body": "error code: 1102",
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 245
+    },
+    {
+      "n": 600,
+      "preIsolateRequests": 2,
+      "status": 503,
+      "linearMB": null,
+      "body": "error code: 1102",
+      "postIsolateRequests": 1,
+      "samePostIsolate": false,
+      "ms": 234
+    }
+  ]
+}

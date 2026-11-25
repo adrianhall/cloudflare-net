@@ -1,0 +1,259 @@
+{
+  "label": "deployed-dead-runtime-do",
+  "worker": "cfnet-s8-v",
+  "when": "2026-11-25T21:24:01.518Z",
+  "worker_part": {},
+  "do_part": {
+    "baseline": {
+      "tSec": 1,
+      "status": 200,
+      "isolate": "2bbad5ff",
+      "workerIsolate": "2435d7df",
+      "isolateRequests": 1,
+      "retained": {},
+      "linearMB": 32,
+      "ms": 556
+    },
+    "poison": [
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 2,
+        "linearMB": 32,
+        "ms": 231
+      },
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 3,
+        "linearMB": 46.1,
+        "ms": 191
+      },
+      {
+        "tSec": 1,
+        "status": 200,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 4,
+        "linearMB": 55.4,
+        "ms": 176
+      },
+      {
+        "tSec": 1,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 238,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "probes": [
+      {
+        "tSec": 7,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 129,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 12,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 103,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 17,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 105,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 22,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 134,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 27,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 139,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 32,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 136,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "abort": {
+      "tSec": 32,
+      "status": 502,
+      "isolate": "2435d7df",
+      "workerIsolate": "2435d7df",
+      "ms": 125,
+      "body": "DO call failed: Error: s8: abort requested (remote=undefined retryable=undefined overloaded=undefined)"
+    },
+    "afterAbort": [
+      {
+        "tSec": 33,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 188,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 33,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 356,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 33,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 133,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      },
+      {
+        "tSec": 33,
+        "status": 500,
+        "isolate": "2bbad5ff",
+        "workerIsolate": "2435d7df",
+        "ms": 131,
+        "body": "host caught ExitStatus: Program terminated with exit(1)"
+      }
+    ],
+    "afterAbortAlloc": {
+      "tSec": 34,
+      "status": 500,
+      "isolate": "2bbad5ff",
+      "workerIsolate": "2435d7df",
+      "ms": 138,
+      "body": "host caught ExitStatus: Program terminated with exit(1)"
+    },
+    "suicide": {
+      "tSec": 34,
+      "status": 502,
+      "isolate": "2435d7df",
+      "workerIsolate": "2435d7df",
+      "ms": 291,
+      "body": "DO call failed: Error: Durable Object's isolate exceeded its memory limit and was reset. (remote=true retryable=undefined overloaded=true)"
+    },
+    "afterSuicide": [
+      {
+        "tSec": 34,
+        "status": 200,
+        "isolate": "bfb12517",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 1,
+        "retained": {},
+        "linearMB": 32,
+        "ms": 259
+      },
+      {
+        "tSec": 34,
+        "status": 200,
+        "isolate": "bfb12517",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 2,
+        "linearMB": 32,
+        "ms": 147
+      },
+      {
+        "tSec": 34,
+        "status": 200,
+        "isolate": "bfb12517",
+        "workerIsolate": "2435d7df",
+        "isolateRequests": 3,
+        "retained": {},
+        "linearMB": 32,
+        "ms": 104
+      }
+    ],
+    "auto": {
+      "poison": [
+        {
+          "tSec": 35,
+          "status": 200,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "isolateRequests": 1,
+          "linearMB": 32,
+          "ms": 841
+        },
+        {
+          "tSec": 36,
+          "status": 200,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "isolateRequests": 2,
+          "linearMB": 46.1,
+          "ms": 309
+        },
+        {
+          "tSec": 36,
+          "status": 200,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "isolateRequests": 3,
+          "linearMB": 55.4,
+          "ms": 259
+        },
+        {
+          "tSec": 36,
+          "status": 500,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "ms": 231,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        }
+      ],
+      "detect": {
+        "tSec": 36,
+        "status": 502,
+        "isolate": "2435d7df",
+        "workerIsolate": "2435d7df",
+        "ms": 126,
+        "body": "DO call failed: Error: s8: dead .NET runtime (remote=undefined retryable=undefined overloaded=undefined)"
+      },
+      "next": [
+        {
+          "tSec": 36,
+          "status": 500,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "ms": 146,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        },
+        {
+          "tSec": 37,
+          "status": 500,
+          "isolate": "63734605",
+          "workerIsolate": "2435d7df",
+          "ms": 128,
+          "body": "host caught ExitStatus: Program terminated with exit(1)"
+        }
+      ]
+    }
+  }
+}
