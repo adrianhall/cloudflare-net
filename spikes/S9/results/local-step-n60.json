@@ -1,6 +1,6 @@
 {
   "label": "step-n60",
-  "when": "2026-11-25T18:22:40.867Z",
+  "when": "2026-11-25T18:32:16.315Z",
   "note": "one fresh cf dev isolate per case; local CPU timing is not authoritative",
   "cases": [
     {
@@ -17,7 +17,7 @@
           0,
           0
         ],
-        "rssBytes": 811548672
+        "rssBytes": 814448640
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -27,7 +27,7 @@
           0,
           0
         ],
-        "rssBytes": 816627712
+        "rssBytes": 819314688
       },
       "one": {
         "allocThread": 1776968,
@@ -38,31 +38,31 @@
           0,
           0
         ],
-        "elapsedMs": 134,
+        "elapsedMs": 137,
         "linearBefore": 33554432,
         "linearAfter": 33554432
       },
       "afterMany": {
         "linearBytes": 83689472,
-        "managedHeap": 20886296,
+        "managedHeap": 20886104,
         "gc": [
           23,
           5,
           5
         ],
-        "rssBytes": 864763904
+        "rssBytes": 868253696
       },
       "many": {
         "allocThread": 100688640,
         "allocPerOp": 1678144,
-        "heapPeakSampled": 21045288,
+        "heapPeakSampled": 21491472,
         "gc": [
           23,
           5,
           5
         ],
-        "elapsedMsLocalNoisy": 4467,
-        "localMsPerOp": 74.45,
+        "elapsedMsLocalNoisy": 4555,
+        "localMsPerOp": 75.91666666666667,
         "sum": 36232125780
       },
       "afterGc": {
@@ -73,7 +73,7 @@
           7,
           7
         ],
-        "rssBytes": 865320960
+        "rssBytes": 868876288
       },
       "base": {
         "linearBytes": 33554432,
@@ -83,9 +83,9 @@
           0,
           0
         ],
-        "rssBytes": 798425088
+        "rssBytes": 801259520
       },
-      "isolate": "1d7a0b03",
+      "isolate": "c7a51503",
       "apis": {
         "managedHeapBytes": 5298552,
         "totalAllocatedBytes": 103557920,
@@ -117,7 +117,7 @@
           0,
           0
         ],
-        "rssBytes": 812056576
+        "rssBytes": 813318144
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -127,7 +127,7 @@
           0,
           0
         ],
-        "rssBytes": 814956544
+        "rssBytes": 816267264
       },
       "one": {
         "allocThread": 1683520,
@@ -138,7 +138,7 @@
           0,
           0
         ],
-        "elapsedMs": 94,
+        "elapsedMs": 93,
         "linearBefore": 33554432,
         "linearAfter": 33554432
       },
@@ -150,7 +150,7 @@
           5,
           5
         ],
-        "rssBytes": 862371840
+        "rssBytes": 863453184
       },
       "many": {
         "allocThread": 100671360,
@@ -161,8 +161,8 @@
           5,
           5
         ],
-        "elapsedMsLocalNoisy": 3847,
-        "localMsPerOp": 64.11666666666666,
+        "elapsedMsLocalNoisy": 3818,
+        "localMsPerOp": 63.63333333333333,
         "sum": 36232125780
       },
       "afterGc": {
@@ -173,7 +173,7 @@
           7,
           7
         ],
-        "rssBytes": 862994432
+        "rssBytes": 864174080
       },
       "base": {
         "linearBytes": 33554432,
@@ -183,9 +183,9 @@
           0,
           0
         ],
-        "rssBytes": 798720000
+        "rssBytes": 800079872
       },
-      "isolate": "5e4ef77e",
+      "isolate": "d0bb3452",
       "apis": {
         "managedHeapBytes": 5269656,
         "totalAllocatedBytes": 103447216,
@@ -217,7 +217,7 @@
           0,
           0
         ],
-        "rssBytes": 811499520
+        "rssBytes": 812482560
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -227,7 +227,7 @@
           0,
           0
         ],
-        "rssBytes": 816283648
+        "rssBytes": 817430528
       },
       "one": {
         "allocThread": 1814288,
@@ -238,7 +238,7 @@
           0,
           0
         ],
-        "elapsedMs": 12,
+        "elapsedMs": 11,
         "linearBefore": 33554432,
         "linearAfter": 33554432
       },
@@ -250,7 +250,7 @@
           6,
           6
         ],
-        "rssBytes": 892436480
+        "rssBytes": 893812736
       },
       "many": {
         "allocThread": 108792000,
@@ -261,8 +261,8 @@
           6,
           6
         ],
-        "elapsedMsLocalNoisy": 361,
-        "localMsPerOp": 6.016666666666667,
+        "elapsedMsLocalNoisy": 380,
+        "localMsPerOp": 6.333333333333333,
         "sum": 36232125780
       },
       "afterGc": {
@@ -273,7 +273,7 @@
           8,
           8
         ],
-        "rssBytes": 893026304
+        "rssBytes": 894451712
       },
       "base": {
         "linearBytes": 33554432,
@@ -283,9 +283,9 @@
           0,
           0
         ],
-        "rssBytes": 798441472
+        "rssBytes": 799195136
       },
-      "isolate": "844e4b8d",
+      "isolate": "72836522",
       "apis": {
         "managedHeapBytes": 7032400,
         "totalAllocatedBytes": 111698304,
@@ -317,7 +317,7 @@
           0,
           0
         ],
-        "rssBytes": 813301760
+        "rssBytes": 811302912
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -327,7 +327,7 @@
           0,
           0
         ],
-        "rssBytes": 816332800
+        "rssBytes": 814202880
       },
       "one": {
         "allocThread": 2030976,
@@ -350,19 +350,19 @@
           5,
           5
         ],
-        "rssBytes": 864780288
+        "rssBytes": 862519296
       },
       "many": {
         "allocThread": 121625760,
         "allocPerOp": 2027096,
-        "heapPeakSampled": 22224112,
+        "heapPeakSampled": 22305600,
         "gc": [
           27,
           5,
           5
         ],
-        "elapsedMsLocalNoisy": 3125,
-        "localMsPerOp": 52.083333333333336,
+        "elapsedMsLocalNoisy": 3156,
+        "localMsPerOp": 52.6,
         "sum": 36232125780
       },
       "afterGc": {
@@ -373,7 +373,7 @@
           7,
           7
         ],
-        "rssBytes": 865304576
+        "rssBytes": 862994432
       },
       "base": {
         "linearBytes": 33554432,
@@ -383,9 +383,9 @@
           0,
           0
         ],
-        "rssBytes": 800014336
+        "rssBytes": 798064640
       },
-      "isolate": "f4ed10ca",
+      "isolate": "4074cccf",
       "apis": {
         "managedHeapBytes": 5266888,
         "totalAllocatedBytes": 124748760,
@@ -417,7 +417,7 @@
           0,
           0
         ],
-        "rssBytes": 807813120
+        "rssBytes": 812154880
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -427,7 +427,7 @@
           0,
           0
         ],
-        "rssBytes": 810483712
+        "rssBytes": 814940160
       },
       "one": {
         "allocThread": 1048928,
@@ -450,19 +450,19 @@
           3,
           3
         ],
-        "rssBytes": 828538880
+        "rssBytes": 833617920
       },
       "many": {
         "allocThread": 62914080,
         "allocPerOp": 1048568,
-        "heapPeakSampled": 17847280,
+        "heapPeakSampled": 23090120,
         "gc": [
           0,
           3,
           3
         ],
-        "elapsedMsLocalNoisy": 10,
-        "localMsPerOp": 0.16666666666666666,
+        "elapsedMsLocalNoisy": 13,
+        "localMsPerOp": 0.21666666666666667,
         "sum": 62913060
       },
       "afterGc": {
@@ -473,7 +473,7 @@
           5,
           5
         ],
-        "rssBytes": 829046784
+        "rssBytes": 834191360
       },
       "base": {
         "linearBytes": 33554432,
@@ -483,9 +483,9 @@
           0,
           0
         ],
-        "rssBytes": 794689536
+        "rssBytes": 798965760
       },
-      "isolate": "b6c6397c",
+      "isolate": "d7484af1",
       "apis": {
         "managedHeapBytes": 5265248,
         "totalAllocatedBytes": 65054992,
@@ -517,7 +517,7 @@
           0,
           0
         ],
-        "rssBytes": 813957120
+        "rssBytes": 816693248
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -527,7 +527,7 @@
           0,
           0
         ],
-        "rssBytes": 820789248
+        "rssBytes": 823705600
       },
       "one": {
         "allocThread": 5353376,
@@ -538,7 +538,7 @@
           0,
           0
         ],
-        "elapsedMs": 92,
+        "elapsedMs": 91,
         "linearBefore": 33554432,
         "linearAfter": 33554432
       },
@@ -550,19 +550,19 @@
           4,
           4
         ],
-        "rssBytes": 843792384
+        "rssBytes": 846233600
       },
       "many": {
         "allocThread": 64622600,
         "allocPerOp": 1077043.3333333333,
-        "heapPeakSampled": 27419984,
+        "heapPeakSampled": 28497024,
         "gc": [
           0,
           4,
           4
         ],
-        "elapsedMsLocalNoisy": 2504,
-        "localMsPerOp": 41.733333333333334,
+        "elapsedMsLocalNoisy": 2480,
+        "localMsPerOp": 41.333333333333336,
         "sum": 64621440
       },
       "afterGc": {
@@ -573,7 +573,7 @@
           6,
           6
         ],
-        "rssBytes": 844365824
+        "rssBytes": 846856192
       },
       "base": {
         "linearBytes": 33554432,
@@ -583,9 +583,9 @@
           0,
           0
         ],
-        "rssBytes": 798572544
+        "rssBytes": 801259520
       },
-      "isolate": "d4acbd40",
+      "isolate": "d26a1d80",
       "apis": {
         "managedHeapBytes": 11264992,
         "totalAllocatedBytes": 73099304,
@@ -617,7 +617,7 @@
           0,
           0
         ],
-        "rssBytes": 816037888
+        "rssBytes": 816054272
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -627,7 +627,7 @@
           0,
           0
         ],
-        "rssBytes": 820576256
+        "rssBytes": 820527104
       },
       "one": {
         "allocThread": 3357224,
@@ -644,25 +644,25 @@
       },
       "afterMany": {
         "linearBytes": 58064896,
-        "managedHeap": 21226208,
+        "managedHeap": 21365472,
         "gc": [
           0,
           11,
           11
         ],
-        "rssBytes": 845922304
+        "rssBytes": 844660736
       },
       "many": {
         "allocThread": 198087080,
         "allocPerOp": 3301451.3333333335,
-        "heapPeakSampled": 25730120,
+        "heapPeakSampled": 26807480,
         "gc": [
           0,
           11,
           11
         ],
-        "elapsedMsLocalNoisy": 3049,
-        "localMsPerOp": 50.81666666666667,
+        "elapsedMsLocalNoisy": 3068,
+        "localMsPerOp": 51.13333333333333,
         "sum": 64621440
       },
       "afterGc": {
@@ -673,7 +673,7 @@
           13,
           13
         ],
-        "rssBytes": 846675968
+        "rssBytes": 845447168
       },
       "base": {
         "linearBytes": 33554432,
@@ -683,9 +683,9 @@
           0,
           0
         ],
-        "rssBytes": 800440320
+        "rssBytes": 800636928
       },
-      "isolate": "2cd664af",
+      "isolate": "d3b8346b",
       "apis": {
         "managedHeapBytes": 7056096,
         "totalAllocatedBytes": 204567032,
@@ -717,7 +717,7 @@
           0,
           0
         ],
-        "rssBytes": 813400064
+        "rssBytes": 814563328
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -727,7 +727,7 @@
           0,
           0
         ],
-        "rssBytes": 819249152
+        "rssBytes": 820232192
       },
       "one": {
         "allocThread": 201656,
@@ -750,7 +750,7 @@
           0,
           0
         ],
-        "rssBytes": 897138688
+        "rssBytes": 897368064
       },
       "many": {
         "allocThread": 12064800,
@@ -761,8 +761,8 @@
           0,
           0
         ],
-        "elapsedMsLocalNoisy": 222,
-        "localMsPerOp": 3.7,
+        "elapsedMsLocalNoisy": 221,
+        "localMsPerOp": 3.683333333333333,
         "sum": 62536260
       },
       "afterGc": {
@@ -773,7 +773,7 @@
           2,
           2
         ],
-        "rssBytes": 901857280
+        "rssBytes": 901873664
       },
       "base": {
         "linearBytes": 33554432,
@@ -783,9 +783,9 @@
           0,
           0
         ],
-        "rssBytes": 795918336
+        "rssBytes": 796770304
       },
-      "isolate": "4e0a2819",
+      "isolate": "72246a84",
       "apis": {
         "managedHeapBytes": 7032456,
         "totalAllocatedBytes": 15173088,
@@ -817,7 +817,7 @@
           0,
           0
         ],
-        "rssBytes": 816218112
+        "rssBytes": 813318144
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -827,7 +827,7 @@
           0,
           0
         ],
-        "rssBytes": 819888128
+        "rssBytes": 816906240
       },
       "one": {
         "allocThread": 3163552,
@@ -844,25 +844,25 @@
       },
       "afterMany": {
         "linearBytes": 58064896,
-        "managedHeap": 12243992,
+        "managedHeap": 12768296,
         "gc": [
           0,
           11,
           11
         ],
-        "rssBytes": 843628544
+        "rssBytes": 841842688
       },
       "many": {
         "allocThread": 188741760,
         "allocPerOp": 3145696,
-        "heapPeakSampled": 24818928,
+        "heapPeakSampled": 27964856,
         "gc": [
           0,
           11,
           11
         ],
-        "elapsedMsLocalNoisy": 2091,
-        "localMsPerOp": 34.85,
+        "elapsedMsLocalNoisy": 2084,
+        "localMsPerOp": 34.733333333333334,
         "sum": 62913060
       },
       "afterGc": {
@@ -873,7 +873,7 @@
           13,
           13
         ],
-        "rssBytes": 844169216
+        "rssBytes": 842448896
       },
       "base": {
         "linearBytes": 33554432,
@@ -883,9 +883,9 @@
           0,
           0
         ],
-        "rssBytes": 800423936
+        "rssBytes": 798064640
       },
-      "isolate": "7c796e30",
+      "isolate": "313f0e21",
       "apis": {
         "managedHeapBytes": 7034464,
         "totalAllocatedBytes": 195028040,
@@ -917,7 +917,7 @@
           0,
           0
         ],
-        "rssBytes": 819658752
+        "rssBytes": 812056576
       },
       "afterOne": {
         "linearBytes": 33554432,
@@ -927,7 +927,7 @@
           0,
           0
         ],
-        "rssBytes": 821248000
+        "rssBytes": 813727744
       },
       "one": {
         "allocThread": 344,
@@ -950,7 +950,7 @@
           0,
           0
         ],
-        "rssBytes": 861143040
+        "rssBytes": 829685760
       },
       "many": {
         "allocThread": 0,
@@ -973,7 +973,7 @@
           2,
           2
         ],
-        "rssBytes": 865665024
+        "rssBytes": 833601536
       },
       "base": {
         "linearBytes": 33554432,
@@ -983,9 +983,9 @@
           0,
           0
         ],
-        "rssBytes": 804569088
+        "rssBytes": 796983296
       },
-      "isolate": "2b5cfc8a",
+      "isolate": "c30e5c8f",
       "apis": {
         "managedHeapBytes": 7033800,
         "totalAllocatedBytes": 3122504,

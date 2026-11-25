@@ -144,11 +144,12 @@ public static partial class Bench
         long h0 = GC.GetTotalMemory(false);
         int g0 = GC.CollectionCount(0), g1 = GC.CollectionCount(1), g2 = GC.CollectionCount(2);
         long peak = h0;
+        int sampleMask = n <= 64 ? 0 : 7; // every operation for small n, every 8th otherwise
         double sum = 0;
         for (int i = 0; i < n; i++)
         {
             sum += Once(opt, pay, dir);
-            if (sampleHeap && (i & 7) == 0) peak = Math.Max(peak, GC.GetTotalMemory(false));
+            if (sampleHeap && (i & sampleMask) == 0) peak = Math.Max(peak, GC.GetTotalMemory(false));
         }
         long a1 = Alloc();
         long total1 = GC.GetTotalAllocatedBytes(false);

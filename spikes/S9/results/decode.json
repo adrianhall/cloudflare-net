@@ -1,0 +1,39 @@
+{
+  "label": "decode",
+  "when": "2026-11-25T18:28:45.274Z",
+  "method": "platform CPU (Workers Logs cpuTimeMs); (median request - median n=0 request)/N",
+  "fixedMs": 0,
+  "failures": 0,
+  "rows": [
+    {
+      "p": "small",
+      "n": 100000,
+      "requests": 7,
+      "usPerDecode": {
+        "median": 0.7,
+        "p25": 0.65,
+        "p75": 0.74
+      }
+    },
+    {
+      "p": "d1",
+      "n": 10000,
+      "requests": 7,
+      "usPerDecode": {
+        "median": 28.6,
+        "p25": 27.45,
+        "p75": 29.95
+      }
+    },
+    {
+      "p": "step",
+      "n": 300,
+      "requests": 7,
+      "usPerDecode": {
+        "median": 2066.67,
+        "p25": 1941.67,
+        "p75": 2116.67
+      }
+    }
+  ]
+}

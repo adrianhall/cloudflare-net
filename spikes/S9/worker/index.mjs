@@ -24,6 +24,16 @@ export default {
       const stats = () => ({ isolateId, requests: counters.requests, linearBytes: linearMemoryBytes(api), managed: JSON.parse(B.Stats()) });
 
       switch (url.pathname) {
+        case "/decode": {
+          // Option (c) input step: UTF-8 bytes -> JS string (what the host does when it only has the body bytes).
+          const bytes = payload(pName).bytes;
+          const n = Number(q.get("n") ?? 1);
+          const dec = new TextDecoder();
+          let total = 0;
+          const t0 = performance.now();
+          for (let i = 0; i < n; i++) total += dec.decode(bytes).length;
+          return json({ p: pName, n, total, elapsedMs: performance.now() - t0, isolateId, requests: counters.requests });
+        }
         case "/stats":
           return json(stats());
         case "/payloads": {
