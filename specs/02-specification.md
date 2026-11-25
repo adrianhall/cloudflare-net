@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.5 |
+| **Status** | Draft v0.6 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD (engineering lead), TBD (docs lead), TBD (QA lead) |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [01-requirements.md](01-requirements.md) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
@@ -58,11 +58,11 @@ Records of choices made in this spec. "Deviation" marks a refinement of the brie
 | **DEC-07** | **User-owned `cloudflare.config.ts`** imports and spreads a generated fragment `cloudflare.dotnet.ts` (project root, **committed**, regenerated deterministically on every build; a stale committed copy fails the CI build check `CFW2009`; the template ships an initial generated copy so `cf` commands work on a fresh clone; not inside the cf-owned `.cloudflare/` folder). Generator never edits user files. | Keeps user control; avoids clashes with cf-owned output. | Settled; import resolution verified in S5 |
 | **DEC-08** | **Separate DO and Workflow JS classes** are generated per `[DurableObject]`/`[Workflow]` type, forwarding to a single .NET dispatcher through the host. | Cloudflare requires exported JS classes. | Settled |
 | **DEC-09** | **No runtime DI container.** `Program.cs` builder is analysed; the generator emits direct construction code. | Size; no reflection/expression trees. | Settled |
-| **DEC-10** | **Own HTTP types** (`HttpRequestData`/`HttpResponseData`), not ASP.NET Core or `HttpRequestMessage`. | Size; Azure isolated familiarity. | Settled |
+| **DEC-10** | **Own HTTP types** (`WorkerRequest`/`WorkerResponse`), not ASP.NET Core or `HttpRequestMessage`. *Amended by DEC-58.* | Re-justified on its own merits: size (no `System.Net.Http`, no ASP.NET Core), and the shape mirrors the Workers `Request`/`Response` model (method, URL, headers, buffered body, status) so the interop frame (§6.3) stays tiny. Formerly also cited Azure familiarity, which is no longer a reason. | Settled; amended |
 | **DEC-11** | **JSON via System.Text.Json source generation only** (Accept in ledger, **provisional until S9**). Internal frames use `Utf8JsonReader/Writer` directly. S9 may replace STJ for internal frames and large payloads with a custom or JS-side approach. | Correctness, ecosystem; no reflection serializer is rooted; memory footprint unproven. | Provisional; S9 |
 | **DEC-12** | **Own minimal logging** (`ILogger`-shaped, in `Cloudflare.Workers.Logging`) in the core, plus a **Microsoft.Extensions.Logging adapter package offered in the POC** (DEC-45). | Core stays small; ecosystem interop available on demand. | Settled |
 | **DEC-13** | **Interop = batched, framed byte/UTF-8 messages**, one JS↔.NET crossing per operation; no per-field `JSObject` traffic. | ~10× per-call overhead; GC handle cost. | Settled |
-| **DEC-14** | **Test-project referencing.** `Microsoft.NET.Sdk.WebAssembly`'s `Sdk.props` sets `RuntimeIdentifier=browser-wasm` when it is empty ([Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props)), so the Worker project cannot be referenced from a CoreCLR test project as-is. **Candidate A (to prove in S3):** `Cloudflare.Workers.Sdk` pre-sets `RuntimeIdentifier` to the host RID before importing the WebAssembly props (so the "when empty" default does not fire), and **the wrapper SDK itself sets `RuntimeIdentifier=browser-wasm` when publishing**, detected by `_IsPublishing=true` (set by `dotnet publish`). It does **not** rely on `PublishRuntimeIdentifier`: the SDK is recalled (not verified; S3 check) to honour `PublishRuntimeIdentifier` only when `RuntimeIdentifier` is empty. `_IsPublishing` may not be set by VS Publish or `msbuild -t:Publish`, so the POC's S3 tests the `dotnet publish` and `dotnet msbuild -t:Publish` paths only (on macOS there is no standalone `msbuild`; use `dotnet msbuild`); **the VS Publish profile path moved to 03-vs-spec.md (FC-1).** **Fallback A′:** an explicit `-p:CloudflarePublish=true` passed by the template's publish profile and the docs. The runtime library routes all JS access through `IHostBridge`, active only in browser. **Candidate B (fallback, robust):** template splits `<Name>.Core` (net11.0 library holding functions/DOs/workflows, referenced by tests) from a thin `<Name>.Worker` Exe that carries `Program.cs` and the SDK. | Keeps desktop tests simple without depending on SDK internals if A fails. | Provisional; S3 |
+| **DEC-14** | **Test-project referencing.** `Microsoft.NET.Sdk.WebAssembly`'s `Sdk.props` sets `RuntimeIdentifier=browser-wasm` when it is empty ([Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props)), so the Worker project cannot be referenced from a CoreCLR test project as-is. **Candidate A (to prove in S3):** `Cloudflare.Workers.Sdk` pre-sets `RuntimeIdentifier` to the host RID before importing the WebAssembly props (so the "when empty" default does not fire), and **the wrapper SDK itself sets `RuntimeIdentifier=browser-wasm` when publishing**, detected by `_IsPublishing=true` (set by `dotnet publish`). It does **not** rely on `PublishRuntimeIdentifier`: the SDK is recalled (not verified; S3 check) to honour `PublishRuntimeIdentifier` only when `RuntimeIdentifier` is empty. `_IsPublishing` may not be set by VS Publish or `msbuild -t:Publish`, so the POC's S3 tests the `dotnet publish` and `dotnet msbuild -t:Publish` paths only (on macOS there is no standalone `msbuild`; use `dotnet msbuild`); **the VS Publish profile path moved to 03-vs-spec.md (FC-1).** **Fallback A′:** an explicit `-p:CloudflarePublish=true` passed by the template's publish profile and the docs. The runtime library routes all JS access through `IHostBridge`, active only in browser. **Candidate B (fallback, robust):** template splits `<Name>.Core` (net11.0 library holding handlers/DOs/workflows, referenced by tests) from a thin `<Name>.Worker` Exe that carries `Program.cs` and the SDK. | Keeps desktop tests simple without depending on SDK internals if A fails. | Provisional; S3 |
 | **DEC-15** | **Startup:** provisional default is **Lazy** (`CloudflareStartup=Lazy`): runtime initialised on the first request that needs it, held as a memoised promise in module scope and reused for the life of that isolate. **Eager** (global-scope init) is opt-in and allowed as a default only if S1/S2 prove that Mono/Emscripten init in global scope uses none of `crypto.getRandomValues`, `setTimeout`/`setInterval`, `fetch`/async I/O and does not depend on a valid clock, *and* `startup_time_ms` ≤ 450 ms. A **partial-eager** step (instantiating the `WebAssembly.Instance` of `dotnet.native.wasm` in global scope) may be possible and is measured in S1. DO and Workflow classes always await readiness inside their first event (`blockConcurrencyWhile` / async `run`). Because isolates are not long-lived (DEC-41), cold start is a **permanent design constraint** (DEC-43). | workerd forbids async I/O, timers and random-value generation in global scope, and runtime init is promise-based. | Provisional; S1/S2 |
 | **DEC-16** | **Paid plan is the supported baseline.** Free plan best-effort only. | Under Lazy, first-request init is charged to request CPU and Free allows 10 ms. Under a proven Eager strategy startup may not be charged to request CPU, so Free *might* work for light handlers (unverified). | Settled |
 | **DEC-17** | **Webcil assemblies:** default `WasmEnableWebcil=false`; non-Webcil assemblies ship as `.bin` files imported as `Data` (ArrayBuffer), per DEC-29. Decision rule in S1: if Webcil `.wasm` assemblies imported as CompiledWasm modules cost less startup than `.bin` Data + managed load, switch the default to Webcil. | Avoids compiling dozens of non-executable `.wasm` wrappers at deploy validation (measured in S1). | Provisional; S1 |
@@ -81,7 +81,7 @@ Records of choices made in this spec. "Deviation" marks a refinement of the brie
 | **DEC-30** | **Binding naming rule (all binding attributes):** the *env binding name* defaults to the C# property name converted to UPPER_SNAKE (`Db`→`DB`, `Cache`→`CACHE`, `Counters`→`COUNTERS`) and may be overridden with a named `Name = "…"` argument. The positional argument, where present, is the *resource name* (D1 database name, KV namespace title, R2 bucket, queue name, service name). DO and Workflow bindings take the resource from the class. `[Var]`/`[Secret]` have no resource name; their optional positional/`Name` argument is the env name. | One rule, no ambiguity. | Settled |
 | **DEC-31** | **`cf` mode rule:** with Wrangler-delegated builds a build records a mode only when `cf build --mode` is passed; with no recorded mode `cf deploy --prebuilt` must not pass `--mode`. CI uses `cf build --mode production` then `cf deploy --prebuilt --mode production`. ([cf projects](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build)) | Documented `cf` behaviour. | Settled; re-verify at GA |
 | **DEC-32** | **Explicit D1 provisioning for templates and CI:** create the database once (`cf d1 create --name <NAME>`; `cf d1 list` shows names and IDs; resource commands take IDs, not names), record its ID in `cloudflare.config.ts` (ID set ⇒ no auto-provision), run migrations before every deploy. Auto-provision stays documented as the quick-start alternative. | Deterministic CI ordering. | Settled |
-| **DEC-33** | **Status codes** use `System.Net.HttpStatusCode` (`System.Net.Primitives`, est. ≤ 30 KiB, mostly an enum) rather than a custom enum. | Azure parity and familiarity outweigh the small cost; measured in S1 and re-decided if > 30 KiB. | Provisional; S1 |
+| **DEC-33** | **Status codes** use `System.Net.HttpStatusCode` (`System.Net.Primitives`, est. ≤ 30 KiB, mostly an enum) rather than a custom enum. *Amended by DEC-58.* | Re-justified: it is the standard .NET HTTP status enum, so users and libraries already know it and we avoid maintaining a custom enum; the cost is small, measured in S1 and re-decided if > 30 KiB. (Formerly "Azure parity", which is no longer a reason.) | Provisional; S1 |
 | **DEC-34** | **Gating metrics:** hard startup gates use the `startup_time_ms` reported on deploy / versions upload (whether `cf deploy` and `cf workers versions create` report it is *verify against cf 1.0 GA*). `cf workers check` is local, for profiling and regression trends only (warning level). | Per cf docs. | Provisional |
 | **DEC-35** | **Money in D1:** samples use integer cents (`long AmountCents`); `decimal` is not a D1 type and is mapped only with diagnostic `CFW0017`. | Idiomatic for SQLite/D1. | Settled |
 | **DEC-36** | **Outbound HTTP and DO stubs:** `IFetch`/`Fetch` with `FetchAsync(url, FetchOptions)`; injectable and fakeable. `DurableObjectNamespace<T>` has `IdFromName`, `IdFromString` and `NewUniqueId` (returning `DurableObjectId`) and `Get(id)` and `GetByName(name)` (returning `DurableObjectStub<T>`). The generator emits **extension methods on `DurableObjectStub<Counter>`**, one per exposed RPC method (e.g. `public static ValueTask<long> IncrementAsync(this DurableObjectStub<Counter> stub, long by = 1)`); there is **no generated `CounterStub` type**. Instance members of the stub (`Id`, `FetchAsync`) are reserved RPC names (`CFW0011`). | Instance methods win over extension methods, so typed access must come from extensions on the generic stub. | Settled |
@@ -97,15 +97,19 @@ Records of choices made in this spec. "Deviation" marks a refinement of the brie
 | **DEC-46** | **Node compat off:** for compat dates ≥ 2026-08-04 `nodejs_compat`/`nodejs_compat_v2` are on by default, so `process.versions.node` is defined and the .NET loader would take `ENVIRONMENT_IS_NODE` paths ([compat flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)). The template sets a compat date ≥ 2026-11-17 and `compatibilityFlags: ["no_nodejs_compat", "no_nodejs_compat_v2"]`, which also avoids the v2 polyfill bundle cost. Fallback: the host masks `process` during runtime init. Build check `CFW2010` warns if the user's config re-enables Node compat. Proven in S1. | Keeps the loader on the shell path. | Settled; S1 proves |
 | **DEC-47** | **DO lifecycle mapping:** the generator maps a C# DO class rename or deletion to `exports.durableObject({ storage: "sqlite", state: "created" | "renamed" | "deleted", renamedTo? })` ([cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/)) via `[DurableObject(RenamedFrom = "Old")]` and an assembly-level `[assembly: DeletedDurableObject("Old")]`. Requirement US-DO-13; tests GT-CONFIG and ET-DO-LIFECYCLE. | Renaming a class without a lifecycle entry loses data. | Settled |
 | **DEC-48** | **Heap policy:** the prebuilt runtime is linked with `ALLOW_MEMORY_GROWTH=1`. Both `EmccMaximumHeapSize` (default 2 GB) and `EmccInitialHeapSize` (multiple of 16384; maps to `-s INITIAL_MEMORY`) are **emcc link-time flags**, so either may have no effect on the prebuilt runtime without a native relink (`WasmBuildNative`, `wasm-tools` workload). Default: **leave the prebuilt initial memory as-is** and use **Mono GC limits (`MONO_GC_PARAMS`: `nursery-size`, `soft-heap-limit`, `max-heap-size`) as the primary control**. Setting `CloudflareHeapInitialMB` or `CloudflareHeapMaxMB` auto-enables `WasmBuildNative` (and so the `wasm-tools` workload) if S8 shows the initial heap needs a relink to be effective. Whether GC params take effect via `environmentVariables` on wasm, whether the initial heap works with and without relink, and whether a relink becomes mandatory, is decided by S8. | Docs: browser.proj, BrowserWasmApp.targets, sgen-gc.c; `INITIAL_MEMORY` is an emcc link flag. | Provisional; S8 |
-| **DEC-49** | **Cancellation:** map incoming `request.signal` (fires on client disconnect for compat dates ≥ 2026-11-17, flag `enable_request_signal`) to `FunctionContext.CancellationToken`/`RequestAborted`. Template compat date ≥ 2026-11-17 (DEC-46). | Platform behaviour. | Settled |
+| **DEC-49** | **Cancellation:** map incoming `request.signal` (fires on client disconnect for compat dates ≥ 2026-11-17, flag `enable_request_signal`) to **`WorkerContext.CancellationToken`**, the single request-scoped token handlers use (for non-HTTP triggers it is cancelled when the invocation ends). `WorkerRequest` has **no** `RequestAborted` member (removed in v0.6 to avoid two tokens). Template compat date ≥ 2026-11-17 (DEC-46). *Amended by DEC-58.* | Platform behaviour; one obvious token. | Settled; amended |
 | **DEC-50** | **Release-flavour runtime packs for deploys.** The runtime JS uses `new Function` only in Debug-gated invoke paths (`invoke-cs.ts`/`invoke-js.ts`, which fall back automatically via `cspPolicy`) and in `debug.ts`; Debug configuration still works thanks to that fallback, but deploys use Release. Emscripten `DYNAMIC_EXECUTION` is not set in the runtime link flags (default 1), so `cfw-scan` checks the real `dotnet.native.js` (S1). | Code review of dotnet/runtime. | Settled |
 | **DEC-51** | **Adapter-only allow-list exception:** `Microsoft.Extensions.DependencyInjection.Abstractions` (interfaces only, small) is accepted **only transitively inside the optional MEL adapter** (`Microsoft.Extensions.Logging.Abstractions` depends on it). It stays Rejected for core and generated code; `ledger-check`/MT-LEDGER verify the default bundle never contains it. | Keeps the adapter possible without weakening the core ledger. | Settled |
 | **DEC-52** | **CI stage names** are `CI-0 … CI-8` (formerly `S0…S8`) so they cannot be confused with spike IDs S1–S9. | Naming clash. | Settled |
 | **DEC-53** | **Spike policy:** a spike exists only when something must be built and run or measured. Doc lookups (`cf workers secrets update --help`, Build Output docs at `cf` GA) are documentation tasks with an owner phase. **S6 (CoreCLR-WASM) and S7 (debugging) are removed from the spike list** and kept as "Deferred investigations (not spikes)" (§12.8); the IDs S6/S7 are reserved and never reused. Promotion triggers: S6 when CoreCLR-WASM becomes the default or .NET 12 previews ship with it; S7 if US-DX-12 is promoted to Should/Must. S2, S3, S5, S8, S9 start after S1. | Keeps P0 to what needs measuring. | Settled |
 | **DEC-54** | **VS/VSIX is post-POC; see [03-vs-spec.md](03-vs-spec.md).** The VSIX deliverable (D6), the VS-only stories, spike S4, the VSIX tests (VT-*), CI-5 and the VS rows of the compatibility matrix move to 03 with their IDs kept; 00–02 keep one-line pointers. The user's original File → New Project / Add → … requirement is delivered in 03. | No VS 2026 or Windows agentic environment is available for the POC. | Settled |
-| **DEC-55** | **POC developer experience = VS Code + `dotnet new` on macOS** (Windows/Linux via the CLI where cheap). The "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience is delivered as `dotnet new` item templates (`cffunction`, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding`); the project template ships `.vscode/tasks.json`, `.vscode/launch.json`, `.vscode/extensions.json`. | Works on the POC machine; shares all template assets with the later VSIX. | Settled |
+| **DEC-55** | **POC developer experience = VS Code + `dotnet new` on macOS** (Windows/Linux via the CLI where cheap). The "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience is delivered as `dotnet new` item templates (`cfworker-handler`, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding`; the first was `cffunction` before v0.6, DEC-61); the project template ships `.vscode/tasks.json`, `.vscode/launch.json`, `.vscode/extensions.json`. | Works on the POC machine; shares all template assets with the later VSIX. | Settled |
 | **DEC-56** | **VS Code extensions:** the template recommends the open-source C# extension `ms-dotnettools.csharp`, which is sufficient. C# Dev Kit (`ms-dotnettools.csdevkit`) is optional and documented with its licence caveat (Visual Studio Community licence terms). | Avoids a licence surprise. | Settled |
 | **DEC-57** | *Defined in [03-vs-spec.md](03-vs-spec.md) §4.1:* VisualStudio.Extensibility (out-of-proc) primary, in-proc VSSDK fallback (provisional; S4). | Post-POC. | Provisional; S4 |
+| **DEC-58** | **API identity: Functions-inspired, Cloudflare-named.** The API takes inspiration from Azure Functions (isolated) — a familiar shape of method attributes, a context object, a `Program.cs` builder, middleware and typed bindings — but has its own Cloudflare identity and semantics; it does not copy Azure names or promise a percentage of surface compatibility. Confirmed naming map: `[Function]` → `[CloudflareWorker("Name")]` (`CloudflareWorkerAttribute`); `FunctionContext` → `WorkerContext`; `[HttpTrigger]` → `[HttpRoute("GET", "route/{id}")]` (`HttpRouteAttribute(string method, string route)`, both positional, `AllowMultiple` so several `[HttpRoute]` attributes give several methods); `[CronTrigger]` unchanged; `[QueueTrigger]` → `[QueueConsumer("jobs")]`; `HttpRequestData`/`HttpResponseData` → `WorkerRequest`/`WorkerResponse`; `WorkersApplication`/`WorkersApplicationBuilder` → `WorkerApplication`/`WorkerApplicationBuilder`; `DurableEntity<TState>` → `DurableObject<TState>` (DEC-59). "Routes", "Cron Triggers" and "Queue consumers" are Cloudflare product vocabulary. `UseMiddleware<T>`/`UseWhen<T>`, `Program.cs` and the `QueueOutput` attribute keep their familiar names on purpose. **Amends:** DEC-10 (own HTTP types, re-justified), DEC-33 (`HttpStatusCode`, re-justified), DEC-49 (cancellation token on `WorkerContext`), DEC-55 (item template name), DEC-09 (builder name), DEC-36 (stub types unchanged); replaces goal G2 in the brief. The Azure → Cloudflare mapping is §8. | Own identity and vocabulary; Azure remains the documented bridge for porting. | Settled |
+| **DEC-59** | **`DurableObject<TState>` is the stateful variant of the plain `DurableObject`** (it derives from it; formerly `DurableEntity<TState>`). The typed value is exposed as `Data` because `State` already names the platform `DurableObjectState` on the base. Loaded lazily, JSON-persisted under a reserved KV key, saved after each public call; plain `DurableObject` members remain available (§7.5). Test suite UT-DO-ENTITY → UT-DO-STATEFUL. | Removes the Azure-shaped class name without a second hierarchy. | Settled |
+| **DEC-60** | **Porting analyzer `CFW0018` is a Should (US-GEN-06).** A syntax-only analyzer flags Azure Functions names (`[Function]`, `[HttpTrigger]`, `[QueueTrigger]`, `[TimerTrigger]`, `FunctionContext`, `HttpRequestData`, `HttpResponseData`, `FunctionsApplication`) and a code fix renames them (and converts a 6-field `[TimerTrigger]` to a 5-field `[CronTrigger]`). Cheap because it needs no Azure symbols (name matching on unresolved identifiers). | Makes the §8 bridge executable. | Settled |
+| **DEC-61** | **Item template rename:** `cffunction` → **`cfworker-handler`** (consistent with `[CloudflareWorker]`; the generated folder is `Handlers/`, the sample class `HelloHandlers`; VS "Add → Worker Function" becomes "Add → Worker Handler" in 03). Other item templates keep their names. | Consistent vocabulary. | Settled |
 
 ## 3. Architecture
 
@@ -130,7 +134,7 @@ Records of choices made in this spec. "Deviation" marks a refinement of the brie
 │            ▼                                         │                   │
 │  .NET (Mono, browser-wasm, single-threaded)                              │
 │   Cloudflare.Workers.Internal.Entry  → generated Dispatcher              │
-│     router → [Function] handlers  | DO classes | Workflow classes        │
+│     router → [CloudflareWorker] handlers  | DO classes | Workflow classes        │
 │     Env (generated) → binding wrappers → IHostBridge → JSImport "cfw"    │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -289,7 +293,7 @@ Size is a **first-class requirement** (US-SDK-03, US-SDK-04, US-SDK-08, US-GEN-0
 | `host.mjs` + `worker.mjs` (JS) | ≤ 40 KiB | | | | |
 | `Cloudflare.Workers.dll` (trimmed, Hello) | ≤ 150 KiB | | | | |
 | `Cloudflare.Workers.dll` (trimmed, Orders) | ≤ 350 KiB | | | | |
-| Generated code per 10 functions | ≤ 25 KiB | | | | |
+| Generated code per 10 handlers | ≤ 25 KiB | | | | |
 
 **Cold first request (Lazy default; DEC-37; provisional, calibrated in S2):**
 
@@ -382,7 +386,7 @@ Decisions: **Accept** (shipped, mandatory) · **Optional** (separate package, op
 | `System.Text.Encodings.Web` | ~60 KiB | Pulled by STJ; included **only if** the trimmed STJ still references it — **measure in S1**; if avoidable via `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` paths, document. |
 | `System.Collections.Immutable` | ~120 KiB | Same: only if STJ pulls it after trimming; measure in S1; reject if only for convenience. |
 | `System.Net.Primitives` | ~20–30 KiB | `HttpStatusCode`, `Cookie` helpers (DEC-33). Re-decide in S1 if > 30 KiB (alternative: own `HttpStatus` enum with a conversion). |
-| `System.Private.Uri` | ~100 KiB | `Uri` for `HttpRequestData.Url` (needed for URL parsing correctness; custom parser rejected as security-sensitive). |
+| `System.Private.Uri` | ~100 KiB | `Uri` for `WorkerRequest.Url` (needed for URL parsing correctness; custom parser rejected as security-sensitive). |
 | `System.Runtime.InteropServices.JavaScript` | ~100 KiB | JS interop ABI (required). |
 | `Cloudflare.Workers` | ≤ 150–350 KiB | Own runtime library. |
 
@@ -541,7 +545,7 @@ Interop budget: ≤ 6 crossings (JS↔.NET) per simple HTTP+D1 request (request 
 
 ### 6.7 Cancellation
 
-`HttpRequestData.RequestAborted` is a `CancellationToken` linked to a JS `AbortSignal` (host listens to `request.signal`, which fires on client disconnect for compat dates ≥ 2026-11-17 via `enable_request_signal`; DEC-49). `Fetch` passes an `AbortController` id; cancellation triggers `controller.abort()` and the Task throws `OperationCanceledException`. D1 calls honour cancellation only before dispatch (platform API lacks abort) — documented.
+`WorkerContext.CancellationToken` (the single request-scoped token; `WorkerRequest` has no token) is a `CancellationToken` linked to a JS `AbortSignal` (host listens to `request.signal`, which fires on client disconnect for compat dates ≥ 2026-11-17 via `enable_request_signal`; DEC-49). `Fetch` passes an `AbortController` id; cancellation triggers `controller.abort()` and the Task throws `OperationCanceledException`. D1 calls honour cancellation only before dispatch (platform API lacks abort) — documented.
 
 ### 6.8 Memory (US-RT-06)
 
@@ -570,7 +574,7 @@ All code is C# 15 / .NET 11. Names are final unless marked **(proposed)**. Every
 // Program.cs
 using Cloudflare.Workers;
 
-var builder = WorkersApplication.CreateBuilder(args);
+var builder = WorkerApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton<IClock, SystemClock>();          // analysed at compile time
 builder.Services.AddScoped<OrderService>();                    // per invocation
@@ -582,27 +586,27 @@ builder.Build().Run();
 ```
 
 ```csharp
-public sealed class WorkersApplicationBuilder
+public sealed class WorkerApplicationBuilder
 {
     public ServiceRegistrations Services { get; }        // not an IServiceCollection; recorded for generator
     public LoggingOptions Logging { get; }
-    public WorkersApplicationBuilder UseMiddleware<T>() where T : class, IWorkerMiddleware;
-    public WorkersApplicationBuilder UseWhen<T>(Func<FunctionContext, bool> predicate) where T : class, IWorkerMiddleware;
-    public WorkersApplication Build();
+    public WorkerApplicationBuilder UseMiddleware<T>() where T : class, IWorkerMiddleware;
+    public WorkerApplicationBuilder UseWhen<T>(Func<WorkerContext, bool> predicate) where T : class, IWorkerMiddleware;
+    public WorkerApplication Build();
 }
-public sealed class WorkersApplication { public void Run(); }   // registers the generated dispatcher (calls Entry.Init)
+public sealed class WorkerApplication { public void Run(); }   // registers the generated dispatcher (calls Entry.Init)
 ```
 
-`ServiceRegistrations` methods (`AddSingleton<TService>`, `AddSingleton<TService, TImpl>`, `AddScoped<…>`, `AddTransient<…>`) are **markers**: the generator reads the invocation syntax and emits a `ServiceFactory` with direct constructor calls. Conditional or looped registrations are rejected (`CFW0010`) because they cannot be analysed. Constructor parameters can be: other registered services, `Env`, `ILogger<T>`, `IFetch`, `TimeProvider`, `FunctionContext` (scoped). Singletons are per-isolate.
+`ServiceRegistrations` methods (`AddSingleton<TService>`, `AddSingleton<TService, TImpl>`, `AddScoped<…>`, `AddTransient<…>`) are **markers**: the generator reads the invocation syntax and emits a `ServiceFactory` with direct constructor calls. Conditional or looped registrations are rejected (`CFW0010`) because they cannot be analysed. Constructor parameters can be: other registered services, `Env`, `ILogger<T>`, `IFetch`, `TimeProvider`, `WorkerContext` (scoped). Singletons are per-isolate.
 
-### 7.2 Function model (US-HTTP-01…09, US-TRG-01…03)
+### 7.2 Handler model (US-HTTP-01…09, US-TRG-01…03)
 
 ```csharp
-public class HelloFunctions(ILogger<HelloFunctions> logger, Env env)
+public class HelloHandlers(ILogger<HelloHandlers> logger, Env env)
 {
-    [Function("Hello")]
-    public HttpResponseData Hello(
-        [HttpTrigger("GET", Route = "hello/{name}")] HttpRequestData req, string name)
+    [CloudflareWorker("Hello")]
+    public WorkerResponse Hello(
+        [HttpRoute("GET", "hello/{name}")] WorkerRequest req, string name)
     {
         logger.LogInformation("Saying hello to {Name}", name);
         var res = req.CreateResponse(HttpStatusCode.OK);
@@ -615,16 +619,17 @@ public class HelloFunctions(ILogger<HelloFunctions> logger, Env env)
 Attributes:
 
 ```csharp
-[AttributeUsage(AttributeTargets.Method)] public sealed class FunctionAttribute(string name) : Attribute { public string Name { get; } }
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class CloudflareWorkerAttribute(string name) : Attribute { public string Name { get; } }   // names one handler
 
-[AttributeUsage(AttributeTargets.Parameter)]
-public sealed class HttpTriggerAttribute(params string[] methods) : Attribute
+[AttributeUsage(AttributeTargets.Parameter, AllowMultiple = true)]      // stack several for several methods
+public sealed class HttpRouteAttribute(string method, string route) : Attribute
 {
-    public string[] Methods { get; }
-    public string? Route { get; init; }                         // default: function name
+    public string Method { get; }      // "GET", "POST", … (upper-case)
+    public string Route { get; }       // template, e.g. "orders/{id:int}"
 }
 [AttributeUsage(AttributeTargets.Parameter)] public sealed class CronTriggerAttribute(string schedule) : Attribute { … }   // 5-field
-[AttributeUsage(AttributeTargets.Parameter)] public sealed class QueueTriggerAttribute(string queue) : Attribute
+[AttributeUsage(AttributeTargets.Parameter)] public sealed class QueueConsumerAttribute(string queue) : Attribute
 {
     public int MaxBatchSize { get; init; } = 10;  public int MaxBatchTimeoutSeconds { get; init; } = 5;        // max 100 / 60
     public int MaxRetries { get; init; } = 3;     public string? DeadLetterQueue { get; init; }              // max retries 100
@@ -638,21 +643,20 @@ Queues facts ([limits](https://developers.cloudflare.com/queues/platform/limits/
 HTTP types (lightweight, own):
 
 ```csharp
-public abstract class HttpRequestData
+public abstract class WorkerRequest
 {
     public string Method { get; }
     public Uri Url { get; }
     public string Path { get; }
     public QueryCollection Query { get; }
     public HeadersCollection Headers { get; }            // case-insensitive
-    public CancellationToken RequestAborted { get; }
     public ValueTask<string> ReadAsStringAsync();
     public ValueTask<byte[]> ReadAsBytesAsync();
     public ValueTask<T?> ReadFromJsonAsync<T>(JsonTypeInfo<T> typeInfo);    // + generated overload using project context
     public ValueTask<FormData> ReadFormAsync();
-    public HttpResponseData CreateResponse(HttpStatusCode status = HttpStatusCode.OK);
+    public WorkerResponse CreateResponse(HttpStatusCode status = HttpStatusCode.OK);
 }
-public abstract class HttpResponseData
+public abstract class WorkerResponse
 {
     public HttpStatusCode StatusCode { get; set; }
     public HeadersCollection Headers { get; }
@@ -662,25 +666,26 @@ public abstract class HttpResponseData
     public void SetCookie(Cookie cookie);
     public void Redirect(string location, bool permanent = false);
 }
-public sealed class FunctionContext
+public sealed class WorkerContext
 {
-    public string InvocationId { get; }  public FunctionDefinition FunctionDefinition { get; }
-    public IDictionary<object, object> Items { get; }  public CancellationToken CancellationToken { get; }
+    public string InvocationId { get; }  public HandlerDefinition Handler { get; }
+    public IDictionary<object, object> Items { get; }
+    public CancellationToken CancellationToken { get; }           // request-scoped; for HTTP it is linked to request.signal (DEC-49)
     public ILogger GetLogger(string categoryName);
     public Env Env { get; }                                       // generated typed subclass property
-    public HttpRequestData? Request { get; }  public bool IsHttp { get; }
+    public WorkerRequest? Request { get; }  public bool IsHttp { get; }
 }
 ```
 
-(`Async` write variants exist for Azure parity: `WriteStringAsync`, `WriteAsJsonAsync` returning completed `ValueTask`; the synchronous variants are preferred because the body is buffered.)
+(The write methods are synchronous because the body is buffered; there are no `…Async` write variants.) A handler method has exactly one trigger parameter, which carries `[HttpRoute]` (one or more), `[CronTrigger]` or `[QueueConsumer]`; further parameters bind route values by name or are `WorkerContext`/`CancellationToken`.
 
-Return handling: handlers may return `void`, `Task`, `HttpResponseData`, `Task<HttpResponseData>`, or a POCO/`Results` (Should). Output-binding POCO example:
+Return handling: handlers may return `void`, `Task`, `WorkerResponse`, `Task<WorkerResponse>`, or a POCO/`Results` (Should). Output-binding POCO example:
 
 ```csharp
 public sealed class CreateOrderResult
 {
     [QueueOutput("jobs")] public OrderJob? Job { get; init; }
-    public HttpResponseData Response { get; init; } = default!;
+    public WorkerResponse Response { get; init; } = default!;
 }
 ```
 
@@ -691,8 +696,8 @@ Route constraint set (US-HTTP-02): `int`, `long`, `guid`, `alpha`, `bool`, `minl
 Middleware:
 
 ```csharp
-public interface IWorkerMiddleware { ValueTask InvokeAsync(FunctionContext context, WorkerDelegate next); }
-public delegate ValueTask WorkerDelegate(FunctionContext context);
+public interface IWorkerMiddleware { ValueTask InvokeAsync(WorkerContext context, WorkerDelegate next); }
+public delegate ValueTask WorkerDelegate(WorkerContext context);
 ```
 
 Generator inlines the middleware chain per trigger kind: no list/array of delegates allocated beyond one closure per invocation.
@@ -700,11 +705,11 @@ Generator inlines the middleware chain per trigger kind: no list/array of delega
 Cron / queue:
 
 ```csharp
-[Function("Nightly")]
-public async Task Nightly([CronTrigger("0 2 * * *")] CronContext cron, FunctionContext ctx) { … }   // CronContext: Schedule, ScheduledTime
+[CloudflareWorker("Nightly")]
+public async Task Nightly([CronTrigger("0 2 * * *")] CronContext cron, WorkerContext ctx) { … }   // CronContext: Schedule, ScheduledTime
 
-[Function("ProcessJobs")]
-public async Task ProcessJobs([QueueTrigger("jobs")] QueueBatch<OrderJob> batch)
+[CloudflareWorker("ProcessJobs")]
+public async Task ProcessJobs([QueueConsumer("jobs")] QueueBatch<OrderJob> batch)
 {
     foreach (var msg in batch.Messages)
     {
@@ -848,7 +853,7 @@ public partial class Counter(DurableObjectState state, Env env) : DurableObject(
     }
 
     public override async ValueTask AlarmAsync(AlarmInfo info) { … }
-    public override ValueTask<HttpResponseData> FetchAsync(HttpRequestData req) { … }
+    public override ValueTask<WorkerResponse> FetchAsync(WorkerRequest req) { … }
     public override ValueTask WebSocketMessageAsync(WebSocketHandle ws, WebSocketMessage msg) { … }
 }
 ```
@@ -860,7 +865,7 @@ public abstract class DurableObject
 {
     protected DurableObjectState State { get; }  protected Env Env { get; }
     protected virtual ValueTask OnInitAsync();
-    public virtual ValueTask<HttpResponseData> FetchAsync(HttpRequestData request);
+    public virtual ValueTask<WorkerResponse> FetchAsync(WorkerRequest request);
     public virtual ValueTask AlarmAsync(AlarmInfo info);
     public virtual ValueTask WebSocketMessageAsync(WebSocketHandle socket, WebSocketMessage message);
     public virtual ValueTask WebSocketCloseAsync(WebSocketHandle socket, int code, string reason, bool wasClean);
@@ -909,7 +914,7 @@ public static class CounterRpcExtensions
 // usage
 var stub = env.Counters.GetByName("global");
 long n = await stub.IncrementAsync(1);
-HttpResponseData r = await stub.FetchAsync(req);   // instance member: forwards to the object's FetchAsync
+WorkerResponse r = await stub.FetchAsync(req);   // instance member: forwards to the object's FetchAsync
 ```
 
 ```csharp
@@ -924,23 +929,29 @@ public readonly struct DurableObjectNamespace<T> where T : DurableObject
 public readonly struct DurableObjectStub<T> where T : DurableObject
 {
     public DurableObjectId Id { get; }
-    public ValueTask<HttpResponseData> FetchAsync(HttpRequestData request);
+    public ValueTask<WorkerResponse> FetchAsync(WorkerRequest request);
     // internal InvokeAsync(methodId, argsJson) used by generated extensions
 }
 ```
 
-- Entity-style convenience (Should, US-DO-09):
+- **Stateful Durable Object (Should, US-DO-09; DEC-59).** `DurableObject` is the plain base (platform `DurableObjectState State`, SQL/KV storage, RPC, alarms, WebSockets). **`DurableObject<TState>` derives from it** and adds one JSON-persisted value of type `TState`, exposed as `Data` (the name `State` is taken by the platform state on the base):
 
 ```csharp
-[DurableObject]
-public partial class CounterEntity : DurableEntity<int>
+public abstract class DurableObject<TState> : DurableObject where TState : new()
 {
-    public void Add(int n) => State += n;               // state loaded lazily; saved after each call
-    public int Get() => State;
+    protected DurableObject(DurableObjectState state, Env env) : base(state, env) { }
+    protected TState Data { get; set; }          // loaded lazily; saved after each public RPC call returns
+}
+
+[DurableObject]
+public partial class StatefulCounter(DurableObjectState state, Env env) : DurableObject<int>(state, env)
+{
+    public void Add(int n) => Data += n;
+    public int Get() => Data;
 }
 ```
 
-`DurableEntity<TState>` stores `TState` as JSON under a reserved KV key and writes after each public call returns; differences from `TaskEntity<TState>` are in §8.
+  `Data` is stored as JSON (source-gen) under a reserved KV key and written after each public call returns; everything on the plain `DurableObject` (SQL, alarms, `FetchAsync`, WebSockets) is still available. Use the plain class when you manage storage yourself. Differences from Azure `TaskEntity<TState>` are in §8.
 - The JS-callable class is generated with the same method names (camelCase preserved as written: `IncrementAsync` → `incrementAsync`, configurable via `[RpcName("increment")]`) and JSON arguments (US-DO-10).
 - Alarms: `State.Storage.SetAlarmAsync(DateTimeOffset)`; `AlarmInfo(RetryCount, IsRetry)`.
 - Config: the generator emits `exports.durableObject({ storage: "sqlite", state: "created" })` per class and `bindings.durableObject({ worker, exportName })` for the namespace binding. **Lifecycle (DEC-47, US-DO-13):** renaming a class is declared with `[DurableObject(RenamedFrom = "OldName")]`, which emits `OldName: exports.durableObject({ storage: "sqlite", state: "renamed", renamedTo: "NewName" })`; deleting one is declared with `[assembly: DeletedDurableObject("OldName")]`, which emits `state: "deleted"`. Sources: [cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Tests: GT-CONFIG snapshots and ET-DO-LIFECYCLE (a real deploy applies created → renamed → deleted).
@@ -982,7 +993,7 @@ public sealed record WorkflowEvent<T>(T Payload, DateTimeOffset Timestamp, strin
 public sealed class WorkflowStep
 {
     public Task<T> DoAsync<T>(string name, Func<Task<T>> body, StepConfig? config = null);          // name: const (CFW0005)
-    public Task<T> DoAsync<T>(string name, StepConfig config, Func<Task<T>> body);                  // Azure-like ordering variant
+    public Task<T> DoAsync<T>(string name, StepConfig config, Func<Task<T>> body);                  // overload with config before the body
     public Task DoAsync(string name, Func<Task> body, StepConfig? config = null);
     public Task SleepAsync(string name, TimeSpan duration);
     public Task SleepUntilAsync(string name, DateTimeOffset when);
@@ -996,7 +1007,7 @@ public static class StepName
     public static string For(string constantBase, string value);
 }
 public sealed record StepConfig { public RetryPolicy? Retries { get; init; } public TimeSpan? Timeout { get; init; } }
-public sealed record RetryPolicy(int Limit, TimeSpan Delay, Backoff Backoff = Backoff.Exponential);   // mirrors Azure RetryPolicy shape
+public sealed record RetryPolicy(int Limit, TimeSpan Delay, Backoff Backoff = Backoff.Exponential);   // same fields as the platform's step retry config (limit, delay, backoff)
 public enum Backoff { Constant, Linear, Exponential }
 public sealed class NonRetryableException(string message) : Exception(message);
 ```
@@ -1041,7 +1052,7 @@ public static class LoggerExtensions { LogInformation(this ILogger l, string tem
 Message templates are processed with named holes (`{Name}`); the generator provides `[LoggerMessage]`-style partial method support in Should. Output is **one JSON object per `console.log/warn/error`** so Workers Logs index fields and `cf observability tail` shows them:
 
 ```json
-{"level":"info","msg":"Saying hello to Ada","category":"Orders.HelloFunctions","invocation":"…","function":"Hello","props":{"Name":"Ada"}}
+{"level":"info","msg":"Saying hello to Ada","category":"Orders.HelloHandlers","invocation":"…","handler":"Hello","props":{"Name":"Ada"}}
 ```
 
 Exceptions add `exception.type/message/stack`. Secrets are never logged by library code.
@@ -1054,23 +1065,26 @@ Exceptions add `exception.type/message/stack`. Secrets are never logged by libra
 
 ## 8. Azure Functions → Cloudflare .NET mapping
 
-Audience: Priya (US-DOC-05). This table is also the source of the migration guide.
+Audience: Priya (US-DOC-05). **This table is the bridge**: the left column is the Azure Functions (isolated) / Durable Functions name, the right column is the Cloudflare name used by this product. The API is *inspired by* Azure Functions (method attributes, a context object, a `Program.cs` builder, middleware, typed bindings) but has its own Cloudflare identity (DEC-58); "Routes", "Cron Triggers" and "Queue consumers" are Cloudflare product vocabulary. A port needs attribute, type-name and namespace changes plus body edits; the porting analyzer `CFW0018` (US-GEN-06) automates the renames. This table is also the source of the migration guide.
 
 | Azure Functions (isolated) / Durable | Cloudflare .NET | Notes / differences |
 |---|---|---|
-| `[Function("Name")]` | same | Same attribute shape. |
-| `[HttpTrigger(AuthorizationLevel.Anonymous, "get","post", Route="…")] HttpRequestData req` | `[HttpTrigger("GET","POST", Route="…")] HttpRequestData req` | No `AuthorizationLevel`; auth via middleware / Cloudflare Access. Methods upper-case. |
-| Route constraints `{id:int?}` | same subset | Constraint set smaller (§7.2). |
-| `HttpResponseData.CreateResponse`, `WriteAsJsonAsync` | `req.CreateResponse`, `WriteAsJson(value, typeInfo)` | JSON needs `JsonTypeInfo` (source-gen), not reflection. |
-| `[TimerTrigger("0 */5 * * * *")]` (6-field NCRONTAB) | `[CronTrigger("*/5 * * * *")]` | 5-field Cloudflare cron; analyzer `CFW0004` converts. `RunOnStartup`, `UseMonitor` not available. |
-| `[QueueTrigger]` (Azure Storage Queue / Service Bus) | `[QueueTrigger("jobs")]` (Cloudflare Queues) | Batch + explicit ack/retry; no poison queue by default (`DeadLetterQueue`). |
+| `[Function("Name")]` | `[CloudflareWorker("Name")]` (`CloudflareWorkerAttribute`) | Method attribute naming one handler; the name appears in logs and the manifest. |
+| `[HttpTrigger(AuthorizationLevel.Anonymous, "get","post", Route="…")] HttpRequestData req` | `[HttpRoute("GET", "…")] WorkerRequest req` (stack two `[HttpRoute]` attributes for GET and POST) | "Routes" is Cloudflare vocabulary. Method then route, both positional; methods upper-case; no `AuthorizationLevel` (auth via middleware / Cloudflare Access). |
+| `HttpRequestData` | `WorkerRequest` | `Method`, `Url`, `Path`, `Query`, `Headers`, `ReadFromJsonAsync(typeInfo)`, `ReadAsStringAsync`, `ReadAsBytesAsync`, `ReadFormAsync`, `CreateResponse`. No cancellation token on the request: use `WorkerContext.CancellationToken`. |
+| `HttpResponseData` (`WriteAsJsonAsync`, `WriteStringAsync`) | `WorkerResponse` (`WriteAsJson(value, typeInfo)`, `WriteString`) | JSON needs a `JsonTypeInfo` (source-gen), not reflection. No `…Async` write variants: the body is buffered. |
+| Route templates and constraints, e.g. `{id:int?}` | `{id:int?}` with a smaller constraint set | Template syntax is familiar; supported constraints are listed in §7.2. |
+
+| `[TimerTrigger("0 */5 * * * *")]` (6-field NCRONTAB) | `[CronTrigger("*/5 * * * *")]` | "Cron Triggers" is Cloudflare's own term. 5-field Cloudflare cron; analyzer `CFW0004` converts. `RunOnStartup`, `UseMonitor` not available. |
+| `[QueueTrigger]` (Azure Storage Queue / Service Bus) | `[QueueConsumer("jobs")]` (Cloudflare Queues) | "Queue consumers" is Cloudflare vocabulary. Batch + explicit ack/retry; no poison queue by default (`DeadLetterQueue`). |
 | `[BlobTrigger]`, Event Hub, Cosmos triggers | — | Not supported. R2 event notifications via Queues is the pattern. |
 | `[BlobInput]` / `[BlobOutput]` | `R2Bucket` on `Env` | No declarative input bindings; use `Env`. |
-| `[QueueOutput]` on return | `[QueueOutput]` on return POCO property (Should) or `Env.Jobs.SendAsync` | |
-| `FunctionContext` | `FunctionContext` | `Items`, `InvocationId`, `GetLogger`. `BindingContext` absent. |
+| `[QueueOutput]` on return | `[QueueOutput]` on a return POCO property (Should) or `Env.Jobs.SendAsync` | Same attribute name, Cloudflare Queue semantics. |
+| Ported code using `[Function]`, `[HttpTrigger]`, `[QueueTrigger]`, `[TimerTrigger]`, `FunctionContext`, `HttpRequestData`, `HttpResponseData`, `FunctionsApplication` | `CFW0018` porting analyzer + code fix | Flags the Azure names and renames them (US-GEN-06, Should); `[TimerTrigger]` is also converted to a 5-field `[CronTrigger]`. |
+| `FunctionContext` | `WorkerContext` | `Items`, `InvocationId`, `Handler` (was `FunctionDefinition`), `CancellationToken`, `GetLogger`, `Env`, `Request`. `BindingContext` absent. |
 | `host.json`, `local.settings.json` | `cloudflare.config.ts`, `.dev.vars`, generated fragment | No host.json; limits via `limits.cpuMs`. |
-| `Program.cs` `FunctionsApplication.CreateBuilder` | `WorkersApplication.CreateBuilder` | `Services` are compile-time analysed; no `IServiceCollection`/`IConfiguration`. |
-| `UseMiddleware<T>()`, `UseWhen` | same | Middleware shape `InvokeAsync(FunctionContext, next)`. |
+| `Program.cs` `FunctionsApplication.CreateBuilder` | `WorkerApplication.CreateBuilder` (`WorkerApplicationBuilder`) | `Services` are compile-time analysed; no `IServiceCollection`/`IConfiguration`. |
+| `UseMiddleware<T>()`, `UseWhen` | `UseMiddleware<T>()`, `UseWhen<T>(predicate)` on `WorkerApplicationBuilder` | Method names kept deliberately as familiar vocabulary; middleware shape is `IWorkerMiddleware.InvokeAsync(WorkerContext, WorkerDelegate next)`. |
 | `ILogger<T>` (MEL) | own `ILogger<T>` (+ optional MEL adapter) | Structured JSON to console. |
 | App settings / `Environment.GetEnvironmentVariable` | `[Var]`, `[Secret]` on `Env` | No process environment. |
 | Durable `[DurableClient] DurableTaskClient` | `Env.Orders` (`WorkflowBinding`) | `ScheduleNewOrchestrationInstanceAsync` → `CreateAsync`; `RaiseEventAsync` → `SendEventAsync`; `GetInstanceAsync` → `GetAsync(id).StatusAsync()`; `TerminateInstanceAsync` → `TerminateAsync`. |
@@ -1085,9 +1099,9 @@ Audience: Priya (US-DOC-05). This table is also the source of the migration guid
 | `ctx.ContinueAsNew` | create new instance from a final step | No eternal orchestrations; step-count limits apply. |
 | `IsReplaying`, replay-safe logger | not needed | Logging outside steps may repeat on re-run; log inside steps or use `step`-scoped logging. |
 | `TaskFailedException` | `WorkflowException`/original exception type name in status | Error name/message preserved, stack trimmed. |
-| Entities `TaskEntity<TState>`, `[EntityTrigger]` | `[DurableObject] DurableEntity<TState>` or a plain `DurableObject` | **Differences:** DO RPC methods return values directly (entities signal and `CallEntityAsync` returns result only when called from orchestration); no signal queue — calls are serialised by the DO input gate; state persisted after each public call; `EntityInstanceId(name,key)` → `GetByName(key)` per class; no entity locking (`LockEntitiesAsync`) — use a coordinating DO. |
+| Entities `TaskEntity<TState>`, `[EntityTrigger]` | `[DurableObject] DurableObject<TState>` (stateful variant; state exposed as `Data`) or a plain `DurableObject` | **Differences:** DO RPC methods return values directly (entities signal and `CallEntityAsync` returns result only when called from orchestration); no signal queue — calls are serialised by the DO input gate; state persisted after each public call; `EntityInstanceId(name,key)` → `GetByName(key)` per class; no entity locking (`LockEntitiesAsync`) — use a coordinating DO. |
 | Durable Task Scheduler / storage providers | Cloudflare platform | Nothing to configure. |
-| `[Function]` source generation (`Azure.Functions.Sdk`) | `Cloudflare.Workers.Sdk` + Generators | `Sdk` attribute different: `<Project Sdk="Cloudflare.Workers.Sdk">`. |
+| `[Function]` source generation (`Azure.Functions.Sdk`) | `Cloudflare.Workers.Sdk` + Generators | The SDK differs: `<Project Sdk="Cloudflare.Workers.Sdk">`. |
 | Application Insights | `console` JSON → Workers Logs / Logpush; Analytics Engine (Could) | |
 | Deployment (`func azure functionapp publish`) | `dotnet publish` + `cf deploy` | §10. |
 
@@ -1195,7 +1209,7 @@ Build diagnostics:
 
 | Generator | Input | Output |
 |-----------|-------|--------|
-| `FunctionGenerator` | `[Function]` methods | `Dispatcher` (JSExport entry targets), argument binding, route table/router, middleware chain inlining, return handling, output bindings |
+| `HandlerGenerator` | `[CloudflareWorker]` methods | `Dispatcher` (JSExport entry targets), argument binding, route table/router, middleware chain inlining, return handling, output bindings |
 | `ProgramGenerator` | `Program.cs` builder calls | `ServiceFactory` with direct construction; startup registration; `CFW0010` diagnostics |
 | `EnvGenerator` | `[WorkerEnv]` partial class | Partial property implementations, `Env.Create(envHandle)`, binding metadata |
 | `D1RowGenerator` | `[D1Row]` types | `IRowMapper<T>` implementations |
@@ -1305,7 +1319,7 @@ To pin an existing D1 database (DEC-32) the user overrides in the hand-written f
 
 | ID | Title | Severity (default) | Code fix | Stories |
 |----|-------|-------------------|----------|---------|
-| `CFW0001` | Function must have exactly one trigger parameter | Error | Add `[HttpTrigger]` | HTTP-01 |
+| `CFW0001` | A `[CloudflareWorker]` handler must have exactly one trigger parameter (`[HttpRoute]` — one or more —, `[CronTrigger]` or `[QueueConsumer]`) | Error | Add `[HttpRoute]` | HTTP-01 |
 | `CFW0002` | Non-deterministic API used in workflow outside a step (`DateTime.Now/UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid`, `Random`, `Fetch`/`IFetch.FetchAsync`, D1/KV/R2 calls, `Task.Delay`) | Warning | Wrap expression in `step.DoAsync` | WF-07 |
 | `CFW0003` | `[DurableObject]`/`[Workflow]`/`[WorkerEnv]`/`[D1Row]` type must be `partial` and public, non-generic | Error | Make `partial` | DO-01, WF-01 |
 | `CFW0004` | 6-field (NCRONTAB) cron or invalid 5-field expression | Error | Convert to 5-field | TRG-01 |
@@ -1322,6 +1336,7 @@ To pin an existing D1 database (DEC-32) the user overrides in the hand-written f
 | `CFW0015` | Possible secret literal in source or `[Var]` default (high-entropy string or `key`/`token` name) | Warning | Convert to `[Secret]` | SEC-01 |
 | `CFW0016` | `HttpClient`/`System.Net.Http` or threading APIs used (unsupported in browser-wasm single-thread) | Warning | — | HTTP-07, GEN-04 |
 | `CFW0017` | `decimal` property in a `[D1Row]` type (D1 has no decimal; mapped from REAL; prefer integer cents) | Info | Change to `long …Cents` | D1-02 |
+| `CFW0018` | **Porting from Azure Functions:** Azure name `[Function]`, `[HttpTrigger]`, `[QueueTrigger]`, `[TimerTrigger]`, `FunctionContext`, `HttpRequestData`, `HttpResponseData` or `FunctionsApplication` found; message: "`X` is an Azure Functions name; the Cloudflare name is `Y`". Syntax-only (matches unresolved identifiers, so it works without Azure packages); `[TimerTrigger]` cron is converted when the seconds field is `0`, otherwise `CFW0004` follows | Warning | Convert to Cloudflare names (fix-all per file/project): `[Function("N")]`→`[CloudflareWorker("N")]`; `[HttpTrigger(AuthorizationLevel.X, "get","post", Route="r")]`→ stacked `[HttpRoute("GET","r")] [HttpRoute("POST","r")]`; types renamed | GEN-06 |
 
 Each diagnostic has: helpLink to `docs/diagnostics/CFWxxxx.md`, message format, rationale, example, fix; `.editorconfig` severity configurable. Because `cron` validation needs no library, a 60-line validator checks field counts, ranges, steps and names (Cloudflare 5-field).
 
@@ -1332,7 +1347,7 @@ Pack contents under `templates/<name>/.template.config/template.json`:
 | Short name | Type | Output |
 |------------|------|--------|
 | `cfworker` | project (solution) | `<Name>.sln` (derived from `sourceName`), `src/<Name>.Worker`, `tests/<Name>.Tests`, `global.json`, README |
-| `cffunction` | item | `Functions/<Name>.cs`; `--trigger http|cron|queue`, `--route`, `--schedule` (5-field), `--queue`, `--namespace` |
+| `cfworker-handler` | item | `Handlers/<Name>.cs`; `--trigger http|cron|queue`, `--route`, `--schedule` (5-field), `--queue`, `--namespace` |
 | `cfdurableobject` | item | `DurableObjects/<Name>.cs` with an RPC sample; `--binding-name` (default: pluralised class name) also emits `Env.<BindingName>.cs`, a `partial class Env` with `[DurableObjectBinding]`; `--no-binding` skips it |
 | `cfworkflow` | item | `Workflows/<Name>.cs` plus input/output records; `--input`, `--output`; emits `Env.<BindingName>.cs` with `[WorkflowBinding]` unless `--no-binding` |
 | `cfmigration` | item | `Migrations/NNNN_<name>.sql`; `--seq` (the CLI cannot compute the next number; the README shows `ls Migrations`) |
@@ -1343,8 +1358,8 @@ Pack contents under `templates/<name>/.template.config/template.json`:
 
 ```bash
 cd src/Orders.Worker
-dotnet new cffunction     -n GetOrder  --trigger http --route "orders/{id}" -o Functions --namespace Orders.Worker.Functions
-dotnet new cffunction     -n Nightly   --trigger cron --schedule "0 2 * * *" -o Functions --namespace Orders.Worker.Functions
+dotnet new cfworker-handler     -n GetOrder  --trigger http --route "orders/{id}" -o Handlers --namespace Orders.Worker.Handlers
+dotnet new cfworker-handler     -n Nightly   --trigger cron --schedule "0 2 * * *" -o Handlers --namespace Orders.Worker.Handlers
 dotnet new cfdurableobject -n Counter  --binding-name Counters -o DurableObjects --namespace Orders.Worker.DurableObjects
 dotnet new cfworkflow     -n OrderWorkflow --input OrderInput --output OrderResult -o Workflows --namespace Orders.Worker.Workflows
 dotnet new cfmigration    -n create_orders --seq 2 -o Migrations
@@ -1360,7 +1375,7 @@ Project template file set (worker project; names shown for `-n Orders`, all deri
 ```
 src/Orders.Worker/
   Orders.Worker.csproj        # <Project Sdk="Cloudflare.Workers.Sdk">
-  Program.cs  Env.cs  Functions/HelloFunctions.cs
+  Program.cs  Env.cs  Handlers/HelloHandlers.cs
   DurableObjects/Counter.cs   Workflows/OrderWorkflow.cs  Models.cs
   Migrations/0001_init.sql
   cloudflare.config.ts  package.json  tsconfig.json
@@ -1535,7 +1550,7 @@ After deploy, a step reads the deploy/versions-upload output for `startup_time_m
 
 ### 11.4 Observability
 
-- Structured JSON logs (§7.7), including `invocation`, `function`, `request id` (`cf-ray` header when present), `colo` when available.
+- Structured JSON logs (§7.7), including `invocation`, `handler`, `request id` (`cf-ray` header when present), `colo` when available.
 - Startup report logged once per isolate: `{ "event":"dotnet.started", "ms": N }` (counts toward Workers Logs; disabled by `CloudflareStartupLog=false`).
 - Metrics: optional Analytics Engine package (Could).
 - `cf observability tail --worker <name>` and Workers Logs consume the output.
@@ -1731,7 +1746,7 @@ One page, ≤ 10 minutes, tabs for **CLI** and **VS Code** (macOS first; Windows
 
 1. **Prerequisites** (table): .NET 11 SDK, Node.js LTS, `npm i -g cf`, `cf auth login`, Workers Paid account (callout explaining why).
 2. **Install templates**: `dotnet new install Cloudflare.Workers.Templates` (POC: from the local feed folder).
-3. **Create**: `dotnet new cfworker -n Hello`, then `code Hello` (VS Code recommends the C# extension from `.vscode/extensions.json`). Try an item template: `dotnet new cffunction -n Greet --trigger http --route "greet/{name}" -o Functions --namespace Hello.Worker.Functions`.
+3. **Create**: `dotnet new cfworker -n Hello`, then `code Hello` (VS Code recommends the C# extension from `.vscode/extensions.json`). Try an item template: `dotnet new cfworker-handler -n Greet --trigger http --route "greet/{name}" -o Handlers --namespace Hello.Worker.Functions`.
 4. **Run locally**: in VS Code run the task **cf: dev** (it depends on `publish`), or `cd src/Hello.Worker && npm install && dotnet publish -c Release && cf dev`; curl/browse `http://localhost:8787/hello/Ada` (no route prefix; matches `[HttpTrigger("GET", Route = "hello/{name}")]`).
 5. **Inspect size**: view the publish size report (explains budget).
 6. **Deploy**: `cf deploy`; copy the URL.
@@ -1746,7 +1761,7 @@ Each tutorial targets 15–30 minutes (**testable:** a usability session with �
 
 | # | Tutorial | Covers | Stories |
 |---|----------|--------|---------|
-| B1 | Build your first HTTP API | `dotnet new cffunction`, `[Function]`, `HttpTrigger`, routes, JSON, responses | HTTP-01…04 |
+| B1 | Build your first HTTP API | `dotnet new cfworker-handler`, `[CloudflareWorker]`, `[HttpRoute]`, routes, JSON, responses | HTTP-01…04 |
 | B2 | Store data in D1 with SQL | `Env`, `dotnet new cfbinding`/`cfmigration`, `D1Database`, migrations, `[D1Row]`, batch | D1-01…05, ENV-01 |
 | B3 | Your first Durable Object | `dotnet new cfdurableobject`, counter, RPC, SQL storage, typed stub | DO-01…05 |
 | B4 | Your first Workflow | `dotnet new cfworkflow`, steps, retries, sleep, `NonRetryableException` | WF-01…06 |
@@ -1760,7 +1775,7 @@ How-to guides and concept articles.
 
 | Area | Pages |
 |------|-------|
-| Durable Objects | SQL vs KV storage; alarms and retries; WebSocket hibernation chat room; input/output gates and `await`; calling DOs from JS Workers; entity-style state |
+| Durable Objects | SQL vs KV storage; alarms and retries; WebSocket hibernation chat room; input/output gates and `await`; calling DOs from JS Workers; stateful `DurableObject<TState>` |
 | Workflows | retries and timeouts; sleep and wait-for-event; determinism and replay; parallel steps; instance management; Durable Functions comparison |
 | Triggers | cron (5-field), queue consumers and producers, batching and retries, dead-letter |
 | Data | D1 sessions/read replication; batch/transactions; mapping rules and int64; KV and R2 patterns |
@@ -1857,7 +1872,7 @@ Runs `Cloudflare.Workers` with the `TestHostBridge` from `Cloudflare.Workers.Tes
 | UT-DO-RPC | Dispatch tables, argument/return serialisation, typed stubs |
 | UT-DO-ALARM | Alarm set/get/delete, retry info |
 | UT-DO-WS | WebSocket accept, tags, attachments, message/close/error dispatch |
-| UT-DO-ENTITY | `DurableEntity<TState>` load/save semantics |
+| UT-DO-STATEFUL | `DurableObject<TState>` load/save semantics (`Data` lazy load, saved after each public call, plain `DurableObject` members still available) |
 | UT-WF-STEP | Step API against the simulated runner: memoisation, retry/backoff, timeout, `NonRetryableException`, sleep, waitForEvent (timeout and delivery), re-execution after "hibernation" |
 | UT-WF-CLIENT | Create/get/status/pause/resume/terminate/restart/sendEvent on fake binding |
 | UT-TEST-KIT | The Testing package itself: KV/R2/Queue fakes semantics vs documented platform behaviour; D1 fake (SQLite) applying `Migrations/*.sql`; DO harness; Workflow runner; `TestHost.InvokeAsync` |
@@ -1866,11 +1881,11 @@ Coverage goal: ≥ 85 % line / 75 % branch on runtime library; 100 % of public A
 
 ### 14.3 Layer 2 — Generator snapshot tests
 
-`Cloudflare.Workers.Generators.Tests` with Verify. Each generator has input fixtures (valid, edge, error) and snapshots of generated sources and diagnostics. Suites: **GT-FUNC** (dispatch/router/middleware), **GT-ENV**, **GT-D1ROW**, **GT-DO**, **GT-WF**, **GT-JSON**, **GT-MANIFEST**, **GT-CONFIG** (the `.ts` fragment is produced by the MSBuild task from the manifest; snapshot of output). Additional checks: **GT-DO compile test** (every generated RPC extension on `DurableObjectStub<T>` resolves without ambiguity or shadowing when called via `env.Counters.GetByName(...)`, **including from a different namespace** than `Cloudflare.Workers.Generated`, relying on the SDK's global using); incrementality (re-running with an unrelated edit yields cached steps), determinism (two runs on different machines/paths produce identical output), compile-clean with `-warnaserror` and trim/AOT analyzers, no reflection usage in generated code (assertion over syntax trees).
+`Cloudflare.Workers.Generators.Tests` with Verify. Each generator has input fixtures (valid, edge, error) and snapshots of generated sources and diagnostics. Suites: **GT-HANDLER** (dispatch/router/middleware), **GT-ENV**, **GT-D1ROW**, **GT-DO**, **GT-WF**, **GT-JSON**, **GT-MANIFEST**, **GT-CONFIG** (the `.ts` fragment is produced by the MSBuild task from the manifest; snapshot of output). Additional checks: **GT-DO compile test** (every generated RPC extension on `DurableObjectStub<T>` resolves without ambiguity or shadowing when called via `env.Counters.GetByName(...)`, **including from a different namespace** than `Cloudflare.Workers.Generated`, relying on the SDK's global using); incrementality (re-running with an unrelated edit yields cached steps), determinism (two runs on different machines/paths produce identical output), compile-clean with `-warnaserror` and trim/AOT analyzers, no reflection usage in generated code (assertion over syntax trees).
 
 ### 14.4 Layer 3 — Analyzer and code-fix tests
 
-One suite per diagnostic: **AT-CFW0001 … AT-CFW0017**. Each has positive, negative and edge cases (e.g. `DateTime.Now` inside a step lambda is allowed; `.Result` inside `Task.Run` flagged), code-fix before/after, fix-all, and `.editorconfig` severity override tests. A meta-test asserts every ID has docs page and helpLink.
+One suite per diagnostic: **AT-CFW0001 … AT-CFW0018**. Each has positive, negative and edge cases (e.g. `DateTime.Now` inside a step lambda is allowed; `.Result` inside `Task.Run` flagged), code-fix before/after, fix-all, and `.editorconfig` severity override tests. A meta-test asserts every ID has docs page and helpLink.
 
 ### 14.5 Layer 4 — Interop contract tests
 
@@ -1929,7 +1944,7 @@ JS-side tests with `@cloudflare/vitest-plugin` (`cloudflare:test`: `env`, `SELF`
 | Suite | Scope |
 |-------|-------|
 | TT-PROJECT | TemplateVerifier snapshots for each parameter combination (`--durable-objects`, `--workflow`, `--d1`, `--no-tests`, `--test-framework`); then `dotnet restore/build/test/publish` of generated output; compare file lists; `.gitignore` covers `.dev.vars`, `bin/worker`, `.cloudflare/output` (and does **not** ignore `cloudflare.dotnet.ts`); fresh-clone check: the generated project's `cloudflare.config.ts` loads before any build (e.g. `cf workers types`; verify command) |
-| TT-ITEMS | Each item template (`cffunction` for http/cron/queue, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding` for every `--type`) applied with the documented command lines to the project template output; project still builds; analyzers clean; the `Env.<Name>.cs` partial declarations compile with the single `[WorkerEnv] partial class Env`; `cfbinding` with a duplicate env name raises `CFW0009` |
+| TT-ITEMS | Each item template (`cfworker-handler` for http/cron/queue, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding` for every `--type`) applied with the documented command lines to the project template output; project still builds; analyzers clean; the `Env.<Name>.cs` partial declarations compile with the single `[WorkerEnv] partial class Env`; `cfbinding` with a duplicate env name raises `CFW0009` |
 | TT-VSCODE | The generated project contains `.vscode/tasks.json` (tasks `build`, `test`, `publish`, `cf: dev`, `cf: deploy`), `.vscode/launch.json` (attach configuration) and `.vscode/extensions.json` (recommends `ms-dotnettools.csharp`); JSON parses (JSONC); every task command is runnable (`dotnet build/test/publish` succeed; `cf` tasks reference existing scripts); `--no-vscode` omits them |
 | TT-IDE | Manual per-release checklist on macOS: VS Code with the C# extension opens the generated project, tasks run, unit-test attach debugging works; Rider lists the templates (Could). Visual Studio is in 03. |
 
@@ -2039,7 +2054,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 |-------|------|-------|
 | US-DX-02 | §9.5, §9.7 | TT-PROJECT, TT-VSCODE, WT-QUICKSTART, ET-QUICKSTART |
 | US-DX-09 | §9.5, §9.7, DEC-55, DEC-56 | TT-VSCODE, TT-IDE |
-| US-DX-13 | §9.5, §7.2 | TT-ITEMS, GT-FUNC |
+| US-DX-13 | §9.5, §7.2 | TT-ITEMS, GT-HANDLER |
 | US-DX-14 | §9.5, §7.5 | TT-ITEMS, GT-DO |
 | US-DX-15 | §9.5, §7.6 | TT-ITEMS, GT-WF |
 | US-DX-16 | §9.5, §10.3 | TT-ITEMS, ET-MIGRATE |
@@ -2050,7 +2065,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-SDK-04 | §5.2, §9.1 | MT-SIZE-GATE |
 | US-SDK-07 | §9.1, DEC-14, §12 (S3) | MT-TESTREF |
 | US-SDK-08 | §5.1, §5.5 | MT-LEDGER, ST-DEPS |
-| US-HTTP-01 | §7.2, §9.2 | UT-HTTP-ROUTE, GT-FUNC, AT-CFW0001, WT-HTTP |
+| US-HTTP-01 | §7.2, §9.2 | UT-HTTP-ROUTE, GT-HANDLER, AT-CFW0001, WT-HTTP |
 | US-HTTP-02 | §7.2 | UT-HTTP-ROUTE, AT-CFW0012 |
 | US-HTTP-03 | §7.2, §6.10 | UT-HTTP-MSG, AT-CFW0006, WT-HTTP |
 | US-HTTP-04 | §7.2 | UT-HTTP-MSG, WT-HTTP |
@@ -2063,7 +2078,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-ENV-04 | §9.2, §9.5, §10.5 | TT-PROJECT, ET-DEPLOY |
 | US-ENV-05 | §7.3 | UT-ENV, WT-KV |
 | US-ENV-07 | §7.2 (Queues limits), §7.3 | UT-ENV, UT-QUEUE (client-side size/batch validation), WT-QUEUE |
-| US-ENV-10 | §7.1 | UT-DI, GT-FUNC, AT-CFW0010 |
+| US-ENV-10 | §7.1 | UT-DI, GT-HANDLER, AT-CFW0010 |
 | US-ENV-11 | §7.7, §11.4 | UT-LOG, ET-TAIL |
 | US-D1-01 | §7.4 | UT-D1, WT-D1 |
 | US-D1-02 | §7.4 | GT-D1ROW, UT-D1 |
@@ -2090,7 +2105,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-RT-04 | §6.6 | CT-ERRORS, UT-D1, UT-HTTP-MW |
 | US-RT-06 | §6.8, DEC-48 | PT-MEM, PT-HEAP, CT-HANDLES |
 | US-RT-09 | §6.1 (rule 5), DEC-46, §9.1 (CFW2010), S1 | WT-NODECOMPAT, WT-STARTUP, MT-SDK-DEFAULTS |
-| US-GEN-01 | §9.2 | GT-FUNC, GT-ENV, GT-D1ROW, GT-DO, GT-WF, GT-JSON, GT-MANIFEST |
+| US-GEN-01 | §9.2 | GT-HANDLER, GT-ENV, GT-D1ROW, GT-DO, GT-WF, GT-JSON, GT-MANIFEST |
 | US-GEN-02 | §9.4 | AT-CFW0001 … AT-CFW0017, DT-DIAG-PAGES |
 | US-GEN-04 | §5.1, §9.2 | MT-SDK-PUBLISH (zero IL2xxx/IL3xxx), PT-SIZE |
 | US-DEP-01 | §10.1–§10.3 | ET-DEPLOY, ET-QUICKSTART, DT-QUICKSTART |
@@ -2123,7 +2138,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-HTTP-08 | Should | §6.7 | UT-CANCEL, CT-CANCEL |
 | US-HTTP-09 | Could (deferred, DEC-42) | §6.3 | PT-MEM |
 | US-HTTP-10 | Won't | §1 | — |
-| US-TRG-03 | Should | §7.2 | UT-QUEUE, GT-FUNC |
+| US-TRG-03 | Should | §7.2 | UT-QUEUE, GT-HANDLER |
 | US-TRG-04 | Won't | §1 | — |
 | US-ENV-06 | Should | §7.3 | UT-ENV, WT-R2 |
 | US-ENV-08 | Should | §7.3 | WT-SVC, WT-JS-RPC |
@@ -2134,7 +2149,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-D1-08 | Won't | §5.4 | — |
 | US-DO-07 | Should | §7.5 | UT-DO-WS, WT-DO-WS |
 | US-DO-08 | Should | §7.5 | UT-DO-SQL, WT-DO |
-| US-DO-09 | Should | §7.5, §8 | UT-DO-ENTITY |
+| US-DO-09 | Should | §7.5, §8 | UT-DO-STATEFUL |
 | US-DO-10 | Should | §7.5 | WT-JS-RPC |
 | US-DO-11 | Should | §7.5 | UT-DO-RPC, WT-DO |
 | US-DO-13 | Should | §7.5, DEC-47 | GT-CONFIG (lifecycle snapshots), ET-DO-LIFECYCLE |
@@ -2144,6 +2159,7 @@ Suite IDs are defined in §14. "Spec" refers to sections of this document. Every
 | US-RT-07 | Won't | DEC-43 | — |
 | US-RT-08 | Won't | DEC-01, §12.8 (S6 reserved) | — |
 | US-GEN-03 | Should | §9.4 | AT-CFW0003, AT-CFW0004, AT-CFW0006 (fix tests) |
+| US-GEN-06 | Should | §9.4, §8, DEC-60 | AT-CFW0018 (positive/negative cases, fix-all, `[TimerTrigger]` cron conversion) |
 | US-GEN-05 | Could | §5.4 | — |
 | US-DEP-05 | Should | §10.3 | ET-TAIL |
 | US-DEP-06 | Could | §9.1, §10.3 | MT-SDK-PUBLISH |

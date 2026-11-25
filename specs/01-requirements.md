@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.5 |
+| **Status** | Draft v0.6 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
@@ -17,7 +17,7 @@ IDs are stable. `US-<EPIC>-<NN>`. Spec section numbers in 02 reference these IDs
 
 | ID | Persona | Summary |
 |----|---------|---------|
-| **Priya** | Azure Functions developer | Knows `[Function]`, triggers, `Program.cs`, Durable Functions. Wants familiar shapes. |
+| **Priya** | Azure Functions developer | Knows Azure Functions' method attributes, triggers, `Program.cs` and Durable Functions. Wants a familiar shape with Cloudflare names and semantics; ports guided by the mapping table (02 §8) and the porting analyzer (US-GEN-06). |
 | **Sam** | .NET dev, new to Cloudflare | Lives in VS Code (POC; Visual Studio is the post-POC follow-up in 03). No JavaScript. Wants templates, one-line `dotnet new` commands and clear errors. |
 | **Jo** | Cloudflare/JS developer | Has existing Workers. Wants .NET for specific services; cares about interop and control of config. |
 | **Dana** | Platform/DevOps engineer | Owns CI/CD, tokens, budgets, supply-chain controls. |
@@ -29,7 +29,7 @@ IDs are stable. `US-<EPIC>-<NN>`. Spec section numbers in 02 reference these IDs
 |------|------|
 | DX | Developer experience and IDE tooling |
 | SDK | Build SDK, packaging and size |
-| HTTP | HTTP functions, routing, outbound fetch |
+| HTTP | HTTP handlers, routing, outbound fetch |
 | TRG | Other triggers (cron, queue) |
 | ENV | Bindings, configuration, DI, logging |
 | D1 | D1 database access |
@@ -64,9 +64,9 @@ As **Jo/Sam**, I want the generated project to work well in VS Code so that I do
 - Quick start has CLI and VS Code tabs; template tests (TT-VSCODE) assert the three files; `--no-vscode` omits them.
 - *(Original US-DX-09 mixed VS Code and Rider; the Rider part is now US-DX-18. The VS F5 launch profile, US-DX-08, is in 03.)*
 
-### US-DX-13 — `dotnet new cffunction` (Add Worker function) · **Must**
-As **Sam**, I want an item template for HTTP, cron and queue functions so that I add handlers without remembering attributes. (CLI equivalent of US-DX-03, which is in 03.)
-- `dotnet new cffunction -n GetOrder --trigger http|cron|queue` with `--route`, `--schedule` (5-field), `--queue`, `--namespace` generates a compiling file in `Functions/`.
+### US-DX-13 — `dotnet new cfworker-handler` (Add Worker handler) · **Must**
+As **Sam**, I want an item template for HTTP, cron and queue handlers so that I add handlers without remembering attributes. (CLI equivalent of US-DX-03, which is in 03.)
+- `dotnet new cfworker-handler -n GetOrder --trigger http|cron|queue` with `--route`, `--schedule` (5-field), `--queue`, `--namespace` generates a compiling file in `Handlers/` using `[CloudflareWorker]`, `[HttpRoute]`, `[CronTrigger]` or `[QueueConsumer]`.
 - Generated code produces no analyzer warnings.
 - Invalid options (e.g. a 6-field cron) are rejected with a message.
 
@@ -106,7 +106,7 @@ As **Jo**, I want the templates to work in Rider so that I can use my preferred 
 | ID | Title | Original rating | CLI counterpart kept here |
 |----|-------|-----------------|---------------------------|
 | US-DX-01 | New Project in Visual Studio | Must | US-DX-02 |
-| US-DX-03 | Add → Worker Function | Must | US-DX-13 |
+| US-DX-03 | Add → Worker Handler (was "Worker Function" before v0.6) | Must | US-DX-13 |
 | US-DX-04 | Add → Durable Object | Must | US-DX-14 |
 | US-DX-05 | Add → Workflow | Must | US-DX-15 |
 | US-DX-06 | Add → D1 Migration | Should | US-DX-16 |
@@ -181,11 +181,11 @@ As **Dana**, I want publish to emit the `cf` Build Output format directly so tha
 
 ## HTTP — HTTP functions, routing, outbound fetch
 
-### US-HTTP-01 — HTTP-triggered function · **Must**
-As **Priya**, I want `[Function("Hello")]` with `[HttpTrigger("GET", Route = "hello/{name}")]` so that I write handlers the way I do in Azure Functions.
-- A public method with one trigger parameter is discovered at compile time.
-- Method may be sync or async and return `HttpResponseData`, `Task<HttpResponseData>` or a POCO.
-- Missing/duplicate triggers produce analyzer errors.
+### US-HTTP-01 — HTTP route handler · **Must**
+As **Priya**, I want `[CloudflareWorker("Hello")]` with `[HttpRoute("GET", "hello/{name}")]` so that I write handlers in a shape familiar from Azure Functions, with Cloudflare names (DEC-58).
+- A public method marked `[CloudflareWorker]` with one trigger parameter (`[HttpRoute]`, one or more per parameter for several methods) is discovered at compile time.
+- Method may be sync or async and return `WorkerResponse`, `Task<WorkerResponse>` or a POCO.
+- Missing/duplicate triggers produce analyzer errors (`CFW0001`).
 
 ### US-HTTP-02 — Route templates and parameters · **Must**
 As **Priya**, I want route parameters (`{id:int}`, optional `{id?}`) bound by name so that I do not parse URLs by hand.
@@ -194,13 +194,13 @@ As **Priya**, I want route parameters (`{id:int}`, optional `{id?}`) bound by na
 - Ambiguous routes are a compile error (`CFW0012`).
 
 ### US-HTTP-03 — Request body access · **Must**
-As **Priya**, I want `ReadFromJsonAsync<T>`, `ReadAsStringAsync`, `ReadAsBytesAsync` and form access so that I can handle common payloads.
+As **Priya**, I want `WorkerRequest.ReadFromJsonAsync<T>`, `ReadAsStringAsync`, `ReadAsBytesAsync` and form access so that I can handle common payloads.
 - JSON uses source-generated contexts only; missing context is a build error (`CFW0006`).
 - Max buffered body size is configurable; larger bodies fail with 413 behaviour documented.
 - Headers and query are available with case-insensitive lookup.
 
 ### US-HTTP-04 — Response helpers · **Must**
-As **Priya**, I want `CreateResponse`, `WriteAsJsonAsync`, `WriteStringAsync`, status and headers so that responses are straightforward.
+As **Priya**, I want `WorkerResponse` via `CreateResponse` with `WriteAsJson`, `WriteString`, status and headers so that responses are straightforward.
 - Cookies via `SetCookie` helper with attributes.
 - Redirects and 404/500 helper responses available.
 - Content-Type defaults documented.
@@ -211,8 +211,8 @@ As **Priya**, I want to return a POCO or `Results.Json(...)` so that handlers ar
 - Output binding properties (e.g. queue message) work on a returned POCO (see US-TRG-03).
 
 ### US-HTTP-06 — Middleware · **Should**
-As **Priya**, I want `builder.UseMiddleware<T>()` and `UseWhen` so that I can implement cross-cutting concerns.
-- Middleware follows an `IFunctionsWorkerMiddleware`-like shape (`InvokeAsync(context, next)`).
+As **Priya**, I want `builder.UseMiddleware<T>()` and `UseWhen<T>()` on `WorkerApplicationBuilder` so that I can implement cross-cutting concerns.
+- Middleware implements `IWorkerMiddleware` (`InvokeAsync(WorkerContext, WorkerDelegate next)`).
 - Middleware set is resolved at compile time; no reflection.
 - Order is deterministic and documented.
 
@@ -223,7 +223,7 @@ As **Jo**, I want a small `Fetch` API over `globalThis.fetch` so that I can call
 - `HttpClient` is not referenced by the core package (see ledger).
 
 ### US-HTTP-08 — Cancellation · **Should**
-As **Priya**, I want `CancellationToken` bound to the request lifetime so that I stop work when the client disconnects.
+As **Priya**, I want `WorkerContext.CancellationToken` bound to the request lifetime so that I stop work when the client disconnects.
 - Token cancelled when the incoming `request.signal` fires on client disconnect (compat date ≥ 2026-11-17, `enable_request_signal`); passed through to `Fetch` and D1 where supported.
 - Cancelled operations throw `OperationCanceledException`.
 
@@ -247,13 +247,13 @@ As **Priya**, I want `[CronTrigger("*/5 * * * *")]` so that I can run scheduled 
 - Handler receives scheduled time and cron string.
 
 ### US-TRG-02 — Queue consumer · **Must**
-As **Priya**, I want `[QueueTrigger("jobs")]` with a typed batch so that I process Queue messages.
+As **Priya**, I want `[QueueConsumer("jobs")]` with a typed batch so that I process Queue messages ("Queue consumers" is Cloudflare vocabulary).
 - Parameters: `QueueBatch<T>` or single message `T`; per-message `Ack()`/`Retry(delay)`; batch `AckAll()`/`RetryAll()`.
 - Unhandled exception retries the batch per Queues semantics.
 - Trigger and consumer settings appear in the config fragment; attribute defaults follow Queues (`max_batch_size` 10 (max 100), `max_batch_timeout` 5 s (max 60), `max_retries` 3 (max 100)) and out-of-range values are rejected at build time.
 
 ### US-TRG-03 — Output bindings via return type · **Should**
-As **Priya**, I want a return POCO with `[QueueOutput("jobs")]` properties so that I follow the Azure output-binding pattern.
+As **Priya**, I want a return POCO with `[QueueOutput("jobs")]` properties in a familiar output-binding shape.
 - Supports queue and HTTP response combined in one return type.
 - Generator emits send calls after the handler returns.
 
@@ -316,7 +316,7 @@ As **Jo**, I want these bindings so that I can use more of the platform.
 - Documented size cost.
 
 ### US-ENV-10 — Program.cs builder and compile-time wiring · **Must**
-As **Priya**, I want `WorkersApplication.CreateBuilder(args)` with `Services` registrations so that app structure is familiar.
+As **Priya**, I want `WorkerApplication.CreateBuilder(args)` with `Services` registrations so that app structure is familiar from Azure Functions' `Program.cs`.
 - Registered services resolved by constructor injection with source-generated wiring (no runtime DI container).
 - Lifetimes: singleton and per-invocation (scoped).
 - Unresolvable dependencies are compile errors (`CFW0010`).
@@ -428,9 +428,9 @@ As **Sam**, I want `Storage.Kv.Get/Put/Delete/List` (sync) so that I can store s
 - JSON values via source-generated context.
 - Works on SQLite-backed objects.
 
-### US-DO-09 — Entity-style base class · **Should**
-As **Priya**, I want `DurableEntity<TState>` similar to `TaskEntity<TState>` so that Durable Entities code ports easily.
-- State is loaded lazily and persisted after each public call.
+### US-DO-09 — Stateful Durable Object base (`DurableObject<TState>`) · **Should**
+As **Priya**, I want `DurableObject<TState>`, the stateful variant of the plain `DurableObject`, so that code written against Durable Entities' `TaskEntity<TState>` ports easily.
+- `DurableObject<TState>` derives from `DurableObject`; the typed value is exposed as `Data`, loaded lazily and persisted after each public call.
 - Documented differences (RPC return values, no signal queue).
 
 ### US-DO-10 — Call a .NET DO from JavaScript · **Should**
@@ -439,8 +439,8 @@ As **Jo**, I want DO RPC methods callable from my JS Worker so that I can adopt 
 - Sample JS Worker in repo; integration test covers it.
 
 ### US-DO-11 — `fetch` handler and `waitUntil` · **Should**
-As **Jo**, I want `FetchAsync(HttpRequestData)` on a DO and `WaitUntil` so that I can serve HTTP from the object.
-- Same HTTP types as functions.
+As **Jo**, I want `FetchAsync(WorkerRequest)` on a DO and `WaitUntil` so that I can serve HTTP from the object.
+- Same HTTP types as handlers (`WorkerRequest`/`WorkerResponse`).
 - `WaitUntil` accepts a `Task`.
 
 ### US-DO-12 — Output/input gate and concurrency doc · **Must**
@@ -582,6 +582,12 @@ As **Dana**, I want generated code to be reflection-free so that trimming remove
 - Publish emits no trim warnings for the template app.
 - A CI job publishes with `TrimmerSingleWarn=false` and fails on `IL2xxx/IL3xxx` warnings.
 
+### US-GEN-06 — Porting analyzer from Azure Functions · **Should**
+As **Priya**, I want an analyzer and code fix that rename Azure Functions names so that porting an existing app is mostly mechanical.
+- `CFW0018` flags `[Function]`, `[HttpTrigger]`, `[QueueTrigger]`, `[TimerTrigger]`, `FunctionContext`, `HttpRequestData`, `HttpResponseData` and `FunctionsApplication`, even when no Azure package is referenced (syntax-only).
+- The code fix renames them to `[CloudflareWorker]`, `[HttpRoute]`, `[QueueConsumer]`, `[CronTrigger]`, `WorkerContext`, `WorkerRequest`, `WorkerResponse`, `WorkerApplication` (fix-all per file/project) and converts a 6-field `[TimerTrigger]` with a `0` seconds field to a 5-field cron.
+- Rated Should: cheap (name matching), makes the migration mapping (02 §8) executable; not Must because manual renaming is possible.
+
 ### US-GEN-05 — OpenAPI generation · **Could**
 As **Priya**, I want an OpenAPI document generated from functions at build time so that clients can be generated.
 - Build-time only; adds nothing to the bundle.
@@ -664,7 +670,7 @@ As **Dana**, I want `dotnet test` to start the published Worker in workerd so th
 
 ### US-DOC-01 — Quick start · **Must**
 As **Sam**, I want a ≤ 10-minute Quick start so that I see a deployed Worker fast.
-- CLI and VS Code tabs (the Visual Studio tab is US-DOC-01-VS in 03); ends with a deployed URL; shows an item-template command (`dotnet new cffunction`).
+- CLI and VS Code tabs (the Visual Studio tab is US-DOC-01-VS in 03); ends with a deployed URL; shows an item-template command (`dotnet new cfworker-handler`).
 - Executed in CI: locally in workerd on Linux for every PR (no deploy); the deploy leg runs on label, nightly and at release, with Windows and macOS legs nightly and as a release gate.
 
 ### US-DOC-02 — Beginner tutorials · **Must**
@@ -683,7 +689,8 @@ As **Jo**, I want full API reference and MSBuild/analyzer references so that I c
 
 ### US-DOC-05 — Azure Functions migration guide · **Should**
 As **Priya**, I want a concept-by-concept mapping so that I know what changes.
-- Table of attributes, types, behaviours and differences; before/after samples.
+- Table with the **Azure name on the left and the new Cloudflare name on the right** for attributes, types and behaviours, with differences noted; before/after samples; mentions the porting analyzer (US-GEN-06).
+- A port needs attribute, type-name and namespace changes plus body edits.
 
 ### US-DOC-06 — Snippet compilation and samples gallery · **Must**
 As **Mo**, I want all docs code compiled from sample projects so that docs never rot.
@@ -731,14 +738,24 @@ As **Dana**, I want the SDK, generators and templates to send no telemetry unles
 | DO — Durable Objects | 7 | 6 | 0 | 0 | 13 |
 | WF — Workflows | 7 | 1 | 1 | 0 | 9 |
 | RT — Runtime and interop | 6 | 1 | 0 | 2 | 9 |
-| GEN — Generators and analyzers | 3 | 1 | 1 | 0 | 5 |
+| GEN — Generators and analyzers | 3 | 2 | 1 | 0 | 6 |
 | DEP — Deploy with `cf` | 4 | 2 | 1 | 0 | 7 |
 | TST — Testing | 2 | 3 | 0 | 0 | 5 |
 | DOC — Documentation | 4 | 3 | 0 | 1 | 8 |
 | SEC — Security and privacy | 2 | 1 | 0 | 0 | 3 |
-| **Total** | **68** | **29** | **8** | **7** | **112** |
+| **Total** | **68** | **30** | **8** | **7** | **113** |
 
 The story count exceeds the 50–80 guide because explicit Won't entries and Should/Could extensions are recorded so that scope decisions are visible. The 68 Must stories define the POC scope; a release-blocking test exists for each (02 §16).
+
+### Changes in v0.6 (Cloudflare-named API, DEC-58)
+
+| Item | Change |
+|------|--------|
+| Naming map | `[Function]`→`[CloudflareWorker]`, `FunctionContext`→`WorkerContext`, `[HttpTrigger]`→`[HttpRoute("GET", "route")]`, `[QueueTrigger]`→`[QueueConsumer]`, `HttpRequestData`/`HttpResponseData`→`WorkerRequest`/`WorkerResponse`, `WorkersApplication(Builder)`→`WorkerApplication(Builder)`, `DurableEntity<TState>`→`DurableObject<TState>`; `[CronTrigger]` unchanged |
+| Rewritten stories (IDs and ratings unchanged) | US-HTTP-01, 03, 04, 06, 08; US-TRG-02, 03; US-ENV-10; US-DO-09, 11; US-DX-13 (`cffunction` → `cfworker-handler`, `Functions/` → `Handlers/`); US-DX-03 title (in 03); US-DOC-05; persona Priya |
+| New story | **US-GEN-06** Porting analyzer from Azure Functions (`CFW0018`) — **Should** (cheap, syntax-only; DEC-60) |
+
+Counts: before (v0.5) 68 Must / 29 Should / 8 Could / 7 Won't = 112; after (v0.6) **68 Must / 30 Should / 8 Could / 7 Won't = 113** (GEN: 3/2/1/0 = 6).
 
 ### Changes in v0.5 (VS/VSIX moved to 03; CLI + VS Code are the POC DX)
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.1 — **Post-POC follow-up; not part of the POC** |
+| **Status** | Draft v0.2 — **Post-POC follow-up; not part of the POC** |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [01-requirements.md](01-requirements.md) · [02-specification.md](02-specification.md) |
@@ -27,7 +27,7 @@ The user's original requirement was a **Visual Studio** experience: *File → Ne
 
 **What this follow-up builds on (and does not change):**
 
-- the POC's **`dotnet new` template pack** (`Cloudflare.Workers.Templates`: project template `cfworker`; item templates `cffunction`, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding`, `cfenv`, 02 §9.5). The VSIX wraps these templates; it does not fork them;
+- the POC's **`dotnet new` template pack** (`Cloudflare.Workers.Templates`: project template `cfworker`; item templates `cfworker-handler`, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding`, `cfenv`, 02 §9.5). The VSIX wraps these templates; it does not fork them;
 - the **generators, analyzers, runtime and `Cloudflare.Workers.Sdk` unchanged** (02 §7, §9.1–§9.4). The VSIX only adds IDE commands, dialogs and launch/publish profiles on top of the files the templates already create;
 - the POC's `cf` flows (02 §10): *Publish to Cloudflare* simply invokes `cf deploy`.
 
@@ -51,7 +51,7 @@ Original IDs and ratings are kept; ratings apply to the **follow-up release**. S
 | ID | Title | Rating (follow-up) | CLI counterpart kept in 01 |
 |----|-------|--------------------|----------------------------|
 | US-DX-01 | New Project in Visual Studio | Must | US-DX-02 (`dotnet new cfworker`) |
-| US-DX-03 | Add → Worker Function | Must | US-DX-13 (`dotnet new cffunction`) |
+| US-DX-03 | Add → Worker Handler (was "Worker Function" before v0.2) | Must | US-DX-13 (`dotnet new cfworker-handler`) |
 | US-DX-04 | Add → Durable Object | Must | US-DX-14 (`dotnet new cfdurableobject`) |
 | US-DX-05 | Add → Workflow | Must | US-DX-15 (`dotnet new cfworkflow`) |
 | US-DX-06 | Add → D1 Migration | Should | US-DX-16 (`dotnet new cfmigration`) |
@@ -71,8 +71,8 @@ As **Sam**, I want *File → New Project → "Cloudflare Workers"* so that I get
 - The generated solution has a Worker project and a test project, and builds with no edits.
 - It contains `cloudflare.config.ts`, `package.json` (with `cf` and Wrangler), `.dev.vars.example`, `Migrations/`, README (the same output as `dotnet new cfworker`, US-DX-02).
 
-### US-DX-03 — Add → Worker Function · **Must**
-As **Sam**, I want *Add → Worker Function* (HTTP / Cron / Queue) so that I add handlers without remembering attributes.
+### US-DX-03 — Add → Worker Handler · **Must**
+As **Sam**, I want *Add → Worker Handler* (HTTP route / Cron / Queue consumer) so that I add `[CloudflareWorker]` handlers without remembering attributes. (Renamed from "Worker Function" with the Cloudflare API identity, 02 DEC-58.)
 - The command is on the project/folder context menu in VS 2026 and generates a compiling file.
 - It asks for name and trigger type and uses the project namespace.
 - Generated code produces no analyzer warnings.
@@ -154,7 +154,7 @@ Template registration is decided by S4: (a) the VSIX installs/surfaces the `Clou
 
 ### 4.4 Add → Cloudflare commands
 
-Solution Explorer: project/folder → *Add* → *Cloudflare*: *Worker Function…*, *Durable Object…*, *Workflow…*, *D1 Migration*, *Binding…*.
+Solution Explorer: project/folder → *Add* → *Cloudflare*: *Worker Handler…*, *Durable Object…*, *Workflow…*, *D1 Migration*, *Binding…*.
 
 - Each shows a small dialog (name, options: trigger type, input/output types, resource name) and runs the matching `dotnet new` item template.
 - The project's root namespace is passed automatically (the CLI needs `--namespace`).
@@ -216,7 +216,7 @@ The POC's S3 tests only `dotnet publish` and `dotnet msbuild -t:Publish` (macOS 
 | Suite | Scope |
 |-------|-------|
 | VT-NEWPROJ | New Project entry appears and creates a building solution (VS integration test via `Microsoft.VisualStudio.Extensibility.Testing` / IntegrationTestService, VS 2026 on a Windows runner) |
-| VT-ADD | Add → Worker Function/Durable Object/Workflow/D1 Migration create compiling files; undo/cancel safe |
+| VT-ADD | Add → Worker Handler/Durable Object/Workflow/D1 Migration create compiling files; undo/cancel safe |
 | VT-BINDING | Binding dialog validation, duplicate rejection, Roslyn edit result |
 | VT-LAUNCH | Launch profile starts/stops `cf dev` (requires Node; nightly) |
 | VT-PUBLISH | Publish profile runs `cf deploy`; passes `-p:CloudflarePublish=true`; FC-1 outcomes asserted |

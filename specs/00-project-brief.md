@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.5 |
+| **Status** | Draft v0.6 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
 | **Related docs** | [01-requirements.md](01-requirements.md) (user stories, MoSCoW) · [02-specification.md](02-specification.md) (engineering spec, documentation plan, testing plan) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
@@ -15,13 +15,13 @@ Working name: **Cloudflare Workers for .NET**. Package prefix: `Cloudflare.Worke
 
 Cloudflare Workers, Durable Objects and Workflows can today be written in JavaScript/TypeScript, Python (Pyodide) and Rust (`workers-rs`). There is no supported .NET path. This project delivers one: a C# developer writes Workers, Durable Objects and Workflows in **.NET 11**, compiled to WebAssembly (Mono `browser-wasm`, the same family of runtime that powers Blazor WebAssembly), and deploys them with the new **`cf`** CLI.
 
-The programming model deliberately feels like **Azure Functions (isolated worker model)** and **Durable Functions**:
+The programming model is **inspired by Azure Functions (isolated worker model)** and **Durable Functions** — a familiar shape of method attributes, a context object, a `Program.cs` builder, middleware and typed bindings — but has its own **Cloudflare identity**: Cloudflare names and Cloudflare semantics, not a copy of Azure's API (spec DEC-58).
 
-- `[Function("Hello")]` plus `[HttpTrigger]`, `[CronTrigger]`, `[QueueTrigger]` attributes on methods.
-- A `Program.cs` builder.
-- Orchestration concepts map onto **Cloudflare Workflows** (`step.do`, sleeps, external events) and **Durable Objects** (RPC methods, SQLite storage, alarms, WebSocket hibernation, an optional entity-style base class).
+- `[CloudflareWorker("Hello")]` on a handler method, with `[HttpRoute("GET", "hello/{name}")]`, `[CronTrigger]` or `[QueueConsumer("jobs")]` on its trigger parameter; `WorkerRequest`/`WorkerResponse`/`WorkerContext` as the types. "Routes", "Cron Triggers" and "Queue consumers" are Cloudflare product vocabulary.
+- A `Program.cs` builder (`WorkerApplication.CreateBuilder`).
+- Orchestration concepts map onto **Cloudflare Workflows** (`step.do`, sleeps, external events) and **Durable Objects** (RPC methods, SQLite storage, alarms, WebSocket hibernation, and `DurableObject<TState>` as the stateful variant of the plain `DurableObject`). The Azure → Cloudflare mapping table is the bridge for ports (02 §8).
 
-The developer experience for the **POC is VS Code + the `dotnet new` CLI on macOS** (Windows/Linux via the CLI where cheap): `dotnet new cfworker` creates a project, and `dotnet new cffunction` / `cfdurableobject` / `cfworkflow` / `cfmigration` / `cfbinding` are the "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience; the template ships `.vscode` tasks, launch and extension recommendations. The user's original requirement — **Visual Studio *File → New Project → "Cloudflare Workers"*, then *Add → Worker Function / Durable Object / Workflow*** — is a **post-POC follow-up specified in [03-vs-spec.md](03-vs-spec.md)**. Bindings (D1, KV, R2, Queues, Durable Objects, Workflows, secrets, variables) are declared in C#. D1 is used with plain **SQL statements** and source-generated row mappers — **no EF Core**.
+The developer experience for the **POC is VS Code + the `dotnet new` CLI on macOS** (Windows/Linux via the CLI where cheap): `dotnet new cfworker` creates a project, and `dotnet new cfworker-handler` / `cfdurableobject` / `cfworkflow` / `cfmigration` / `cfbinding` are the "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience; the template ships `.vscode` tasks, launch and extension recommendations. The user's original requirement — **Visual Studio *File → New Project → "Cloudflare Workers"*, then *Add → Worker Handler / Durable Object / Workflow* (originally worded "Worker Function"; renamed with the API identity)** — is a **post-POC follow-up specified in [03-vs-spec.md](03-vs-spec.md)**. Bindings (D1, KV, R2, Queues, Durable Objects, Workflows, secrets, variables) are declared in C#. D1 is used with plain **SQL statements** and source-generated row mappers — **no EF Core**.
 
 Because every kilobyte of WebAssembly costs cold-start time and memory inside a 128 MB isolate, **bundle size is a first-class design constraint**. Every dependency must justify itself in a published *dependency ledger*; anything that can be replaced by a small, tightly written custom implementation is replaced.
 
@@ -47,7 +47,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 | # | Goal |
 |---|------|
 | G1 | A C# developer can go from install to a deployed "hello" Worker in **under 10 minutes** (Quick start). |
-| G2 | **Azure-Functions-like API**: an Azure Functions developer recognises 80 %+ of the surface (attributes, `FunctionContext`, request/response types, `Program.cs`, retry policy shape). |
+| G2 | **Inspired by Azure Functions**: a familiar shape (method attributes, a context object, a `Program.cs` builder, middleware, typed bindings) with Cloudflare names and semantics. |
 | G3 | Full support for **Workers (HTTP, cron, queue consumer)**, **Durable Objects (RPC, SQL/KV storage, alarms, WebSocket hibernation)** and **Workflows (steps, retries, sleep, events, client)**. |
 | G4 | **D1 with SQL** and source-generated mappers; KV, R2, Queues, service bindings. |
 | G5 | **Smallest practical bundle**: size budgets enforced in CI and at `dotnet publish`; a dependency ledger gates every package. |
@@ -76,7 +76,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 | # | Deliverable | Kind | Purpose |
 |---|-------------|------|---------|
 | D1 | **`Cloudflare.Workers.Sdk`** | MSBuild project SDK (NuGet) | Layers on `Microsoft.NET.Sdk.WebAssembly`; size-first defaults; post-publish *Worker packaging* (JS shim, custom Workers loader, `.wasm` modules, config fragment); size-budget gate and report. |
-| D2 | **`Cloudflare.Workers`** | Runtime library | Attributes, handler model, HTTP types, `FunctionContext`, `Env`/bindings, Fetch client, D1 API, Durable Object base class and storage, Workflow base class and step API, logging, small JS-interop layer. |
+| D2 | **`Cloudflare.Workers`** | Runtime library | Attributes, handler model, HTTP types, `WorkerContext`, `Env`/bindings, Fetch client, D1 API, Durable Object base class and storage, Workflow base class and step API, logging, small JS-interop layer. |
 | D3 | **`Cloudflare.Workers.Generators`** and **`Cloudflare.Workers.Analyzers`** | Roslyn incremental generators and analyzers | Dispatch, router, typed DO stubs and Workflow clients, D1 row mappers, JSON contexts, manifest; diagnostics `CFW0001…` with code fixes. |
 | D4 | **Bindings model** | Part of D2/D3 | Bindings declared on a partial `Env` class; generator emits `cloudflare.dotnet.ts` (project root), imported by the user-owned `cloudflare.config.ts`. |
 | D5 | **`Cloudflare.Workers.Templates`** | `dotnet new` pack | Project template `cfworker`; item templates for function, Durable Object, Workflow, D1 migration, Env binding. |
@@ -90,7 +90,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 
 | Persona | Needs |
 |---------|-------|
-| **Priya — Azure Functions developer** | Familiar attributes, `Program.cs`, retry policies; a migration guide; Durable Functions concepts mapped. |
+| **Priya — Azure Functions developer** | A familiar shape (attributes, `Program.cs`, retry policies) with Cloudflare names; a migration guide with a mapping table and a porting analyzer; Durable Functions concepts mapped. |
 | **Sam — .NET developer new to Cloudflare** | Template-driven start in VS Code (`dotnet new` one-liners); no JavaScript knowledge needed; clear bindings and deploy steps. Visual Studio wizards come with 03. |
 | **Jo — Cloudflare/JS developer adding .NET** | Interop with existing JS Workers via RPC/service bindings; transparent output; control of `cloudflare.config.ts`. |
 | **Dana — platform/DevOps engineer** | CI/CD with `cf`, API tokens, budgets and size gates, supply-chain evidence. |
@@ -140,7 +140,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 | **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
 | **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
 | **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
-| **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableEntity<T>` | Counter DO sample, JS↔.NET RPC test. |
+| **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableObject<TState>` | Counter DO sample, JS↔.NET RPC test. |
 | **P4** | Workflows | Workflow base, steps, retries, sleep, events, client, determinism analyzers | OrderWorkflow sample incl. waitForEvent in workerd. |
 | **P5** | Tooling | Templates pack (project + item templates for the "Add …" flow), VS Code assets (`.vscode` tasks/launch/extensions), test kit; Rider check (Could) | Template and VS Code acceptance checklist pass (macOS). |
 | **P6** | Hardening & docs (**post-POC** for public items) | Intermediate/Advanced docs, API reference, diagnostics reference, migration guide, SBOM, perf gates; **post-POC:** signing for public feeds, Marketplace, prefix reservation | Public preview. |
@@ -174,7 +174,7 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 - Hello-world and reference sample are **within budgets** (section 7.2) on every release; no size regression > 3 % without a recorded waiver.
 - 100 % of **Must** stories pass acceptance tests; ≥ 90 % of Should.
 - Docs: all snippets compile; Quick start validated in CI (locally in workerd on Linux for every PR; deploy leg on label, nightly and at release; Windows and macOS nightly and as release gate); ≥ 4/5 satisfaction on a doc survey for Quick start and Beginner tutorials.
-- Azure migration: a sample Azure Functions HTTP app can be ported with only attribute/namespace changes and body edits (< 30 min for the guide's example).
+- Azure migration: a sample Azure Functions HTTP app can be ported with attribute, type-name and namespace changes plus body edits, in under 30 minutes, guided by the mapping table (02 §8) and the porting analyzer (< 30 min for the guide's example).
 - Adoption (**post-POC**, after public preview): template downloads, GitHub issues closed within SLA, ≥ 3 external production-like samples.
 
 ## 11. Dependencies and assumptions
