@@ -188,7 +188,7 @@ As **Jo**, I want `-p:CloudflareAot=true` so that I can trade size for CPU speed
 
 - Requires `wasm-tools` workload; clear error if missing.
 - Size report shows the delta; budget gate still applies, with the AOT budgets (hello ≤ 8.0 MiB, Orders ≤ 10.5 MiB; measured 7.17 / 9.45 MiB) and startup gate 110 / 200 ms (02 §5.2, DEC-66).
-- Default stays off for the POC. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −18 % in IAD and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
+- Default stays off for the POC. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −9 to −18 % in IAD (AOT budgets provisional: one IAD batch) and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
 
 ### US-SDK-07 — Test projects can reference Worker code · **Must**
 
@@ -669,7 +669,7 @@ As **Mo**, I want a custom host shim so that .NET starts in workerd without runt
 - `.wasm` loaded only via bundled modules.
 - Verified by a scan test (`cfw-scan`, strict allow-list pinned by match count) and a workerd run.
 - The loader is the stock loader plus the assertion-guarded patch set (02 DEC-03, DEC-64); the host does not supply its own `instantiateWasm`.
-- The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (other entry kinds are verified in S2/S5).
+- The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (S2/S5 verdicts: required for `fetch`, `queue`, `scheduled` (local only); not needed for DO RPC/`fetch`/`alarm()`; Workflow only under `cf dev`).
 
 ### US-RT-02 — Disable jiterpreter and other runtime codegen · **Must**
 

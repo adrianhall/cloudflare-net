@@ -192,7 +192,7 @@ Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering 
 
 Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); concurrent async calls on one isolate (S10, in review); the DO isolate-sharing rate; final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
 
-## 13. Changes in v0.6
+## 13. Changes in v0.5–v0.8
 
 Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 
@@ -203,3 +203,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.6 fix round | Remaining "function" wording replaced by "handler"; P0 spike list corrected (S1, S2, S3, S5, S8, S9); **Windows legs are post-POC** (macOS verified, Linux where cheap); spike outputs rule (code in `spikes/SX/`, results in `specs/spike-sX-result.md`, shared harness in `spikes/shared/`) and the Access-on-deploy test-account rule (DEC-62, DEC-63) |
 | v0.7 | S1 results folded in (02 v0.7): loader patch set as a packaging step, timer pump, Lazy-only startup, `wasm-tools` as a template prerequisite, measured sizes (hello 3.17 MB raw / 1.14 MB gzip), measurement methodology; R7/R11 updated; P0 spike S1 complete |
 | v0.8 | S2, S3, S5, S8, S9 results folded in (02 v0.8): final cold budgets and startup gates (§7.2), Paid baseline with measured cold CPU, AOT opt-in (DEC-66), heap/GC defaults (DEC-67), dead-runtime recovery (DEC-68), project shape settled with CFW3001–3003, JSON paths, Build Output v1 (no `wrangler.config.ts`); R7/R13/R15 updated, R16 added; S10 added (in review) |
+| v0.8 fix round | Review fixes in 02/01 (see 02 §19): ICU caveat, AOT range and provisional AOT budgets, stale text, Quick start CI consistency |
