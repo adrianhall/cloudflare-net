@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- DEC-01/02: Mono browser-wasm, single-threaded -->
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+
+    <!-- DEC-04: jiterpreter generates WebAssembly at runtime; keep it off -->
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+
+    <!-- Size: invariant globalization, trimming, no ICU -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+
+    <!-- DEC-17/29: no Webcil; assemblies stay .dll in the publish output and are renamed to .bin by stage.mjs -->
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+
+    <!-- Fingerprinting off keeps file names stable for the hand-written host.mjs -->
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+
+  </PropertyGroup>
+
+</Project>

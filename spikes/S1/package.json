@@ -1,0 +1,20 @@
+{
+  "name": "@cfnet/spike-s1",
+  "private": true,
+  "type": "module",
+  "description": "S1: .NET 11 browser-wasm hello world on workerd through a custom host shim.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "scan": "cfw-scan worker --allow-file cfw-scan.allow.json",
+    "scan:bundle": "cf build && cfw-scan .cloudflare/output/v1 --allow-file cfw-scan.allow.json",
+    "dev": "cf dev",
+    "deploy": "spike deploy",
+    "teardown": "spike teardown",
+    "req": "spike req"
+  },
+  "devDependencies": {
+    "@cfnet/spikes-shared": "*",
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

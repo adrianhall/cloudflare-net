@@ -1,0 +1,14 @@
+{
+  "name": "@cfnet/spikes-shared",
+  "private": true,
+  "type": "module",
+  "description": "Reusable deploy / Access / request harness and cfw-scan for the spikes.",
+  "bin": {
+    "spike": "./bin/spike.mjs",
+    "cfw-scan": "./bin/cfw-scan.mjs"
+  },
+  "devDependencies": {
+    "@adrianhall/cloudflare-toolkit": "^2.8.0",
+    "cf": "1.0.0-rc.5"
+  }
+}

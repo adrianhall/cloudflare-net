@@ -46,3 +46,8 @@ worker-configuration.d.ts
 # Keep spike reports and measurement files tracked; ignore build output only.
 spikes/**/publish/
 spikes/**/out/
+
+# --- Spikes: secrets and staged build output ---
+spikes/.secrets/
+spikes/**/worker/dotnet/
+spikes/**/.cloudflare/
