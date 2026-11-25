@@ -1,0 +1,21 @@
+== run 1 (pump=on)
+burst3 500 0.015077s
+burst1 500 0.016021s
+burst2 200 0.331451s
+1 {  "kind": "fetch",  "seq": 4,  "isolate": "ffc66284",  "sync": "Hello, fetch-4, from .NET 11.0.0 (browse", 
+2 {  "kind": "fetch",  "seq": 5,  "isolate": "ffc66284",  "sync": "Hello, fetch-5, from .NET 11.0.0 (browse", 
+3 {  "kind": "fetch",  "seq": 6,  "isolate": "ffc66284",  "sync": "Hello, fetch-6, from .NET 11.0.0 (browse", 
+== run 2 (pump=on)
+burst2 500 0.015454s
+burst3 500 0.016284s
+burst1 200 0.330266s
+1 {  "kind": "fetch",  "seq": 4,  "isolate": "f54c8af3",  "sync": "Hello, fetch-4, from .NET 11.0.0 (browse", 
+2 {  "kind": "fetch",  "seq": 5,  "isolate": "f54c8af3",  "sync": "Hello, fetch-5, from .NET 11.0.0 (browse", 
+3 {  "kind": "fetch",  "seq": 6,  "isolate": "f54c8af3",  "sync": "Hello, fetch-6, from .NET 11.0.0 (browse", 
+== run 3 (pump=on)
+burst3 500 0.015022s
+burst2 500 0.015864s
+burst1 200 0.331469s
+1 {  "kind": "fetch",  "seq": 4,  "isolate": "c1e0d3e1",  "sync": "Hello, fetch-4, from .NET 11.0.0 (browse", 
+2 {  "kind": "fetch",  "seq": 5,  "isolate": "c1e0d3e1",  "sync": "Hello, fetch-5, from .NET 11.0.0 (browse", 
+3 {  "kind": "fetch",  "seq": 6,  "isolate": "c1e0d3e1",  "sync": "Hello, fetch-6, from .NET 11.0.0 (browse", 

@@ -1,0 +1,912 @@
+{
+  "when": "2026-11-25T18:49:27.359Z",
+  "ms": 300,
+  "followMs": 300,
+  "warmMode": "route",
+  "results": [
+    {
+      "pump": "on",
+      "route": "sync",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 377,
+        "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 308,
+          "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 6,
+        "body": "{ \"isolate\": \"5559e872\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 52,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"5559e872\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 311,
+        "body": "{ \"isolate\": \"5559e872\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "on",
+      "route": "sync",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 360,
+        "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 314,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 314,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 314,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 310,
+          "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 5,
+        "body": "{ \"isolate\": \"3bd66eb9\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 45,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"3bd66eb9\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 312,
+        "body": "{ \"isolate\": \"3bd66eb9\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "on",
+      "route": "async",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 368,
+        "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 500,
+          "ms": 4,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 200,
+          "ms": 315,
+          "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 200,
+          "ms": 315,
+          "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 12,
+        "body": "{ \"isolate\": \"ca9fdf8a\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 34,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"ca9fdf8a\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 316,
+        "body": "{ \"isolate\": \"ca9fdf8a\", \"r\": \"async hello raw after 300 ms "
+      }
+    },
+    {
+      "pump": "on",
+      "route": "async",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 379,
+        "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 500,
+          "ms": 7,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 8,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 200,
+          "ms": 314,
+          "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+        },
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 11,
+        "body": "{ \"isolate\": \"abd4a74e\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 34,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"abd4a74e\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 319,
+        "body": "{ \"isolate\": \"abd4a74e\", \"r\": \"async hello raw after 300 ms "
+      }
+    },
+    {
+      "pump": "on",
+      "route": "invoke",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 380,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"a0602ab2\", \"sync\": "
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 2, \"isolate\": \"a0602ab2\", \"sync\": "
+        },
+        {
+          "status": 500,
+          "ms": 5,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 4, \"isolate\": \"a0602ab2\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 315,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 5, \"isolate\": \"a0602ab2\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 314,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 6, \"isolate\": \"a0602ab2\", \"sync\": "
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 4,
+        "body": "{ \"isolate\": \"a0602ab2\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 29,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 7, \"isolate\": \"a0602ab2\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 314,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 8, \"isolate\": \"a0602ab2\", \"sync\": "
+      }
+    },
+    {
+      "pump": "on",
+      "route": "invoke",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 376,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"f29fdcdd\", \"sync\": "
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 2, \"isolate\": \"f29fdcdd\", \"sync\": "
+        },
+        {
+          "status": 500,
+          "ms": 7,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 6,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 5, \"isolate\": \"f29fdcdd\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 315,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 6, \"isolate\": \"f29fdcdd\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 316,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 7, \"isolate\": \"f29fdcdd\", \"sync\": "
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 3,
+        "body": "{ \"isolate\": \"f29fdcdd\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 31,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 8, \"isolate\": \"f29fdcdd\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 321,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 9, \"isolate\": \"f29fdcdd\", \"sync\": "
+      }
+    },
+    {
+      "pump": "on",
+      "route": "js",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 355,
+        "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 310,
+          "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 309,
+          "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 19,
+        "body": "{ \"isolate\": \"88de78a4\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 45,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"88de78a4\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 311,
+        "body": "{ \"isolate\": \"88de78a4\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "on",
+      "route": "js",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 353,
+        "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 308,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 307,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 307,
+          "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 21,
+        "body": "{ \"isolate\": \"51b41af6\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 45,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"51b41af6\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 311,
+        "body": "{ \"isolate\": \"51b41af6\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "sync",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 360,
+        "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 310,
+          "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 309,
+          "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 5,
+        "body": "{ \"isolate\": \"23ffe664\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 47,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"23ffe664\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 309,
+        "body": "{ \"isolate\": \"23ffe664\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "sync",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 361,
+        "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 5,
+        "body": "{ \"isolate\": \"543acbe5\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 48,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"543acbe5\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 312,
+        "body": "{ \"isolate\": \"543acbe5\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "async",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 367,
+        "body": "{ \"isolate\": \"e5f2ea14\", \"r\": \"async hello raw after 300 ms "
+      },
+      "burst": [
+        {
+          "status": 500,
+          "ms": 309,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 4,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 500,
+          "ms": 314,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 315,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 313,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 10,
+        "body": "{ \"isolate\": \"e5f2ea14\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 500,
+        "ms": 33,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      },
+      "followLater": {
+        "status": 500,
+        "ms": 319,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "async",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 370,
+        "body": "{ \"isolate\": \"4c8a3e95\", \"r\": \"async hello raw after 300 ms "
+      },
+      "burst": [
+        {
+          "status": 500,
+          "ms": 311,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 7,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 5,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 500,
+          "ms": 315,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 311,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 309,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 5,
+        "body": "{ \"isolate\": \"4c8a3e95\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 500,
+        "ms": 31,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      },
+      "followLater": {
+        "status": 500,
+        "ms": 319,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "invoke",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 386,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"4297b9b8\", \"sync\": "
+      },
+      "burst": [
+        {
+          "status": 500,
+          "ms": 313,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 8,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 500,
+          "ms": 310,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 309,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 313,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 4,
+        "body": "{ \"isolate\": \"4297b9b8\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 500,
+        "ms": 31,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      },
+      "followLater": {
+        "status": 500,
+        "ms": 324,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "invoke",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 380,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"6c897ebd\", \"sync\": "
+      },
+      "burst": [
+        {
+          "status": 500,
+          "ms": 310,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 6,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 7,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 500,
+          "ms": 316,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 314,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 316,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 4,
+        "body": "{ \"isolate\": \"6c897ebd\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 500,
+        "ms": 32,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      },
+      "followLater": {
+        "status": 500,
+        "ms": 315,
+        "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "js",
+      "k": 2,
+      "warm": {
+        "status": 200,
+        "ms": 354,
+        "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 311,
+          "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 308,
+          "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 307,
+          "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 308,
+          "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 14,
+        "body": "{ \"isolate\": \"38e48fad\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 44,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"38e48fad\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 312,
+        "body": "{ \"isolate\": \"38e48fad\", \"ok\": true }"
+      }
+    },
+    {
+      "pump": "off",
+      "route": "js",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 356,
+        "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 312,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 313,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 310,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 309,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        },
+        {
+          "status": 200,
+          "ms": 307,
+          "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 17,
+        "body": "{ \"isolate\": \"8d213e68\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 43,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"8d213e68\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 307,
+        "body": "{ \"isolate\": \"8d213e68\", \"ok\": true }"
+      }
+    }
+  ]
+}

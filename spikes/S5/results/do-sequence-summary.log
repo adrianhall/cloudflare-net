@@ -1,0 +1,26 @@
+--- deploy created (exit 0)
+│  Durable Object exports reconciliation:
+│    Created: Counter, Recorder
+│  Worker Startup Time: 18 ms
+│  Uploaded cfnet-s5 (8.54 sec)
+│  Current Version ID: 5d0ba953-5b13-4ce5-ba2d-ba5f87335b6d
+created: GET /counter/inc -> HTTP 200 { "class": "Counter", "value": 1 }
+created: GET /counter/inc -> HTTP 200 { "class": "Counter", "value": 2 }
+created: GET /counter/inc -> HTTP 200 { "class": "Counter", "value": 3 }
+--- deploy renamed (exit 0)
+│  Durable Object exports reconciliation:
+│    Renamed: Counter → Tally
+│  Worker Startup Time: 19 ms
+│  Uploaded cfnet-s5 (5.58 sec)
+│  Current Version ID: 97e73f30-718d-4e77-a6a5-038254be2788
+renamed: GET /counter/get -> HTTP 200 { "class": "Tally", "value": 3 }   (expect value 3)
+renamed: GET /counter/inc -> HTTP 200 { "class": "Tally", "value": 4 }   (expect value 4)
+versions get: {"command":"cf workers versions get <version-id> --worker cfnet-s5","versionId":"97e73f30-718d-4e77-a6a5-038254be2788","startup_time_ms":19,"deployOutputLine":"Worker Startup Time: 19 ms","equal":true}
+versions get latest: id 97e73f30-718d-4e77-a6a5-038254be2788 startup_time_ms 19
+--- deploy deleted (exit 0)
+│  Durable Object exports reconciliation:
+│    Deleted: Tally
+│  Worker Startup Time: 17 ms
+│  Uploaded cfnet-s5 (5.58 sec)
+│  Current Version ID: 319dd610-e9dc-4184-a888-92653469eaa0
+deleted: GET /counter/get -> HTTP 404 { "error": "no COUNTER binding in this deploy step" }

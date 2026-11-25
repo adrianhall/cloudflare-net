@@ -1,0 +1,67 @@
+{
+  "when": "2026-11-25T18:50:14.377Z",
+  "ms": 300,
+  "followMs": 20,
+  "warmMode": "hello",
+  "results": [
+    {
+      "pump": "on",
+      "route": "invoke",
+      "k": 3,
+      "warm": {
+        "status": 200,
+        "ms": 65,
+        "body": "{ \"isolate\": \"0c339459\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "burst": [
+        {
+          "status": 200,
+          "ms": 336,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 1, \"isolate\": \"0c339459\", \"sync\": "
+        },
+        {
+          "status": 500,
+          "ms": 21,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        },
+        {
+          "status": 500,
+          "ms": 19,
+          "body": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi"
+        }
+      ],
+      "followRoute": [
+        {
+          "status": 200,
+          "ms": 44,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 4, \"isolate\": \"0c339459\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 37,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 5, \"isolate\": \"0c339459\", \"sync\": "
+        },
+        {
+          "status": 200,
+          "ms": 39,
+          "body": "{ \"kind\": \"fetch\", \"seq\": 6, \"isolate\": \"0c339459\", \"sync\": "
+        }
+      ],
+      "followHello": {
+        "status": 200,
+        "ms": 13,
+        "body": "{ \"isolate\": \"0c339459\", \"greeting\": \"Hello, workerd, from ."
+      },
+      "followInvoke": {
+        "status": 200,
+        "ms": 37,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 7, \"isolate\": \"0c339459\", \"sync\": "
+      },
+      "followLater": {
+        "status": 200,
+        "ms": 52,
+        "body": "{ \"kind\": \"fetch\", \"seq\": 8, \"isolate\": \"0c339459\", \"sync\": "
+      }
+    }
+  ]
+}

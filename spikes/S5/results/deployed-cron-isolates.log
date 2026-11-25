@@ -1,0 +1,21 @@
+# Deployed `scheduled` (cron `* * * * *`) isolate ids, worker cfnet-s5, 2026-11-25 (UTC).
+# Source: lines transcribed verbatim from the Recorder DO log (`GET /log?limit=100` through `npx spike req`) printed during the
+# S5 session while fetch traffic (`/async?ms=20` every ~15 s) kept isolate ba526d4c warm. The Worker (and the log) has since been
+# deleted, so this file is the only copy. Columns: time, kind, phase, isolate, per-isolate sequence number, detail.
+18:18:25 scheduled start 0a38aebf 1 pump=on prev=none
+18:19:25 scheduled start 2d96a59f 1 pump=on prev=none
+18:19:35 fetch start ba526d4c 1 pump=on prev=none
+18:19:51 fetch start ba526d4c 2 pump=on prev=ok#1
+18:20:06 fetch start ba526d4c 3 pump=on prev=ok#2
+18:20:22 fetch start ba526d4c 4 pump=on prev=ok#3
+18:20:25 scheduled start f53c7c02 1 pump=on prev=none
+18:21:25 scheduled start 776fd8bb 1 pump=on prev=none
+18:22:25 scheduled start cef6d67a 1 pump=on prev=none
+18:23:25 scheduled start 4d11c26c 1 pump=on prev=none
+# --- after redeploying with PUMP=strict (deploy-08-strict-cron.log) ---
+18:24:25 scheduled start c0710d2b 1 pump=strict prev=none
+18:25:25 scheduled start b474c126 1 pump=strict prev=none
+# Reading: 10 cron invocations, 10 distinct isolates, sequence number always 1; the warm fetch isolate (ba526d4c, fetch seq 1..14)
+# never ran a cron invocation. A deployed cron therefore never reuses an isolate at a one-minute cadence, so the no-pump hang cannot
+# be observed on cron (the strict-mode invocations are only known to have finished via Workers Logs: outcome ok, see
+# events-scheduled-queue-exceptions.json).

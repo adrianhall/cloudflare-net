@@ -141,6 +141,32 @@ export default {
             return json({ isolate: isolate.id, r: await exports.Interop.GreetAsync("lean", Number(q.get("ms") ?? 20)) });
           }
           return json(await invoke("fetch", ctx, env, "fetch", Number(q.get("ms") ?? 20)));
+        // Raw routes for scripts/wedge-repro.mjs: no Recorder I/O, so nothing but the pump (PUMP=on) can keep the context alive.
+        case "/raw/sync": {
+          // Sync C# calls only, with a JS timer between two of them so overlapping requests interleave their C# calls.
+          const { exports } = await ensureRuntime();
+          const first = exports.Hello.Greet("raw1");
+          await new Promise((r) => setTimeout(r, Number(q.get("ms") ?? 300)));
+          const second = exports.Hello.Greet("raw2");
+          pump(ctx, env);
+          return json({ isolate: isolate.id, ok: first.length > 0 && second.length > 0 });
+        }
+        case "/raw/async": {
+          // Async C# (Task.Delay + JS promise); the only wait is the managed one.
+          const { exports } = await ensureRuntime();
+          try {
+            return json({ isolate: isolate.id, r: await exports.Interop.GreetAsync("raw", Number(q.get("ms") ?? 300)) });
+          } finally {
+            pump(ctx, env);
+          }
+        }
+        case "/raw/js": {
+          // Control: JS-only async wait, runtime started but not used for the wait.
+          await ensureRuntime();
+          await new Promise((r) => setTimeout(r, Number(q.get("ms") ?? 300)));
+          pump(ctx, env);
+          return json({ isolate: isolate.id, ok: true });
+        }
         case "/do/async": {
           const stub = env.RECORDER.get(env.RECORDER.idFromName("log"));
           return json(await stub.csharp("do", Number(q.get("ms") ?? 20)));

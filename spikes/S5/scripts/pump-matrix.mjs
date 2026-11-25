@@ -127,7 +127,9 @@ async function startDev() {
 }
 function stopDev() {
   if (dev) try { process.kill(-dev.pid, "SIGTERM"); } catch {}
-  for (const pat of ["cf dev", "wrangler", "workerd"]) spawnSync("pkill", ["-f", pat]);
+  // Kill only what listens on our port (a pkill by name would also kill other agents' dev servers).
+  const pids = spawnSync("lsof", ["-ti", `tcp:${PORT}`, "-sTCP:LISTEN"], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+  for (const pid of pids) try { process.kill(Number(pid), "SIGTERM"); } catch {}
   spawnSync("sleep", ["2"]);
   dev = undefined;
 }

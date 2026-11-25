@@ -7,11 +7,11 @@ Spec: `02-specification.md` §12.5. Code: `spikes/S5/` (kept). Raw evidence: `sp
 **S5 complete; all `cfnet-s5*` resources torn down and verified gone by name (§12).**
 
 - **`cf` runs a .NET Worker project with no module rules and no `wrangler.jsonc`.** `cf build` / `cf dev` / `cf deploy` all resolve `import { generated } from "./cloudflare.dotnet.ts"`. The Wrangler defaults apply: `.bin` → `data`, `.wasm` → `wasm` (CompiledWasm), for hello, for 57 modules, for 171 and for 400 modules, and for the nested `managed/` and `managed/bcl/` layout. DEC-29 holds.
-- **What `cf` "generates" is Build Output v1, not a `wrangler.config.ts`.** `.cloudflare/output/v1/config.json` plus `workers/default/worker.config.json` (+ `bundle/`). `wrangler.config.ts` is **not generated** unless the user (or `cf migrate`) writes one; if present at the project root `cf build` **does** honour it (proved with a `rules` override). So the SDK/template needs **no** `wrangler.config.ts` for DEC-29, but can ship one as an escape hatch.
-- **`startup_time_ms`** is printed by `cf deploy` and `cf workers versions create` as `Worker Startup Time: N ms` (text), and is machine-readable as the field `startup_time_ms` of `cf workers versions get <id> --worker <name>` (JSON; same value as the deploy line). `cf build`, `cf deploy --dry-run` and `cf workers check` print no `startup_time_ms` (`check` prints a local CPU profile summary).
-- **DO lifecycle created → renamed → deleted was applied by three real deploys; data survived the rename.**
+- **What `cf` "generates" is Build Output v1, not a `wrangler.config.ts`.** `.cloudflare/output/v1/config.json` plus `workers/default/worker.config.json` (+ `bundle/`; full tree in `results/cf-build-tree.txt`). `wrangler.config.ts` is **not generated** unless the user (or `cf migrate`) writes one; if present at the project root `cf build` **does** honour it (proved with a `rules` override). So the SDK/template needs **no** `wrangler.config.ts` for DEC-29, but can ship one as an escape hatch.
+- **`startup_time_ms`** is printed by `cf deploy` and `cf workers versions create` as `Worker Startup Time: N ms` (text), and is machine-readable as the field `startup_time_ms` of `cf workers versions get <id> --worker <name>` (JSON; same value as the deploy line: 19 = 19 ms in `results/startup-versions-get.json`). `cf build`, `cf deploy --dry-run` and `cf workers check` print no `startup_time_ms` (`check` prints a local CPU profile summary).
+- **DO lifecycle created → renamed → deleted was applied by three real deploys; data survived the rename.** Run twice (first run in §7 logs, repeated with captured evidence in `results/do-sequence-*.log`).
 - **Timer pump (DEC-65):** needed for `fetch`, `queue` and `scheduled` (local and, for fetch/queue, deployed). **Not needed** for Durable Object RPC methods (local and deployed). For Workflow steps it was **not needed deployed** (3 instances × 4 async C# calls on one isolate each, no pump) but **needed locally**. Keep emitting it everywhere (harmless).
-- **New, important finding: overlapping invocations on one isolate permanently wedge the .NET runtime**, even with the pump on (§6). Reproduced locally (2 concurrent `fetch`, and a Workflow step overlapping a `scheduled` call). Deployed overlap was not tested (S2/S9 own concurrency).
+- **New finding: overlapping async C# calls on one isolate fail (§6).** With K concurrent requests to a route that awaits async C# (`Task.Delay`), exactly one succeeds and the other K−1 fail within 4–21 ms with "Worker's code had hung". Overlapping requests that only make *sync* C# calls, or only wait on JS timers, all succeed. With the pump on, the isolate recovers (every follow-up passes). Three early manual runs showed a permanent wedge after such a burst; I could not reproduce that in 8 later saved fresh-isolate runs with the pump on (§6, open issue). Local only; deployed not tested.
 - **Many modules:** 50 extra `.bin` (real BCL assemblies) cost about +1.5 s `cf deploy` and +8 ms startup; 171 extras (19.5 MiB raw / 7.5 MiB gzip) +10 s and 30 ms; 400 extras (49.8 MiB raw / 19.6 MiB gzip) +26 s and 57 ms. **No limit error up to 400 modules / 20 MiB gzip** on this account.
 
 ## 2. Environment
@@ -28,7 +28,7 @@ Spec: `02-specification.md` §12.5. Code: `spikes/S5/` (kept). Raw evidence: `sp
 
 - `cloudflare.config.ts` (spreads the fragment), **`cloudflare.dotnet.ts`** (hand-written stand-in: `env`, `exports`, `triggers` as functions of the Worker name; env switches `S5_PROFILE=full|lean`, `S5_DO_STEP=created|renamed|deleted`), `access.config.ts`, `spike.json`, `package.json`.
 - `worker/host.mjs` (lazy runtime, `.bin`/`.wasm` imports, isolate id and per-kind counters, `pump()`), `worker/index.mjs` (entry kinds: `fetch`, `queue`, `scheduled`, `Pipeline` Workflow, `Recorder` Durable Object whose RPC method calls C#; `Counter`/`Tally` DO classes are generated). All entry kinds call the S1 C# exports `Hello.Greet` (sync) and `Interop.GreetAsync` (`Task.Delay` + a JS promise). A `Recorder` DO stores a log so queue/cron/workflow outcomes can be read back.
-- `scripts/`: `build.mjs` (stage S1 output, `--extras N` BCL `.bin` modules under `managed/bcl/`, `--do-step`), `pump-matrix.mjs`, `deploy-timed.sh` + `ts.mjs` (elapsed-time prefixes), `capture-config.mjs`, `events.mjs` (Workers Logs events), `api-get.mjs` (read-only API GET), `seq.sh`.
+- `scripts/` (also `wedge-repro.mjs`, `wedge-manual.sh`, `do-sequence.mjs`, `teardown-evidence.mjs`; `README.md` in the spike lists every command): `build.mjs` (stage S1 output, `--extras N` BCL `.bin` modules under `managed/bcl/`, `--do-step`), `pump-matrix.mjs`, `deploy-timed.sh` + `ts.mjs` (elapsed-time prefixes), `capture-config.mjs`, `events.mjs` (Workers Logs events), `api-get.mjs` (read-only API GET), `seq.sh`.
 - `PUMP` text binding selects `on` (pump), `off` (no pump; the awaited `end` record is trailing I/O and **masks** the hang when deployed, see §5), `strict` (no pump and no I/O after the C# call returns; the outcome is carried in memory and written by the next invocation as `prev=ok#N`). `strict` is the honest negative test.
 
 ## 4. Exit criteria
@@ -64,7 +64,7 @@ Method: `scripts/pump-matrix.mjs`, strictly sequential (§6), N=3 (fetch/DO: 4) 
 |---|---|---|---|---|---|
 | `fetch` | 4/4 | `off`: 1/4; `strict`: 1/4 (then "hung") | 4/4 (one isolate) and 14 more calls on one isolate | `off`: 4/4 over 2 isolates (**masked** by trailing DO I/O); **`strict`: 1/4**, then HTTP 500 `error code: 1101` | **pump required** (confirmed deployed) |
 | `queue` consumer | 3/3 | `off` 1 then hang; `strict` 1 then hang | 3/3 one isolate | `off` 3/3 (masked); **`strict`: only `ok#1` completed**, messages 2+ never completed, redelivered | **pump required** (deployed too; `off` masks it) |
-| `scheduled` | 3/3 (`/cdn-cgi/handler/scheduled`) | `off` 1 then hang; `strict` 1 then hang | cron ran every minute, always OK | cron: **every invocation got a fresh isolate** (`seq 1` every time, even while fetch kept another isolate warm), so a no-pump hang cannot show up on cron | **pump required** (local proof); on deployed cron it is moot because the isolate is never reused. Keep it. |
+| `scheduled` | 3/3 (`/cdn-cgi/handler/scheduled`) | `off` 1 then hang; `strict` 1 then hang | cron ran every minute, always OK (Workers Logs) | cron: 10 invocations, 10 distinct isolates, sequence 1 every time even while fetch kept another isolate warm (`results/deployed-cron-isolates.log`, transcribed), so a no-pump hang **cannot be observed** on cron | **pump required** (local proof only); deployed: not observable, not evidenced. Keep it. |
 | Workflow steps | 3/3 | `off`: instance 1 ok, instance 2 stuck `running`; `strict`: same | 3/3 | **`strict`: 3/3 complete, each instance 4 async C# calls (5 steps) on one isolate** (`results/pump-deployed-strict-workflow.json`) | **not required deployed; required locally.** Keep the pump. Each Workflow instance got its own isolate (3 instances, 3 isolates). |
 | DO RPC method | 4/4 | 4/4 | 4/4 | 4/4 (`off`, `strict`) | **not required** (no pump needed in a DO method; local and deployed) |
 
@@ -76,22 +76,43 @@ Entry-kind outcomes (observed): `queue` consumer runs .NET (messages produced by
 
 The first deployed "no pump" run (`off`) passed 4/4, contradicting S1 (and the local result). Cause: my harness awaited a Durable Object RPC (`record(... "end")`) after the C# call; that I/O keeps the request context alive long enough for Mono's zero-delay timers to fire, so it acts as an accidental pump. `strict` removes all I/O after the C# call and then reproduces the hang deployed (`fetch` → 1101, `queue` → no completion). **Lesson for the SDK and for tests: a test of the pump must have no awaited I/O after the managed call returns.** (Spec WT-ASYNC-SEQ should say so.)
 
-## 6. Finding: overlapping invocations wedge the runtime (concurrency)
+## 6. Finding: overlapping async C# calls fail (concurrency)
 
-Locally, with the pump **on**: one warm `GET /async?ms=300`, then 3 in parallel: the first returns 200, the other two fail within 4 ms with "Worker's code had hung", and **every later call on that isolate fails too** (the runtime is wedged until the isolate is replaced). Same effect with a Workflow step (30 ms `Task.Delay`) overlapping `scheduled` calls (the Workflow call finished; the scheduled ones and everything after hung). Likely cause: Mono keeps a single "timer already scheduled" flag that belongs to one request context; a second concurrent context reuses it, and when the first context ends the timeout is cancelled. Not tested deployed. This is S2/S9's area, but it matters here: queue batches, cron overlap, Workflow steps and `fetch` all share an isolate when warm. See Open issues.
+Reproducer (local only, committed): `node scripts/wedge-repro.mjs` (`scripts/wedge-repro.mjs` header explains the phases). For each case it starts a **fresh** `cf dev`, makes one warm call, fires **K concurrent** requests (K = 2, 3), then makes follow-up requests (the same route three times, sync `/hello`, the Recorder-DO async route, and the same route after 3 s). Routes: `sync` = `/raw/sync` (sync C# calls on both sides of a 300 ms JS timer, so overlapping requests interleave their C# calls), `async` = `/raw/async` (C# `Task.Delay(300)` + JS promise), `invoke` = `/async` (the same async C# preceded by Recorder-DO I/O), `js` = `/raw/js` (JS timer only). Logs: `results/wedge-local.log` / `.json` (16 cases), `results/wedge-local-original-like.*`, `results/wedge-manual-on.log`.
 
-## 7. DO lifecycle (DEC-47) (`results/deploy-05..07`, `generated-config-do-*.json`)
+| Route | Pump | K | Burst result | Follow-ups |
+|---|---|---|---|---|
+| `sync`, `js` | on and off | 2, 3 | **all K succeed** (≈311 ms each) | all succeed |
+| `async`, `invoke` | **on** | 2 | **1 × 200 (≈312–316 ms), 1 × 500 (4–5 ms)** | all succeed (same route ×3, `/hello`, `/async`, and after 3 s) |
+| `async`, `invoke` | **on** | 3 | **1 × 200 (≈316 ms), 2 × 500 (5–8 ms)** | all succeed |
+| `async`, `invoke` | **off** | 2, 3 | all K fail (the first after ≈310 ms, the rest after 4–7 ms) | all async follow-ups fail, **even after 3 s**; `/hello` (sync) still passes |
+
+Error text of every 500 (identical in all cases): `Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/` (thrown by Miniflare's entry worker). The failing requests are cut off after 4–21 ms, i.e. as soon as the isolate has nothing pending for them, not after their 300 ms delay.
+
+Reading:
+
+1. **The failure is async-only.** Sync C# calls and plain JS waits survive any overlap. This reconciles S1: `spike-s1-result.md` §4h's 16 concurrent clients ran `Leak.Churn`, a *synchronous* C# export (no awaited managed `Task`), with 0 failures; it never exercised overlapping `Task.Delay`.
+2. **With the pump on, K−1 of K overlapping async calls fail and the isolate recovers** (every follow-up passes, including after 3 s). The winner is whichever request got its timer registered first; the others get no timer callback and are declared hung.
+3. **With the pump off**, the failures are the DEC-65 hang itself (a second async call on the isolate never completes, including the burst's first request here, because the warm call already used the isolate's one working timeout); it is permanent for async calls on that isolate and not specific to concurrency.
+4. Likely cause (unverified): Mono keeps one "timeout already scheduled" state; a second overlapping call sees it set and does not arm a timer for its own continuation. Not tested deployed.
+5. **Not reproduced: a permanent wedge with the pump on.** In three early manual runs (fresh `cf dev`, `/hello`, 3 parallel `curl /async?ms=300`, then `/async?ms=20`) the follow-ups all failed with the same error, including 3 s later, and one live instance kept failing for every `ms`. The same sequence, scripted verbatim (`scripts/wedge-manual.sh`, 3 runs) and in the harness (all pump-on async/invoke cases, `--warm hello`, `--follow-ms 20`, `--client curl`, `--test-scheduled`, a pre-seeded stale local queue), recovered every time. The difference between the early and later runs is unidentified (the early instances were started while other local `cf dev`/`workerd` processes of other spikes were probably running, and my first scripts killed workerd by name; since then the scripts only kill the listener on their own port). The first Workflow observation (a Workflow step overlapping `scheduled` calls) also ended with a persistently failing isolate; that run is not saved either. Treat "permanent" as **observed, unexplained, unsaved**; the committed reproducer shows the burst failure only.
+
+Implication for the SDK: queue batches (the consumer loop is sequential here, fine), overlapping `fetch` requests, a Workflow step overlapping a `fetch`, and cron overlapping anything warm can all fail unless managed async calls are serialised per isolate (or the pump/timer issue is fixed in the runtime).
+
+## 7. DO lifecycle (DEC-47)
+
+Evidence: first run `results/deploy-01`, `deploy-05..08`, `generated-config-do-*.json`; **repeat run with captured counter reads and the `versions get` comparison**: `results/do-sequence-summary.log`, `do-sequence-deploy-{created,renamed,deleted}.log`, `startup-versions-get.json` (`node scripts/do-sequence.mjs`).
 
 Class `Counter` (SQLite) with a stored counter; each step is a separate `S5_DO_STEP` build + `npx spike deploy`.
 
 | Step | `exports` handed to Wrangler | `cf deploy` output | Result |
 |---|---|---|---|
-| created (`deploy-01`) | `Recorder: durableObject({storage:"sqlite"})`, `Counter: durableObject({storage:"sqlite"})`, binding `COUNTER → Counter` | `Durable Object exports reconciliation:` / `Created: Counter, Recorder` | counter incremented to 3 |
-| renamed (`deploy-05`) | `Counter: durableObject({state:"renamed", renamedTo:"Tally"})`, `Tally: durableObject({storage:"sqlite"})`; code now exports `Tally` only; binding `COUNTER → Tally` | `Renamed: Counter → Tally` | `GET /counter/get` → `{class:"Tally", value:3}`, then `inc` → 4: **data survived** |
-| renamed again (`deploy-06`) | identical | header printed, **no entries**: idempotent | accepted |
-| deleted (`deploy-07`) | `Tally: durableObject({state:"deleted"})`; the `Counter` tombstone dropped in the same deploy; no binding | `Deleted: Tally` | accepted; the Durable Object namespace list for the account then contained only `cfnet-s5_Recorder` |
+| created | `Recorder: durableObject({storage:"sqlite"})`, `Counter: durableObject({storage:"sqlite"})`, binding `COUNTER → Counter` | `Durable Object exports reconciliation:` / `Created: Counter, Recorder` | `GET /counter/inc` ×3 → `{class:"Counter", value:1,2,3}` |
+| renamed | `Counter: durableObject({state:"renamed", renamedTo:"Tally"})`, `Tally: durableObject({storage:"sqlite"})`; code now exports `Tally` only; binding `COUNTER → Tally` | `Renamed: Counter → Tally` | `GET /counter/get` → `{class:"Tally", value:3}`, then `inc` → `4`: **data survived the rename** |
+| renamed again (first run only, `deploy-06-renamed-again.log:20-25`) | identical config redeployed | **no `Renamed:` line**, but an `Info:` block: `[stale_tombstone] Counter: 'renamed' tombstone for class 'Counter' has no effect (no namespace exists under the source name). Safe to remove from 'exports' once any Workers in the account binding to 'Counter' have been redeployed with bindings re-pointed at 'Tally'.` and `Safe to remove from exports: Counter` | accepted; the tombstone is kept harmlessly but flagged |
+| deleted | `Tally: durableObject({state:"deleted"})`; the `Counter` tombstone dropped in the same deploy; no `COUNTER` binding | `Deleted: Tally` | accepted; `GET /counter/get` → 404 `no COUNTER binding in this deploy step` (the binding is gone) |
 
-Notes: removing the `Counter` tombstone in the same deploy as the delete was accepted. Every export key must be a class/handler in the module (a stray `export const` made workerd fail to start: "Incorrect type for map entry"; the generator must not emit non-class exports).
+Notes: dropping the `Counter` tombstone in the same deploy as the delete was accepted. Every export key must be a class/handler in the module (a stray `export const` made workerd fail to start: "Incorrect type for map entry"; the generator must not emit non-class exports). I did not capture an account-level namespace listing after the delete in the repeat run, so "the Tally namespace no longer exists" rests only on the `Deleted: Tally` line.
 
 ## 8. `startup_time_ms` source (DEC-34)
 
@@ -99,7 +120,7 @@ Notes: removing the `Counter` tombstone in the same deploy as the delete was acc
 |---|---|
 | `cf deploy` | **Yes**, text line `Worker Startup Time: 26 ms` (before the bindings table) |
 | `cf workers versions create` | **Yes**, `Worker Startup Time: 19 ms` |
-| `cf workers versions get <id\|latest> --worker <name>` | **Yes, JSON**: top-level `"startup_time_ms": 25` (equals the deploy line for the same version) |
+| `cf workers versions get <id\|latest> --worker <name>` | **Yes, JSON**: top-level `"startup_time_ms": 19` for the version the same run's `cf deploy` reported as `Worker Startup Time: 19 ms` (`results/startup-versions-get.json`: `equal: true`; `latest` returned the same id and value). An earlier run read 25 = 25 on `cfnet-s5-many` (not saved). |
 | `cf workers versions list` (API list) | no |
 | `cf build`, `cf deploy --dry-run` | no |
 | `cf workers check [--prebuilt]` | no `startup_time_ms`; prints JSON `bundle` sizes and local `startup` `{profileWindowMs, sampledTimeMs, activeTimeMs, garbageCollectionTimeMs, …}` plus a note "measured locally … not to predict startup time on Cloudflare" (hello: window 17.7 ms) |
@@ -139,10 +160,22 @@ First deploy of a brand-new Worker (domain + certificate creation, 0 extras, who
 
 ## 12. Teardown and verification
 
-Teardown order that worked: `SPIKE_WORKER=cfnet-s5-many npx spike teardown`; for `cfnet-s5`: remove the queue consumer (`cf queues consumers delete … --force`), then `npx spike teardown`, then `cf workflows delete cfnet-s5-pipeline --force`, then `cf queues delete` for the two Queue ids. Evidence:
+Resources this spike created, and their final status (read-only listings run after the last deploy; `results/teardown-verify-cfnet-s5.log`, `teardown-verify-cfnet-s5-many.log`, `teardown-workflows-queues-do.log`, manual commands in `teardown-commands.log`):
 
-- `npx spike verify` for `cfnet-s5` and for `SPIKE_WORKER=cfnet-s5-many`: Worker, Access app, `-admin`/`-service` policies and custom domain all "gone" (complete paginated listings); the shared token `cfnet-spikes` remains by design.
-- `cf workflows list` and `cf queues list`: no `cfnet-s5*` entries (counts 0). Durable Object namespaces list: 0 matching `cfnet-s5`.
+| Resource (exact name) | Final status | How removed |
+|---|---|---|
+| Worker `cfnet-s5` | gone | consumer removed, then `npx spike teardown` |
+| Worker `cfnet-s5-many` | gone | `SPIKE_WORKER=cfnet-s5-many npx spike teardown` |
+| Custom domains `cfnet-s5.<domain>`, `cfnet-s5-many.<domain>` | gone | harness teardown (verified by hostname) |
+| Access apps `cfnet-s5`, `cfnet-s5-many` | gone | `cf-access-policy remove` in the harness |
+| Access policies `cfnet-s5-admin`, `cfnet-s5-service`, `cfnet-s5-many-admin`, `cfnet-s5-many-service` | gone | same |
+| Queue `cfnet-s5-jobs` (consumer: Worker `cfnet-s5`) | gone | `cf queues consumers delete … --force`, then `cf queues delete <id> --force` |
+| Queue `cfnet-s5-dlq` | gone | `cf queues delete <id> --force` |
+| Workflow `cfnet-s5-pipeline` (and `cfnet-s5-many-pipeline`, never created: the lean profile has no Workflow) | gone | `cf workflows delete cfnet-s5-pipeline --force` |
+| Durable Object namespaces `cfnet-s5_Recorder` (+ `Counter`/`Tally` while they existed) | none matching `cfnet-s5*` | deleted with the Worker (listing: the account's 4 remaining namespaces belong to `cfnet-s2*`) |
+| Service token `cfnet-spikes` | present, kept by design | shared |
+
+Final listing (2026-11-25T18:53Z): `cf workflows list` 0 workflows; `cf queues list` 0 queues; DO namespaces matching `cfnet-s5*`: 0; both `spike verify` runs exit 0 with Worker, Access app, policies and domain "gone" (complete paginated listings). The Workflow and the Queues were created and removed twice (first session run, then the review-fix DO sequence). Order that works: remove the Queue consumer first (otherwise `cf workers delete` fails with `[10064]`), `npx spike teardown`, then Workflow, then Queues.
 
 ## 13. Deviations
 
@@ -150,13 +183,13 @@ Teardown order that worked: `SPIKE_WORKER=cfnet-s5-many npx spike teardown`; for
 - The spec expects a generated `wrangler.config.ts`; there is none unless written by the user (§4.1).
 - `S5` is not in `spikes/package.json` workspaces (I may not edit it); I symlinked `node_modules` (§2). `scripts/pump-matrix.mjs` imports `@cfnet/spikes-shared/lib/measure.mjs` (S2's file) for `resolveHost`.
 - No new C#: the S1 publish output (Greet, GreetAsync) is reused for every entry kind.
-- Scheduled (deployed) cannot show a no-pump hang (fresh isolate per cron run); the proof is the local test route.
+- Deployed `scheduled`: the pump's necessity for cron is **not observable deployed** (each cron run got a fresh isolate, `results/deployed-cron-isolates.log`; that file is transcribed from session output because the log is gone) and is **evidenced only locally** (`/cdn-cgi/handler/scheduled`, `results/pump-local-*.json`).
 - "Many modules" uses real BCL assemblies from the .NET 10 runtime pack (the .NET 11 pack/S1 output are trimmed to a handful of assemblies); beyond 171 modules the extras are duplicates under new names.
 
 ## 14. Open issues
 
-1. **Concurrency wedge (§6)** needs a deployed repro and a fix or mitigation (serialise managed calls per isolate with a host-level mutex/queue; patch Mono's timer scheduling; or one request per isolate). Owners: S2/S9; affects DEC-65 and TR-18. High risk for queue batches and Workflows.
-2. Deployed `scheduled` and Workflow isolate reuse could not be forced; per-kind deployed proof of the pump for them relies on the local run.
+1. **Concurrent async C# calls (§6)**: K−1 of K overlapping `Task.Delay` calls fail locally (pump on); deployed behaviour is untested; the "permanent" wedge seen in three early manual runs is unexplained and unsaved. Needs a dedicated investigation with deployed runs and a mitigation (per-isolate serialisation of managed async calls, a Mono timer patch, or one request per isolate). Affects DEC-65 and TR-18.
+2. Deployed `scheduled` cannot reuse an isolate at a one-minute cadence, so the pump for cron is proven only locally; deployed Workflow steps pass without a pump but local ones need it (unexplained difference).
 3. Cron cold invocations cost 121–272 ms CPU each (every cron run boots .NET); relevant to S2 and to cron-heavy designs.
 4. `spikes/S5/node_modules` symlink workaround (§2).
 5. Upper limit of modules/size was not found (20 MiB gzip accepted).
@@ -164,11 +197,11 @@ Teardown order that worked: `SPIKE_WORKER=cfnet-s5-many npx spike teardown`; for
 ## 15. Proposed spec changes (not applied; `02-specification.md` is under another change)
 
 1. **DEC-65** (§2, TR-18, WT-ASYNC-SEQ): current "expected but unverified for queue/scheduled/Workflow/DO" → "pump verified required for `fetch`, `queue`, `scheduled`; not needed in DO RPC methods; Workflow steps do not need it deployed but need it under `cf dev`; generator emits it for all but DO". Add to WT-ASYNC-SEQ: "no awaited I/O after the managed call returns, otherwise the test passes without the pump". Evidence: §4.2, §5.
-2. **TR-18 / new TR**: add "overlapping invocations on one isolate wedge the .NET runtime permanently (pump on)": mitigation and test (WT-ASYNC-PAR). Evidence §6.
+2. **TR-18 / new TR**: add "overlapping *async* managed calls on one isolate fail (K−1 of K with the pump on, local; sync calls are unaffected; a permanent wedge was seen in early runs but not reproduced)": mitigation and test (WT-ASYNC-PAR). Evidence §6, `results/wedge-local.*`.
 3. **DEC-29** (§2): "S5 owns the general cf module-rule question" → "Confirmed by S5: defaults apply unchanged to 7–407 modules and the nested `managed/` layout".
-4. **§10 (fragment)** / DEC-07, line "resolution by cf's loader proven in S5" → "proven in S5 (`cf build/dev/deploy/versions create`)". Replace the "verify" paragraph (about the experimental `wrangler.config.ts`) by: "`cf` hands Wrangler no `wrangler.config.ts`; Build Output v1 `worker.config.json` is the handover; a user `wrangler.config.ts` is honoured; no module rules needed".
+4. **§10 (fragment)** / DEC-07, line "resolution by cf's loader proven in S5" → "proven in S5 (`cf build/dev/deploy/versions create`)". Replace the "verify" paragraph (about the experimental `wrangler.config.ts`) by: "`cf` hands Wrangler no `wrangler.config.ts` (`results/cf-build-tree.txt`); Build Output v1 `worker.config.json` is the handover; a user `wrangler.config.ts` is honoured; no module rules needed".
 5. **DEC-34 / §12.2 `CloudflareStartupBudgetMs`, PT-START, §CI**: add the exact source: `cf workers versions get latest --worker <name>` → `startup_time_ms` (JSON), or the `Worker Startup Time: N ms` line of `cf deploy` / `cf workers versions create`. `cf workers check` does not report it.
-6. **DEC-47**: add observed output text (`Durable Object exports reconciliation: Created|Renamed: A → B|Deleted`), "data survives rename", "re-deploying the same renamed config is a no-op", "dropping the old tombstone in the delete deploy is accepted", and the generator rule "export only classes/handlers" (§7).
+6. **DEC-47**: add observed output text (`Durable Object exports reconciliation: Created|Renamed: A → B|Deleted`), "data survives rename", "re-deploying the same renamed config is accepted and prints an `Info: [stale_tombstone] … Safe to remove from exports: <old class>` block, i.e. the tombstone can be dropped once bindings point at the new class" (so the generator may drop `renamed` tombstones after one successful deploy and should surface that info), "dropping the old tombstone in the delete deploy is accepted", and the generator rule "export only classes/handlers" (§7).
 7. **Packaging/DEC-29 note**: modules cost ≈ +0.1 ms startup each and ≈ +0.5 s deploy per 10 modules at BCL sizes; no limit hit at 407 modules / 20 MiB gzip (§9).
 8. **cf lifecycle docs/CLI wrapper (US-DEP, teardown scripts)**: `cf deploy` auto-provisions Queues (and the DLQ); `cf workers delete` fails (10064) while a queue consumer exists; Workflows and Queues outlive the Worker (§10, §12).
 

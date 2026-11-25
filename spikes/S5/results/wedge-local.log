@@ -1,0 +1,24 @@
+pump=on route=sync K=2: warm 200; burst [200,200] (316ms,316ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=on route=sync K=3: warm 200; burst [200,200,200] (314ms,314ms,314ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=on route=async K=2: warm 200; burst [200,500] (312ms,4ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=on route=async K=3: warm 200; burst [200,500,500] (316ms,7ms,8ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=on route=invoke K=2: warm 200; burst [200,500] (316ms,5ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=on route=invoke K=3: warm 200; burst [200,500,500] (316ms,7ms,6ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=on route=js K=2: warm 200; burst [200,200] (312ms,312ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=on route=js K=3: warm 200; burst [200,200,200] (312ms,311ms,311ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=off route=sync K=2: warm 200; burst [200,200] (313ms,313ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=off route=sync K=3: warm 200; burst [200,200,200] (311ms,311ms,311ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=off route=async K=2: warm 200; burst [500,500] (309ms,4ms); follow-up [500,500,500]; /hello 200; /async(recorder route) 500; same route after 3 s 500
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=off route=async K=3: warm 200; burst [500,500,500] (311ms,7ms,5ms); follow-up [500,500,500]; /hello 200; /async(recorder route) 500; same route after 3 s 500
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=off route=invoke K=2: warm 200; burst [500,500] (313ms,8ms); follow-up [500,500,500]; /hello 200; /async(recorder route) 500; same route after 3 s 500
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=off route=invoke K=3: warm 200; burst [500,500,500] (310ms,6ms,7ms); follow-up [500,500,500]; /hello 200; /async(recorder route) 500; same route after 3 s 500
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
+pump=off route=js K=2: warm 200; burst [200,200] (311ms,311ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+pump=off route=js K=3: warm 200; burst [200,200,200] (312ms,313ms,313ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200

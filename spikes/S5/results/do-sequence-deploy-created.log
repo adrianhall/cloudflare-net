@@ -1,0 +1,63 @@
+== deploy cfnet-s5 -> https://cfnet-s5.<domain>
+service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+create    policy cfnet-s5-admin
+create    policy cfnet-s5-service
+create    application cfnet-s5
+
+$ cf deploy
+unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+service token:   HTTP 200 in 147 ms (first successful request, includes cold start when it is the first) {
+  "ok": true,
+  "pump": "on",
+  "isolate": "4169b9bd",
+  "extraModules": 0,
+  "extraBytes": 0,
+  "invocations": {}
+}
+service token (warm repeat): HTTP 200 in 122 ms
+result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":2,"total_count":2,"total_pages":1}
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+│
+├  Deploy
+│  Total Upload: 3168.49 KiB / gzip: 1136.61 KiB
+│
+│  The following bindings need to be provisioned:
+│  Binding          Resource      
+│  env.JOBS         Queue         
+│
+│
+│  Provisioning JOBS (Queue)...
+│  Resource name found in config: cfnet-s5-jobs
+│  🌀 Creating new Queue "cfnet-s5-jobs"...
+│  ✨ JOBS provisioned 🎉
+│
+│  Your Worker was deployed with provisioned resources. You may add the resource IDs to your config file if you wish, but future deploys will continue to work even without IDs.
+│  🎉 Resources provisioned, continuing with deployment...
+│
+│
+│  Durable Object exports reconciliation:
+│    Created: Counter, Recorder
+│
+│  Worker Startup Time: 18 ms
+│  Your Worker has access to the following bindings:
+│  Binding                                            Resource                  
+│  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+│  env.COUNTER (Counter, defined in cfnet-s5)         Durable Object            
+│  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+│  env.JOBS (cfnet-s5-jobs)                           Queue                     
+│  env.PUMP ("on")                                    Environment Variable      
+│
+│  Uploaded cfnet-s5 (8.54 sec)
+│  Deployed cfnet-s5 triggers (5.36 sec)
+│    cfnet-s5.<domain> (custom domain)
+│    schedule: * * * * *
+│    Producer for cfnet-s5-jobs
+│    Consumer for cfnet-s5-jobs
+│    workflow: cfnet-s5-pipeline
+│  Current Version ID: 5d0ba953-5b13-4ce5-ba2d-ba5f87335b6d
+◆  Deploy complete

@@ -1,0 +1,50 @@
+== deploy cfnet-s5 -> https://cfnet-s5.<domain>
+service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+no-change policy cfnet-s5-admin
+no-change policy cfnet-s5-service
+no-change application cfnet-s5
+No changes.
+
+$ cf deploy
+unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+service token:   HTTP 200 in 176 ms (first successful request, includes cold start when it is the first) {
+  "ok": true,
+  "pump": "on",
+  "isolate": "0001922b",
+  "extraModules": 0,
+  "extraBytes": 0,
+  "invocations": {}
+}
+service token (warm repeat): HTTP 200 in 134 ms
+result_info: {"page":1,"per_page":100,"count":6,"total_count":6,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":3,"total_count":3,"total_pages":1}
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+│
+├  Deploy
+│  Total Upload: 3168.49 KiB / gzip: 1136.61 KiB
+│
+│  Durable Object exports reconciliation:
+│    Renamed: Counter → Tally
+│
+│  Worker Startup Time: 19 ms
+│  Your Worker has access to the following bindings:
+│  Binding                                            Resource                  
+│  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+│  env.COUNTER (Tally, defined in cfnet-s5)           Durable Object            
+│  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+│  env.JOBS (inherited)                               Queue                     
+│  env.PUMP ("on")                                    Environment Variable      
+│
+│  Uploaded cfnet-s5 (5.58 sec)
+│  Deployed cfnet-s5 triggers (5.04 sec)
+│    cfnet-s5.<domain> (custom domain)
+│    schedule: * * * * *
+│    Producer for cfnet-s5-jobs
+│    Consumer for cfnet-s5-jobs
+│    workflow: cfnet-s5-pipeline
+│  Current Version ID: 97e73f30-718d-4e77-a6a5-038254be2788
+◆  Deploy complete

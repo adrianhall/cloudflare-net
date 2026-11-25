@@ -1,0 +1,9 @@
+# Manual cleanup performed after the review-fix DO sequence (cfnet-s5), 2026-11-25. Ids are the account's own ids for the resources this spike
+# created (queue/consumer ids shortened to 8 chars here); every command was by exact name or id of a cfnet-s5* resource.
+cf queues list                                   -> cfnet-s5-dlq (no consumers), cfnet-s5-jobs (1 consumer, script cfnet-s5)
+cf queues consumers delete <consumer of cfnet-s5-jobs> --queue-id 30a6512a… --force      -> removed (required before the Worker can be deleted, error 10064 otherwise)
+npx spike teardown                               -> Access app + admin/service policies deleted; Worker deleted; custom domain gone
+cf workflows delete cfnet-s5-pipeline --force    -> {"status":"ok"}
+cf queues delete 30a6512a… --force               -> cfnet-s5-jobs deleted
+cf queues delete 075ece58… --force               -> cfnet-s5-dlq deleted
+node scripts/teardown-evidence.mjs               -> teardown-verify-*.log and teardown-workflows-queues-do.log (all zero)

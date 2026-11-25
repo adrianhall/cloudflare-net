@@ -1,0 +1,34 @@
+# `cf build` output tree of spikes/S5 (full profile, do-step deleted), generated 2026-11-25T18:53:34Z
+# command: rm -rf .cloudflare/output && npx cf build && find .cloudflare -not -path '.cloudflare/state*' | sort   (sizes in bytes; sha1 prefixes shortened)
+# No wrangler.config.ts / wrangler.jsonc is written anywhere: neither in the project root nor under .cloudflare/.
+.cloudflare/
+.cloudflare/output/
+.cloudflare/output/v1/
+.cloudflare/output/v1/config.json  87
+.cloudflare/output/v1/workers/
+.cloudflare/output/v1/workers/default/
+.cloudflare/output/v1/workers/default/bundle/
+.cloudflare/output/v1/workers/default/bundle/<sha1>-dotnet.native.wasm  1566158
+.cloudflare/output/v1/workers/default/bundle/<sha1>-HelloWorker.bin  20480
+.cloudflare/output/v1/workers/default/bundle/<sha1>-System.Console.bin  14336
+.cloudflare/output/v1/workers/default/bundle/<sha1>-System.Runtime.InteropServices.JavaScript.bin  38400
+.cloudflare/output/v1/workers/default/bundle/<sha1>-System.Private.CoreLib.bin  1108480
+.cloudflare/output/v1/workers/default/bundle/index.js  496143
+.cloudflare/output/v1/workers/default/bundle/index.js.map  844930
+.cloudflare/output/v1/workers/default/worker.config.json  1555
+.cloudflare/types/
+.cloudflare/types/index.d.ts  638139
+--- project root (git-tracked and generated files; no wrangler.*)
+.cloudflare
+.gitignore
+.wrangler
+README.md
+access.config.ts
+cloudflare.config.ts
+cloudflare.dotnet.ts
+out
+package.json
+results
+scripts
+spike.json
+worker

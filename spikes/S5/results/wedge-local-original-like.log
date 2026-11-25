@@ -1,0 +1,2 @@
+pump=on route=invoke K=3: warm 200; burst [200,500,500] (336ms,21ms,19ms); follow-up [200,200,200]; /hello 200; /async(recorder route) 200; same route after 3 s 200
+   first failure text: Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observabi
