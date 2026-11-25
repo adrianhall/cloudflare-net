@@ -79,12 +79,12 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 | D2 | **`Cloudflare.Workers`** | Runtime library | Attributes, handler model, HTTP types, `WorkerContext`, `Env`/bindings, Fetch client, D1 API, Durable Object base class and storage, Workflow base class and step API, logging, small JS-interop layer. |
 | D3 | **`Cloudflare.Workers.Generators`** and **`Cloudflare.Workers.Analyzers`** | Roslyn incremental generators and analyzers | Dispatch, router, typed DO stubs and Workflow clients, D1 row mappers, JSON contexts, manifest; diagnostics `CFW0001…` with code fixes. |
 | D4 | **Bindings model** | Part of D2/D3 | Bindings declared on a partial `Env` class; generator emits `cloudflare.dotnet.ts` (project root), imported by the user-owned `cloudflare.config.ts`. |
-| D5 | **`Cloudflare.Workers.Templates`** | `dotnet new` pack | Project template `cfworker`; item templates for function, Durable Object, Workflow, D1 migration, Env binding. |
+| D5 | **`Cloudflare.Workers.Templates`** | `dotnet new` pack | Project template `cfworker`; item templates for Worker handler (`cfworker-handler`), Durable Object, Workflow, D1 migration and binding. |
 | D6 | **Visual Studio extension (VSIX)** | **Post-POC — see [03-vs-spec.md](03-vs-spec.md)** | New Project entry, Add menu commands, launch/publish profiles (builds on D5 unchanged). |
 | D7 | **`Cloudflare.Workers.Testing`** | Test kit (NuGet, test-only) | Fakes, SQLite-backed D1 fake, DO and Workflow harnesses, workerd integration harness. |
 | D8 | **Samples** | Repo | "Orders" reference app (HTTP + D1 + Counter DO + OrderWorkflow), plus focused samples. |
 | D9 | **Documentation site** | docs-as-code | Quick start, Beginner, Intermediate, Advanced; API reference; diagnostics reference. |
-| D10 | **Spike reports** | Markdown | P0 spikes **S1–S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint)** calibrate budgets and confirm decisions. S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
+| D10 | **Spike results and code** | Markdown + code | P0 spikes **S1, S2, S3, S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint)** calibrate budgets and confirm decisions. Results are recorded in `specs/spike-sX-result.md`; spike code lives in `spikes/SX/` and is **kept as part of the codebase**, with a shared deploy harness in `spikes/shared/` (02 DEC-62). S4 is reserved for the post-POC Visual Studio spike (03). S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
 
 ## 6. Target users
 
@@ -128,7 +128,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 | Area | Support |
 |------|---------|
 | .NET | .NET 11 SDK, Mono `browser-wasm`, single-threaded |
-| Dev OS | Windows, macOS, Linux (x64 and arm64) |
+| Dev OS | **macOS (arm64): POC, verified.** Linux (x64/arm64) where cheap. Windows: **post-POC** (kept in the plan, not deleted). |
 | IDE | **POC: VS Code with the open-source C# extension on macOS** (C# Dev Kit optional, see licence caveat in 02 DEC-56) and the `dotnet new` CLI; Windows/Linux via the CLI where cheap; Rider (Could). **Visual Studio 2026: post-POC, see [03-vs-spec.md](03-vs-spec.md).** |
 | Cloudflare tooling | `cf` 1.x (Node.js LTS), Wrangler as bundler delegated by `cf`; workerd for local dev |
 | Runtime | Node compat **off**: template sets compatibility date ≥ 2026-11-17 and flags `no_nodejs_compat`, `no_nodejs_compat_v2` (Node compat is on by default for dates ≥ 2026-08-04 and would make the .NET loader take Node paths) |
@@ -173,7 +173,7 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 - **Time to first deploy** ≤ 10 min (measured in the CI-run Quick start and by usability sessions with 5+ developers; tutorials: median ≤ 30 min).
 - Hello-world and reference sample are **within budgets** (section 7.2) on every release; no size regression > 3 % without a recorded waiver.
 - 100 % of **Must** stories pass acceptance tests; ≥ 90 % of Should.
-- Docs: all snippets compile; Quick start validated in CI (locally in workerd on Linux for every PR; deploy leg on label, nightly and at release; Windows and macOS nightly and as release gate); ≥ 4/5 satisfaction on a doc survey for Quick start and Beginner tutorials.
+- Docs: all snippets compile; Quick start validated in CI (locally in workerd on macOS for every PR, Linux where cheap; deploy leg on label, nightly and at release; **Windows legs post-POC**); ≥ 4/5 satisfaction on a doc survey for Quick start and Beginner tutorials.
 - Azure migration: a sample Azure Functions HTTP app can be ported with attribute, type-name and namespace changes plus body edits, in under 30 minutes, guided by the mapping table (02 §8) and the porting analyzer (< 30 min for the guide's example).
 - Adoption (**post-POC**, after public preview): template downloads, GitHub issues closed within SLA, ≥ 3 external production-like samples.
 
@@ -189,3 +189,13 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering, DO isolate assumption, test tooling, `cf` details, Workers runtime flags, snapshots (none), IDE = VS Code + `dotnet new` (VS post-POC, 03), MEL adapter (in the POC), JSON memory (S9) and heap sizing (S8).
 
 Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); `cf` output details that need a real deploy (S5); whether Mono GC limits take effect on wasm (S8); final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
+
+## 13. Changes in v0.6
+
+Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
+
+| Version | Change |
+|---------|--------|
+| v0.5 | All Visual Studio / VSIX work moved to [03-vs-spec.md](03-vs-spec.md); POC developer experience is VS Code + `dotnet new` on macOS; S4 removed from P0; phase P5 covers templates, VS Code assets and the test kit |
+| v0.6 | API identity: Functions-inspired, Cloudflare-named (`[CloudflareWorker]`, `[HttpRoute]`, `[QueueConsumer]`, `WorkerContext`, `WorkerRequest`/`WorkerResponse`, `WorkerApplication`, `DurableObject<TState>`; item template `cfworker-handler`); goal G2 and the Azure-migration success measure reworded; porting analyzer `CFW0018` added as a Should |
+| v0.6 fix round | Remaining "function" wording replaced by "handler"; P0 spike list corrected (S1, S2, S3, S5, S8, S9); **Windows legs are post-POC** (macOS verified, Linux where cheap); spike outputs rule (code in `spikes/SX/`, results in `specs/spike-sX-result.md`, shared harness in `spikes/shared/`) and the Access-on-deploy test-account rule (DEC-62, DEC-63) |

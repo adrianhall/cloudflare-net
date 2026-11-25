@@ -18,6 +18,7 @@
 7. [Documentation additions](#7-documentation-additions)
 8. [Risks and open questions](#8-risks-and-open-questions)
 9. [Traceability](#9-traceability)
+10. [Changes in v0.2](#10-changes-in-v02)
 
 ---
 
@@ -181,7 +182,7 @@ None (US-SEC-03-VS). Respects VS telemetry settings if ever added, opt-in only.
 The ID **S4 is kept** (reserved in 02 §12). It is a **post-POC** spike, needing the environment in §2. It was removed from the POC's P0 list (02 DEC-54).
 
 ### 5.1 What the spike will build
-`spikes/S4-vs-extension/`: a VisualStudio.Extensibility VSIX (out-of-proc) with one command under the project context menu; a template-pack delivery experiment (VSIX-deployed `dotnet new` pack vs `.vstemplate` wrapper); a file-creation experiment using `project.CreateFile` (Project Query API); side-load on a clean VS 2026.
+`spikes/S4/` (spike code is kept in the codebase; shared deploy harness in `spikes/shared/`; the result is recorded in `specs/spike-s4-result.md`, 02 DEC-62): a VisualStudio.Extensibility VSIX (out-of-proc) with one command under the project context menu; a template-pack delivery experiment (VSIX-deployed `dotnet new` pack vs `.vstemplate` wrapper); a file-creation experiment using `project.CreateFile` (Project Query API); side-load on a clean VS 2026.
 
 ### 5.2 What the spike will show us
 The **Add-submenu placement** that works (the ID is unconfirmed); whether the Project Query file-creation API is stable enough; whether a VSIX can install or surface the `dotnet new` template pack so *Create a new project* lists "Cloudflare Workers"; the side-load experience without a publisher. Finalises §4.2–§4.5 and DEC-44/DEC-57 details.
@@ -280,3 +281,13 @@ The POC's S3 tests only `dotnet publish` and `dotnet msbuild -t:Publish` (macOS 
 | US-SDK-07-VS | §5.8 | VT-TESTEXPLORER |
 | US-SEC-03-VS | §4.7 | VT-TELEMETRY |
 | US-DOC-01-VS | §7 | Manual screenshot review |
+
+## 10. Changes in v0.2
+
+Based on `9dfc6af..HEAD`.
+
+| Change | Detail |
+|--------|--------|
+| Rename (02 DEC-58, DEC-61) | "Add → Worker Function" is now **"Add → Worker Handler"** (US-DX-03 title, command name, VT-ADD); the CLI counterpart template is `cfworker-handler` (was `cffunction`); handlers use `[CloudflareWorker]`, `[HttpRoute]`, `[CronTrigger]`, `[QueueConsumer]` |
+| Spike S4 path and results (02 DEC-62) | Spike code in `spikes/S4/` (kept in the codebase, shared harness `spikes/shared/`); result in `specs/spike-s4-result.md`; any test-account deploy also creates a Cloudflare Access application and policy (02 DEC-63) |
+| Windows | Windows remains a prerequisite of this follow-up (§2); 02 now labels Windows legs of the POC CI as post-POC |

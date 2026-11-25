@@ -179,7 +179,7 @@ As **Dana**, I want publish to emit the `cf` Build Output format directly so tha
 
 ---
 
-## HTTP — HTTP functions, routing, outbound fetch
+## HTTP — HTTP handlers, routing, outbound fetch
 
 ### US-HTTP-01 — HTTP route handler · **Must**
 As **Priya**, I want `[CloudflareWorker("Hello")]` with `[HttpRoute("GET", "hello/{name}")]` so that I write handlers in a shape familiar from Azure Functions, with Cloudflare names (DEC-58).
@@ -323,7 +323,7 @@ As **Priya**, I want `WorkerApplication.CreateBuilder(args)` with `Services` reg
 
 ### US-ENV-11 — Structured logging · **Must**
 As **Dana**, I want `ILogger`-style logging that emits JSON to `console` so that Workers Logs and `cf observability tail` are useful.
-- Levels, categories, event ids, scopes (request id, function name) and exception details.
+- Levels, categories, event ids, scopes (request id, handler name as in `WorkerContext.Handler`) and exception details.
 - Output format documented; one `console.*` call per entry.
 - The `Microsoft.Extensions.Logging` adapter is a separate package (US-ENV-12).
 
@@ -589,7 +589,7 @@ As **Priya**, I want an analyzer and code fix that rename Azure Functions names 
 - Rated Should: cheap (name matching), makes the migration mapping (02 §8) executable; not Must because manual renaming is possible.
 
 ### US-GEN-05 — OpenAPI generation · **Could**
-As **Priya**, I want an OpenAPI document generated from functions at build time so that clients can be generated.
+As **Priya**, I want an OpenAPI document generated from handlers at build time so that clients can be generated.
 - Build-time only; adds nothing to the bundle.
 
 ---
@@ -671,7 +671,8 @@ As **Dana**, I want `dotnet test` to start the published Worker in workerd so th
 ### US-DOC-01 — Quick start · **Must**
 As **Sam**, I want a ≤ 10-minute Quick start so that I see a deployed Worker fast.
 - CLI and VS Code tabs (the Visual Studio tab is US-DOC-01-VS in 03); ends with a deployed URL; shows an item-template command (`dotnet new cfworker-handler`).
-- Executed in CI: locally in workerd on Linux for every PR (no deploy); the deploy leg runs on label, nightly and at release, with Windows and macOS legs nightly and as a release gate.
+- Executed in CI: locally in workerd on macOS (the POC machine) for every PR, and on Linux where cheap (no deploy); the deploy leg runs on label, nightly and at release.
+- **Post-POC note:** Windows legs (nightly and as a release gate) are deferred; the POC is verified on macOS (02 DEC-39, DEC-55). The rating is unchanged.
 
 ### US-DOC-02 — Beginner tutorials · **Must**
 As **Sam**, I want step-by-step tutorials (HTTP API, D1 CRUD, first DO, first Workflow, bindings and secrets, testing).
@@ -757,6 +758,12 @@ The story count exceeds the 50–80 guide because explicit Won't entries and Sho
 
 Counts: before (v0.5) 68 Must / 29 Should / 8 Could / 7 Won't = 112; after (v0.6) **68 Must / 30 Should / 8 Could / 7 Won't = 113** (GEN: 3/2/1/0 = 6).
 
+### Fix round after v0.6 (no rating or count changes)
+
+- Remaining uses of "function" for our handler concept replaced by "handler" (epic heading, logging scope, OpenAPI story, change tables).
+- US-DOC-01: the Windows legs are moved to a post-POC note (macOS verified, Linux where cheap); other stories contain no literal Windows requirement.
+- Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
+
 ### Changes in v0.5 (VS/VSIX moved to 03; CLI + VS Code are the POC DX)
 
 | Story | Before | After | Reason |
@@ -766,7 +773,7 @@ Counts: before (v0.5) 68 Must / 29 Should / 8 Could / 7 Won't = 112; after (v0.6
 | US-DX-10 | Won't | **Moved to 03** (Won't there) | VS 2022 |
 | US-DX-11 | Could | **Moved to 03** (Could there) | VS Publish profile |
 | US-DX-09 | Should (VS Code + Rider) | **Must** (VS Code only) | POC IDE is VS Code (DEC-55); Rider split out |
-| US-DX-13, 14, 15 | — | **Must (new)** | CLI equivalents of Add Function / Durable Object / Workflow |
+| US-DX-13, 14, 15 | — | **Must (new)** | CLI equivalents of Add Worker handler / Durable Object / Workflow |
 | US-DX-16, 17 | — | **Must (new)** | CLI equivalents of Add D1 migration / Add binding (were Should in VS) |
 | US-DX-18 | — | **Could (new)** | Rider part of the former US-DX-09 |
 | US-DX-02 | Must | Must (extended) | Absorbs the contents list of the VS New Project story; adds `--no-vscode` |
