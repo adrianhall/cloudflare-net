@@ -5,6 +5,7 @@
     <OutputType>Exe</OutputType>
     <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
     <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 
@@ -16,12 +17,19 @@
     <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
 
     <!-- Size: invariant globalization, trimming, no ICU -->
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Chunk C switches (defaults = the S1 baseline): S1Invariant, S1Hybrid, S1Webcil, S1Extra, S1NoConsole -->
+    <S1Invariant Condition="'$(S1Invariant)' == ''">true</S1Invariant>
+    <InvariantGlobalization>$(S1Invariant)</InvariantGlobalization>
+    <HybridGlobalization Condition="'$(S1Hybrid)' == 'true'">true</HybridGlobalization>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>full</TrimMode>
 
     <!-- DEC-17/29: no Webcil; assemblies stay .dll in the publish output and are renamed to .bin by stage.mjs -->
-    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmEnableWebcil Condition="'$(S1Webcil)' == 'true'">true</WasmEnableWebcil>
+    <WasmEnableWebcil Condition="'$(S1Webcil)' != 'true'">false</WasmEnableWebcil>
+    <!-- S1Extra=http|uri|json|collections|linq|all adds one API family (Extras.cs) to measure its size cost -->
+    <DefineConstants Condition="'$(S1Extra)' != ''">$(DefineConstants);S1_$([System.String]::Copy('$(S1Extra)').ToUpperInvariant())</DefineConstants>
+    <DefineConstants Condition="'$(S1NoConsole)' == 'true'">$(DefineConstants);S1_NOCONSOLE</DefineConstants>
 
     <!-- Fingerprinting off keeps file names stable for the hand-written host.mjs -->
     <WasmFingerprintAssets>false</WasmFingerprintAssets>
@@ -29,5 +37,13 @@
     <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
 
   </PropertyGroup>
+
+  <!-- Chunk C builds use dotnet/out/<variant> and dotnet/obj-<variant>; keep them out of the default globs -->
+  <ItemGroup>
+    <Compile Remove="out/**;obj/**;obj-*/**" />
+    <None Remove="out/**;obj/**;obj-*/**" />
+    <Content Remove="out/**;obj/**;obj-*/**" />
+    <EmbeddedResource Remove="out/**;obj/**;obj-*/**" />
+  </ItemGroup>
 
 </Project>

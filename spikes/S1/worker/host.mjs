@@ -32,6 +32,31 @@ const hostImports = {
   },
 };
 
+// ---- handle-release test support (chunk C, TR-2) ----
+export const leak = { created: 0, finalized: 0, callbacksInvoked: 0, isolateId: Math.random().toString(16).slice(2, 10), requests: 0 };
+const registry = new FinalizationRegistry(() => {
+  leak.finalized++;
+});
+const liveCallbacks = new Map();
+
+Object.assign(hostImports, {
+  // [JSImport] returning a JS object: C# receives a JSObject proxy. The host also watches it with its own
+  // FinalizationRegistry so the test can see whether workerd runs finalizers for dropped objects.
+  makeObj: (i) => {
+    const o = { v: i, payload: new Array(64).fill(i) };
+    registry.register(o, 0);
+    leak.created++;
+    return o;
+  },
+  // C# passes a managed callback (JS function proxy holding a GC handle); JS calls it once and drops it.
+  takeCallback: (cb, i) => {
+    liveCallbacks.set(i, cb);
+    cb(i);
+    leak.callbacksInvoked++;
+    liveCallbacks.delete(i);
+  },
+});
+
 let runtimePromise;
 
 /** Returns the memoised .NET runtime API + the exports of the app assembly. */

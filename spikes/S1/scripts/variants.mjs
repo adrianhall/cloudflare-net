@@ -16,6 +16,12 @@ export const VARIANTS = {
   // Debug flavour: C# Debug configuration, runtime JS left unpatched (P3/P4 skipped) to see what the scan reports.
   debug:              { config: "Debug", stage: ["--raw-runtime"], init: "lazy", nodeCompat: false, mask: false, audit: false },
   // Global-scope experiments (Release, audit on).
+  // ---- chunk C size / format variants (MSBuild props published to dotnet/out/<variant>) ----
+  webcil:             { config: "Release", msbuild: ["-p:S1Webcil=true"], stage: ["--webcil"], init: "lazy", nodeCompat: false, mask: false, audit: false },
+  "icu":              { config: "Release", msbuild: ["-p:S1Invariant=false", "-p:WasmBuildNative=false"], stage: ["--icu-shard", "EFIGS"], init: "lazy", nodeCompat: false, mask: false, audit: false },
+  "hybrid":           { config: "Release", msbuild: ["-p:S1Invariant=false", "-p:S1Hybrid=true", "-p:WasmBuildNative=false"], stage: ["--icu-shard", "EFIGS"], init: "lazy", nodeCompat: false, mask: false, audit: false },
+  "icu-relink":       { config: "Release", msbuild: ["-p:S1Invariant=false"], stage: ["--icu-shard", "EFIGS"], init: "lazy", nodeCompat: false, mask: false, audit: false },
+  "noconsole":        { config: "Release", msbuild: ["-p:S1NoConsole=true"], stage: [], init: "lazy", nodeCompat: false, mask: false, audit: false },
   eager:              { config: "Release", stage: ["--audit"], init: "eager", nodeCompat: false, mask: false, audit: true },
   partial:            { config: "Release", stage: ["--audit"], init: "partial", nodeCompat: false, mask: false, audit: true },
 };

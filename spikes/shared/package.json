@@ -4,8 +4,8 @@
   "type": "module",
   "description": "Reusable deploy / Access / request harness and cfw-scan for the spikes.",
   "bin": {
-    "spike": "./bin/spike.mjs",
-    "cfw-scan": "./bin/cfw-scan.mjs"
+    "spike": "./cli/spike.mjs",
+    "cfw-scan": "./cli/cfw-scan.mjs"
   },
   "devDependencies": {
     "@adrianhall/cloudflare-toolkit": "^2.8.0",

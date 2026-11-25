@@ -54,7 +54,16 @@ const accessPolicyBin = resolve(import.meta.dirname, "../node_modules/.bin/cf-ac
 async function curlReq(host, { auth, path = "/", method = "GET", headers = false }) {
   const resolver = new Resolver();
   resolver.setServers(["1.1.1.1"]);
-  const ips = await resolver.resolve4(host).catch(() => []); // empty while 1.1.1.1 still negatively caches: callers retry
+  let ips = await resolver.resolve4(host).catch(() => []);
+  if (!ips.length) {
+    // 1.1.1.1 still negatively caches the brand-new name. Proxied hostnames in one zone share Cloudflare anycast
+    // addresses and are routed by SNI/Host, so borrow the address of any sibling spike hostname that resolves.
+    const domain = host.slice(host.indexOf(".") + 1);
+    for (const sibling of ["cfnet-s1", "cfnet-s1-var", "cfnet-s1-debug"]) {
+      ips = await resolver.resolve4(`${sibling}.${domain}`).catch(() => []);
+      if (ips.length) break;
+    }
+  }
   const args = ["-s", "-m", "30", "-X", method, "-w", "\n__STATUS__%{http_code} %{redirect_url}", ...(headers ? ["-D", "-"] : [])];
   if (ips[0]) args.push("--resolve", `${host}:443:${ips[0]}`);
   if (auth) {

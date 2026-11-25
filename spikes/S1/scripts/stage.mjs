@@ -8,6 +8,9 @@
 //   --config             which `dotnet publish -c <config>` output to stage (default Release)
 //   --keep-node-imports  skip P5/P6 (leave the loader's Node-only import() branches intact; needs Node compat on)
 //   --raw-runtime        skip P3/P4 (leave the runtime's codegen sites unpatched; for the Debug-flavour experiment)
+//   --publish-dir <dir>  stage from this publish output instead of dotnet/bin/<config>/net11.0/publish
+//   --webcil             assemblies are Webcil `.wasm` wrappers imported as CompiledWasm Modules; the host unwraps them
+//   --icu-shard <name>   keep only icudt_<name>.dat (as .bin Data) in the boot config
 //   --audit              rewrite the loader's non-literal import() calls to globalThis.__cfwImport (counted by the audit shim)
 // (run from spikes/S1)
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +20,8 @@ import { join } from "node:path";
 const args = process.argv.slice(2);
 const opt = (name) => args.includes(`--${name}`);
 const config = args.includes("--config") ? args[args.indexOf("--config") + 1] : "Release";
-const publish = `dotnet/bin/${config}/net11.0/publish`;
+const publish = args.includes("--publish-dir") ? args[args.indexOf("--publish-dir") + 1] : `dotnet/bin/${config}/net11.0/publish`;
+const icuShard = args.includes("--icu-shard") ? args[args.indexOf("--icu-shard") + 1] : null;
 const framework = join(publish, "wwwroot/_framework");
 const out = "worker/dotnet";
 
@@ -84,10 +88,10 @@ const NO_COMPILE = `function cfwNoCompile(){throw new Error("cfw: runtime code g
   let t = readFileSync(join(framework, name), "utf8");
   // P6: Node-only branch (ENVIRONMENT_IS_NODE) imports node:module; unreachable with Node compat off.
   if (!opt("keep-node-imports")) {
-    t = patch(name, t, "P6-native-node-module", "await import('node:module')", "cfwNoNode('node:module')");
+    t = patch(name, t, "P6-native-node-module", /await import\(['"]node:module['"]\)/, "cfwNoNode('node:module')");
   }
   // P8 (diagnostic): expose Emscripten's own environment detection.
-  t = patch(name, t, "P8-diag-emscripten-env", /(var ENVIRONMENT_IS_SHELL = [^\n]*;)/,
+  t = patch(name, t, "P8-diag-emscripten-env", /(var ENVIRONMENT_IS_SHELL\s*=\s*[^;\n]*;)/,
     "$1\nglobalThis.__cfwEmEnv = { web: ENVIRONMENT_IS_WEB, worker: ENVIRONMENT_IS_WORKER, node: !!ENVIRONMENT_IS_NODE, shell: ENVIRONMENT_IS_SHELL };");
   writeFileSync(join(out, name), NO_NODE + t);
 }
@@ -95,8 +99,13 @@ const NO_COMPILE = `function cfwNoCompile(){throw new Error("cfw: runtime code g
 cpSync(join(framework, "dotnet.native.wasm"), join(out, "dotnet.native.wasm"));
 
 // ---- managed assemblies -> .bin ----
-const managed = readdirSync(framework).filter((f) => f.endsWith(".dll"));
-for (const f of managed) cpSync(join(framework, f), join(out, "managed", f.replace(/\.dll$/, ".bin")));
+const webcil = opt("webcil");
+const isManaged = (f) => (webcil ? f.endsWith(".wasm") && f !== "dotnet.native.wasm" : f.endsWith(".dll"));
+const managed = readdirSync(framework).filter(isManaged);
+for (const f of managed) cpSync(join(framework, f), join(out, "managed", webcil ? f : f.replace(/\.dll$/, ".bin")));
+const icu = readdirSync(framework).filter((f) => f.endsWith(".dat") && (!icuShard || f === `icudt_${icuShard}.dat`));
+for (const f of icu) cpSync(join(framework, f), join(out, "managed", f.replace(/\.dat$/, ".bin")));
+if (webcil) cpSync("worker/webcil.mjs", join(out, "webcil.mjs"));
 
 // ---- boot.generated.mjs from the SDK-generated bundler-friendly dotnet.js ----
 {
@@ -106,14 +115,32 @@ for (const f of managed) cpSync(join(framework, f), join(out, "managed", f.repla
   const start = gen.indexOf("/*json-start*/"), end = gen.indexOf("/*json-end*/");
   if (start < 0 || end < 0) throw new Error("boot config markers not found in SDK dotnet.js");
   let json = gen.slice(start + "/*json-start*/".length, end);
-  const lines = imports.map(({ clause, spec }) => {
-    const mapped = spec.endsWith(".dll") ? `./managed/${spec.slice(2).replace(/\.dll$/, ".bin")}` : spec;
-    return `import ${clause} from "${mapped}";`;
-  });
+  if (icuShard) {
+    // keep a single ICU shard: drop the other shards' blocks from the boot config and their imports
+    for (const other of imports.filter((i) => /icudt_.*\.dat$/.test(i.spec) && i.spec !== `./icudt_${icuShard}.dat`)) {
+      const name = other.spec.slice(2);
+      json = patch("boot config", json, `I1-drop-icu-${name}`, new RegExp(`\\{\\s*"virtualPath": "${name}",[^}]*\\},?`), "");
+    }
+    json = json.replace(/,(\s*\])/g, "$1");
+  }
+  const lines = imports
+    .filter((i) => !(icuShard && /icudt_.*\.dat$/.test(i.spec) && i.spec !== `./icudt_${icuShard}.dat`))
+    .map(({ clause, spec }) => {
+      let mapped = spec;
+      if (spec.endsWith(".dll") || spec.endsWith(".dat")) mapped = `./managed/${spec.slice(2).replace(/\.(dll|dat)$/, ".bin")}`;
+      else if (webcil && spec.endsWith(".wasm") && spec !== "./dotnet.native.wasm") mapped = `./managed/${spec.slice(2)}`;
+      return `import ${clause} from "${mapped}";`;
+    });
   // Assets carry bytes (`buffer`) instead of URLs; the loader still wants a string resolvedUrl label.
-  json = patch("boot config", json, "B1-resolvedUrl-to-buffer", /"resolvedUrl": (\w+)/, '"buffer": $1, "resolvedUrl": "bundle://$1"', imports.length - 2);
+  const assetCount = [...json.matchAll(/"resolvedUrl": (\w+)/g)].length;
+  if (webcil) {
+    // Webcil wrappers arrive as WebAssembly.Module; the host unwraps the payload bytes (worker/webcil.mjs).
+    json = patch("boot config", json, "B2-webcil-unwrap", /"resolvedUrl": (\w+_wasm)\b(?<!dotnet_native_wasm)/, '"buffer": cfwUnwrapWebcil($1), "resolvedUrl": "bundle://$1"', assetCount - 1);
+  }
+  json = patch("boot config", json, "B1-resolvedUrl-to-buffer", /"resolvedUrl": (\w+)/, '"buffer": $1, "resolvedUrl": "bundle://$1"', assetCount - (webcil ? assetCount - 1 : 0));
+  const webcilImport = webcil ? `import { unwrapWebcil as cfwUnwrapWebcil } from "./webcil.mjs";\n` : "";
   writeFileSync(join(out, "boot.generated.mjs"),
-    `// GENERATED by scripts/stage.mjs from the SDK's bundler-friendly dotnet.js. Do not edit.\n${lines.join("\n")}\nexport default ${json};\n`);
+    `// GENERATED by scripts/stage.mjs from the SDK's bundler-friendly dotnet.js. Do not edit.\n${webcilImport}${lines.join("\n")}\nexport default ${json};\n`);
 }
 
 // ---- manifest ----

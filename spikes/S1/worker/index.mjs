@@ -1,6 +1,6 @@
 // Import order matters: prelude (audit shim / process mask) must be evaluated before the .NET loader modules.
 import { audit, setPhase, snapshotEnv } from "./prelude.mjs";
-import { ensureRuntime, timing } from "./host.mjs";
+import { ensureRuntime, timing, leak } from "./host.mjs";
 import variant from "./variant.generated.mjs";
 
 const moduleEnv = snapshotEnv("module-end");
@@ -47,6 +47,28 @@ export default {
 
       if (path === "/audit") {
         return json({ variant: variant.variant, counts: audit.counts, errors: audit.errors, moduleScope: audit.moduleScope, calls: audit.calls });
+      }
+
+      if (path.startsWith("/leak/")) {
+        leak.requests++;
+        const L = exports.Leak;
+        if (path === "/leak/churn") {
+          const n = Number(q.get("n") ?? 50);
+          const dispose = q.get("dispose") === "1";
+          L.Churn(n, dispose);
+          return text("ok");
+        }
+        if (path === "/leak/gc") L.CollectNow();
+        if (path === "/leak/stats" || path === "/leak/gc") {
+          const mod = (await ensureRuntime()).api.Module;
+          return json({
+            isolateId: leak.isolateId,
+            requestsToThisIsolate: leak.requests,
+            linearMemoryBytes: mod.HEAPU8.byteLength,
+            managed: JSON.parse(L.Stats()),
+            host: { created: leak.created, finalized: leak.finalized, callbacksInvoked: leak.callbacksInvoked },
+          });
+        }
       }
 
       if (path.startsWith("/interop/")) {
