@@ -29,7 +29,7 @@ Spec: `02-specification.md` §12.3, DEC-14. Code: `spikes/S3/` (kept). Inputs: S
 
 | Path | What |
 |---|---|
-| `sdk/Cloudflare.Workers.Sdk/` | The wrapper SDK: `Sdk/Sdk.props`, `Sdk/Sdk.targets`, and a pack-only csproj (`PackageType=MSBuildSdk`, version `0.0.1-spike`) |
+| `sdk/Cloudflare.Workers.Sdk/` | The wrapper SDK: `Sdk/Sdk.props`, `Sdk/Sdk.targets`, and a pack-only csproj (`PackageType=MSBuildSdk`, version `0.0.3-spike`) |
 | `feed/` (git-ignored) | Local NuGet folder feed filled by `node scripts/pack-sdk.mjs` |
 | `candidate-a/` | `Orders.Worker` (SDK, `Program.cs`, `OrderHandler.cs`, `[JSExport] Hello.Greet`, one `[JSImport]`), `Orders.Tests` (xUnit v3, references the Worker Exe), `Orders.slnx`, `global.json` (SDK version + `msbuild-sdks` + MTP runner), `NuGet.config`, `.vscode/{launch,tasks,extensions}.json` |
 | `candidate-b/` | `Orders.Core` (net11.0 library with `OrderHandler`), `Orders.Worker` (SDK, thin glue, references Core), `Orders.Tests` (references Core only), same support files |
@@ -167,7 +167,7 @@ Staged payload (excluding the manifest): A 3,107,384 B, B 3,111,779 B (S1 hello 
 ### 4.8 Local feed: how a user gets the SDK
 
 Two ways were considered:
-1. **`global.json` `msbuild-sdks` + NuGet feed** (used): `"msbuild-sdks": { "Cloudflare.Workers.Sdk": "0.0.1-spike" }` and a `NuGet.config` with the local folder feed `../feed` plus nuget.org. `<Project Sdk="Cloudflare.Workers.Sdk">` then resolves from the package's `Sdk/` folder. Works; the NuGet SDK resolver caches by version, so **editing the SDK without bumping its version needs the cache folder `~/.nuget/packages/cloudflare.workers.sdk/<version>` deleted and `dotnet build-server shutdown`** (an MSBuild node held stale files once; found the hard way: three confusing builds before a shutdown fixed it).
+1. **`global.json` `msbuild-sdks` + NuGet feed** (used): `"msbuild-sdks": { "Cloudflare.Workers.Sdk": "0.0.3-spike" }` and a `NuGet.config` with the local folder feed `../feed` plus nuget.org. `<Project Sdk="Cloudflare.Workers.Sdk">` then resolves from the package's `Sdk/` folder. Works; the NuGet SDK resolver caches by version, so **editing the SDK without bumping its version needs the cache folder `~/.nuget/packages/cloudflare.workers.sdk/<version>` deleted and `dotnet build-server shutdown`** (an MSBuild node held stale files once; found the hard way: three confusing builds before a shutdown fixed it).
 2. `Sdk="path"` / `MSBuildSDKsPath`: not tried; the NuGet route is what the template will ship (`<Project Sdk="Cloudflare.Workers.Sdk/x.y.z">` also works without `global.json`).
 
 **Fresh clone**: without `feed/` the first build fails: `error : Could not resolve SDK "Cloudflare.Workers.Sdk" ... Unable to find package Cloudflare.Workers.Sdk. No packages exist with this id in source(s): local-cloudflare-sdk, nuget.org` and a warning that the local source does not exist. The spike therefore needs `node scripts/pack-sdk.mjs` once. In the product the package comes from a real feed, so this is a POC-only step.
