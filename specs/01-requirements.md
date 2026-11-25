@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.6 |
+| **Status** | Draft v0.7 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
@@ -55,7 +55,7 @@ As **Sam/Jo**, I want a CLI template so that I can scaffold from a terminal, CI 
 - `dotnet new install` of the templates package from the local feed, then `dotnet new cfworker -n Orders`, yields a solution with a Worker project and a test project that builds with no edits.
 - It contains `cloudflare.config.ts`, `cloudflare.dotnet.ts` (initial generated copy), `package.json` (with `cf` and Wrangler), `.dev.vars.example`, `Migrations/`, `.vscode/*` (US-DX-09), README.
 - Template parameters: `--durable-objects`, `--workflow`, `--d1`, `--no-tests`, `--no-vscode`, `--test-framework`.
-- The output builds and `dotnet test` passes on a clean macOS machine with the .NET 11 SDK.
+- The output builds and `dotnet test` passes on a clean macOS machine with the .NET 11 SDK; the generated README lists the prerequisites, including the `wasm-tools` workload needed for `dotnet publish`.
 - *(Split from US-DX-01: the Visual Studio New Project criteria are US-DX-01 in 03.)*
 
 ### US-DX-09 — VS Code support · **Must** (promoted from Should)
@@ -155,6 +155,7 @@ As **Dana**, I want `dotnet publish -c Release` to write a self-contained Worker
 - Output has the JS entry shim, loader, `.wasm` modules, assemblies and generated config fragment at a documented path.
 - The layout is deterministic (same inputs → same bytes).
 - No runtime code generation is needed to start the Worker.
+- The loader patch set (P1–P6 + B1) is applied by the packaging step, each patch asserting its exact match count; a failed assertion is build error `CFW2011` naming the patch and file (02 DEC-64).
 
 ### US-SDK-03 — Size-first defaults · **Must**
 
@@ -162,7 +163,8 @@ As **Dana**, I want trimming, invariant globalization and feature switches set b
 
 - Defaults include full trimming, invariant globalization/timezone, no ICU, jiterpreter off, single thread, Mono runtime, AOT off.
 - Every default is documented with its size effect and how to override.
-- A hello-world build meets the budget in 02 §5.
+- A hello-world build meets the budget in 02 §5 (S1-measured: 3.17 MB raw / 1.14 MB gzip against the 6.0 MiB / 2.2 MiB budgets).
+- `InvariantGlobalization=true` forces a native relink, so the **`wasm-tools` workload is a documented template prerequisite**; a missing workload is a build error (`CFW2003`). The prebuilt runtime is used only with ICU (`InvariantGlobalization=false`), which costs +2.3 MB raw / +0.88 MB gzip (02 DEC-48).
 
 ### US-SDK-04 — Size budget gate · **Must**
 
@@ -664,7 +666,9 @@ As **Mo**, I want a custom host shim so that .NET starts in workerd without runt
 
 - No `WebAssembly.compile`/`instantiate(bytes)`, `eval` or `new Function` at runtime.
 - `.wasm` loaded only via bundled modules.
-- Verified by a scan test and a workerd run.
+- Verified by a scan test (`cfw-scan`, strict allow-list pinned by match count) and a workerd run.
+- The loader is the stock loader plus the assertion-guarded patch set (02 DEC-03, DEC-64); the host does not supply its own `instantiateWasm`.
+- The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (other entry kinds are verified in S2/S5).
 
 ### US-RT-02 — Disable jiterpreter and other runtime codegen · **Must**
 
@@ -673,14 +677,14 @@ As **Mo**, I want runtime-generated WebAssembly turned off so that the Worker is
 - SDK sets the runtime options and MSBuild properties.
 - Test fails if codegen is observed.
 
-### US-RT-03 — Startup strategy selection · **Must**
+### US-RT-03 — Lazy startup (the only POC mode) · **Must**
 
-As **Dana**, I want lazy (first-request) or opt-in eager (global-scope) initialisation chosen per project so that I stay under the startup limit and avoid global-scope violations.
+As **Dana**, I want the .NET runtime to start lazily on the first request so that the Worker passes deploy validation and avoids global-scope violations.
 
-- `CloudflareStartup=Lazy|Eager`; **Lazy is the provisional default**; Eager is opt-in and only offered if S1/S2 prove init runs in global scope without forbidden APIs (async I/O, timers, random values) or a clock dependency.
-- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use the deploy/upload-reported `startup_time_ms` (under Lazy: module parse + global scope only).
-- A separate cold-first-request budget applies under Lazy (hello CPU ≤ 400 ms / wall ≤ 600 ms; Orders CPU ≤ 550 ms / wall ≤ 800 ms; provisional), measured from the Workers Logs invocation log (PT-COLD).
-- Docs state the plan implication: Lazy charges init to the first request's CPU (Paid required); Eager might allow Free for light handlers (unverified).
+- **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and the memoised promise cannot cross requests. Partial-eager is an S2 item, not a POC feature.
+- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use the deploy/upload-reported `startup_time_ms` (module parse + global scope only; S1 observed 14–41 ms).
+- A separate cold-first-request budget applies (hello CPU ≤ 400 ms / wall ≤ 600 ms; Orders CPU ≤ 550 ms / wall ≤ 800 ms; provisional until S2), measured from platform-reported CPU/wall (Workers Logs/Observability/tail) and external wall time, **never from in-Worker clocks** (PT-COLD).
+- Docs state the plan implication: init is charged to the first request's CPU, so Paid is required (Free is not viable).
 - Isolates are assumed not shared between DO instances (DEC-41): each DO activation pays its own cold start (budget CPU ≤ 450 ms / wall ≤ 650 ms, provisional) and a Worker → DO chain with both cold has its own budget (the sum of the two sequential cold starts: CPU ≤ 850 ms, wall ≤ 1,250 ms, provisional); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
 
 ### US-RT-04 — Exception and error mapping · **Must**
@@ -702,7 +706,7 @@ As **Mo**, I want a small batched marshalling layer so that interop overhead sta
 
 As **Dana**, I want heap settings sized for a 128 MB isolate so that Workers do not hit memory errors.
 
-- Initial heap (if S8 shows it is effective) and GC limits set by the SDK and documented; maximum heap optional (requires a native relink and the `wasm-tools` workload).
+- Initial heap (if S8 shows it is effective) and GC limits set by the SDK and documented; maximum heap optional (link flags are available because the default build relinks).
 - Memory high-water gate in CI.
 
 ### US-RT-07 — Memory snapshot for .NET · **Won't (this release)**
@@ -871,7 +875,7 @@ As **Dana**, I want `dotnet test` to start the published Worker in workerd so th
 
 As **Sam**, I want a ≤ 10-minute Quick start so that I see a deployed Worker fast.
 
-- CLI and VS Code tabs (the Visual Studio tab is US-DOC-01-VS in 03); ends with a deployed URL; shows an item-template command (`dotnet new cfworker-handler`).
+- CLI and VS Code tabs (the Visual Studio tab is US-DOC-01-VS in 03); prerequisites include the `wasm-tools` workload; ends with a deployed URL; shows an item-template command (`dotnet new cfworker-handler`).
 - Executed in CI: locally in workerd on macOS (the POC machine) for every PR, and on Linux where cheap (no deploy); the deploy leg runs on label, nightly and at release.
 - **Post-POC note:** Windows legs (nightly and as a release gate) are deferred; the POC is verified on macOS (02 DEC-39, DEC-55). The rating is unchanged.
 
@@ -977,6 +981,17 @@ The story count exceeds the 50–80 guide because explicit Won't entries and Sho
 | New story | **US-GEN-06** Porting analyzer from Azure Functions (`CFW0018`) — **Should** (cheap, syntax-only; DEC-60) |
 
 Counts: before (v0.5) 68 Must / 29 Should / 8 Could / 7 Won't = 112; after (v0.6) **68 Must / 30 Should / 8 Could / 7 Won't = 113** (GEN: 3/2/1/0 = 6).
+
+### Changes in v0.7 (S1 results folded in; no rating or count changes)
+
+| Story | Change |
+|-------|--------|
+| US-RT-03 | Retitled "Lazy startup (the only POC mode)"; `CloudflareStartup=Lazy\|Eager` removed; partial-eager moved to S2; measurement methodology (no in-Worker clocks); plan implication simplified |
+| US-RT-01 | Stock loader + assertion-guarded patch set (no user `instantiateWasm`); timer pump and WT-ASYNC-SEQ |
+| US-SDK-02, US-SDK-03 | Patch assertions (`CFW2011`); `wasm-tools` workload is a template prerequisite (`CFW2003`); measured hello size |
+| US-RT-06, US-DOC-01, US-DX-02 | Relink is the default build; Quick start and README prerequisites list `wasm-tools` |
+
+Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
 ### Fix round after v0.6 (no rating or count changes)
 
