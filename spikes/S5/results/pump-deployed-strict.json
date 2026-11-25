@@ -1,0 +1,176 @@
+{
+  "when": "2026-11-25T18:16:50.296Z",
+  "mode": "deployed",
+  "pump": "strict",
+  "n": 3,
+  "results": {
+    "do": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "1b40249b",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "1b40249b",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "1b40249b",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "1b40249b",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": []
+    },
+    "workflow": {
+      "invocations": [
+        {
+          "id": "cf_2a7e9b6e1441b399632864433744a81a74689690974c72dec003a4dde7c611ce",
+          "status": "complete",
+          "ok": true,
+          "output": "ec0cffd7",
+          "error": null
+        },
+        {
+          "id": "cf_4ef69065c489ccb62232294432c7ad93dda253a75621ba7192fa5fb28fa3f80a",
+          "status": "complete",
+          "ok": true,
+          "output": "f75a33cb",
+          "error": null
+        },
+        {
+          "id": "cf_00e179f32fb3736054c0c2a85bd19a962962c0f5f916b7aab378295ba2f35615",
+          "status": "complete",
+          "ok": true,
+          "output": "22bbd6b2",
+          "error": null
+        }
+      ],
+      "log": [
+        "workflow/step2-start#1@ec0cffd7",
+        "workflow/step2-start#1@f75a33cb",
+        "workflow/step2-start#1@22bbd6b2"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "ec0cffd7",
+        "f75a33cb",
+        "22bbd6b2"
+      ]
+    },
+    "queue": {
+      "invocations": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ],
+      "log": [
+        "queue/start#1@01d700f8",
+        "queue/start#2@01d700f8",
+        "queue/start#3@01d700f8",
+        "queue/start#4@01d700f8",
+        "queue/start#5@01d700f8",
+        "queue/start#6@01d700f8"
+      ],
+      "completedPrev": {
+        "queue": [
+          "ok#1"
+        ],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 6,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "01d700f8"
+      ]
+    },
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "2e280549",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        }
+      ],
+      "log": [
+        "queue/start#7@01d700f8",
+        "fetch/start#1@2e280549",
+        "fetch/start#2@2e280549",
+        "fetch/start#3@2e280549",
+        "fetch/start#4@2e280549"
+      ],
+      "completedPrev": {
+        "queue": [
+          "ok#1"
+        ],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 5,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "01d700f8",
+        "2e280549"
+      ]
+    }
+  }
+}

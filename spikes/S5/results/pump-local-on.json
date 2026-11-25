@@ -1,0 +1,191 @@
+{
+  "when": "2026-11-25T18:03:07.340Z",
+  "mode": "local",
+  "pump": "on",
+  "n": 3,
+  "results": {
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "6f1e71ca",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "6f1e71ca",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "6f1e71ca",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "6f1e71ca",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [
+        "fetch/start#1@6f1e71ca",
+        "fetch/end#1@6f1e71ca",
+        "fetch/start#2@6f1e71ca",
+        "fetch/end#2@6f1e71ca",
+        "fetch/start#3@6f1e71ca",
+        "fetch/end#3@6f1e71ca",
+        "fetch/start#4@6f1e71ca",
+        "fetch/end#4@6f1e71ca"
+      ],
+      "byKind": {
+        "start": 4,
+        "end": 4,
+        "error": 0
+      },
+      "isolates": [
+        "6f1e71ca"
+      ]
+    },
+    "do": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "59c8e8e9",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "59c8e8e9",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "59c8e8e9",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "59c8e8e9",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": []
+    },
+    "queue": {
+      "invocations": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ],
+      "log": [
+        "queue/start#1@3141c5bc",
+        "queue/end#1@3141c5bc",
+        "queue/start#2@3141c5bc",
+        "queue/end#2@3141c5bc",
+        "queue/start#3@3141c5bc",
+        "queue/end#3@3141c5bc"
+      ],
+      "byKind": {
+        "start": 3,
+        "end": 3,
+        "error": 0
+      },
+      "isolates": [
+        "3141c5bc"
+      ]
+    },
+    "workflow": {
+      "invocations": [
+        {
+          "id": "0c092f12-ef04-468f-aaf2-5000b9387321",
+          "status": "complete",
+          "ok": true,
+          "output": "d4f714e6"
+        },
+        {
+          "id": "c51029f6-b475-4888-9672-92c44d3f5a95",
+          "status": "complete",
+          "ok": true,
+          "output": "d4f714e6"
+        },
+        {
+          "id": "af3054e3-aacc-4980-9f85-85404479e66a",
+          "status": "complete",
+          "ok": true,
+          "output": "d4f714e6"
+        }
+      ],
+      "log": [
+        "workflow/step1#1@d4f714e6",
+        "workflow/step2-start#1@d4f714e6",
+        "workflow/step2-end#1@d4f714e6",
+        "workflow/step1#2@d4f714e6",
+        "workflow/step2-start#2@d4f714e6",
+        "workflow/step2-end#2@d4f714e6",
+        "workflow/step1#3@d4f714e6",
+        "workflow/step2-start#3@d4f714e6",
+        "workflow/step2-end#3@d4f714e6"
+      ],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "d4f714e6"
+      ]
+    },
+    "scheduled": {
+      "invocations": [
+        {
+          "status": 200,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "ok": true
+        }
+      ],
+      "log": [
+        "scheduled/start#1@38d3c649",
+        "scheduled/end#1@38d3c649",
+        "scheduled/start#2@38d3c649",
+        "scheduled/end#2@38d3c649",
+        "scheduled/start#3@38d3c649",
+        "scheduled/end#3@38d3c649"
+      ],
+      "byKind": {
+        "start": 3,
+        "end": 3,
+        "error": 0
+      },
+      "isolates": [
+        "38d3c649"
+      ]
+    }
+  }
+}

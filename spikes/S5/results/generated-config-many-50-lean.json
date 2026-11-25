@@ -1,0 +1,331 @@
+{
+  "buildOutputConfig": {
+    "producer": {
+      "name": "wrangler",
+      "version": "4.168.0"
+    },
+    "buildContext": {
+      "isPreview": false
+    }
+  },
+  "worker": {
+    "name": "cfnet-s5-many",
+    "compatibilityDate": "2026-11-17",
+    "compatibilityFlags": [
+      "no_nodejs_compat",
+      "no_nodejs_compat_v2"
+    ],
+    "domains": [
+      "cfnet-s5-many.<domain>"
+    ],
+    "triggers": [],
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "enabled": true,
+        "headSamplingRate": 1,
+        "invocationLogs": true
+      }
+    },
+    "workersDev": false,
+    "previewUrls": false,
+    "env": {
+      "PUMP": {
+        "type": "text",
+        "value": "on"
+      }
+    },
+    "exports": {},
+    "manifest": {
+      "type": "complete",
+      "mainModule": "index.js"
+    }
+  },
+  "modules": [
+    {
+      "name": "index.js",
+      "type": "esm",
+      "bytes": 503952
+    },
+    {
+      "name": "<sha1>-dotnet.native.wasm",
+      "type": "wasm",
+      "bytes": 1566158
+    },
+    {
+      "name": "<sha1>-System.Private.Xml.bin",
+      "type": "data",
+      "bytes": 3107112
+    },
+    {
+      "name": "<sha1>-System.Private.CoreLib.bin",
+      "type": "data",
+      "bytes": 1108480
+    },
+    {
+      "name": "<sha1>-System.Text.Encoding.CodePages.bin",
+      "type": "data",
+      "bytes": 742696
+    },
+    {
+      "name": "<sha1>-System.Runtime.InteropServices.JavaScript.bin",
+      "type": "data",
+      "bytes": 38400
+    },
+    {
+      "name": "<sha1>-HelloWorker.bin",
+      "type": "data",
+      "bytes": 20480
+    },
+    {
+      "name": "<sha1>-System.Linq.Expressions.bin",
+      "type": "data",
+      "bytes": 575272
+    },
+    {
+      "name": "<sha1>-System.Console.bin",
+      "type": "data",
+      "bytes": 14336
+    },
+    {
+      "name": "<sha1>-System.Text.RegularExpressions.bin",
+      "type": "data",
+      "bytes": 384848
+    },
+    {
+      "name": "<sha1>-System.Net.Http.bin",
+      "type": "data",
+      "bytes": 296744
+    },
+    {
+      "name": "<sha1>-System.Linq.bin",
+      "type": "data",
+      "bytes": 201000
+    },
+    {
+      "name": "<sha1>-System.IO.Compression.bin",
+      "type": "data",
+      "bytes": 167760
+    },
+    {
+      "name": "<sha1>-System.Reflection.Emit.bin",
+      "type": "data",
+      "bytes": 133416
+    },
+    {
+      "name": "<sha1>-System.Net.Primitives.bin",
+      "type": "data",
+      "bytes": 107304
+    },
+    {
+      "name": "<sha1>-System.ComponentModel.Annotations.bin",
+      "type": "data",
+      "bytes": 102696
+    },
+    {
+      "name": "<sha1>-System.Collections.Concurrent.bin",
+      "type": "data",
+      "bytes": 88912
+    },
+    {
+      "name": "<sha1>-System.Net.Sockets.bin",
+      "type": "data",
+      "bytes": 74536
+    },
+    {
+      "name": "<sha1>-System.Runtime.Serialization.Formatters.bin",
+      "type": "data",
+      "bytes": 65832
+    },
+    {
+      "name": "<sha1>-System.Threading.Tasks.Parallel.bin",
+      "type": "data",
+      "bytes": 61264
+    },
+    {
+      "name": "<sha1>-System.Security.AccessControl.bin",
+      "type": "data",
+      "bytes": 58192
+    },
+    {
+      "name": "<sha1>-System.Net.WebClient.bin",
+      "type": "data",
+      "bytes": 56104
+    },
+    {
+      "name": "<sha1>-System.Console.bin",
+      "type": "data",
+      "bytes": 54056
+    },
+    {
+      "name": "<sha1>-System.bin",
+      "type": "data",
+      "bytes": 49960
+    },
+    {
+      "name": "<sha1>-System.Runtime.bin",
+      "type": "data",
+      "bytes": 44840
+    },
+    {
+      "name": "<sha1>-System.ComponentModel.Primitives.bin",
+      "type": "data",
+      "bytes": 42280
+    },
+    {
+      "name": "<sha1>-System.Net.Quic.bin",
+      "type": "data",
+      "bytes": 39248
+    },
+    {
+      "name": "<sha1>-System.Security.Principal.Windows.bin",
+      "type": "data",
+      "bytes": 37712
+    },
+    {
+      "name": "<sha1>-Microsoft.Win32.Registry.bin",
+      "type": "data",
+      "bytes": 33064
+    },
+    {
+      "name": "<sha1>-System.Diagnostics.TextWriterTraceListener.bin",
+      "type": "data",
+      "bytes": 31528
+    },
+    {
+      "name": "<sha1>-System.Resources.Writer.bin",
+      "type": "data",
+      "bytes": 26920
+    },
+    {
+      "name": "<sha1>-System.Data.bin",
+      "type": "data",
+      "bytes": 25384
+    },
+    {
+      "name": "<sha1>-System.IO.FileSystem.DriveInfo.bin",
+      "type": "data",
+      "bytes": 23848
+    },
+    {
+      "name": "<sha1>-System.Xml.bin",
+      "type": "data",
+      "bytes": 23336
+    },
+    {
+      "name": "<sha1>-System.Xml.ReaderWriter.bin",
+      "type": "data",
+      "bytes": 21800
+    },
+    {
+      "name": "<sha1>-System.Runtime.Extensions.bin",
+      "type": "data",
+      "bytes": 17704
+    },
+    {
+      "name": "<sha1>-System.Runtime.Serialization.bin",
+      "type": "data",
+      "bytes": 17232
+    },
+    {
+      "name": "<sha1>-System.Runtime.CompilerServices.VisualC.bin",
+      "type": "data",
+      "bytes": 17192
+    },
+    {
+      "name": "<sha1>-System.Runtime.Serialization.Xml.bin",
+      "type": "data",
+      "bytes": 16680
+    },
+    {
+      "name": "<sha1>-System.Transactions.bin",
+      "type": "data",
+      "bytes": 16680
+    },
+    {
+      "name": "<sha1>-System.ComponentModel.bin",
+      "type": "data",
+      "bytes": 16168
+    },
+    {
+      "name": "<sha1>-System.Reflection.bin",
+      "type": "data",
+      "bytes": 16168
+    },
+    {
+      "name": "<sha1>-Microsoft.Win32.Primitives.bin",
+      "type": "data",
+      "bytes": 15696
+    },
+    {
+      "name": "<sha1>-System.IO.bin",
+      "type": "data",
+      "bytes": 15696
+    },
+    {
+      "name": "<sha1>-System.Runtime.Serialization.Json.bin",
+      "type": "data",
+      "bytes": 15696
+    },
+    {
+      "name": "<sha1>-System.Threading.Overlapped.bin",
+      "type": "data",
+      "bytes": 15696
+    },
+    {
+      "name": "<sha1>-System.Xml.XDocument.bin",
+      "type": "data",
+      "bytes": 15696
+    },
+    {
+      "name": "<sha1>-System.IO.UnmanagedMemoryStream.bin",
+      "type": "data",
+      "bytes": 15656
+    },
+    {
+      "name": "<sha1>-System.Reflection.Primitives.bin",
+      "type": "data",
+      "bytes": 15656
+    },
+    {
+      "name": "<sha1>-System.Security.Cryptography.Encoding.bin",
+      "type": "data",
+      "bytes": 15656
+    },
+    {
+      "name": "<sha1>-System.Text.Encoding.bin",
+      "type": "data",
+      "bytes": 15656
+    },
+    {
+      "name": "<sha1>-System.ValueTuple.bin",
+      "type": "data",
+      "bytes": 15656
+    },
+    {
+      "name": "<sha1>-System.AppContext.bin",
+      "type": "data",
+      "bytes": 15184
+    },
+    {
+      "name": "<sha1>-System.Net.ServicePoint.bin",
+      "type": "data",
+      "bytes": 15184
+    },
+    {
+      "name": "<sha1>-System.Threading.Timer.bin",
+      "type": "data",
+      "bytes": 15184
+    },
+    {
+      "name": "<sha1>-System.IO.Compression.FileSystem.bin",
+      "type": "data",
+      "bytes": 15144
+    },
+    {
+      "name": "index.js.map",
+      "type": "sourcemap",
+      "bytes": 846493
+    }
+  ]
+}

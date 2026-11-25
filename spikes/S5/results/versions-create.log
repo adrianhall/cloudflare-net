@@ -1,0 +1,21 @@
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+│
+├  Upload
+│  Total Upload: 3167.46 KiB / gzip: 1136.42 KiB
+│  Worker Startup Time: 19 ms
+│  Your Worker has access to the following bindings:
+│  Binding              Resource                  
+│  env.PUMP ("on")      Environment Variable      
+│
+│  Uploaded cfnet-s5-many (5.29 sec)
+│  Worker Version ID: f017238b-d5c3-46b0-914a-c0df1b32a743
+│
+│  To deploy this version to production traffic use the command cf workers deployments create --worker <worker-name> --strategy percentage --versions <versions-json>
+│
+│  Changes to non-versioned settings (config properties 'logpush' or 'tail_consumers') take effect after your next deployment using the command cf workers deployments create --worker <worker-name> --strategy percentage --versions <versions-json>
+│
+│  Changes to triggers (routes, custom domains, cron schedules, etc) must be applied with the command cf workers triggers deploy
+│
+◆  Version upload complete

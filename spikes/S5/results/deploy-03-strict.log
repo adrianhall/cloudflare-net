@@ -1,0 +1,45 @@
+[   0.2s] == deploy cfnet-s5 -> https://cfnet-s5.<domain>
+[   1.7s] service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+[   1.7s] 
+[   1.7s] $ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+[   3.0s] result_info: {"page":1,"per_page":100,"count":8,"total_count":8,"total_pages":1}
+[   4.4s] result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+[   4.5s] no-change policy cfnet-s5-admin
+[   4.5s] no-change policy cfnet-s5-service
+[   4.5s] no-change application cfnet-s5
+[   4.5s] No changes.
+[   4.5s] 
+[   4.5s] $ cf deploy
+[   4.8s] ├  Build
+[   4.8s] │  Delegating to Wrangler
+[   5.2s] ◆  Build complete
+[   5.2s] │
+[   5.2s] ├  Deploy
+[   8.4s] │  Total Upload: 3166.90 KiB / gzip: 1136.31 KiB
+[  13.4s] │  Worker Startup Time: 19 ms
+[  13.4s] │  Your Worker has access to the following bindings:
+[  13.4s] │  Binding                                            Resource                  
+[  13.4s] │  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+[  13.4s] │  env.COUNTER (Counter, defined in cfnet-s5)         Durable Object            
+[  13.4s] │  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+[  13.4s] │  env.JOBS (inherited)                               Queue                     
+[  13.4s] │  env.PUMP ("strict")                                Environment Variable      
+[  13.4s] │
+[  13.4s] │  Uploaded cfnet-s5 (5.97 sec)
+[  18.5s] │  Deployed cfnet-s5 triggers (5.10 sec)
+[  18.5s] │    cfnet-s5.<domain> (custom domain)
+[  18.5s] │    schedule: * * * * *
+[  18.5s] │    Producer for cfnet-s5-jobs
+[  18.5s] │    Consumer for cfnet-s5-jobs
+[  18.5s] │    workflow: cfnet-s5-pipeline
+[  18.5s] │  Current Version ID: 781abf15-cdbe-4e89-a517-e7435ca7bbd9
+[  18.5s] ◆  Deploy complete
+[  18.8s] unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+[  18.9s] service token:   HTTP 200 in 123 ms (first successful request, includes cold start when it is the first) {
+[  18.9s]   "ok": true,
+[  18.9s]   "pump": "strict",
+[  18.9s]   "isolate": "2e280549",
+[  18.9s]   "extraModules": 0,
+[  18.9s]   "extraBytes": 0,
+[  18.9s]   "invocations": {}
+[  19.1s] service token (warm repeat): HTTP 200 in 137 ms

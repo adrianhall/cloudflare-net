@@ -1,0 +1,165 @@
+{
+  "when": "2026-11-25T18:14:25.087Z",
+  "mode": "deployed",
+  "pump": "off",
+  "n": 3,
+  "results": {
+    "do": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "10a0bc70",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "10a0bc70",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "10a0bc70",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "10a0bc70",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": []
+    },
+    "workflow": {
+      "invocations": [
+        {
+          "id": "cf_20488ea16bcaf78d38e0a88b46bad505ee270a04302dda47df67122d4551169e",
+          "status": "complete",
+          "ok": true,
+          "output": "bb9aa232",
+          "error": null
+        },
+        {
+          "id": "cf_c9dda49dd0baece2f8f04c5102d9200fd57626f2a337b269b8fe98684e610623",
+          "status": "complete",
+          "ok": true,
+          "output": "a1fa084b",
+          "error": null
+        },
+        {
+          "id": "cf_1c8bf47eeffcf7c045b3b7264980f2f5c5f5c93bcbf09db197fa247b612edb2a",
+          "status": "complete",
+          "ok": true,
+          "output": "d2603859",
+          "error": null
+        }
+      ],
+      "log": [
+        "workflow/step1#1@bb9aa232",
+        "workflow/step2-start#1@bb9aa232",
+        "workflow/step2-end#1@bb9aa232",
+        "workflow/step1#1@a1fa084b",
+        "workflow/step2-start#1@a1fa084b",
+        "workflow/step2-end#1@a1fa084b",
+        "workflow/step1#1@d2603859",
+        "workflow/step2-start#1@d2603859",
+        "workflow/step2-end#1@d2603859"
+      ],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "bb9aa232",
+        "a1fa084b",
+        "d2603859"
+      ]
+    },
+    "queue": {
+      "invocations": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ],
+      "log": [
+        "queue/start#1@d92dd86e",
+        "queue/end#1@d92dd86e",
+        "queue/start#2@d92dd86e",
+        "queue/end#2@d92dd86e",
+        "queue/start#3@d92dd86e",
+        "queue/end#3@d92dd86e"
+      ],
+      "byKind": {
+        "start": 3,
+        "end": 3,
+        "error": 0
+      },
+      "isolates": [
+        "d92dd86e"
+      ]
+    },
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "c0b59c9f",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "c0b59c9f",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "c0b59c9f",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "41185a79",
+          "seq": 1,
+          "ok": true
+        }
+      ],
+      "log": [
+        "fetch/start#1@c0b59c9f",
+        "fetch/end#1@c0b59c9f",
+        "fetch/start#2@c0b59c9f",
+        "fetch/end#2@c0b59c9f",
+        "fetch/start#3@c0b59c9f",
+        "fetch/end#3@c0b59c9f",
+        "fetch/start#1@41185a79",
+        "fetch/end#1@41185a79"
+      ],
+      "byKind": {
+        "start": 4,
+        "end": 4,
+        "error": 0
+      },
+      "isolates": [
+        "c0b59c9f",
+        "41185a79"
+      ]
+    }
+  }
+}

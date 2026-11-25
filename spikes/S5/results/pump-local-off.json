@@ -1,0 +1,169 @@
+{
+  "when": "2026-11-25T18:05:42.325Z",
+  "mode": "local",
+  "pump": "off",
+  "n": 3,
+  "results": {
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "f14b8559",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        }
+      ],
+      "log": [
+        "fetch/start#1@f14b8559",
+        "fetch/end#1@f14b8559",
+        "fetch/start#2@f14b8559",
+        "fetch/start#3@f14b8559",
+        "fetch/start#4@f14b8559"
+      ],
+      "byKind": {
+        "start": 4,
+        "end": 1,
+        "error": 0
+      },
+      "isolates": [
+        "f14b8559"
+      ]
+    },
+    "do": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "aa8b06ee",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "aa8b06ee",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "aa8b06ee",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "aa8b06ee",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": []
+    },
+    "queue": {
+      "invocations": [
+        {
+          "ok": true
+        },
+        {
+          "ok": false,
+          "note": "no end event within 20 s"
+        }
+      ],
+      "log": [
+        "queue/start#1@2b2bbffa",
+        "queue/end#1@2b2bbffa",
+        "queue/start#2@2b2bbffa",
+        "queue/start#3@2b2bbffa",
+        "queue/start#4@2b2bbffa"
+      ],
+      "byKind": {
+        "start": 4,
+        "end": 1,
+        "error": 0
+      },
+      "isolates": [
+        "2b2bbffa"
+      ]
+    },
+    "workflow": {
+      "invocations": [
+        {
+          "id": "a0b7157c-942b-479d-a0d1-c14e17dbbf49",
+          "status": "complete",
+          "ok": true,
+          "output": "1c663706"
+        },
+        {
+          "id": "38d67350-d506-4c81-9073-18c438a5c4fa",
+          "status": "running",
+          "ok": false
+        }
+      ],
+      "log": [
+        "workflow/step1#1@1c663706",
+        "workflow/step2-start#1@1c663706",
+        "workflow/step2-end#1@1c663706",
+        "workflow/step1#2@1c663706",
+        "workflow/step2-start#2@1c663706"
+      ],
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "1c663706"
+      ]
+    },
+    "scheduled": {
+      "invocations": [
+        {
+          "status": 200,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": false
+        },
+        {
+          "status": 500,
+          "ok": false
+        }
+      ],
+      "log": [
+        "scheduled/start#1@663e5d18",
+        "scheduled/end#1@663e5d18",
+        "scheduled/start#2@663e5d18",
+        "scheduled/start#3@663e5d18"
+      ],
+      "byKind": {
+        "start": 3,
+        "end": 1,
+        "error": 0
+      },
+      "isolates": [
+        "663e5d18"
+      ]
+    }
+  }
+}

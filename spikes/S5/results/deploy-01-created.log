@@ -1,0 +1,63 @@
+== deploy cfnet-s5 -> https://cfnet-s5.<domain>
+service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+result_info: {"page":1,"per_page":100,"count":2,"total_count":2,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":1,"total_count":1,"total_pages":1}
+create    policy cfnet-s5-admin
+create    policy cfnet-s5-service
+create    application cfnet-s5
+
+$ cf deploy
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+│
+├  Deploy
+│  Total Upload: 3166.67 KiB / gzip: 1136.24 KiB
+│
+│  The following bindings need to be provisioned:
+│  Binding          Resource      
+│  env.JOBS         Queue         
+│
+│
+│  Provisioning JOBS (Queue)...
+│  Resource name found in config: cfnet-s5-jobs
+│  🌀 Creating new Queue "cfnet-s5-jobs"...
+│  ✨ JOBS provisioned 🎉
+│
+│  Your Worker was deployed with provisioned resources. You may add the resource IDs to your config file if you wish, but future deploys will continue to work even without IDs.
+│  🎉 Resources provisioned, continuing with deployment...
+│
+│
+│  Durable Object exports reconciliation:
+│    Created: Counter, Recorder
+│
+│  Worker Startup Time: 26 ms
+│  Your Worker has access to the following bindings:
+│  Binding                                            Resource                  
+│  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+│  env.COUNTER (Counter, defined in cfnet-s5)         Durable Object            
+│  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+│  env.JOBS (cfnet-s5-jobs)                           Queue                     
+│  env.PUMP ("on")                                    Environment Variable      
+│
+│  Uploaded cfnet-s5 (7.98 sec)
+│  Deployed cfnet-s5 triggers (5.50 sec)
+│    cfnet-s5.<domain> (custom domain)
+│    schedule: * * * * *
+│    Producer for cfnet-s5-jobs
+│    Consumer for cfnet-s5-jobs
+│    workflow: cfnet-s5-pipeline
+│  Current Version ID: ab432057-994e-4be8-ad5a-519506ab2eec
+◆  Deploy complete
+unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+service token:   HTTP 200 in 122 ms (first successful request, includes cold start when it is the first) {
+  "ok": true,
+  "pump": "on",
+  "isolate": "f8ad12e2",
+  "extraModules": 0,
+  "extraBytes": 0,
+  "invocations": {}
+}
+service token (warm repeat): HTTP 200 in 100 ms

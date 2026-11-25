@@ -1,0 +1,37 @@
+== deploy cfnet-s5-many -> https://cfnet-s5-many.<domain>
+service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+
+$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":2,"total_count":2,"total_pages":1}
+create    policy cfnet-s5-many-admin
+create    policy cfnet-s5-many-service
+create    application cfnet-s5-many
+
+$ cf deploy
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+│
+├  Deploy
+│  Total Upload: 3166.67 KiB / gzip: 1136.24 KiB
+│  Worker Startup Time: 18 ms
+│  Your Worker has access to the following bindings:
+│  Binding              Resource                  
+│  env.PUMP ("on")      Environment Variable      
+│
+│  Uploaded cfnet-s5-many (6.16 sec)
+│  Deployed cfnet-s5-many triggers (4.01 sec)
+│    cfnet-s5-many.<domain> (custom domain)
+│  Current Version ID: be1935e3-2b85-4bc4-b601-6840c270c75e
+◆  Deploy complete
+unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5-many.<domain>
+service token:   HTTP 200 in 148 ms (first successful request, includes cold start when it is the first) {
+  "ok": true,
+  "pump": "on",
+  "isolate": "f3fb64b4",
+  "extraModules": 0,
+  "extraBytes": 0,
+  "invocations": {}
+}
+service token (warm repeat): HTTP 200 in 142 ms

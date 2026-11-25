@@ -1,0 +1,88 @@
+{
+  "when": "2026-11-25T18:17:39.226Z",
+  "mode": "deployed",
+  "pump": "strict",
+  "n": 3,
+  "results": {
+    "workflow": {
+      "invocations": [
+        {
+          "id": "cf_1f0017b1060c1e9c6c13d68fb62767d58e2aa381f6d5207ef8e60dd417e40c35",
+          "status": "complete",
+          "ok": true,
+          "isolates": [
+            "ca0fbf7f",
+            "ca0fbf7f",
+            "ca0fbf7f",
+            "ca0fbf7f",
+            "ca0fbf7f"
+          ],
+          "seqs": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "error": null
+        },
+        {
+          "id": "cf_5b1beceb5d6a95fe451818ef0a486c46cfb006510f36509d99c43fd6a69ec1fd",
+          "status": "complete",
+          "ok": true,
+          "isolates": [
+            "eadacd6c",
+            "eadacd6c",
+            "eadacd6c",
+            "eadacd6c",
+            "eadacd6c"
+          ],
+          "seqs": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "error": null
+        },
+        {
+          "id": "cf_d8bba3d5c529012d13a3ff7cc6da70f366e2e927e73a4f8719635ae89fa27a23",
+          "status": "complete",
+          "ok": true,
+          "isolates": [
+            "16d5d9b4",
+            "16d5d9b4",
+            "16d5d9b4",
+            "16d5d9b4",
+            "16d5d9b4"
+          ],
+          "seqs": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "error": null
+        }
+      ],
+      "log": [
+        "workflow/step2-start#1@ca0fbf7f",
+        "workflow/step2-start#1@eadacd6c",
+        "workflow/step2-start#1@16d5d9b4"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "ca0fbf7f",
+        "eadacd6c",
+        "16d5d9b4"
+      ]
+    }
+  }
+}

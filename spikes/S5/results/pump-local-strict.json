@@ -1,0 +1,197 @@
+{
+  "when": "2026-11-25T18:15:59.461Z",
+  "mode": "local",
+  "pump": "strict",
+  "n": 3,
+  "results": {
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "99d0cd66",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never ge"
+        }
+      ],
+      "log": [
+        "fetch/start#1@99d0cd66",
+        "fetch/start#2@99d0cd66",
+        "fetch/start#3@99d0cd66",
+        "fetch/start#4@99d0cd66"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 4,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "99d0cd66"
+      ]
+    },
+    "do": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "0d4e9dab",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "0d4e9dab",
+          "seq": 2,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "0d4e9dab",
+          "seq": 3,
+          "ok": true
+        },
+        {
+          "status": 200,
+          "isolate": "0d4e9dab",
+          "seq": 4,
+          "ok": true
+        }
+      ],
+      "log": [],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": []
+    },
+    "queue": {
+      "invocations": [
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        },
+        {
+          "ok": true
+        }
+      ],
+      "log": [
+        "queue/start#1@84deda80",
+        "queue/start#2@84deda80",
+        "queue/start#3@84deda80",
+        "queue/start#4@84deda80"
+      ],
+      "completedPrev": {
+        "queue": [
+          "ok#1"
+        ],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 4,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "84deda80"
+      ]
+    },
+    "workflow": {
+      "invocations": [
+        {
+          "id": "247b5f12-f1b8-47ad-b5ee-f97d5c5bb159",
+          "status": "complete",
+          "ok": true,
+          "output": "6c450b78"
+        },
+        {
+          "id": "9d7ade8e-afbd-4142-baa6-b48bcdc740fb",
+          "status": "running",
+          "ok": false
+        }
+      ],
+      "log": [
+        "workflow/step2-start#1@6c450b78",
+        "workflow/step2-start#2@6c450b78"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 0,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "6c450b78"
+      ]
+    },
+    "scheduled": {
+      "invocations": [
+        {
+          "status": 200,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": true
+        }
+      ],
+      "log": [
+        "scheduled/start#1@bb4557de",
+        "scheduled/start#2@bb4557de",
+        "scheduled/start#3@bb4557de",
+        "scheduled/start#4@bb4557de"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": [
+          "ok#1"
+        ]
+      },
+      "byKind": {
+        "start": 4,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "bb4557de"
+      ]
+    }
+  }
+}

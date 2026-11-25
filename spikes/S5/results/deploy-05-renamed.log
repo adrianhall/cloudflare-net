@@ -1,0 +1,50 @@
+[   0.2s] == deploy cfnet-s5 -> https://cfnet-s5.<domain>
+[   1.6s] service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+[   1.6s] 
+[   1.6s] $ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+[   2.6s] result_info: {"page":1,"per_page":100,"count":8,"total_count":8,"total_pages":1}
+[   4.4s] result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+[   4.4s] no-change policy cfnet-s5-admin
+[   4.4s] no-change policy cfnet-s5-service
+[   4.4s] no-change application cfnet-s5
+[   4.4s] No changes.
+[   4.4s] 
+[   4.4s] $ cf deploy
+[   4.7s] ├  Build
+[   4.7s] │  Delegating to Wrangler
+[   5.1s] ◆  Build complete
+[   5.1s] │
+[   5.1s] ├  Deploy
+[   7.5s] │  Total Upload: 3167.46 KiB / gzip: 1136.42 KiB
+[  12.5s] │
+[  12.5s] │  Durable Object exports reconciliation:
+[  12.5s] │    Renamed: Counter → Tally
+[  12.5s] │
+[  12.5s] │  Worker Startup Time: 20 ms
+[  12.5s] │  Your Worker has access to the following bindings:
+[  12.5s] │  Binding                                            Resource                  
+[  12.5s] │  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+[  12.5s] │  env.COUNTER (Tally, defined in cfnet-s5)           Durable Object            
+[  12.5s] │  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+[  12.5s] │  env.JOBS (inherited)                               Queue                     
+[  12.5s] │  env.PUMP ("on")                                    Environment Variable      
+[  12.5s] │
+[  12.5s] │  Uploaded cfnet-s5 (5.87 sec)
+[  17.9s] │  Deployed cfnet-s5 triggers (5.34 sec)
+[  17.9s] │    cfnet-s5.<domain> (custom domain)
+[  17.9s] │    schedule: * * * * *
+[  17.9s] │    Producer for cfnet-s5-jobs
+[  17.9s] │    Consumer for cfnet-s5-jobs
+[  17.9s] │    workflow: cfnet-s5-pipeline
+[  17.9s] │  Current Version ID: 6eca8975-1071-4530-968d-c2157914aac9
+[  17.9s] ◆  Deploy complete
+[  18.1s] unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+[  18.6s] service token:   HTTP 200 in 446 ms (first successful request, includes cold start when it is the first) {
+[  18.6s]   "ok": true,
+[  18.6s]   "pump": "on",
+[  18.6s]   "isolate": "588a62d5",
+[  18.6s]   "extraModules": 0,
+[  18.6s]   "extraBytes": 0,
+[  18.6s]   "invocations": {}
+[  18.6s] }
+[  18.8s] service token (warm repeat): HTTP 200 in 130 ms

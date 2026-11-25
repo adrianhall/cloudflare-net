@@ -1,0 +1,51 @@
+{
+  "when": "2026-11-25T18:17:32.611Z",
+  "mode": "deployed",
+  "pump": "strict",
+  "n": 3,
+  "results": {
+    "fetch": {
+      "invocations": [
+        {
+          "status": 200,
+          "isolate": "4166a05c",
+          "seq": 1,
+          "ok": true
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        },
+        {
+          "status": 500,
+          "ok": false,
+          "note": "error code: 1101\n"
+        }
+      ],
+      "log": [
+        "fetch/start#1@4166a05c",
+        "fetch/start#2@4166a05c",
+        "fetch/start#3@4166a05c",
+        "fetch/start#4@4166a05c"
+      ],
+      "completedPrev": {
+        "queue": [],
+        "scheduled": []
+      },
+      "byKind": {
+        "start": 4,
+        "end": 0,
+        "error": 0
+      },
+      "isolates": [
+        "4166a05c"
+      ]
+    }
+  }
+}

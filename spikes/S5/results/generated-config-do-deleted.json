@@ -1,0 +1,122 @@
+{
+  "buildOutputConfig": {
+    "producer": {
+      "name": "wrangler",
+      "version": "4.168.0"
+    },
+    "buildContext": {
+      "isPreview": false
+    }
+  },
+  "worker": {
+    "name": "cfnet-s5",
+    "compatibilityDate": "2026-11-17",
+    "compatibilityFlags": [
+      "no_nodejs_compat",
+      "no_nodejs_compat_v2"
+    ],
+    "domains": [
+      "cfnet-s5.<domain>"
+    ],
+    "triggers": [
+      {
+        "type": "queue",
+        "name": "cfnet-s5-jobs",
+        "deadLetterQueue": "cfnet-s5-dlq",
+        "maxBatchSize": 5,
+        "maxBatchTimeout": 2,
+        "maxRetries": 2
+      },
+      {
+        "type": "scheduled",
+        "schedule": "* * * * *"
+      }
+    ],
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "enabled": true,
+        "headSamplingRate": 1,
+        "invocationLogs": true
+      }
+    },
+    "workersDev": false,
+    "previewUrls": false,
+    "env": {
+      "PUMP": {
+        "type": "text",
+        "value": "on"
+      },
+      "RECORDER": {
+        "type": "durable-object",
+        "worker": "cfnet-s5",
+        "exportName": "Recorder"
+      },
+      "JOBS": {
+        "type": "queue",
+        "name": "cfnet-s5-jobs"
+      },
+      "PIPELINE": {
+        "type": "workflow",
+        "name": "cfnet-s5-pipeline",
+        "worker": "cfnet-s5",
+        "exportName": "Pipeline"
+      }
+    },
+    "exports": {
+      "Recorder": {
+        "type": "durable-object",
+        "storage": "sqlite"
+      },
+      "Tally": {
+        "type": "durable-object",
+        "state": "deleted"
+      },
+      "Pipeline": {
+        "type": "workflow",
+        "name": "cfnet-s5-pipeline"
+      }
+    },
+    "manifest": {
+      "type": "complete",
+      "mainModule": "index.js"
+    }
+  },
+  "modules": [
+    {
+      "name": "index.js",
+      "type": "esm",
+      "bytes": 495088
+    },
+    {
+      "name": "<sha1>-dotnet.native.wasm",
+      "type": "wasm",
+      "bytes": 1566158
+    },
+    {
+      "name": "<sha1>-System.Private.CoreLib.bin",
+      "type": "data",
+      "bytes": 1108480
+    },
+    {
+      "name": "<sha1>-System.Runtime.InteropServices.JavaScript.bin",
+      "type": "data",
+      "bytes": 38400
+    },
+    {
+      "name": "<sha1>-HelloWorker.bin",
+      "type": "data",
+      "bytes": 20480
+    },
+    {
+      "name": "<sha1>-System.Console.bin",
+      "type": "data",
+      "bytes": 14336
+    },
+    {
+      "name": "index.js.map",
+      "type": "sourcemap",
+      "bytes": 842780
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+[   0.2s] == deploy cfnet-s5 -> https://cfnet-s5.<domain>
+[   2.1s] service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
+[   2.1s] 
+[   2.1s] $ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+[   3.6s] result_info: {"page":1,"per_page":100,"count":8,"total_count":8,"total_pages":1}
+[   5.6s] result_info: {"page":1,"per_page":100,"count":4,"total_count":4,"total_pages":1}
+[   5.7s] no-change policy cfnet-s5-admin
+[   5.7s] no-change policy cfnet-s5-service
+[   5.7s] no-change application cfnet-s5
+[   5.7s] No changes.
+[   5.7s] 
+[   5.7s] $ cf deploy
+[   5.9s] ├  Build
+[   5.9s] │  Delegating to Wrangler
+[   6.4s] ◆  Build complete
+[   6.4s] │
+[   6.4s] ├  Deploy
+[   8.7s] │  Total Upload: 3167.46 KiB / gzip: 1136.42 KiB
+[  13.2s] │
+[  13.2s] │  Durable Object exports reconciliation:
+[  13.2s] │
+[  13.2s] │    Info:
+[  13.2s] │      [stale_tombstone] Counter: `renamed` tombstone for class 'Counter' has no effect (no namespace exists under the source name). Safe to remove from `exports` once any Workers in the account binding to 'Counter' have been redeployed with bindings re-pointed at 'Tally'.
+[  13.2s] │
+[  13.2s] │    Safe to remove from `exports`: Counter
+[  13.2s] │
+[  13.2s] │  Worker Startup Time: 20 ms
+[  13.2s] │  Your Worker has access to the following bindings:
+[  13.2s] │  Binding                                            Resource                  
+[  13.2s] │  env.RECORDER (Recorder, defined in cfnet-s5)       Durable Object            
+[  13.2s] │  env.COUNTER (Tally, defined in cfnet-s5)           Durable Object            
+[  13.2s] │  env.PIPELINE (Pipeline (defined in cfnet-s5))      Workflow                  
+[  13.2s] │  env.JOBS (inherited)                               Queue                     
+[  13.2s] │  env.PUMP ("on")                                    Environment Variable      
+[  13.2s] │
+[  13.2s] │  Uploaded cfnet-s5 (5.28 sec)
+[  18.0s] │  Deployed cfnet-s5 triggers (4.88 sec)
+[  18.0s] │    cfnet-s5.<domain> (custom domain)
+[  18.0s] │    schedule: * * * * *
+[  18.0s] │    Producer for cfnet-s5-jobs
+[  18.0s] │    Consumer for cfnet-s5-jobs
+[  18.0s] │    workflow: cfnet-s5-pipeline
+[  18.0s] │  Current Version ID: f73561a4-6ce5-43d9-ab67-fc0b2ea57067
+[  18.0s] ◆  Deploy complete
+[  18.3s] unauthenticated: HTTP 302 -> https://<team>.cloudflareaccess.com/cdn-cgi/access/login/cfnet-s5.<domain>
+[  18.5s] service token:   HTTP 200 in 183 ms (first successful request, includes cold start when it is the first) {
+[  18.5s]   "ok": true,
+[  18.5s]   "pump": "on",
+[  18.5s]   "isolate": "a020a870",
+[  18.5s]   "extraModules": 0,
+[  18.5s]   "extraBytes": 0,
+[  18.5s]   "invocations": {}
+[  18.5s] }
+[  18.6s] service token (warm repeat): HTTP 200 in 124 ms
