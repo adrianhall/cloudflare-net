@@ -1,0 +1,1007 @@
+{
+  "label": "step-n60",
+  "when": "2026-11-25T18:22:40.867Z",
+  "note": "one fresh cf dev isolate per case; local CPU timing is not authoritative",
+  "cases": [
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "a",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5252816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 811548672
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5346264,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 816627712
+      },
+      "one": {
+        "allocThread": 1776968,
+        "heapBefore": 5252816,
+        "heapAfter": 5346216,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 134,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 83689472,
+        "managedHeap": 20886296,
+        "gc": [
+          23,
+          5,
+          5
+        ],
+        "rssBytes": 864763904
+      },
+      "many": {
+        "allocThread": 100688640,
+        "allocPerOp": 1678144,
+        "heapPeakSampled": 21045288,
+        "gc": [
+          23,
+          5,
+          5
+        ],
+        "elapsedMsLocalNoisy": 4467,
+        "localMsPerOp": 74.45,
+        "sum": 36232125780
+      },
+      "afterGc": {
+        "linearBytes": 83689472,
+        "managedHeap": 5298552,
+        "gc": [
+          23,
+          7,
+          7
+        ],
+        "rssBytes": 865320960
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 798425088
+      },
+      "isolate": "1d7a0b03",
+      "apis": {
+        "managedHeapBytes": 5298552,
+        "totalAllocatedBytes": 103557920,
+        "gc0": 23,
+        "gc1": 7,
+        "gc2": 7,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 1918664,
+          "committed": 1080680,
+          "available": 2147483648,
+          "fragmented": 837984,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "b",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5252816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 812056576
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5335464,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 814956544
+      },
+      "one": {
+        "allocThread": 1683520,
+        "heapBefore": 5252816,
+        "heapAfter": 5335416,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 94,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 69730304,
+        "managedHeap": 20871552,
+        "gc": [
+          23,
+          5,
+          5
+        ],
+        "rssBytes": 862371840
+      },
+      "many": {
+        "allocThread": 100671360,
+        "allocPerOp": 1677856,
+        "heapPeakSampled": 21030904,
+        "gc": [
+          23,
+          5,
+          5
+        ],
+        "elapsedMsLocalNoisy": 3847,
+        "localMsPerOp": 64.11666666666666,
+        "sum": 36232125780
+      },
+      "afterGc": {
+        "linearBytes": 69730304,
+        "managedHeap": 5269656,
+        "gc": [
+          23,
+          7,
+          7
+        ],
+        "rssBytes": 862994432
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 798720000
+      },
+      "isolate": "5e4ef77e",
+      "apis": {
+        "managedHeapBytes": 5269656,
+        "totalAllocatedBytes": 103447216,
+        "gc0": 23,
+        "gc1": 7,
+        "gc2": 7,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 1787592,
+          "committed": 1062560,
+          "available": 2147483648,
+          "fragmented": 725032,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "c",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5252816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 811499520
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5476712,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 816283648
+      },
+      "one": {
+        "allocThread": 1814288,
+        "heapBefore": 5252816,
+        "heapAfter": 5476664,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 12,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 69730304,
+        "managedHeap": 11258624,
+        "gc": [
+          30,
+          6,
+          6
+        ],
+        "rssBytes": 892436480
+      },
+      "many": {
+        "allocThread": 108792000,
+        "allocPerOp": 1813200,
+        "heapPeakSampled": 23289424,
+        "gc": [
+          30,
+          6,
+          6
+        ],
+        "elapsedMsLocalNoisy": 361,
+        "localMsPerOp": 6.016666666666667,
+        "sum": 36232125780
+      },
+      "afterGc": {
+        "linearBytes": 69730304,
+        "managedHeap": 7032400,
+        "gc": [
+          30,
+          8,
+          8
+        ],
+        "rssBytes": 893026304
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 798441472
+      },
+      "isolate": "844e4b8d",
+      "apis": {
+        "managedHeapBytes": 7032400,
+        "totalAllocatedBytes": 111698304,
+        "gc0": 30,
+        "gc1": 8,
+        "gc2": 8,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 3719272,
+          "committed": 2828664,
+          "available": 2147483648,
+          "fragmented": 890608,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "d",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5252816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 813301760
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334392,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 816332800
+      },
+      "one": {
+        "allocThread": 2030976,
+        "heapBefore": 5252816,
+        "heapAfter": 5334344,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 69,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 69730304,
+        "managedHeap": 18426568,
+        "gc": [
+          27,
+          5,
+          5
+        ],
+        "rssBytes": 864780288
+      },
+      "many": {
+        "allocThread": 121625760,
+        "allocPerOp": 2027096,
+        "heapPeakSampled": 22224112,
+        "gc": [
+          27,
+          5,
+          5
+        ],
+        "elapsedMsLocalNoisy": 3125,
+        "localMsPerOp": 52.083333333333336,
+        "sum": 36232125780
+      },
+      "afterGc": {
+        "linearBytes": 69730304,
+        "managedHeap": 5266888,
+        "gc": [
+          27,
+          7,
+          7
+        ],
+        "rssBytes": 865304576
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 800014336
+      },
+      "isolate": "f4ed10ca",
+      "apis": {
+        "managedHeapBytes": 5266888,
+        "totalAllocatedBytes": 124748760,
+        "gc0": 27,
+        "gc1": 7,
+        "gc2": 7,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 1787592,
+          "committed": 1060864,
+          "available": 2147483648,
+          "fragmented": 726728,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "cbytes",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5252816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 807813120
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 6301592,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 810483712
+      },
+      "one": {
+        "allocThread": 1048928,
+        "heapBefore": 5252816,
+        "heapAfter": 6301544,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 1,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 48365568,
+        "managedHeap": 17847400,
+        "gc": [
+          0,
+          3,
+          3
+        ],
+        "rssBytes": 828538880
+      },
+      "many": {
+        "allocThread": 62914080,
+        "allocPerOp": 1048568,
+        "heapPeakSampled": 17847280,
+        "gc": [
+          0,
+          3,
+          3
+        ],
+        "elapsedMsLocalNoisy": 10,
+        "localMsPerOp": 0.16666666666666666,
+        "sum": 62913060
+      },
+      "afterGc": {
+        "linearBytes": 48365568,
+        "managedHeap": 5265248,
+        "gc": [
+          0,
+          5,
+          5
+        ],
+        "rssBytes": 829046784
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 794689536
+      },
+      "isolate": "b6c6397c",
+      "apis": {
+        "managedHeapBytes": 5265248,
+        "totalAllocatedBytes": 65054992,
+        "gc0": 0,
+        "gc1": 5,
+        "gc2": 5,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 1687552,
+          "committed": 1060856,
+          "available": 2147483648,
+          "fragmented": 626696,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "a",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334296,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 813957120
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 10637816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 820789248
+      },
+      "one": {
+        "allocThread": 5353376,
+        "heapBefore": 5334296,
+        "heapAfter": 10637816,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 92,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 58064896,
+        "managedHeap": 13418560,
+        "gc": [
+          0,
+          4,
+          4
+        ],
+        "rssBytes": 843792384
+      },
+      "many": {
+        "allocThread": 64622600,
+        "allocPerOp": 1077043.3333333333,
+        "heapPeakSampled": 27419984,
+        "gc": [
+          0,
+          4,
+          4
+        ],
+        "elapsedMsLocalNoisy": 2504,
+        "localMsPerOp": 41.733333333333334,
+        "sum": 64621440
+      },
+      "afterGc": {
+        "linearBytes": 58064896,
+        "managedHeap": 11264992,
+        "gc": [
+          0,
+          6,
+          6
+        ],
+        "rssBytes": 844365824
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 798572544
+      },
+      "isolate": "d4acbd40",
+      "apis": {
+        "managedHeapBytes": 11264992,
+        "totalAllocatedBytes": 73099304,
+        "gc0": 0,
+        "gc1": 6,
+        "gc2": 6,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 7731608,
+          "committed": 7045488,
+          "available": 2147483648,
+          "fragmented": 686120,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "b",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334296,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 816037888
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 8668880,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 820576256
+      },
+      "one": {
+        "allocThread": 3357224,
+        "heapBefore": 5334296,
+        "heapAfter": 8668880,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 92,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 58064896,
+        "managedHeap": 21226208,
+        "gc": [
+          0,
+          11,
+          11
+        ],
+        "rssBytes": 845922304
+      },
+      "many": {
+        "allocThread": 198087080,
+        "allocPerOp": 3301451.3333333335,
+        "heapPeakSampled": 25730120,
+        "gc": [
+          0,
+          11,
+          11
+        ],
+        "elapsedMsLocalNoisy": 3049,
+        "localMsPerOp": 50.81666666666667,
+        "sum": 64621440
+      },
+      "afterGc": {
+        "linearBytes": 58064896,
+        "managedHeap": 7056096,
+        "gc": [
+          0,
+          13,
+          13
+        ],
+        "rssBytes": 846675968
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 800440320
+      },
+      "isolate": "2cd664af",
+      "apis": {
+        "managedHeapBytes": 7056096,
+        "totalAllocatedBytes": 204567032,
+        "gc0": 0,
+        "gc1": 13,
+        "gc2": 13,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 3709840,
+          "committed": 2847104,
+          "available": 2147483648,
+          "fragmented": 862736,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "c",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5476712,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 813400064
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5677824,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 819249152
+      },
+      "one": {
+        "allocThread": 201656,
+        "heapBefore": 5476712,
+        "heapAfter": 5677824,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 7,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 40304640,
+        "managedHeap": 17742624,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 897138688
+      },
+      "many": {
+        "allocThread": 12064800,
+        "allocPerOp": 201080,
+        "heapPeakSampled": 17742624,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMsLocalNoisy": 222,
+        "localMsPerOp": 3.7,
+        "sum": 62536260
+      },
+      "afterGc": {
+        "linearBytes": 48365568,
+        "managedHeap": 7032456,
+        "gc": [
+          0,
+          2,
+          2
+        ],
+        "rssBytes": 901857280
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 795918336
+      },
+      "isolate": "4e0a2819",
+      "apis": {
+        "managedHeapBytes": 7032456,
+        "totalAllocatedBytes": 15173088,
+        "gc0": 0,
+        "gc1": 2,
+        "gc2": 2,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 3562864,
+          "committed": 2827768,
+          "available": 2147483648,
+          "fragmented": 735096,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "d",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334296,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 816218112
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 8472728,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 819888128
+      },
+      "one": {
+        "allocThread": 3163552,
+        "heapBefore": 5334296,
+        "heapAfter": 8472728,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 47,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 58064896,
+        "managedHeap": 12243992,
+        "gc": [
+          0,
+          11,
+          11
+        ],
+        "rssBytes": 843628544
+      },
+      "many": {
+        "allocThread": 188741760,
+        "allocPerOp": 3145696,
+        "heapPeakSampled": 24818928,
+        "gc": [
+          0,
+          11,
+          11
+        ],
+        "elapsedMsLocalNoisy": 2091,
+        "localMsPerOp": 34.85,
+        "sum": 62913060
+      },
+      "afterGc": {
+        "linearBytes": 58064896,
+        "managedHeap": 7034464,
+        "gc": [
+          0,
+          13,
+          13
+        ],
+        "rssBytes": 844169216
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 800423936
+      },
+      "isolate": "7c796e30",
+      "apis": {
+        "managedHeapBytes": 7034464,
+        "totalAllocatedBytes": 195028040,
+        "gc0": 0,
+        "gc1": 13,
+        "gc2": 13,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 3673008,
+          "committed": 2827760,
+          "available": 2147483648,
+          "fragmented": 845248,
+          "index": 0
+        }
+      }
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "cbytes",
+      "na": null,
+      "n": 60,
+      "afterLoad": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334296,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 819658752
+      },
+      "afterOne": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334408,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 821248000
+      },
+      "one": {
+        "allocThread": 344,
+        "heapBefore": 5334296,
+        "heapAfter": 5334360,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMs": 1,
+        "linearBefore": 33554432,
+        "linearAfter": 33554432
+      },
+      "afterMany": {
+        "linearBytes": 33554432,
+        "managedHeap": 5334408,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 861143040
+      },
+      "many": {
+        "allocThread": 0,
+        "allocPerOp": 0,
+        "heapPeakSampled": 5334408,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "elapsedMsLocalNoisy": 9,
+        "localMsPerOp": 0.15,
+        "sum": 62913060
+      },
+      "afterGc": {
+        "linearBytes": 33554432,
+        "managedHeap": 7033800,
+        "gc": [
+          0,
+          2,
+          2
+        ],
+        "rssBytes": 865665024
+      },
+      "base": {
+        "linearBytes": 33554432,
+        "managedHeap": 4202488,
+        "gc": [
+          0,
+          0,
+          0
+        ],
+        "rssBytes": 804569088
+      },
+      "isolate": "2b5cfc8a",
+      "apis": {
+        "managedHeapBytes": 7033800,
+        "totalAllocatedBytes": 3122504,
+        "gc0": 0,
+        "gc1": 2,
+        "gc2": 2,
+        "allocThreadWorks": true,
+        "gcMemoryInfo": {
+          "ok": true,
+          "heapSize": 3464632,
+          "committed": 2827760,
+          "available": 2147483648,
+          "fragmented": 636872,
+          "index": 0
+        }
+      }
+    }
+  ]
+}

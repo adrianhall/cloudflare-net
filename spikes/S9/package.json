@@ -1,0 +1,19 @@
+{
+  "name": "@cfnet/spike-s9",
+  "private": true,
+  "type": "module",
+  "description": "S9: JSON memory footprint of .NET 11 on Workers (STJ source-gen vs Utf8Json vs JS parse vs custom frames).",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "cf dev",
+    "deploy": "spike deploy",
+    "teardown": "spike teardown",
+    "verify": "spike verify",
+    "req": "spike req"
+  },
+  "devDependencies": {
+    "@cfnet/spikes-shared": "*",
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

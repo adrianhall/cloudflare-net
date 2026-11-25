@@ -1,0 +1,1012 @@
+{
+  "label": "deployed",
+  "when": "2026-11-25T18:20:52.161Z",
+  "worker": "cfnet-s9",
+  "targetMs": 300,
+  "reps": 7,
+  "method": "platform CPU time (Workers Logs cpuTimeMs per invocation); cpu/op = (median request CPU - median n=0 request CPU)/N - empty-loop per-iteration",
+  "fixedPerRequestMs": {
+    "median": 1,
+    "samples": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2
+    ]
+  },
+  "loopPerIterUs": 0.08,
+  "loopRequestsMs": [
+    45,
+    40,
+    38,
+    44,
+    40,
+    40,
+    42
+  ],
+  "requestsTotal": 326,
+  "requestsWithPlatformCpu": 326,
+  "failures": 0,
+  "isolateIds": 1,
+  "maxLinearBytesSeen": 100466688,
+  "rows": [
+    {
+      "p": "small",
+      "dir": "de",
+      "opt": "a",
+      "n": 6164,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        858,
+        791,
+        735,
+        771,
+        739,
+        744,
+        747
+      ],
+      "usPerOp": {
+        "median": 120.95,
+        "p25": 120.06,
+        "p75": 126.46,
+        "min": 119,
+        "max": 138.96
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "de",
+      "opt": "b",
+      "n": 9375,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        962,
+        967,
+        897,
+        935,
+        919,
+        900,
+        978
+      ],
+      "usPerOp": {
+        "median": 99.55,
+        "p25": 96.83,
+        "p75": 102.7,
+        "min": 95.5,
+        "max": 104.14
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "de",
+      "opt": "c",
+      "n": 36000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        567,
+        558,
+        502,
+        523,
+        557,
+        492,
+        525
+      ],
+      "usPerOp": {
+        "median": 14.48,
+        "p25": 14.13,
+        "p75": 15.38,
+        "min": 13.56,
+        "max": 15.64
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "de",
+      "opt": "d",
+      "n": 11688,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        864,
+        909,
+        862,
+        861,
+        904,
+        876,
+        902
+      ],
+      "usPerOp": {
+        "median": 74.79,
+        "p25": 73.67,
+        "p75": 77.1,
+        "min": 73.5,
+        "max": 77.61
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "de",
+      "opt": "cbytes",
+      "n": 69231,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        145,
+        151,
+        133,
+        141,
+        145,
+        132,
+        138
+      ],
+      "usPerOp": {
+        "median": 1.94,
+        "p25": 1.86,
+        "p75": 2,
+        "min": 1.81,
+        "max": 2.09
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "ser",
+      "opt": "a",
+      "n": 9574,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        817,
+        797,
+        804,
+        762,
+        753,
+        712,
+        774
+      ],
+      "usPerOp": {
+        "median": 80.66,
+        "p25": 78.94,
+        "p75": 83.43,
+        "min": 74.19,
+        "max": 85.15
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "ser",
+      "opt": "b",
+      "n": 8411,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        772,
+        742,
+        727,
+        744,
+        806,
+        714,
+        769
+      ],
+      "usPerOp": {
+        "median": 88.26,
+        "p25": 87.13,
+        "p75": 91.41,
+        "min": 84.69,
+        "max": 95.63
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "ser",
+      "opt": "c",
+      "n": 50000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        421,
+        347,
+        345,
+        339,
+        386,
+        359,
+        345
+      ],
+      "usPerOp": {
+        "median": 6.84,
+        "p25": 6.8,
+        "p75": 7.35,
+        "min": 6.68,
+        "max": 8.32
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "ser",
+      "opt": "d",
+      "n": 17647,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        923,
+        860,
+        849,
+        871,
+        913,
+        889,
+        853
+      ],
+      "usPerOp": {
+        "median": 49.22,
+        "p25": 48.4,
+        "p75": 50.92,
+        "min": 47.98,
+        "max": 52.17
+      },
+      "isolates": 1
+    },
+    {
+      "p": "small",
+      "dir": "ser",
+      "opt": "cbytes",
+      "n": 75000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        198,
+        210,
+        190,
+        189,
+        191,
+        192,
+        206
+      ],
+      "usPerOp": {
+        "median": 2.47,
+        "p25": 2.45,
+        "p75": 2.6,
+        "min": 2.43,
+        "max": 2.71
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "de",
+      "opt": "a",
+      "n": 178,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1299,
+        1329,
+        1343,
+        1310,
+        1284,
+        1271,
+        1310
+      ],
+      "usPerOp": {
+        "median": 7353.85,
+        "p25": 7249.92,
+        "p75": 7407.23,
+        "min": 7134.75,
+        "max": 7539.25
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "de",
+      "opt": "b",
+      "n": 222,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1252,
+        1290,
+        1314,
+        1311,
+        1318,
+        1314,
+        1251
+      ],
+      "usPerOp": {
+        "median": 5900.82,
+        "p25": 5720.64,
+        "p75": 5914.34,
+        "min": 5630.55,
+        "max": 5932.35
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "de",
+      "opt": "c",
+      "n": 2000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        848,
+        876,
+        886,
+        860,
+        825,
+        915,
+        843
+      ],
+      "usPerOp": {
+        "median": 429.42,
+        "p25": 422.17,
+        "p75": 439.92,
+        "min": 411.92,
+        "max": 456.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "de",
+      "opt": "d",
+      "n": 294,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1083,
+        1151,
+        1130,
+        1103,
+        1101,
+        1089,
+        1177
+      ],
+      "usPerOp": {
+        "median": 3748.22,
+        "p25": 3721.01,
+        "p75": 3875.77,
+        "min": 3680.19,
+        "max": 3999.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "de",
+      "opt": "cbytes",
+      "n": 30000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        338,
+        340,
+        315,
+        319,
+        324,
+        331,
+        358
+      ],
+      "usPerOp": {
+        "median": 10.92,
+        "p25": 10.61,
+        "p75": 11.19,
+        "min": 10.39,
+        "max": 11.82
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "ser",
+      "opt": "a",
+      "n": 294,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1240,
+        1203,
+        1183,
+        1184,
+        1254,
+        1240,
+        1212
+      ],
+      "usPerOp": {
+        "median": 4118.97,
+        "p25": 4056.04,
+        "p75": 4214.21,
+        "min": 4020.33,
+        "max": 4261.83
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "ser",
+      "opt": "b",
+      "n": 240,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1185,
+        1223,
+        1121,
+        1208,
+        1145,
+        1166,
+        1264
+      ],
+      "usPerOp": {
+        "median": 4933.26,
+        "p25": 4810.34,
+        "p75": 5060.34,
+        "min": 4666.59,
+        "max": 5262.42
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "ser",
+      "opt": "c",
+      "n": 3000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        876,
+        777,
+        860,
+        828,
+        750,
+        860,
+        792
+      ],
+      "usPerOp": {
+        "median": 275.59,
+        "p25": 261.09,
+        "p75": 286.26,
+        "min": 249.59,
+        "max": 291.59
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "ser",
+      "opt": "d",
+      "n": 417,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1277,
+        1287,
+        1233,
+        1254,
+        1209,
+        1230,
+        1252
+      ],
+      "usPerOp": {
+        "median": 2999.92,
+        "p25": 2950.76,
+        "p75": 3032.3,
+        "min": 2896.8,
+        "max": 3083.85
+      },
+      "isolates": 1
+    },
+    {
+      "p": "d1",
+      "dir": "ser",
+      "opt": "cbytes",
+      "n": 30000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        734,
+        749,
+        789,
+        792,
+        689,
+        736,
+        746
+      ],
+      "usPerOp": {
+        "median": 24.76,
+        "p25": 24.39,
+        "p75": 25.52,
+        "min": 22.86,
+        "max": 26.29
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "a",
+      "n": 4,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1646,
+        1690,
+        1688,
+        1616,
+        1685,
+        1641,
+        1628
+      ],
+      "usPerOp": {
+        "median": 411249.92,
+        "p25": 408374.92,
+        "p75": 421374.92,
+        "min": 403749.92,
+        "max": 422249.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "b",
+      "n": 5,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1656,
+        1547,
+        1640,
+        1553,
+        1670,
+        1529,
+        1584
+      ],
+      "usPerOp": {
+        "median": 316599.92,
+        "p25": 309799.92,
+        "p75": 329399.92,
+        "min": 305599.92,
+        "max": 333799.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "c",
+      "n": 42,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1233,
+        1258,
+        1171,
+        1136,
+        1102,
+        1059,
+        1057
+      ],
+      "usPerOp": {
+        "median": 27023.73,
+        "p25": 25702.3,
+        "p75": 28595.16,
+        "min": 25142.78,
+        "max": 29928.49
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "d",
+      "n": 6,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1275,
+        1323,
+        1268,
+        1322,
+        1342,
+        1353,
+        1261
+      ],
+      "usPerOp": {
+        "median": 220166.59,
+        "p25": 211749.92,
+        "p75": 221916.59,
+        "min": 209999.92,
+        "max": 225333.26
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "de",
+      "opt": "cbytes",
+      "n": 900,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        501,
+        464,
+        470,
+        480,
+        494,
+        449,
+        476
+      ],
+      "usPerOp": {
+        "median": 527.7,
+        "p25": 517.7,
+        "p75": 539.92,
+        "min": 497.7,
+        "max": 555.48
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "a",
+      "n": 7,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1619,
+        1573,
+        1590,
+        1593,
+        1618,
+        1547,
+        1602
+      ],
+      "usPerOp": {
+        "median": 227428.49,
+        "p25": 225785.64,
+        "p75": 229857.06,
+        "min": 220857.06,
+        "max": 231142.78
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "b",
+      "n": 6,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1613,
+        1606,
+        1675,
+        1633,
+        1705,
+        1512,
+        1624
+      ],
+      "usPerOp": {
+        "median": 270499.92,
+        "p25": 268083.26,
+        "p75": 275499.92,
+        "min": 251833.26,
+        "max": 283999.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "c",
+      "n": 78,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1171,
+        1170,
+        1175,
+        1199,
+        1190,
+        1165,
+        1138
+      ],
+      "usPerOp": {
+        "median": 14999.92,
+        "p25": 14955.05,
+        "p75": 15147.36,
+        "min": 14576.85,
+        "max": 15358.9
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "d",
+      "n": 8,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1335,
+        1315,
+        1264,
+        1396,
+        1354,
+        1337,
+        1334
+      ],
+      "usPerOp": {
+        "median": 166749.92,
+        "p25": 165437.42,
+        "p75": 168062.42,
+        "min": 157874.92,
+        "max": 174374.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "step",
+      "dir": "ser",
+      "opt": "cbytes",
+      "n": 1800,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        2034,
+        2073,
+        2109,
+        2038,
+        2055,
+        2021,
+        2189
+      ],
+      "usPerOp": {
+        "median": 1141.03,
+        "p25": 1130.48,
+        "p75": 1161.03,
+        "min": 1122.14,
+        "max": 1215.48
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "de",
+      "opt": "a",
+      "n": 133,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1365,
+        1353,
+        1274,
+        1276,
+        1317,
+        1338,
+        1317
+      ],
+      "usPerOp": {
+        "median": 9894.66,
+        "p25": 9740.52,
+        "p75": 10108.94,
+        "min": 9571.35,
+        "max": 10255.56
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "de",
+      "opt": "b",
+      "n": 313,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1263,
+        1187,
+        1242,
+        1313,
+        1322,
+        1235,
+        1236
+      ],
+      "usPerOp": {
+        "median": 3964.78,
+        "p25": 3944.01,
+        "p75": 4111.74,
+        "min": 3789.06,
+        "max": 4220.37
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "de",
+      "opt": "c",
+      "n": 2000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        936,
+        911,
+        939,
+        866,
+        864,
+        859,
+        899
+      ],
+      "usPerOp": {
+        "median": 448.92,
+        "p25": 431.92,
+        "p75": 461.17,
+        "min": 428.92,
+        "max": 468.92
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "de",
+      "opt": "d",
+      "n": 385,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1095,
+        1129,
+        1143,
+        1165,
+        1084,
+        1089,
+        1121
+      ],
+      "usPerOp": {
+        "median": 2909.01,
+        "p25": 2833.69,
+        "p75": 2947.97,
+        "min": 2812.91,
+        "max": 3023.3
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "de",
+      "opt": "cbytes",
+      "n": 30000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        272,
+        249,
+        255,
+        252,
+        248,
+        254,
+        259
+      ],
+      "usPerOp": {
+        "median": 8.36,
+        "p25": 8.24,
+        "p75": 8.46,
+        "min": 8.16,
+        "max": 8.96
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "ser",
+      "opt": "b",
+      "n": 303,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1196,
+        1178,
+        1187,
+        1166,
+        1181,
+        1155,
+        1184
+      ],
+      "usPerOp": {
+        "median": 3894.31,
+        "p25": 3864.61,
+        "p75": 3909.16,
+        "min": 3808.5,
+        "max": 3943.82
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "ser",
+      "opt": "c",
+      "n": 2727,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        744,
+        763,
+        794,
+        688,
+        762,
+        747,
+        734
+      ],
+      "usPerOp": {
+        "median": 273.48,
+        "p25": 270.55,
+        "p75": 279.17,
+        "min": 251.85,
+        "max": 290.72
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "ser",
+      "opt": "d",
+      "n": 476,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        1256,
+        1236,
+        1325,
+        1288,
+        1288,
+        1290,
+        1386
+      ],
+      "usPerOp": {
+        "median": 2703.7,
+        "p25": 2670.09,
+        "p75": 2744.67,
+        "min": 2594.46,
+        "max": 2909.59
+      },
+      "isolates": 1
+    },
+    {
+      "p": "raw",
+      "dir": "ser",
+      "opt": "cbytes",
+      "n": 30000,
+      "requests": 7,
+      "coldExcluded": 0,
+      "cpuMsPerRequest": [
+        539,
+        550,
+        530,
+        542,
+        538,
+        541,
+        614
+      ],
+      "usPerOp": {
+        "median": 17.92,
+        "p25": 17.84,
+        "p75": 18.09,
+        "min": 17.56,
+        "max": 20.36
+      },
+      "isolates": 1
+    }
+  ]
+}

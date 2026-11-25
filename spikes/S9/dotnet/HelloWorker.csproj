@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- S9: same runtime/trim settings as S1 (DEC-01/02/04/17/48). The project keeps S1's file name because S1's
+       build script (reused through scripts/build.mjs) publishes dotnet/HelloWorker.csproj. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <!-- DEC-11: no reflection-based serializer; surface every trim warning individually -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+
+    <!-- S9Opt = all (default) | none | a | b | c | d : which JSON strategies are compiled in (size matrix) -->
+    <S9Opt Condition="'$(S9Opt)' == ''">all</S9Opt>
+    <DefineConstants Condition="'$(S9Opt)' == 'all'">$(DefineConstants);S9_A;S9_B;S9_C;S9_D</DefineConstants>
+    <DefineConstants Condition="'$(S9Opt)' == 'a'">$(DefineConstants);S9_A</DefineConstants>
+    <DefineConstants Condition="'$(S9Opt)' == 'b'">$(DefineConstants);S9_B</DefineConstants>
+    <DefineConstants Condition="'$(S9Opt)' == 'c'">$(DefineConstants);S9_C</DefineConstants>
+    <DefineConstants Condition="'$(S9Opt)' == 'd'">$(DefineConstants);S9_D</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="out/**;obj/**;obj-*/**" />
+    <None Remove="out/**;obj/**;obj-*/**" />
+    <Content Remove="out/**;obj/**;obj-*/**" />
+    <EmbeddedResource Remove="out/**;obj/**;obj-*/**" />
+  </ItemGroup>
+
+</Project>
