@@ -1,0 +1,191 @@
+# Project Brief — Cloudflare Workers for .NET
+
+| | |
+|---|---|
+| **Status** | Draft v0.5 |
+| **Date** | 2026-11-25 |
+| **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
+| **Related docs** | [01-requirements.md](01-requirements.md) (user stories, MoSCoW) · [02-specification.md](02-specification.md) (engineering spec, documentation plan, testing plan) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
+
+Working name: **Cloudflare Workers for .NET**. Package prefix: `Cloudflare.Workers.*` (**not reserved**; it will eventually be owned by a Cloudflare identity, post-POC).
+
+---
+
+## 1. Overview
+
+Cloudflare Workers, Durable Objects and Workflows can today be written in JavaScript/TypeScript, Python (Pyodide) and Rust (`workers-rs`). There is no supported .NET path. This project delivers one: a C# developer writes Workers, Durable Objects and Workflows in **.NET 11**, compiled to WebAssembly (Mono `browser-wasm`, the same family of runtime that powers Blazor WebAssembly), and deploys them with the new **`cf`** CLI.
+
+The programming model deliberately feels like **Azure Functions (isolated worker model)** and **Durable Functions**:
+
+- `[Function("Hello")]` plus `[HttpTrigger]`, `[CronTrigger]`, `[QueueTrigger]` attributes on methods.
+- A `Program.cs` builder.
+- Orchestration concepts map onto **Cloudflare Workflows** (`step.do`, sleeps, external events) and **Durable Objects** (RPC methods, SQLite storage, alarms, WebSocket hibernation, an optional entity-style base class).
+
+The developer experience for the **POC is VS Code + the `dotnet new` CLI on macOS** (Windows/Linux via the CLI where cheap): `dotnet new cfworker` creates a project, and `dotnet new cffunction` / `cfdurableobject` / `cfworkflow` / `cfmigration` / `cfbinding` are the "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience; the template ships `.vscode` tasks, launch and extension recommendations. The user's original requirement — **Visual Studio *File → New Project → "Cloudflare Workers"*, then *Add → Worker Function / Durable Object / Workflow*** — is a **post-POC follow-up specified in [03-vs-spec.md](03-vs-spec.md)**. Bindings (D1, KV, R2, Queues, Durable Objects, Workflows, secrets, variables) are declared in C#. D1 is used with plain **SQL statements** and source-generated row mappers — **no EF Core**.
+
+Because every kilobyte of WebAssembly costs cold-start time and memory inside a 128 MB isolate, **bundle size is a first-class design constraint**. Every dependency must justify itself in a published *dependency ledger*; anything that can be replaced by a small, tightly written custom implementation is replaced.
+
+## 1A. POC scope
+
+This is a **proof of concept (POC)**. Decisions (spec DEC-40):
+
+- **Local only:** packages are built into a **local folder NuGet feed**; documentation is built locally; the IDE is **VS Code + `dotnet new` on macOS**.
+- **MIT licence, no CLA.**
+- **All Visual Studio / VSIX work is post-POC** and lives in [03-vs-spec.md](03-vs-spec.md) (VS 2026 only; VS 2022 is not supported). The POC has no VS 2026 and no Windows agentic environment, so spike S4 cannot run.
+- **Post-POC (kept in the plan, not deleted):** Marketplace publishing, NuGet prefix reservation under a Cloudflare identity, package signing for public feeds, the support policy and the 1.0 lock (phases P6/P7 below).
+- **Not available / deferred:** Cloudflare memory snapshots (startup cost is a permanent design constraint); streaming bodies (deferred, valuable later for WebSocket support).
+
+## 2. Problem
+
+1. **No .NET on Workers.** .NET teams (and Azure Functions teams in particular) cannot use Workers, Durable Objects or Workflows without rewriting in another language.
+2. **.NET WebAssembly is not Workers-ready out of the box.** The stock `dotnet.js` loader compiles WebAssembly from bytes at runtime and the Mono jiterpreter generates WebAssembly at runtime. Workers forbid both. Default Blazor-style output is also large and slow to start compared with the 1-second global-scope startup budget.
+3. **Cloudflare's model is JavaScript-shaped.** Durable Objects and Workflows must be exported *JavaScript classes*; bindings arrive on a JS `env`; configuration is `cloudflare.config.ts`. A .NET developer needs this hidden behind idiomatic C# and generated glue.
+4. **Tooling gap.** No project template, no IDE integration (templates, VS Code assets, Visual Studio extension), no size feedback, no analyzers to catch Workflow determinism mistakes.
+
+## 3. Goals
+
+| # | Goal |
+|---|------|
+| G1 | A C# developer can go from install to a deployed "hello" Worker in **under 10 minutes** (Quick start). |
+| G2 | **Azure-Functions-like API**: an Azure Functions developer recognises 80 %+ of the surface (attributes, `FunctionContext`, request/response types, `Program.cs`, retry policy shape). |
+| G3 | Full support for **Workers (HTTP, cron, queue consumer)**, **Durable Objects (RPC, SQL/KV storage, alarms, WebSocket hibernation)** and **Workflows (steps, retries, sleep, events, client)**. |
+| G4 | **D1 with SQL** and source-generated mappers; KV, R2, Queues, service bindings. |
+| G5 | **Smallest practical bundle**: size budgets enforced in CI and at `dotnet publish`; a dependency ledger gates every package. |
+| G6 | **POC: VS Code + `dotnet new` on macOS** (project template, item templates for the "Add …" experience, `.vscode` assets; Windows/Linux via CLI where cheap). **Post-POC: Visual Studio 2026** File → New Project and Add → … experience, see [03-vs-spec.md](03-vs-spec.md). |
+| G7 | **Deploy with `cf`** after a build, documented end to end, including CI. |
+| G8 | **Test without Cloudflare**: desktop unit-test kit (fakes, D1-on-SQLite, DO and Workflow harnesses) plus an in-workerd integration path. |
+| G9 | **.NET-standard documentation**: Quick start, Beginner, Intermediate, Advanced (API reference), all code compiled in CI. |
+| G10 | Trim-safe, reflection-free, AOT-compatible code throughout (generators over reflection). |
+
+## 4. Non-goals
+
+- ASP.NET Core / Minimal APIs / Kestrel hosting on Workers (too large; different model).
+- **EF Core**, ADO.NET provider, Dapper in the runtime bundle.
+- Running unmodified arbitrary NuGet packages (only trim-/WASM-safe packages are supported; the docs explain how to check).
+- WASI / Component Model, NativeAOT-LLVM (not supported by .NET 11, no runtime support in Workers).
+- **CoreCLR-on-WASM in v1** (deferred investigation for .NET 12; ID S6 reserved).
+- Visual Studio support of any kind in the POC (post-POC, 03); Marketplace publishing (post-POC); Cloudflare memory snapshots (not available); streaming bodies (deferred).
+- Multi-threading (`WasmEnableThreads`): experimental and rejected by the shell environment.
+- Replicating Durable Functions' *history-replay* engine. We map to Cloudflare Workflows' name-keyed step memoization and document the difference.
+- Localised documentation (post-v1).
+- Email handlers, Browser Rendering, Containers in v1.
+- Emitting the `cf` Build Output format directly (not publicly documented; later optimisation).
+
+## 5. Deliverables (the pieces)
+
+| # | Deliverable | Kind | Purpose |
+|---|-------------|------|---------|
+| D1 | **`Cloudflare.Workers.Sdk`** | MSBuild project SDK (NuGet) | Layers on `Microsoft.NET.Sdk.WebAssembly`; size-first defaults; post-publish *Worker packaging* (JS shim, custom Workers loader, `.wasm` modules, config fragment); size-budget gate and report. |
+| D2 | **`Cloudflare.Workers`** | Runtime library | Attributes, handler model, HTTP types, `FunctionContext`, `Env`/bindings, Fetch client, D1 API, Durable Object base class and storage, Workflow base class and step API, logging, small JS-interop layer. |
+| D3 | **`Cloudflare.Workers.Generators`** and **`Cloudflare.Workers.Analyzers`** | Roslyn incremental generators and analyzers | Dispatch, router, typed DO stubs and Workflow clients, D1 row mappers, JSON contexts, manifest; diagnostics `CFW0001…` with code fixes. |
+| D4 | **Bindings model** | Part of D2/D3 | Bindings declared on a partial `Env` class; generator emits `cloudflare.dotnet.ts` (project root), imported by the user-owned `cloudflare.config.ts`. |
+| D5 | **`Cloudflare.Workers.Templates`** | `dotnet new` pack | Project template `cfworker`; item templates for function, Durable Object, Workflow, D1 migration, Env binding. |
+| D6 | **Visual Studio extension (VSIX)** | **Post-POC — see [03-vs-spec.md](03-vs-spec.md)** | New Project entry, Add menu commands, launch/publish profiles (builds on D5 unchanged). |
+| D7 | **`Cloudflare.Workers.Testing`** | Test kit (NuGet, test-only) | Fakes, SQLite-backed D1 fake, DO and Workflow harnesses, workerd integration harness. |
+| D8 | **Samples** | Repo | "Orders" reference app (HTTP + D1 + Counter DO + OrderWorkflow), plus focused samples. |
+| D9 | **Documentation site** | docs-as-code | Quick start, Beginner, Intermediate, Advanced; API reference; diagnostics reference. |
+| D10 | **Spike reports** | Markdown | P0 spikes **S1–S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint)** calibrate budgets and confirm decisions. S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
+
+## 6. Target users
+
+| Persona | Needs |
+|---------|-------|
+| **Priya — Azure Functions developer** | Familiar attributes, `Program.cs`, retry policies; a migration guide; Durable Functions concepts mapped. |
+| **Sam — .NET developer new to Cloudflare** | Template-driven start in VS Code (`dotnet new` one-liners); no JavaScript knowledge needed; clear bindings and deploy steps. Visual Studio wizards come with 03. |
+| **Jo — Cloudflare/JS developer adding .NET** | Interop with existing JS Workers via RPC/service bindings; transparent output; control of `cloudflare.config.ts`. |
+| **Dana — platform/DevOps engineer** | CI/CD with `cf`, API tokens, budgets and size gates, supply-chain evidence. |
+| **Mo — maintainer/contributor** | Clear architecture, repo layout, test harness, dependency ledger process. |
+
+## 7. Expectations
+
+### 7.1 Quality bars
+
+- All public APIs have XML docs; `CS1591` is an error in shipped packages.
+- Trim-safe and AOT-analyser clean (`IsTrimmable`, `IsAotCompatible`); no runtime reflection or runtime code generation in shipped assemblies.
+- Analyzers and generators run on .NET SDK 11 and are deterministic and incremental.
+- Every Must requirement has an automated test; every code snippet in the docs compiles in CI.
+- Semantic versioning; breaking changes only in major releases. Supported combination: .NET 11, `cf` 1.x (release candidate today; **verify against `cf` 1.0 GA**).
+
+### 7.2 Size, performance and platform budgets (provisional until Spike S1)
+
+| Metric | Hello-world HTTP Worker | Reference "Orders" sample (D1 + DO + Workflow) |
+|--------|-------------------------|-----------------------------------------------|
+| Worker upload size (uncompressed, all modules) | ≤ 6 MiB | ≤ 9 MiB |
+| Brotli reference size (informational; Cloudflare has no compressed limit) | ≤ 2.2 MiB | ≤ 3.2 MiB |
+| `startup_time_ms` as reported on deploy / versions upload (hard gate; under Lazy = module parse + global scope only, not .NET init; local `cf workers check` is trend-only; to be tightened after S2) | ≤ 450 ms (hard fail 700 ms) | ≤ 600 ms (hard fail 800 ms) |
+| **Cold first request, Lazy** (CPU / wall, from Workers Logs invocation log on a fresh version; provisional, calibrated in S2) | ≤ 400 ms / ≤ 600 ms (fail 900 ms wall) | ≤ 550 ms / ≤ 800 ms (fail 1,200 ms wall) |
+| **Durable Object activation** (first RPC to a cold DO; each activation has its own isolate and its own 128 MB) CPU / wall | ≤ 450 ms / ≤ 650 ms (fail 1,000 ms wall) | same |
+| **Worker → DO chain, both cold** (wall) | ≤ 1,250 ms wall, CPU ≤ 850 ms (sum of the two sequential cold starts; fail 1,900 ms wall; provisional, S2) | same |
+| Memory high-water, warm (per isolate) | ≤ 64 MiB | ≤ 90 MiB |
+| Warm request overhead (CPU) p50 | ≤ 5 ms | ≤ 10 ms |
+
+Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)): 64 MiB uncompressed Worker size, **1 s global-scope startup**, **128 MB memory per isolate including WebAssembly linear memory**, 10 ms CPU per request on Free, 30 s default on Paid.
+
+**Plan implication (stated plainly):** workerd forbids async I/O, timers and random-value generation in global scope, and .NET runtime init is promise-based and may use them, so the provisional default is **Lazy** (initialise on the first request, memoised per isolate). Under Lazy, init costs hundreds of milliseconds of CPU on the first request, which exceeds the Free plan's 10 ms, so .NET Workers require the **Workers Paid plan**. If spikes prove global-scope (Eager) init is possible, startup would not be charged to request CPU and Free *might* work for light handlers — **unverified**. Paid stays the supported baseline either way. Isolates are short-lived and not sticky, and DO instances are assumed **not** to share an isolate, so every cold isolate — a stateless Worker, each DO activation, a hibernated DO waking — pays the start, and a Worker → DO chain can pay two. Cloudflare memory snapshots are **not available** for now, so cold start is a permanent design constraint: the answer is size, trimming and lean init. Docs and the template README say so.
+
+### 7.3 Platform support
+
+| Area | Support |
+|------|---------|
+| .NET | .NET 11 SDK, Mono `browser-wasm`, single-threaded |
+| Dev OS | Windows, macOS, Linux (x64 and arm64) |
+| IDE | **POC: VS Code with the open-source C# extension on macOS** (C# Dev Kit optional, see licence caveat in 02 DEC-56) and the `dotnet new` CLI; Windows/Linux via the CLI where cheap; Rider (Could). **Visual Studio 2026: post-POC, see [03-vs-spec.md](03-vs-spec.md).** |
+| Cloudflare tooling | `cf` 1.x (Node.js LTS), Wrangler as bundler delegated by `cf`; workerd for local dev |
+| Runtime | Node compat **off**: template sets compatibility date ≥ 2026-11-17 and flags `no_nodejs_compat`, `no_nodejs_compat_v2` (Node compat is on by default for dates ≥ 2026-08-04 and would make the .NET loader take Node paths) |
+
+## 8. Milestones and phasing
+
+| Phase | Name | Content | Exit |
+|-------|------|---------|------|
+| **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
+| **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
+| **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
+| **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableEntity<T>` | Counter DO sample, JS↔.NET RPC test. |
+| **P4** | Workflows | Workflow base, steps, retries, sleep, events, client, determinism analyzers | OrderWorkflow sample incl. waitForEvent in workerd. |
+| **P5** | Tooling | Templates pack (project + item templates for the "Add …" flow), VS Code assets (`.vscode` tasks/launch/extensions), test kit; Rider check (Could) | Template and VS Code acceptance checklist pass (macOS). |
+| **P6** | Hardening & docs (**post-POC** for public items) | Intermediate/Advanced docs, API reference, diagnostics reference, migration guide, SBOM, perf gates; **post-POC:** signing for public feeds, Marketplace, prefix reservation | Public preview. |
+| **P7** | GA readiness (**post-POC**) | `cf` 1.0 GA re-verification, size budget lock, support policy, 1.0 lock | 1.0. |
+
+Later (not committed, non-blocking): deferred investigations (not spikes; IDs reserved): CoreCLR-WASM (S6, promoted if CoreCLR-WASM becomes the default or .NET 12 previews ship with it) and debugging in workerd (S7, promoted if US-DX-12 becomes Should/Must); direct Build Output emission (a documentation task at `cf` GA), streaming bodies (deferred), Durable-Functions-style façade. Memory snapshots are not available from Cloudflare; revisit only if that changes.
+
+## 9. Key risks
+
+| # | Risk | Likelihood / impact | Mitigation |
+|---|------|---------------------|------------|
+| R1 | Stock .NET loader/runtime uses runtime WebAssembly compilation (loader `streamingCompileWasm`, jiterpreter) which Workers forbid | High / blocking | Custom Workers host shim feeding a precompiled `WebAssembly.Module` via `instantiateWasm`; jiterpreter disabled. Spike S1 with exit criteria; fallback: patched loader fork. |
+| R2 | Emscripten output (`dotnet.native.js`) may use `eval`/`new Function` | Medium / blocking | S1 scans and, if needed, strips or patches at publish time. |
+| R3 | Startup > 1 s or memory > 128 MB | Medium / high | Lazy init default; size policy; AOT off; heap sizing (S8); S2 gates. No snapshot mitigation is available; startup is a permanent constraint. |
+| R4 | `cf` is a release candidate; Build Output spec undocumented; flags may change | High / medium | Delegate bundling to Wrangler through `cf`; re-verify at GA; keep `wrangler.jsonc` fallback (Could). |
+| R5 | *Moved to [03-vs-spec.md](03-vs-spec.md) §8 (ID kept): VS "Add" item commands cannot come from `dotnet new` item templates alone.* | — | — |
+| R6 | Test-project referencing a `browser-wasm` project is awkward | Medium / medium | S3: RID applied only at publish; library-core split in template. |
+| R7 | Free plan is not supported for .NET Workers (Lazy init is charged to request CPU); it *might* become viable under opt-in Eager init (unverified) | High / market | Paid is the supported baseline (DEC-16); document prominently; Paid-plan note in templates; Eager spike (S1/S2); no snapshot mitigation (DEC-43). |
+| R8 | Interop overhead (~10× per call) hurts D1/DO heavy paths | Medium / medium | Batched, string/bytes-based protocol; one call per operation, not per cell. |
+| R9 | Workflow semantic mismatch with Durable Functions (name-keyed memoization vs history replay) | High / medium | Analyzers, explicit docs and mapping table. |
+| R10 | Security/supply chain for a build-time SDK that executes during build | Low / high | SBOM, reproducible builds, no network in generators; **post-POC:** signed packages for public feeds. |
+| R11 | Mono/Emscripten init uses APIs disallowed in global scope (async I/O, timers, random values) or a clock that reads 0 there; deploy fails with 10021 | Medium / high | Lazy default; S1 global-scope audit; Eager only if audit is clean. |
+| R12 | **Cold start is first-order, including for stateless Workers** (isolates are short-lived and not sticky); each DO activation runs its own runtime and a Worker → DO chain can pay two cold starts | High / high | Budgets for Worker, DO activation and chain (§7.2); S2 measurement; size and lean init; no snapshots available. |
+| R13 | Wasm linear memory grows but never shrinks; the prebuilt runtime allows growth up to 2 GB, so an isolate can exceed 128 MB | Medium / high | S8 sizing (GC limits, initial heap, relink if required); payload caps. |
+| R14 | Node-compat misdetection: compat dates ≥ 2026-08-04 define `process.versions.node` and the loader takes Node paths | Medium / high | Template flags `no_nodejs_compat`/`no_nodejs_compat_v2`, compat date ≥ 2026-11-17, `process` masking fallback, build warning; proven in S1. |
+| R15 | System.Text.Json memory footprint is too high for 128 MB | Medium / medium | S9 comparison; `Utf8JsonReader/Writer` for internal frames. |
+
+## 10. Success measures
+
+- **Time to first deploy** ≤ 10 min (measured in the CI-run Quick start and by usability sessions with 5+ developers; tutorials: median ≤ 30 min).
+- Hello-world and reference sample are **within budgets** (section 7.2) on every release; no size regression > 3 % without a recorded waiver.
+- 100 % of **Must** stories pass acceptance tests; ≥ 90 % of Should.
+- Docs: all snippets compile; Quick start validated in CI (locally in workerd on Linux for every PR; deploy leg on label, nightly and at release; Windows and macOS nightly and as release gate); ≥ 4/5 satisfaction on a doc survey for Quick start and Beginner tutorials.
+- Azure migration: a sample Azure Functions HTTP app can be ported with only attribute/namespace changes and body edits (< 30 min for the guide's example).
+- Adoption (**post-POC**, after public preview): template downloads, GitHub issues closed within SLA, ≥ 3 external production-like samples.
+
+## 11. Dependencies and assumptions
+
+- Cloudflare will keep `cf` supporting delegated bundling through Wrangler and `cloudflare.config.ts` imports (verify at GA).
+- Mono browser-wasm remains supported in .NET 11 servicing.
+- workerd continues to allow bundled `.wasm` modules via `import` and forbids runtime codegen (documented behaviour today).
+- VS Code with the C# extension (and the `dotnet new` CLI) is sufficient for the POC; Visual Studio assumptions (Extensibility APIs, VSIX side-loading) are in 03.
+
+## 12. Open items (carried into 02)
+
+Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering, DO isolate assumption, test tooling, `cf` details, Workers runtime flags, snapshots (none), IDE = VS Code + `dotnet new` (VS post-POC, 03), MEL adapter (in the POC), JSON memory (S9) and heap sizing (S8).
+
+Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); `cf` output details that need a real deploy (S5); whether Mono GC limits take effect on wasm (S8); final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.

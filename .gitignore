@@ -1,0 +1,48 @@
+# --- Secrets / local agent state ---
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.opencode/
+
+# --- .NET ---
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.binlog
+.vs/
+# The local NuGet feed (artifacts/packages) is a build output
+*.nupkg
+*.snupkg
+coverage*/
+*.trx
+
+# --- Node / Cloudflare ---
+node_modules/
+npm-debug.log*
+.wrangler/
+# cf Build Output and local state
+.cloudflare/
+.mf/
+worker-configuration.d.ts
+# NOTE: cloudflare.dotnet.ts is intentionally NOT ignored. Under DEC-38 it is
+# committed (so `cf` works on a fresh clone) and a CI drift check (CFW2009)
+# fails the build if the committed copy is stale.
+
+# --- Editors / OS ---
+.DS_Store
+*.swp
+.idea/
+# Root-only: the leading slash ignores this repo's own /.vscode/ but keeps
+# template content under templates/**/.vscode/ (VS Code assets shipped to users) tracked.
+/.vscode/
+
+# --- Spikes ---
+# Keep spike reports and measurement files tracked; ignore build output only.
+spikes/**/publish/
+spikes/**/out/

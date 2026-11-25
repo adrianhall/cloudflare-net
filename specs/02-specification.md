@@ -1,0 +1,2237 @@
+# Engineering Specification — Cloudflare Workers for .NET
+
+| | |
+|---|---|
+| **Status** | Draft v0.5 |
+| **Date** | 2026-11-25 |
+| **Owners** | TBD (engineering lead), TBD (docs lead), TBD (QA lead) |
+| **Related docs** | [00-project-brief.md](00-project-brief.md) · [01-requirements.md](01-requirements.md) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
+
+Conventions: **MUST/SHOULD/MAY** follow RFC 2119. Requirement IDs (`US-…`) refer to 01. Facts about external products were verified on 2026-11-25 against the sources in §18; anything marked **(verify)** was not verified and must be checked at implementation time. Size numbers marked **est.** are estimates to be replaced by Spike S1 measurements.
+
+## Table of contents
+
+1. [Purpose and scope](#1-purpose-and-scope)
+2. [Decisions](#2-decisions)
+3. [Architecture](#3-architecture)
+4. [Repository, packages and versioning](#4-repository-packages-and-versioning)
+5. [Size policy and dependency ledger](#5-size-policy-and-dependency-ledger)
+6. [Runtime and interop design](#6-runtime-and-interop-design)
+7. [API specification](#7-api-specification)
+8. [Azure Functions → Cloudflare .NET mapping](#8-azure-functions--cloudflare-net-mapping)
+9. [Tooling: SDK, generators, analyzers, templates, VS Code assets](#9-tooling-sdk-generators-analyzers-templates-vs-code-assets)
+10. [Build, publish and deploy with `cf`](#10-build-publish-and-deploy-with-cf)
+11. [Security, observability, telemetry, accessibility](#11-security-observability-telemetry-accessibility)
+12. [Spikes](#12-spikes) (and 12A [Technical risk register](#12a-technical-risk-register))
+13. [Documentation plan](#13-documentation-plan)
+14. [Testing plan](#14-testing-plan)
+15. [Project CI/CD and release](#15-project-cicd-and-release)
+16. [Traceability](#16-traceability)
+17. [Open questions](#17-open-questions) (resolved and still open)
+18. [References](#18-references)
+
+---
+
+## 1. Purpose and scope
+
+This document specifies how to build "Cloudflare Workers for .NET": a build SDK, runtime library, generators/analyzers, templates (for VS Code and the `dotnet new` CLI), a test kit, samples and documentation that let C# developers target Cloudflare Workers, Durable Objects and Workflows from **.NET 11**, compiled to WebAssembly.
+
+This is a **proof of concept (POC)** (DEC-40): packages go to a local folder NuGet feed, the developer experience is **VS Code + the `dotnet new` CLI on macOS** (DEC-55), and the licence is MIT with no CLA. **All Visual Studio / VSIX work is post-POC and lives in [03-vs-spec.md](03-vs-spec.md)** (DEC-54). GA-only work (Marketplace publishing, prefix reservation, public-feed package signing, support policy, 1.0 lock) is kept in this document but labelled **post-POC**. In scope: the brief's deliverables D1–D5 and D7–D10 (D6, the VSIX, is in 03). Out of scope: items in the brief's non-goals and the Won't stories in 01.
+
+The reference application used throughout is **Orders**:
+
+- `Env` binds D1 `app-db`, KV `cache`, Queue `jobs`, a `Counter` Durable Object namespace, an `OrderWorkflow` binding, secret `PAYMENTS_API_KEY`, var `API_ORIGIN`.
+- `GET/POST /orders` use D1; `POST /orders/{id}/pay` creates an `OrderWorkflow`; `GET /counters/{name}` calls the `Counter` DO.
+
+## 2. Decisions
+
+Records of choices made in this spec. "Deviation" marks a refinement of the brief's design direction.
+
+| ID | Decision | Rationale | Status |
+|----|----------|-----------|--------|
+| **DEC-01** | v1 targets **Mono `browser-wasm`** with `UseMonoRuntime=true` set explicitly; CoreCLR-WASM is a deferred investigation for .NET 12 (ID S6 reserved, §12.8). | .NET 11 Blazor WASM remains on Mono; CoreCLR-WASM stability is targeted at .NET 12. | Settled |
+| **DEC-02** | Single-threaded only; `WasmEnableThreads=false`. | Threaded builds reject the shell environment Workers present. | Settled |
+| **DEC-03** | A **custom Workers host shim** replaces the stock `dotnet.js` start path: it imports `dotnet.native.wasm` as a bundled `WebAssembly.Module` and supplies it through Emscripten `instantiateWasm`; it never compiles from bytes. | Loader's `streamingCompileWasm` and the jiterpreter use runtime compilation, forbidden by Workers. | Settled; validated by S1 |
+| **DEC-04** | Jiterpreter disabled (`BlazorWebAssemblyJiterpreter=false` and runtime option `--no-jiterpreter-traces-enabled`). | Generates WebAssembly at runtime. | Settled |
+| **DEC-05** | AOT is **off by default**, opt-in via `CloudflareAot`. | AOT ≈ 2× larger; startup budget is dominated by module compile/instantiate. Revisit with S2 data. | Settled; may flip per S2 |
+| **DEC-06** | **Bundler delegation:** SDK emits a Worker folder; `cf` delegates bundling to Wrangler (listed in `package.json`). No direct Build Output emission in v1. | Build Output format not public (US-SDK-10 Won't). | Settled; verify at `cf` GA |
+| **DEC-07** | **User-owned `cloudflare.config.ts`** imports and spreads a generated fragment `cloudflare.dotnet.ts` (project root, **committed**, regenerated deterministically on every build; a stale committed copy fails the CI build check `CFW2009`; the template ships an initial generated copy so `cf` commands work on a fresh clone; not inside the cf-owned `.cloudflare/` folder). Generator never edits user files. | Keeps user control; avoids clashes with cf-owned output. | Settled; import resolution verified in S5 |
+| **DEC-08** | **Separate DO and Workflow JS classes** are generated per `[DurableObject]`/`[Workflow]` type, forwarding to a single .NET dispatcher through the host. | Cloudflare requires exported JS classes. | Settled |
+| **DEC-09** | **No runtime DI container.** `Program.cs` builder is analysed; the generator emits direct construction code. | Size; no reflection/expression trees. | Settled |
+| **DEC-10** | **Own HTTP types** (`HttpRequestData`/`HttpResponseData`), not ASP.NET Core or `HttpRequestMessage`. | Size; Azure isolated familiarity. | Settled |
+| **DEC-11** | **JSON via System.Text.Json source generation only** (Accept in ledger, **provisional until S9**). Internal frames use `Utf8JsonReader/Writer` directly. S9 may replace STJ for internal frames and large payloads with a custom or JS-side approach. | Correctness, ecosystem; no reflection serializer is rooted; memory footprint unproven. | Provisional; S9 |
+| **DEC-12** | **Own minimal logging** (`ILogger`-shaped, in `Cloudflare.Workers.Logging`) in the core, plus a **Microsoft.Extensions.Logging adapter package offered in the POC** (DEC-45). | Core stays small; ecosystem interop available on demand. | Settled |
+| **DEC-13** | **Interop = batched, framed byte/UTF-8 messages**, one JS↔.NET crossing per operation; no per-field `JSObject` traffic. | ~10× per-call overhead; GC handle cost. | Settled |
+| **DEC-14** | **Test-project referencing.** `Microsoft.NET.Sdk.WebAssembly`'s `Sdk.props` sets `RuntimeIdentifier=browser-wasm` when it is empty ([Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props)), so the Worker project cannot be referenced from a CoreCLR test project as-is. **Candidate A (to prove in S3):** `Cloudflare.Workers.Sdk` pre-sets `RuntimeIdentifier` to the host RID before importing the WebAssembly props (so the "when empty" default does not fire), and **the wrapper SDK itself sets `RuntimeIdentifier=browser-wasm` when publishing**, detected by `_IsPublishing=true` (set by `dotnet publish`). It does **not** rely on `PublishRuntimeIdentifier`: the SDK is recalled (not verified; S3 check) to honour `PublishRuntimeIdentifier` only when `RuntimeIdentifier` is empty. `_IsPublishing` may not be set by VS Publish or `msbuild -t:Publish`, so the POC's S3 tests the `dotnet publish` and `dotnet msbuild -t:Publish` paths only (on macOS there is no standalone `msbuild`; use `dotnet msbuild`); **the VS Publish profile path moved to 03-vs-spec.md (FC-1).** **Fallback A′:** an explicit `-p:CloudflarePublish=true` passed by the template's publish profile and the docs. The runtime library routes all JS access through `IHostBridge`, active only in browser. **Candidate B (fallback, robust):** template splits `<Name>.Core` (net11.0 library holding functions/DOs/workflows, referenced by tests) from a thin `<Name>.Worker` Exe that carries `Program.cs` and the SDK. | Keeps desktop tests simple without depending on SDK internals if A fails. | Provisional; S3 |
+| **DEC-15** | **Startup:** provisional default is **Lazy** (`CloudflareStartup=Lazy`): runtime initialised on the first request that needs it, held as a memoised promise in module scope and reused for the life of that isolate. **Eager** (global-scope init) is opt-in and allowed as a default only if S1/S2 prove that Mono/Emscripten init in global scope uses none of `crypto.getRandomValues`, `setTimeout`/`setInterval`, `fetch`/async I/O and does not depend on a valid clock, *and* `startup_time_ms` ≤ 450 ms. A **partial-eager** step (instantiating the `WebAssembly.Instance` of `dotnet.native.wasm` in global scope) may be possible and is measured in S1. DO and Workflow classes always await readiness inside their first event (`blockConcurrencyWhile` / async `run`). Because isolates are not long-lived (DEC-41), cold start is a **permanent design constraint** (DEC-43). | workerd forbids async I/O, timers and random-value generation in global scope, and runtime init is promise-based. | Provisional; S1/S2 |
+| **DEC-16** | **Paid plan is the supported baseline.** Free plan best-effort only. | Under Lazy, first-request init is charged to request CPU and Free allows 10 ms. Under a proven Eager strategy startup may not be charged to request CPU, so Free *might* work for light handlers (unverified). | Settled |
+| **DEC-17** | **Webcil assemblies:** default `WasmEnableWebcil=false`; non-Webcil assemblies ship as `.bin` files imported as `Data` (ArrayBuffer), per DEC-29. Decision rule in S1: if Webcil `.wasm` assemblies imported as CompiledWasm modules cost less startup than `.bin` Data + managed load, switch the default to Webcil. | Avoids compiling dozens of non-executable `.wasm` wrappers at deploy validation (measured in S1). | Provisional; S1 |
+| **DEC-18** | **Test-time SQLite** (`Microsoft.Data.Sqlite`) is allowed in `Cloudflare.Workers.Testing` only. | Never in bundle. | Settled |
+| **DEC-19** | **Test framework:** xUnit v3 on Microsoft.Testing.Platform for the project and for the templates' default test project. MSTest offered by template parameter (`--test-framework`). | Modern, MTP-native, strong parallelism; matches `dotnet test` in .NET 11 SDK. | Settled |
+| **DEC-20** | **Docs toolchain:** DocFX for API reference and conceptual docs (Markdown), published as a static site (on Cloudflare Pages/Workers Static Assets). | Reads XML docs and Markdown, supports .NET `xref`, snippet includes with regions, familiar Microsoft-style layout. | Settled |
+| **DEC-21** | **Workflow step names are compile-time constants** (analyzer error `CFW0005`); dynamic steps use `StepName.For("charge", index)` (constant base + deterministic primitive value, exempt from `CFW0005`; see §9.4). | Platform memoises by name. | Settled |
+| **DEC-22** | **Cron 5-field only.** 6-field NCRONTAB is rejected by analyzer with a fix. | Cloudflare cron syntax. | Settled |
+| **DEC-23** | **Migrations are not part of the bundle**; applied with `cf d1 migrations apply`. | Size, tooling alignment. | Settled |
+| **DEC-24** | **`wrangler.jsonc` generation** is Could; default is `cloudflare.config.ts` only. | `cf` does not read `wrangler.jsonc`. | Settled |
+| **DEC-25** | **Deviation from brief:** no separate `Cloudflare.Workers.Abstractions` package; `Cloudflare.Workers` carries the public contracts and `IHostBridge`. | Fewer packages. | Settled |
+| **DEC-26** | **Deviation from brief:** `Cloudflare.Workers` references the Generators and Analyzers packages so a single `PackageReference` (implicit via SDK) delivers everything; both are also publishable independently for libraries. | One reference. | Settled |
+| **DEC-27** | **Interop of 64-bit integers:** D1 numbers pass through JavaScript doubles; the mapper **throws** on integers beyond ±2^53 rather than truncate; large IDs should be `TEXT` or selected with `CAST(x AS TEXT)`. | Platform behaviour (verified in D1 docs). | Settled |
+| **DEC-28** | **Callbacks across the boundary use integer callback IDs** and a JSExport entry (`RunCallback`), not marshalled delegates. | Fewer GC handles; trim-safe; explicit lifetimes. | Settled |
+| **DEC-29** | **Assembly import mode:** the packaging task renames managed assemblies to `.bin` so Wrangler's default `Data` module rule gives `ArrayBuffer` ([bundling](https://developers.cloudflare.com/workers/wrangler/bundling/)); `.wasm` files (native module, Webcil if enabled) use the default `CompiledWasm` rule. Module rules are **not** exposed by the `cf` builder API; for Wrangler-delegated builds they live in the generated `wrangler.config.ts` (camelCase). Whether the defaults apply unchanged there is proven in S5. | Avoids reliance on `cf` module-rule configuration. | Provisional; S5 |
+| **DEC-30** | **Binding naming rule (all binding attributes):** the *env binding name* defaults to the C# property name converted to UPPER_SNAKE (`Db`→`DB`, `Cache`→`CACHE`, `Counters`→`COUNTERS`) and may be overridden with a named `Name = "…"` argument. The positional argument, where present, is the *resource name* (D1 database name, KV namespace title, R2 bucket, queue name, service name). DO and Workflow bindings take the resource from the class. `[Var]`/`[Secret]` have no resource name; their optional positional/`Name` argument is the env name. | One rule, no ambiguity. | Settled |
+| **DEC-31** | **`cf` mode rule:** with Wrangler-delegated builds a build records a mode only when `cf build --mode` is passed; with no recorded mode `cf deploy --prebuilt` must not pass `--mode`. CI uses `cf build --mode production` then `cf deploy --prebuilt --mode production`. ([cf projects](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build)) | Documented `cf` behaviour. | Settled; re-verify at GA |
+| **DEC-32** | **Explicit D1 provisioning for templates and CI:** create the database once (`cf d1 create --name <NAME>`; `cf d1 list` shows names and IDs; resource commands take IDs, not names), record its ID in `cloudflare.config.ts` (ID set ⇒ no auto-provision), run migrations before every deploy. Auto-provision stays documented as the quick-start alternative. | Deterministic CI ordering. | Settled |
+| **DEC-33** | **Status codes** use `System.Net.HttpStatusCode` (`System.Net.Primitives`, est. ≤ 30 KiB, mostly an enum) rather than a custom enum. | Azure parity and familiarity outweigh the small cost; measured in S1 and re-decided if > 30 KiB. | Provisional; S1 |
+| **DEC-34** | **Gating metrics:** hard startup gates use the `startup_time_ms` reported on deploy / versions upload (whether `cf deploy` and `cf workers versions create` report it is *verify against cf 1.0 GA*). `cf workers check` is local, for profiling and regression trends only (warning level). | Per cf docs. | Provisional |
+| **DEC-35** | **Money in D1:** samples use integer cents (`long AmountCents`); `decimal` is not a D1 type and is mapped only with diagnostic `CFW0017`. | Idiomatic for SQLite/D1. | Settled |
+| **DEC-36** | **Outbound HTTP and DO stubs:** `IFetch`/`Fetch` with `FetchAsync(url, FetchOptions)`; injectable and fakeable. `DurableObjectNamespace<T>` has `IdFromName`, `IdFromString` and `NewUniqueId` (returning `DurableObjectId`) and `Get(id)` and `GetByName(name)` (returning `DurableObjectStub<T>`). The generator emits **extension methods on `DurableObjectStub<Counter>`**, one per exposed RPC method (e.g. `public static ValueTask<long> IncrementAsync(this DurableObjectStub<Counter> stub, long by = 1)`); there is **no generated `CounterStub` type**. Instance members of the stub (`Id`, `FetchAsync`) are reserved RPC names (`CFW0011`). | Instance methods win over extension methods, so typed access must come from extensions on the generic stub. | Settled |
+| **DEC-37** | **Cold-first-request budgets (Lazy):** hello CPU ≤ 400 ms, wall ≤ 600 ms, fail at 900 ms wall; Orders CPU ≤ 550 ms, wall ≤ 800 ms, fail at 1,200 ms wall (provisional, calibrated in S2). Measured by PT-COLD from the Workers Logs invocation log. Under Lazy, `startup_time_ms` measures only module parse + global scope (JS shim, WebAssembly module compile/instantiate), **not** .NET init. | Lazy moves the runtime start into the first request; it needs its own budget. | Provisional; S2 |
+| **DEC-38** | **Committed generated config:** `cloudflare.dotnet.ts` is committed (reverses the earlier git-ignore). Build property `CloudflareVerifyGeneratedConfig` (default off locally; on when `ContinuousIntegrationBuild=true` **or** the `CI` environment variable is `true`; the template's CI samples also pass `-p:ContinuousIntegrationBuild=true`) regenerates into `obj/` and fails with `CFW2009` if the committed file differs. | Fresh clone must load `cloudflare.config.ts` before any build. | Settled |
+| **DEC-39** | **Quick start CI split:** the Linux Quick start runs on every PR locally in workerd (`WT-QUICKSTART`: new from template, publish, `cf dev`, curl; no deploy). The deploy leg (`ET-QUICKSTART`) runs on label, nightly and at release; Windows and macOS legs are nightly and release gates. | Avoids deploying from untrusted PRs. | Settled |
+| **DEC-40** | **POC scope (OQ-1/OQ-2):** local work only; packages in a local folder NuGet feed (`artifacts/packages`, referenced by `nuget.config`); developer experience is VS Code + `dotnet new` on macOS (DEC-55; VS/VSIX post-POC, DEC-54); **MIT licence, no CLA**; the `Cloudflare.Workers.*` prefix is *not* reserved now (a Cloudflare identity will own it later). Marketplace publishing, prefix reservation, package signing for public feeds, support policy and the 1.0 lock are **post-POC** (kept in this spec, labelled). | Reduces scope to what proves the idea. | Settled |
+| **DEC-41** | **Isolate assumption (OQ-4):** assume multiple DO instances do **not** share an isolate and that Cloudflare is moving away from isolate reuse ([how Workers works](https://developers.cloudflare.com/workers/reference/how-workers-works/): isolates are not necessarily long-lived, may be spun down and evicted, and there is no guarantee two requests reach the same instance). Consequences: every DO activation runs its own .NET runtime and pays a cold start; each has its own memory high-water inside its own 128 MB; a Worker → DO call chain can pay **two** cold starts; static state is per instance in practice but docs still say not to rely on statics. Cold start is first-order for stateless Workers too. Budgets: DO activation CPU ≤ 450 ms / wall ≤ 650 ms (fail 1,000 ms wall); Worker→DO chain (both cold) CPU ≤ 850 ms (sum of the Worker and DO invocations) / wall ≤ 1,250 ms (fail 1,900 ms wall) — provisional, S2. | Platform direction. | Provisional; S2 |
+| **DEC-42** | **Streaming bodies are deferred** (US-HTTP-09 stays Could, post-POC). The user sees them as valuable later for WebSocket support. | Scope. | Settled |
+| **DEC-43** | **No memory snapshots from Cloudflare** for now: US-RT-07 moves to Won't (this release); snapshot-based mitigations are removed (if this changes, revisit). Startup cost is a permanent design constraint. | OQ-8. | Settled |
+| **DEC-44** | *Moved to [03-vs-spec.md](03-vs-spec.md) §4.1 (ID kept):* VS 2026 only; VS 2022 dropped; side-loaded `.vsix`, no Marketplace publisher. | OQ-10. | Settled; post-POC |
+| **DEC-45** | **MEL adapter in the POC:** package `Cloudflare.Workers.Logging.Extensions` (US-ENV-12, Should) with an `ILoggerProvider` modelled on MEL's `ConsoleLogger`: a JSON formatter shaped like `JsonConsoleFormatter` for Workers Logs and a simple formatter for local dev. Implemented over `Microsoft.Extensions.Logging.Abstractions` only (whose transitive `DependencyInjection.Abstractions` is accepted inside the adapter only, DEC-51); it does **not** reference `Microsoft.Extensions.Logging.Console`, which pulls in Options, Configuration and the DI container. | OQ-12; ecosystem interop without the size of the Console provider. | Settled |
+| **DEC-46** | **Node compat off:** for compat dates ≥ 2026-08-04 `nodejs_compat`/`nodejs_compat_v2` are on by default, so `process.versions.node` is defined and the .NET loader would take `ENVIRONMENT_IS_NODE` paths ([compat flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/)). The template sets a compat date ≥ 2026-11-17 and `compatibilityFlags: ["no_nodejs_compat", "no_nodejs_compat_v2"]`, which also avoids the v2 polyfill bundle cost. Fallback: the host masks `process` during runtime init. Build check `CFW2010` warns if the user's config re-enables Node compat. Proven in S1. | Keeps the loader on the shell path. | Settled; S1 proves |
+| **DEC-47** | **DO lifecycle mapping:** the generator maps a C# DO class rename or deletion to `exports.durableObject({ storage: "sqlite", state: "created" | "renamed" | "deleted", renamedTo? })` ([cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/)) via `[DurableObject(RenamedFrom = "Old")]` and an assembly-level `[assembly: DeletedDurableObject("Old")]`. Requirement US-DO-13; tests GT-CONFIG and ET-DO-LIFECYCLE. | Renaming a class without a lifecycle entry loses data. | Settled |
+| **DEC-48** | **Heap policy:** the prebuilt runtime is linked with `ALLOW_MEMORY_GROWTH=1`. Both `EmccMaximumHeapSize` (default 2 GB) and `EmccInitialHeapSize` (multiple of 16384; maps to `-s INITIAL_MEMORY`) are **emcc link-time flags**, so either may have no effect on the prebuilt runtime without a native relink (`WasmBuildNative`, `wasm-tools` workload). Default: **leave the prebuilt initial memory as-is** and use **Mono GC limits (`MONO_GC_PARAMS`: `nursery-size`, `soft-heap-limit`, `max-heap-size`) as the primary control**. Setting `CloudflareHeapInitialMB` or `CloudflareHeapMaxMB` auto-enables `WasmBuildNative` (and so the `wasm-tools` workload) if S8 shows the initial heap needs a relink to be effective. Whether GC params take effect via `environmentVariables` on wasm, whether the initial heap works with and without relink, and whether a relink becomes mandatory, is decided by S8. | Docs: browser.proj, BrowserWasmApp.targets, sgen-gc.c; `INITIAL_MEMORY` is an emcc link flag. | Provisional; S8 |
+| **DEC-49** | **Cancellation:** map incoming `request.signal` (fires on client disconnect for compat dates ≥ 2026-11-17, flag `enable_request_signal`) to `FunctionContext.CancellationToken`/`RequestAborted`. Template compat date ≥ 2026-11-17 (DEC-46). | Platform behaviour. | Settled |
+| **DEC-50** | **Release-flavour runtime packs for deploys.** The runtime JS uses `new Function` only in Debug-gated invoke paths (`invoke-cs.ts`/`invoke-js.ts`, which fall back automatically via `cspPolicy`) and in `debug.ts`; Debug configuration still works thanks to that fallback, but deploys use Release. Emscripten `DYNAMIC_EXECUTION` is not set in the runtime link flags (default 1), so `cfw-scan` checks the real `dotnet.native.js` (S1). | Code review of dotnet/runtime. | Settled |
+| **DEC-51** | **Adapter-only allow-list exception:** `Microsoft.Extensions.DependencyInjection.Abstractions` (interfaces only, small) is accepted **only transitively inside the optional MEL adapter** (`Microsoft.Extensions.Logging.Abstractions` depends on it). It stays Rejected for core and generated code; `ledger-check`/MT-LEDGER verify the default bundle never contains it. | Keeps the adapter possible without weakening the core ledger. | Settled |
+| **DEC-52** | **CI stage names** are `CI-0 … CI-8` (formerly `S0…S8`) so they cannot be confused with spike IDs S1–S9. | Naming clash. | Settled |
+| **DEC-53** | **Spike policy:** a spike exists only when something must be built and run or measured. Doc lookups (`cf workers secrets update --help`, Build Output docs at `cf` GA) are documentation tasks with an owner phase. **S6 (CoreCLR-WASM) and S7 (debugging) are removed from the spike list** and kept as "Deferred investigations (not spikes)" (§12.8); the IDs S6/S7 are reserved and never reused. Promotion triggers: S6 when CoreCLR-WASM becomes the default or .NET 12 previews ship with it; S7 if US-DX-12 is promoted to Should/Must. S2, S3, S5, S8, S9 start after S1. | Keeps P0 to what needs measuring. | Settled |
+| **DEC-54** | **VS/VSIX is post-POC; see [03-vs-spec.md](03-vs-spec.md).** The VSIX deliverable (D6), the VS-only stories, spike S4, the VSIX tests (VT-*), CI-5 and the VS rows of the compatibility matrix move to 03 with their IDs kept; 00–02 keep one-line pointers. The user's original File → New Project / Add → … requirement is delivered in 03. | No VS 2026 or Windows agentic environment is available for the POC. | Settled |
+| **DEC-55** | **POC developer experience = VS Code + `dotnet new` on macOS** (Windows/Linux via the CLI where cheap). The "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience is delivered as `dotnet new` item templates (`cffunction`, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding`); the project template ships `.vscode/tasks.json`, `.vscode/launch.json`, `.vscode/extensions.json`. | Works on the POC machine; shares all template assets with the later VSIX. | Settled |
+| **DEC-56** | **VS Code extensions:** the template recommends the open-source C# extension `ms-dotnettools.csharp`, which is sufficient. C# Dev Kit (`ms-dotnettools.csdevkit`) is optional and documented with its licence caveat (Visual Studio Community licence terms). | Avoids a licence surprise. | Settled |
+| **DEC-57** | *Defined in [03-vs-spec.md](03-vs-spec.md) §4.1:* VisualStudio.Extensibility (out-of-proc) primary, in-proc VSSDK fallback (provisional; S4). | Post-POC. | Provisional; S4 |
+
+## 3. Architecture
+
+### 3.1 Overview
+
+```
+        Cloudflare edge (workerd isolate, 128 MB, 1 s global-scope startup)
+┌──────────────────────────────────────────────────────────────────────────┐
+│  worker.mjs (generated JS shim)                                          │
+│   ├─ export default { fetch, scheduled, queue }                          │
+│   ├─ export class Counter extends DurableObject { … }   (one per DO)     │
+│   └─ export class OrderWorkflow extends WorkflowEntrypoint { … }         │
+│            │ calls                                                       │
+│            ▼                                                             │
+│  host.mjs (Workers host / loader, ~25 KB target)                         │
+│   ├─ imports dotnet.native.wasm  → WebAssembly.Module (bundled)          │
+│   ├─ imports assemblies (.bin as ArrayBuffer, or Webcil .wasm)             │
+│   ├─ runtime init via instantiateWasm(imports, cb)  (no compile-from-bytes)│
+│   ├─ setModuleImports("cfw", { d1, kv, r2, queue, do, wf, fetch, log })  │
+│   └─ handle table (request/ctx/env/step handles; freed per request)      │
+│            │ JSExport (framed byte[] / string)       ▲ JSImport          │
+│            ▼                                         │                   │
+│  .NET (Mono, browser-wasm, single-threaded)                              │
+│   Cloudflare.Workers.Internal.Entry  → generated Dispatcher              │
+│     router → [Function] handlers  | DO classes | Workflow classes        │
+│     Env (generated) → binding wrappers → IHostBridge → JSImport "cfw"    │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.2 HTTP request flow
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant S as worker.mjs
+  participant H as host.mjs
+  participant N as .NET Dispatcher
+  participant B as Binding (D1)
+  C->>S: fetch(request, env, ctx)
+  S->>H: handleFetch(request, env, ctx)
+  H->>H: register handles (env, ctx), read headers, buffer body (≤ cap)
+  H->>N: HandleFetch(frame: head+body)  [JSExport, Task<byte[]>]
+  N->>N: route match, bind params, run middleware, construct handler (generated)
+  N->>H: d1.run(bindingId, frame) [JSImport, Task<byte[]>]
+  H->>B: env.DB.prepare(sql).bind(...).raw({columnNames:true})
+  B-->>H: rows + meta
+  H-->>N: result frame (JSON, array rows)
+  N-->>H: response frame (status+headers+body)
+  H->>H: free handles
+  H-->>S: new Response(body, {status, headers})
+  S-->>C: Response
+```
+
+### 3.3 Durable Object flow
+
+1. Platform constructs the generated JS class `Counter` (constructor is synchronous). The constructor calls `host.createObject("Counter", ctx, env)` and starts `ctx.blockConcurrencyWhile(() => host.ready())` so no event runs before .NET is up (DEC-15). Each DO activation has its own isolate and therefore its own .NET runtime (DEC-41).
+2. `host.createObject` registers `ctx`/`env` handles and calls `Entry.CreateObject(typeId, ctxHandle, envHandle)` which constructs the C# object through generated code and runs `OnInitAsync`.
+3. Each exposed public method on the JS class (generated from the manifest) calls `host.doRpc(handle, methodId, argsJson)` → `Entry.InvokeObject(objHandle, methodId, args)` → JSON in, JSON out.
+4. Storage calls are **synchronous** JSImports (`storage.sqlExec(handle, frame)` → `byte[]`) because `ctx.storage.sql.exec` is synchronous; no `await` is involved so DO atomicity is preserved.
+5. `fetch`, `alarm`, `webSocketMessage/Close/Error` are generated forwarding methods.
+
+### 3.4 Workflow flow
+
+`OrderWorkflow.run(event, step)` calls `host.workflowRun(typeId, event, step)` → `Entry.RunWorkflow(...)`. In .NET, `WorkflowStep.DoAsync` registers a callback id, calls JSImport `wf.stepDo(stepHandle, name, configJson, callbackId)`; the JS side executes `step.do(name, config, async () => await host.runCallback(callbackId))`, which re-enters .NET through JSExport `RunCallback(int id)`. On replay (after hibernation) the platform re-invokes `run()`; completed steps return their memoised value from the platform without re-entering .NET callbacks. Memoisation keys are step **names**.
+
+### 3.5 Startup phases
+
+workerd restricts what may run in global scope. Current error text: *"Disallowed operation called within global scope. Asynchronous I/O (ex: fetch() or connect()), setting a timeout, and generating random values are not allowed within global scope."* (older wording: *"Some functionality, such as asynchronous I/O, timeouts, and generating random values, can only be performed while handling a request"*); at deploy validation it surfaces as code 10021 (the *Disallowed operation* wording is from [workerd#389](https://github.com/cloudflare/workerd/issues/389) and the [fetch page](https://developers.cloudflare.com/workers/runtime-apis/fetch); the 10021 code is listed on the [errors page](https://developers.cloudflare.com/workers/observability/errors/)). **The official docs are authoritative:** generating random values is forbidden at global scope. A secondary source ([c2cz.com](https://www.c2cz.com/2026/10/disallowed-operation-called-within.html), **verify**) claims instead that `Math.random()` works at module scope and that `Date.now()` returns 0 and `new Date()` the epoch, silently; S1 audits both claims and the design stays conservative (no random values, timers, I/O or clock dependence in global scope; §6.1 rule 4a). Mono/Emscripten initialisation may use `crypto.getRandomValues`, `setTimeout`, and read the clock (GC/timer calibration, `DateTime.UtcNow`, `Stopwatch`), and runtime init is promise-based. Therefore:
+
+| Phase | Work | Lazy (default) | Partial-eager (verify) | Eager (opt-in, S1/S2-gated) |
+|-------|------|----------------|------------------------|-----------------------------|
+| 1 | Module instantiation: `new WebAssembly.Instance(nativeModule, imports)` | first request | global scope | global scope |
+| 2 | Mono runtime init, assembly load, `Main`/bootstrap registering dispatcher | first request | first request | global scope |
+| 3 | Per-request dispatch | request | request | request |
+
+Decision rule (DEC-15): Lazy is the provisional default. Eager may become default only if S1 proves Mono/Emscripten init in global scope uses none of `crypto.getRandomValues`, `setTimeout`/`setInterval`, `fetch`, and does not depend on a valid clock; otherwise the host would have to stub those calls during init, which is **rejected as too risky** for the default (acceptable only as an experimental opt-in). And S2 must show `startup_time_ms` ≤ 450 ms across ≥ 10 deployments in two regions. The lazy path caches a single initialisation promise in module scope; warm isolates reuse the runtime. Both strategies MUST be available.
+
+**What `startup_time_ms` measures:** under Lazy it covers module parse + global scope only (JS shim and WebAssembly module compile/instantiate), **not** .NET init, which happens in the first request and is budgeted separately as the cold-first-request budget (§5.2, DEC-37, PT-COLD). Under Eager (opt-in) it also includes .NET init.
+
+**Plan implication (unverified, stated consistently):** under **Lazy**, first-request init counts against that request's CPU time, so the Free plan (10 ms) is **not viable**. Under **Eager**, startup is not charged to request CPU, so Free *might* be viable for light handlers — **unverified**. **Paid remains the supported baseline** (DEC-16). Isolates are short-lived and not shared (DEC-41), so every cold isolate — stateless Worker, DO activation, or a hibernated WebSocket DO waking — pays the start. Cloudflare memory snapshots are **not available** (DEC-43); startup cost is a permanent constraint and the answer is size, trimming and lean init, not a platform feature (if that changes, revisit).
+
+### 3.6 Concurrency model
+
+- One thread per isolate. Concurrent requests interleave only at `await` points where a JS promise is pending.
+- .NET code MUST NOT block waiting for async work: `.Result`, `.Wait()`, `GetAwaiter().GetResult()`, `Thread.Sleep`, `ManualResetEvent.Wait` deadlock a single-threaded runtime. Analyzer `CFW0007` (error) flags them.
+- Static mutable state is shared across requests in the same isolate; the docs and analyzer `CFW0014` (info) call this out.
+- **Durable Object** gates: input gates close during synchronous storage operations and storage-awaiting calls; `await` of arbitrary I/O (e.g. `Fetch`) opens the input gate, so other events may interleave. A sequence of synchronous `Storage.Sql.Exec` calls with no `await` is atomic (US-DO-12). `Storage.TransactionSync` accepts only synchronous delegates.
+- DO instances are assumed **not** to share an isolate (DEC-41); the framework still keeps per-instance state in instance objects keyed by handle, never in statics.
+
+### 3.7 Isolate and DO-activation model (DEC-41)
+
+Per [how Workers works](https://developers.cloudflare.com/workers/reference/how-workers-works/): isolates are not necessarily long-lived and may be spun down and evicted; there is no guarantee that two user requests reach the same or a different instance. Design consequences:
+
+- Treat **every** request as potentially cold. Warm reuse is an optimisation, never an assumption.
+- **Durable Objects:** assume one isolate (hence one .NET runtime) per DO activation. Each activation pays a cold start and has its own 128 MB (including linear memory).
+- **Worker → DO chain:** a cold Worker calling a cold DO pays two starts; the budgets in §5.2 cover this chain.
+- Static state is per instance in practice, but docs and `CFW0014` still tell users not to rely on statics.
+- Consequently payload size, trimming, lean `OnInitAsync` and cheap Lazy init are the levers; there is no snapshot feature to lean on (DEC-43).
+
+## 4. Repository, packages and versioning
+
+### 4.1 Repository layout
+
+```
+/ (repo root)
+├─ global.json                       # pins .NET 11 SDK feature band
+├─ Directory.Build.props / .Packages.props   # central package management
+├─ nuget.config
+├─ src/
+│  ├─ Cloudflare.Workers.Sdk/          # MSBuild SDK (Sdk/Sdk.props, Sdk.targets), tasks, host assets
+│  │   ├─ Sdk/ Sdk.props Sdk.targets
+│  │   ├─ build/ Cloudflare.Workers.Packaging.targets
+│  │   ├─ tasks/ Cloudflare.Workers.Build.Tasks (net11.0; MSBuild task assembly)
+│  │   └─ host/ host.mjs worker.template.mjs   # JS assets (source: TypeScript, built with esbuild, committed output hashed)
+│  ├─ Cloudflare.Workers/              # runtime library
+│  ├─ Cloudflare.Workers.Generators/   # netstandard2.0 incremental generators
+│  ├─ Cloudflare.Workers.Analyzers/    # netstandard2.0 analyzers + code fixes
+│  ├─ Cloudflare.Workers.Testing/      # test kit (net11.0, CoreCLR only)
+│  ├─ Cloudflare.Workers.Templates/    # dotnet new pack
+│  ├─ (Visual Studio extension: post-POC, see 03-vs-spec.md)
+│  └─ extras/
+│     ├─ Cloudflare.Workers.Logging.Extensions/   # MEL adapter (POC; DEC-45)
+│     └─ Cloudflare.Workers.Http.Client/          # HttpClient handler over fetch (Optional)
+├─ samples/  Orders/  HelloWorker/  ChatRoom/  JsInterop/  (compiled into docs)
+├─ spikes/  S1-loader/  S2-startup/  S3-project-shape/  S5-cf-bundling/  S8-heap/  S9-json/  (throwaway prototypes and harnesses; §12)
+├─ artifacts/packages/   (local folder NuGet feed for the POC; DEC-40)
+├─ tests/
+│  ├─ Cloudflare.Workers.Tests/ (runtime unit)    ├─ Generators.Tests/ (snapshots)
+│  ├─ Analyzers.Tests/                             ├─ Sdk.IntegrationTests/
+│  ├─ Interop.ContractTests/                       ├─ Workerd.IntegrationTests/ (vitest + dotnet)
+│  ├─ Templates.Tests/                             ├─ VisualStudio.Tests/
+│  ├─ Perf/ (size and startup gates)               └─ E2E/ (deploy to test account)
+├─ docs/    (DocFX: quickstart/, beginner/, intermediate/, advanced/, api/, diagnostics/)
+├─ eng/     (build scripts, size baselines, ledger.json)
+└─ specs/   (this document and siblings)
+```
+
+### 4.2 Package graph
+
+```
+Cloudflare.Workers.Sdk  ──(implicit PackageReference)──►  Cloudflare.Workers
+                                                            ├─► Cloudflare.Workers.Generators  (analyzer asset, build only)
+                                                            └─► Cloudflare.Workers.Analyzers   (analyzer asset, build only)
+Cloudflare.Workers.Testing  ──► Cloudflare.Workers (compile-time), Microsoft.Data.Sqlite (test only)
+Cloudflare.Workers.Templates (no deps)           (VSIX: post-POC, see 03-vs-spec.md)
+POC:      Cloudflare.Workers.Logging.Extensions ► M.E.Logging.Abstractions (only; not Logging.Console)
+Optional: Cloudflare.Workers.Http.Client        ► (none beyond BCL System.Net.Http)
+```
+
+Runtime dependencies shipped in a Worker bundle: only the trimmed BCL assemblies on the allow-list in §5.4 (which includes `System.Runtime.InteropServices.JavaScript` and `System.Text.Json`) plus `Cloudflare.Workers` and the user's own assemblies. Nothing else; `ledger-check` enforces it.
+
+### 4.3 Versioning and support policy
+
+- SemVer 2.0. Package majors align loosely with .NET: **1.x** targets .NET 11 and `cf` 1.x; **2.x** may target .NET 12.
+- All packages in the repo version together (single version number) to avoid skew; the SDK checks `Cloudflare.Workers` is the same version (error `CFW2006`).
+- **Post-POC:** support: current minor + previous minor receive fixes; previews labelled `-preview.N`. Supported `cf`: 1.x, compatibility date range pinned by templates and tested in matrix (§14.12).
+- Public API changes are tracked with `PublicApiAnalyzers` (`PublicAPI.Shipped.txt`).
+- **POC (DEC-40):** packages are produced into a local folder feed; the `Cloudflare.Workers.*` prefix is not reserved yet (post-POC: owned by a Cloudflare identity). Licence: MIT, no CLA.
+
+## 5. Size policy and dependency ledger
+
+Size is a **first-class requirement** (US-SDK-03, US-SDK-04, US-SDK-08, US-GEN-04). Rationale: Workers allow 64 MiB uncompressed ([limits](https://developers.cloudflare.com/workers/platform/limits/)), but startup (global scope parse+execute within 1 s), memory (128 MB per isolate including WebAssembly linear memory) and deploy validation all scale with module size, and the .NET runtime itself already consumes a large part of the budget.
+
+### 5.1 Policy
+
+1. **Every dependency must be in the ledger** (`eng/ledger.json`, rendered in §5.4) with a decision (Accept / Optional / Reject), est. size impact, and either an **irreplaceable benefit** or the reason for rejection. "Irreplaceable" means: cannot be reproduced in a smaller custom implementation at acceptable correctness/maintenance cost (e.g. security-sensitive parsing, platform ABI).
+2. **Prefer custom, tight implementations** for small functionality (routing, logging, HTTP types, cron validation, retry policy types).
+3. **No reflection, no `System.Linq.Expressions`, no `Reflection.Emit`, no runtime code generation** in shipped assemblies (also required by Workers).
+4. **New or changed runtime dependency fails CI** unless the ledger is updated in the same change (`CFW2005`, US-SDK-08).
+5. **Budgets are enforced** at publish (`CFW2001`) and in CI with a regression threshold of **3 %** per tracked asset (waiver file with owner and expiry).
+6. Optional packages MUST state their size cost in README and docs.
+7. Build-time and test-time dependencies do **not** affect the bundle and are not ledger-restricted for size, but must be modern, maintained and licence-compatible; they are listed for completeness.
+
+### 5.2 Budgets (provisional; calibrated after S1/S2)
+
+| Scenario | Total uncompressed | Brotli (informational) | `startup_time_ms` (deploy/upload-reported; module parse + global scope under Lazy; DEC-34/37) | Memory high-water | Warm request CPU p50 |
+|----------|-------------------:|-----------------------:|------------------:|------------------:|---------------------:|
+| **Hello HTTP worker** | ≤ 6.0 MiB | ≤ 2.2 MiB | ≤ 450 (fail 700) | ≤ 64 MiB | ≤ 5 ms |
+| **Orders reference** (HTTP + D1 + Counter DO + OrderWorkflow) | ≤ 9.0 MiB | ≤ 3.2 MiB | ≤ 600 (fail 800) | ≤ 90 MiB | ≤ 10 ms |
+| **Per-component caps** | | | | | |
+| `host.mjs` + `worker.mjs` (JS) | ≤ 40 KiB | | | | |
+| `Cloudflare.Workers.dll` (trimmed, Hello) | ≤ 150 KiB | | | | |
+| `Cloudflare.Workers.dll` (trimmed, Orders) | ≤ 350 KiB | | | | |
+| Generated code per 10 functions | ≤ 25 KiB | | | | |
+
+**Cold first request (Lazy default; DEC-37; provisional, calibrated in S2):**
+
+| Scenario | CPU time | Wall time | Fail at |
+|----------|---------:|----------:|--------:|
+| Hello HTTP worker | ≤ 400 ms | ≤ 600 ms | 900 ms wall |
+| Orders reference | ≤ 550 ms | ≤ 800 ms | 1,200 ms wall |
+
+Measurement (PT-COLD): the E2E harness uploads a fresh Worker version (a new version runs in a new isolate), issues the first request, and reads CPU time and wall time from the Workers Logs invocation log ([limits: CPU time](https://developers.cloudflare.com/workers/platform/limits/#cpu-time)). Repeated ≥ 10 times in ≥ 2 regions; p95 compared with the budget.
+
+**Durable Object activation and Worker→DO chain (DEC-41; provisional, calibrated in S2).** Isolates are assumed not shared, so each DO activation runs its own .NET start:
+
+| Scenario | CPU time | Wall time | Fail at |
+|----------|---------:|----------:|--------:|
+| DO activation (Counter, first RPC call, DO cold) | ≤ 450 ms | ≤ 650 ms | 1,000 ms wall |
+| Worker → DO chain, both cold (hello Worker + Counter) | ≤ 850 ms (sum: 400 + 450) | ≤ 1,250 ms (600 + 650) | 1,900 ms wall |
+
+Memory high-water is budgeted **per isolate** (each DO activation inside its own 128 MB). The two cold starts are **sequential** (the Worker must be up before it can call the DO), so they cannot overlap and the chain budget is the **sum of its parts**: CPU 400 + 450 = 850 ms, wall 600 + 650 = 1,250 ms. Provisional, calibrated in S2. Measured by PT-COLD-DO and PT-COLD-CHAIN.
+
+**Startup gate tightening.** The 450/600 ms `startup_time_ms` gates are kept for now as upper guards even though under Lazy the metric no longer includes .NET init: the cost left in it is compiling and instantiating a multi-MiB WebAssembly module, which is unmeasured until S1. They are relabelled (module parse + global scope) and will be **tightened to measured p95 × 1.5** after S2; under opt-in Eager they apply to full init unchanged.
+
+Initial component expectations (**est.**, hello world, uncompressed): `dotnet.native.wasm` ~2.0 MiB; `System.Private.CoreLib` trimmed ~1.4 MiB; `System.Text.Json` ~0.35 MiB; `System.Runtime.InteropServices.JavaScript` ~0.1 MiB; Cloudflare + app ~0.3 MiB; JS ~0.04 MiB → ≈4.2 MiB. Secondary-source reference (a *Blazor* app, Brotli): ~2.5 MB total, `dotnet.native.wasm` 954 KB, `System.Private.CoreLib.wasm` 567 KB, `System.Text.Json.wasm` 124 KB, ICU EFIGS 141 KB ([procoding.hr](https://procoding.hr/blog/blazor-webassembly-size-startup)) — not directly comparable.
+
+Regression rules: PR CI compares `size-report.json` with `eng/size-baseline.json`; > 3 % growth in any tracked asset fails; improvements automatically lower the baseline on main.
+
+### 5.3 Size levers (SDK defaults, see §9.1)
+
+| Lever | Default | Effect | Notes |
+|-------|---------|--------|-------|
+| `PublishTrimmed=true`, `TrimMode=full` | on | Large | Requires trim-safe code; source generators everywhere. |
+| `InvariantGlobalization=true`, `InvariantTimezone=true`, no ICU data | on | ~0.4–1 MiB (est.) | Culture-sensitive APIs use invariant behaviour; documented. |
+| `UseSystemResourceKeys=true` | on | est. 100–200 KiB | Exception messages become resource keys; Cloudflare.Workers messages are self-contained. Overridable. |
+| `EventSourceSupport=false`, `DebuggerSupport=false`, `MetadataUpdaterSupport=false`, `NullabilityInfoContextSupport=false`, `EnableUnsafeBinaryFormatterSerialization=false` | on | est. small each | Feature switches; **measure in S1**. |
+| `StackTraceSupport` (verify existence) | on in Debug, off in Release if supported | est. small | Keep method names for logs? decision in S1. |
+| `WasmEnableSIMD` | default (on) | tiny | Workerd's V8 supports SIMD (verify). |
+| `RunAOTCompilation` | **off** | ≈ 2× size when on | `WasmStripILAfterAOT=true` recovers part; opt-in. |
+| `WasmEnableThreads` | **off** | | |
+| `WasmBuildNative` relink | **off** unless AOT or a heap cap | needs `wasm-tools` workload | The prebuilt runtime is linked with `ALLOW_MEMORY_GROWTH=1`; capping maximum memory (`EmccMaximumHeapSize`, a link-time flag) requires a relink. Whether GC limits alone suffice (so no workload is needed by default) is decided by S8 (DEC-48). |
+| `BlazorWebAssemblyJiterpreter=false` | on | slight shrink | Required for Workers (DEC-04). |
+| Brotli precompression | n/a | Cloudflare compresses internally; no benefit to upload | Reported only. |
+
+### 5.4 Dependency ledger
+
+Decisions: **Accept** (shipped, mandatory) · **Optional** (separate package, opt-in, cost documented) · **Reject** (not shipped) · **Test/Build-only** (never in bundle).
+
+#### Runtime (affect the bundle)
+
+| Candidate | Decision | Est. size impact | Irreplaceable benefit, or reason for rejection |
+|-----------|----------|------------------|-----------------------------------------------|
+| .NET BCL assemblies | Accept (allow-list only) | see allow-list below | The runtime itself; only the listed assemblies, trimmed to what is used. |
+| `System.Runtime.InteropServices.JavaScript` | Accept | ~0.1 MiB (est.) | Only supported .NET↔JS ABI; source-generated, trim-safe. Required. |
+| `System.Text.Json` (source-gen + `Utf8JsonReader/Writer`) | Accept (**provisional until S9**) | ~0.35 MiB uncompressed / ~124 KB Brotli reference | Users need JSON; correctness and security (RFC 8259 parsing, escaping, number handling); source-gen is reflection-free and trims to used types only. STJ is CPU-efficient but its **memory footprint** (allocations, peak managed heap, linear-memory growth that never shrinks) is a concern inside 128 MB; S9 compares it with `Utf8JsonReader/Writer` alone, JS-side `JSON.parse` with typed handoff, and a minimal custom reader/writer for internal frames. Core internals already avoid the serializer on hot paths. |
+| `Cloudflare.Workers` (own) | Accept | ≤ 150–350 KiB | The product. Custom routing, logging, HTTP types, retry types. |
+| `Microsoft.Extensions.DependencyInjection(.Abstractions)` | Reject for core and generated code; **`DependencyInjection.Abstractions` accepted only transitively inside the optional MEL adapter** (DEC-51) | Reject: est. 100–200 KiB + `Linq.Expressions`/reflection. Abstractions inside the adapter: est. ~20–30 KiB (interfaces only) | Runtime container relies on reflection and expression compilation; source-generated wiring (DEC-09) covers what handlers need at no runtime cost. `Microsoft.Extensions.Logging.Abstractions` itself depends on `DependencyInjection.Abstractions`, so the adapter's closure contains it; it never reaches the default bundle. |
+| `Microsoft.Extensions.Hosting` / `Generic Host` | Reject | est. 300+ KiB | Pulls DI, Options, Configuration, Logging, lifetime; the Worker has no host lifecycle. |
+| `Microsoft.Extensions.Logging.Abstractions` | Optional (adapter package, **in the POC**, DEC-45) | est. 40–60 KiB (plus ~20–30 KiB for the transitive `DependencyInjection.Abstractions`) | Benefit: libraries logging through `ILogger` just work. Core uses its own `ILogger`-shaped API (≈5 KiB); the adapter forwards MEL entries to our logger. Provider modelled on MEL's `ConsoleLogger` (JSON formatter like `JsonConsoleFormatter`; simple formatter for local dev), implemented over Abstractions only. **Adapter-only allow-list exception (DEC-51):** `Microsoft.Extensions.Logging.Abstractions` and its transitive `Microsoft.Extensions.DependencyInjection.Abstractions` (interfaces only) are permitted solely in the adapter's closure. |
+| `Microsoft.Extensions.Logging.Console` | Reject | est. 150+ KiB plus Options, Configuration, DI | Pulls Options/Configuration/DI (all Rejected); the adapter reimplements just the JSON and simple formatters it needs. |
+| `Microsoft.Extensions.Configuration`, `Options` | Reject | est. 100+ KiB | `Env` already exposes typed vars/secrets; binding by reflection is incompatible with trimming. |
+| `System.Net.Http` / `HttpClient` | Reject from core; Optional `Cloudflare.Workers.Http.Client` | est. 300–600 KiB (**measure**) | Handlers and sockets are unusable in the browser runtime anyway; we provide `Fetch` (≈10 KiB). Optional handler lets third-party SDKs that need `HttpClient` work, with the size cost stated. |
+| ASP.NET Core (Kestrel, Routing, MVC, Minimal APIs) | Reject | MiB-class | Not a Workers model; huge. Own router replaces routing. |
+| EF Core (any provider) | Reject (user instruction) | MiB-class | Reflection, expression trees, provider model. D1 via SQL + generated mappers. |
+| Dapper / Dapper.AOT | Reject | Dapper: reflection; Dapper.AOT: needs `DbConnection` stack | Needs `System.Data.Common` (est. 150 KiB). Our D1 mappers are generated directly against our own result type. |
+| `System.Data.Common` (ADO.NET) | Reject | est. 150 KiB | D1 is not an ADO.NET data source; no benefit. |
+| `Microsoft.Data.Sqlite` | Reject at runtime; **Accept in `Cloudflare.Workers.Testing` only** | n/a (test-only) | Native SQLite is irrelevant in Workers (D1/DO SQLite are platform APIs); in tests it gives real SQLite behaviour for the D1/DO fakes. |
+| Polly / `Microsoft.Extensions.Resilience` | Reject | est. 150+ KiB | Workflow step retries are platform-native (`retries` config); other retries are a ten-line helper. |
+| Cronos / NCrontab | Reject at runtime | est. 30–60 KiB | Cron is executed by Cloudflare; validation (5-field) lives in the analyzer at build time. |
+| Routing libraries (ASP.NET `RouteTemplate`, Nancy etc.) | Reject | 100+ KiB, reflection | Generated router: switch on method + segment compare; zero allocation matching. |
+| Newtonsoft.Json | Reject | ~700 KiB | Reflection-based; STJ source-gen is smaller and trim-safe. |
+| MessagePack / protobuf libraries | Reject (revisit on profiling) | 100–300 KiB | JSON is mandatory for platform APIs; no measured need. |
+| `System.Linq.Expressions`, `System.Reflection.Emit` | Reject (incompatible) | n/a | Runtime codegen forbidden; interpreter bloats. |
+| `System.Text.RegularExpressions` | Reject | est. 250–400 KiB (regex engine, interpreter) | Route constraints (`int`, `guid`, `alpha`, `minlength(n)`…) use hand-written checks emitted by the generator; no regex anywhere in core. |
+| ICU data (`icudt*`) | Reject | 0.14–1.5 MiB | `InvariantGlobalization`. Users needing localisation do formatting in JS or opt in with documented cost. |
+| `System.Threading.Channels`, Dataflow | Reject (BCL parts allowed if used and trimmed) | small | Single-threaded; not needed by core. |
+| `TimeProvider` (BCL) | Accept | ~0 (in BCL) | Testability for time-dependent code without a new dependency. |
+| OpenAPI generators (NSwag, Microsoft.OpenApi) | Reject at runtime; Could at build time | n/a | Build-time only (US-GEN-05). |
+| Source-generator helper packages (e.g. `PolySharp`, `Scriban`) | Reject for the runtime; generators use plain `StringBuilder`/raw strings | n/a | Keeps generator dependency-free and deterministic. |
+
+#### BCL allow-list (runtime assemblies permitted in a Worker bundle)
+
+`ledger-check` (§5.5) validates the trimmed assembly closure of the Orders sample against this list; any other assembly fails with `CFW2005`. Sizes are **est.** (trimmed, uncompressed) and are replaced by measurements in Spike S1, which also records the actual trimmed closure.
+
+| Assembly | Est. size | Purpose / note |
+|----------|----------:|----------------|
+| `System.Private.CoreLib` | ~1.4 MiB | Runtime core: strings, collections, tasks, spans, `TimeProvider`. |
+| `System.Runtime` (type-forward facade) | ~10 KiB | Reference facade required by compiled assemblies. |
+| `System.Collections` | ~40 KiB | `Stack<T>`, `SortedDictionary`, etc., only if used (core prefers `List<T>`/`Dictionary` in CoreLib). |
+| `System.Linq` | ~60 KiB | **Allowed but discouraged**: user code may use LINQ; core and generated code do not (hot paths, size). |
+| `System.Memory` | ~10 KiB | Facade for spans/`Memory<T>`/`ArrayPool`. |
+| `System.Text.Json` | ~350 KiB | JSON (see ledger row above). |
+| `System.Text.Encodings.Web` | ~60 KiB | Pulled by STJ; included **only if** the trimmed STJ still references it — **measure in S1**; if avoidable via `JavaScriptEncoder.UnsafeRelaxedJsonEscaping` paths, document. |
+| `System.Collections.Immutable` | ~120 KiB | Same: only if STJ pulls it after trimming; measure in S1; reject if only for convenience. |
+| `System.Net.Primitives` | ~20–30 KiB | `HttpStatusCode`, `Cookie` helpers (DEC-33). Re-decide in S1 if > 30 KiB (alternative: own `HttpStatus` enum with a conversion). |
+| `System.Private.Uri` | ~100 KiB | `Uri` for `HttpRequestData.Url` (needed for URL parsing correctness; custom parser rejected as security-sensitive). |
+| `System.Runtime.InteropServices.JavaScript` | ~100 KiB | JS interop ABI (required). |
+| `Cloudflare.Workers` | ≤ 150–350 KiB | Own runtime library. |
+
+Everything else (`System.Net.Http`, `System.Data.Common`, `System.Linq.Expressions`, `System.Text.RegularExpressions`, `System.Diagnostics.*` beyond CoreLib, `System.Threading.*` beyond CoreLib…) is **not allowed**; the trimmer root descriptors do not preserve them. If trimming the closure shows other transitive assemblies (e.g. `System.Collections.Concurrent`), each needs a ledger row before merge.
+
+#### Build-time, test-time and tooling (not in the bundle; modern versions preferred)
+
+| Dependency | Use | Decision |
+|-----------|-----|----------|
+| `Microsoft.CodeAnalysis.CSharp` (Roslyn, SDK-matched, `netstandard2.0` generators) | Generators, analyzers | Accept (build-time) |
+| `Microsoft.Build.Utilities.Core`, `Microsoft.Build.Framework` | MSBuild tasks | Accept (build-time) |
+| xUnit v3 + Microsoft.Testing.Platform | Unit tests | Accept (test) |
+| Verify (+ `Verify.SourceGenerators`) | Snapshot tests | Accept (test) |
+| `Microsoft.CodeAnalysis.Testing` (`Microsoft.CodeAnalysis.CSharp.Analyzer/CodeFix.Testing`) | Analyzer/fix tests | Accept (test) |
+| `Microsoft.TemplateEngine.Authoring.TemplateVerifier` | Template tests | Accept (test) |
+| `Microsoft.Data.Sqlite` | D1/DO fakes | Accept (test) |
+| Vitest + `@cloudflare/vitest-plugin` (v1; the former `@cloudflare/vitest-pool-workers`, renamed 2026-08-19, old package at 0.13.x) | In-workerd tests | Accept (test) |
+| VisualStudio SDK / Extensibility SDK, `VSSDK.TestFramework` | VSIX build/test | *Moved to 03-vs-spec.md §6.4 (post-POC)* |
+| DocFX | Docs | Accept (docs) |
+| BenchmarkDotNet | Desktop micro-benchmarks | Accept (perf) |
+| esbuild (TypeScript → `host.mjs`) | Build the JS host | Accept (build); output committed and size-gated |
+| CycloneDX .NET tool | SBOM | Accept (release) |
+| `Microsoft.CodeAnalysis.PublicApiAnalyzers`, `Meziantou.Analyzer` or similar | Code quality | Accept (build) |
+
+### 5.5 Ledger process
+
+- `eng/ledger.json` lists each runtime dependency by package ID + version range, decision, owner, last-reviewed date, `sizeKiB` (measured), `benefit`.
+- CI job `ledger-check` resolves the dependency closure of the **Orders** sample publish **and, separately, the closure of an adapter fixture (Orders + `Cloudflare.Workers.Logging.Extensions`)**, which is checked against the same list plus the adapter-only exception (DEC-51) (via `project.assets.json` and the trimmed assembly list) and fails on any assembly that is neither a ledger row nor on the BCL allow-list (§5.4). The measured trimmed closure is recorded in S1 and refreshed every release.
+- Review cadence: every minor release; each Accept entry re-justified against a fresh size measurement; any entry whose benefit can now be met by custom code under 25 % of its size is flagged.
+- The per-assembly breakdown (US-SDK-05) is published in the docs "Size optimisation" guide.
+
+---
+
+## 6. Runtime and interop design
+
+Requirements: US-RT-01…RT-06, US-HTTP-03/07/08, US-D1-05.
+
+### 6.1 Host shim and loader (DEC-03, US-RT-01, US-RT-02)
+
+`host.mjs` replaces `dotnet.js`'s default start path. Loader facts (from `dotnet/runtime` sources, verify at pinned version): the stock loader calls `streamingCompileWasm()` which uses `WebAssembly.compileStreaming/compile(bytes)` on `dotnet.native.wasm` even when `instantiateWasm` is supplied; asset `buffer` without content type takes compile-from-bytes; the jiterpreter generates WebAssembly at runtime and is on by default in single-threaded builds; Workers present as `ENVIRONMENT_IS_SHELL`; base URL derives from `import.meta.url`; `JSHost.ImportAsync` requires URLs.
+
+Design. The packaging task (§9.1) emits both the import list and the asset table, because .NET 10+ fingerprinted `dotnet.*` file names (e.g. `dotnet.native.<hash>.wasm`) are resolved by the task from the publish output; `host.mjs` is generated from `host.template.mjs` and never hard-codes names:
+
+```js
+// host.mjs (generated; sketch). Imports are emitted by the packaging task.
+import nativeModule from "./dotnet.native.<hash>.wasm";            // WebAssembly.Module (default CompiledWasm rule)
+import createDotnetRuntime from "./dotnet.runtime.<hash>.mjs";
+import emscriptenFactory from "./dotnet.native.<hash>.mjs";        // Emscripten glue, scanned for eval/new Function
+import coreLib from "./managed/System.Private.CoreLib.bin";        // default Data rule → ArrayBuffer (DEC-29)
+import jsInterop from "./managed/System.Runtime.InteropServices.JavaScript.bin";
+import workers from "./managed/Cloudflare.Workers.bin";
+import app from "./managed/Orders.Worker.bin";
+// … one import per assembly in the generated list
+
+// Generated asset table: one row per assembly; `buffer` assets skip fetch.
+const assemblyAssets = [
+  { name: "System.Private.CoreLib.dll", buffer: coreLib, behavior: "assembly" },
+  { name: "System.Runtime.InteropServices.JavaScript.dll", buffer: jsInterop, behavior: "assembly" },
+  { name: "Cloudflare.Workers.dll", buffer: workers, behavior: "assembly" },
+  { name: "Orders.Worker.dll", buffer: app, behavior: "assembly" },
+];
+
+let runtimePromise;                                              // memoised in module scope (Lazy, DEC-15)
+export function ensureRuntime() {
+  return (runtimePromise ??= (async () => {
+    const api = await createDotnetRuntime((ctx) => ({
+      // Provide the precompiled module; never call WebAssembly.compile/instantiate(bytes).
+      instantiateWasm(imports, successCallback) {
+        const instance = new WebAssembly.Instance(nativeModule, imports);
+        successCallback(instance, nativeModule);
+        return instance.exports;
+      },
+      configSrc: bootConfig,                                       // inlined, WasmBundlerFriendlyBootConfig
+      assets: assemblyAssets,
+      runtimeOptions: ["--no-jiterpreter-traces-enabled"],
+      environmentVariables: { /* MONO_* GC settings */ },
+    }));
+    api.setModuleImports("cfw", hostImports);                      // JSImport surface
+    await api.runMain();                                           // registers Dispatcher
+    return api.getAssemblyExports("Cloudflare.Workers");
+  })());
+}
+// Eager/partial-eager opt-in (S1/S2-gated): module scope may only do `new WebAssembly.Instance(...)`
+// or, if proven safe, call ensureRuntime(); no timers, fetch, random values or clock reads (§3.5).
+```
+
+Rules:
+
+1. **No runtime compilation**: a CI scan (`cfw-scan`) rejects `eval`, `new Function`, `WebAssembly.compile`, `WebAssembly.instantiate(<bytes>)`, `compileStreaming`, dynamic `import()` with non-literal specifier in the output folder (US-RT-01).
+2. If a loader code path cannot be reconfigured, the SDK ships a **patched loader** (a small build-time transform on `dotnet.runtime.mjs`, with checksum assertion on the expected upstream version). Stock Microsoft files are redistributed in the Worker folder by the .NET SDK; the patch is applied by the packaging task, not by forking the runtime pack.
+3. **Code review result (no spike needed, DEC-50):** the runtime TS uses `new Function` only in Debug-gated paths (`invoke-cs.ts`/`invoke-js.ts`, which fall back automatically by setting `cspPolicy` when construction fails) and in `debug.ts` (debugger only); the jiterpreter uses `new WebAssembly.Module`, which DEC-04 disables; there is no `WebAssembly.compile`/`compileStreaming` in the runtime TS (the loader's `streamingCompileWasm` is covered above). Emscripten `DYNAMIC_EXECUTION` is **not set** in the runtime's link flags, so it keeps the default of 1 (eval/new Function permitted in the glue). Whether the shipped `dotnet.native.js` actually contains such call sites is checked by `cfw-scan` on the built artifact in S1. Deploys use Release-flavour runtime packs. Exit options if call sites exist: relink with `-sDYNAMIC_EXECUTION=0` (needs `wasm-tools`) or patch the call sites.
+4. Webcil: default off (DEC-17); non-Webcil assemblies are `.bin` Data imports (DEC-29). Both layouts are produced by S1 and compared on `startup_time_ms` and deploy validation time.
+4a. **Global-scope restrictions:** `host.mjs` performs no async I/O, timers or random-value generation outside a request. Mono/Emscripten init is run on first use (Lazy). S1 instruments the init path (spy on `crypto.getRandomValues`, `setTimeout`, `setInterval`, `fetch`, `Date.now`) to decide whether Eager is even possible; stubbing those calls during init is not an accepted default.
+5. **Environment detection (DEC-46):** workerd presents as shell (`ENVIRONMENT_IS_SHELL`) unless `process.versions.node` is defined. For compat dates ≥ 2026-08-04 `nodejs_compat`/`nodejs_compat_v2` are on by default, so `process.versions.node` exists (Node 24 from 2026-11-24 via `nodejs_process_version_24`) and the loader would take Node code paths. The template therefore sets compat date ≥ 2026-11-17 and `compatibilityFlags: ["no_nodejs_compat", "no_nodejs_compat_v2"]` (also avoids the v2 polyfill size); fallback: the host masks `process` while the runtime initialises. S1 proves the chosen approach; build check `CFW2010` warns if the user's config re-enables Node compat. Other platform facts used by the host: `FinalizationRegistry`/`WeakRef` are available (`enable_weak_ref`, default since 2025-05-05); the new module registry (default since 2026-11-17) provides `import.meta.url`.
+6. Threads, `SharedArrayBuffer`, `Worker` use: none.
+
+### 6.2 Entry points
+
+JSExport surface (internal static class `Cloudflare.Workers.Internal.Entry`, all trim roots generated):
+
+| Entry | Signature | Purpose |
+|-------|-----------|---------|
+| `Init` | `static void Init()` | Registers the generated `IDispatcher`. |
+| `HandleFetch` | `static Task<byte[]> HandleFetch(int envH, int ctxH, byte[] requestFrame)` | HTTP trigger. |
+| `HandleScheduled` | `static Task HandleScheduled(int envH, int ctxH, string cron, double scheduledTimeMs)` | Cron. |
+| `HandleQueue` | `static Task<byte[]> HandleQueue(int envH, int ctxH, string queueName, byte[] batchFrame)` | Queue consumer; returns ack/retry instructions. |
+| `CreateObject` | `static Task<int> CreateObject(int typeId, int ctxH, int envH)` | DO construction + init. |
+| `InvokeObject` | `static Task<string> InvokeObject(int objH, int methodId, string argsJson)` | DO RPC. |
+| `ObjectFetch/Alarm/WebSocket*` | `Task<byte[]>`/`Task` | DO handlers. |
+| `RunWorkflow` | `static Task<string> RunWorkflow(int typeId, int envH, string eventJson, int stepH)` | Workflow run. |
+| `RunCallback` | `static Task<byte[]> RunCallback(int callbackId)` | Step callbacks (DEC-28). |
+| `ReleaseHandle` | `static void ReleaseHandle(int h)` | Frees .NET-side wrappers. |
+
+### 6.3 Frame format (DEC-13, US-RT-05)
+
+All structured data crosses as **one `byte[]`** (copy) or **one string**, never as `JSObject` graphs.
+
+```
+Frame := u8 version | u8 kind | u16 flags | u32 headLen | head[headLen] | body[…]
+head  := UTF-8 text, newline-separated records, tab-separated fields (no JSON for the hot HTTP path)
+```
+
+HTTP request head: `METHOD \n URL \n header-count \n name:value …`. Header names are lower-cased by JS. Response head: `STATUS \n header-count \n name:value …`. Body: raw bytes.
+
+Binding calls use a **JSON body** written with `Utf8JsonWriter` and parsed with `Utf8JsonReader` (no object graph). D1 results are returned in **raw/array** form with `columnNames` to avoid JS-side object construction and per-cell property lookups:
+
+```json
+{"columns":["id","amount_cents"],"rows":[[1,1250],[2,300]],"meta":{"duration":0.3,"changes":0,"last_row_id":0,"rows_read":2,"rows_written":0,"served_by_region":"WEUR","served_by_primary":true}}
+```
+
+Interop budget: ≤ 6 crossings (JS↔.NET) per simple HTTP+D1 request (request in, d1 call, response out, handle release batched); tracked in perf tests (US-RT-05).
+
+### 6.4 Supported value types across the boundary
+
+| .NET type | Transport | Notes |
+|-----------|-----------|-------|
+| `string`, `bool`, `int`, `double` | direct JSImport/JSExport | |
+| `long` | `double` when |v| ≤ 2^53 else error (`D1`, JSON) | DEC-27; `JSBigInt` path not used. |
+| `byte[]` | copy | `Span<byte>` allowed only inside a call, never as JSImport parameter. |
+| `DateTimeOffset` | ISO-8601 text in JSON/SQL | `DateTime`↔`Date` interop avoided in core (timezone costs). |
+| `Task`/`Task<T>` | Promise ↔ Task | Created at boundaries only. |
+| JSON-serialisable POCO | UTF-8 JSON via source-gen context | |
+| `JSObject` | **avoided** in public API | Each allocates a GC handle; only inside `Cloudflare.Workers.Internal`. |
+
+### 6.5 Handle lifetime
+
+- JS-side handle table maps small integers to `env`, `ctx`, DO `ctx`, `step`, request-scoped objects. Request handles are released in `finally` after the response is built; DO and Workflow handles are released when the JS object is garbage collected (via `FinalizationRegistry`, available through `enable_weak_ref`; S1 proves the handle-release path) and by `ReleaseHandle` on explicit completion.
+- .NET side never holds `JSObject`; it holds integers.
+- Leak test (US-RT-06): 100 k requests must not grow the handle table (tests §14.5).
+
+### 6.6 Error mapping (US-RT-04)
+
+- JS → .NET: JS wrappers catch exceptions and return an **error frame** (`kind=Error`, head: `name \n message \n stack`). .NET maps to typed exceptions: `D1Exception`, `FetchException`, `KvException`, `R2Exception`, `DurableObjectException`, `WorkflowException`, generic `HostException`. Rejected promises that escape wrappers surface as `JSException` and are wrapped.
+- .NET → JS: unhandled exception in HTTP handler → 500 `application/problem+json`-style minimal body (detail hidden unless `CloudflareDetailedErrors=true` in `Development` mode) + structured log entry with exception type, message, stack. In workflow steps: `NonRetryableException` → JS `NonRetryableError`; others rethrown as `Error(name, message)` so the platform retries.
+- Messages MUST NOT include secret values (US-SEC-01); binding wrappers never format arguments.
+
+### 6.7 Cancellation
+
+`HttpRequestData.RequestAborted` is a `CancellationToken` linked to a JS `AbortSignal` (host listens to `request.signal`, which fires on client disconnect for compat dates ≥ 2026-11-17 via `enable_request_signal`; DEC-49). `Fetch` passes an `AbortController` id; cancellation triggers `controller.abort()` and the Task throws `OperationCanceledException`. D1 calls honour cancellation only before dispatch (platform API lacks abort) — documented.
+
+### 6.8 Memory (US-RT-06)
+
+- Isolate limit 128 MB includes linear memory and **wasm memory never shrinks**, so budgets use high-water. Properties (DEC-48): `EmccInitialHeapSize` must be a multiple of 16384 and maps to `-s INITIAL_MEMORY`; `EmccMaximumHeapSize` defaults to 2 GB. **Both are emcc link-time flags** and the prebuilt runtime is linked with `ALLOW_MEMORY_GROWTH=1`, so the initial heap may have no effect without a native relink (`WasmBuildNative`, `wasm-tools`), and capping the maximum certainly requires one. Default: leave the prebuilt initial memory as-is; **Mono GC limits are the primary control**. Mono SGen `MONO_GC_PARAMS` keys include `nursery-size`, `soft-heap-limit`, `max-heap-size`; whether they take effect via `environmentVariables` on wasm is an inference proven in **S8**, which also tests the initial heap with and without relink, fixes the default values, and decides whether the `wasm-tools` workload becomes a prerequisite. Each DO activation has its own 128 MB (DEC-41).
+- Request body buffer cap default **4 MiB** (`CloudflareMaxBodyBytes`); exceeding returns 413.
+- CI measures memory high-water with a load test (`PT-MEM`).
+
+### 6.9 Startup (DEC-15, DEC-34) and plan implications
+
+See §3.5. The SDK writes `CloudflareStartup` (default `Lazy`) into the host config. **Gates:** hard startup budgets use the `startup_time_ms` reported on deploy / versions upload (whether `cf deploy` and `cf workers versions create` print it is *verify against cf 1.0 GA*; Wrangler does). `cf workers check` (JSON with bundle size and startup timings, CPU profile) is a **local measurement for profiling and regression trends only**; `eng/perf` records it in the size report and raises warnings, not failures. Error 10021 is documented under Troubleshooting with three causes: *startup exceeded CPU time*, *startup exceeded memory limit*, and *disallowed operation within global scope* (async I/O, timers, random values); next steps: confirm `CloudflareStartup=Lazy`, trim, disable AOT, move work out of static initialisers. Also documented: reading the clock in global scope can silently return the epoch (secondary source, verify), so static initialisers must not depend on `DateTime.UtcNow`. Plan implications: §3.5.
+
+### 6.10 Serialization
+
+- All JSON uses source-generated contexts. The generator emits a **project `JsonSerializerContext`** (`WorkersJsonContext`) containing every type that appears in handler signatures, DO RPC signatures, Workflow input/output/step results, Queue messages, KV/DO KV values, and `[D1Row]` types needing JSON columns. User may add their own context via `[WorkersJson(typeof(MyContext))]`.
+- Reflection-based overloads are not rooted; calling them yields analyzer `CFW0006`.
+- **Memory footprint (S9):** the serializer choice for internal frames and large payloads (D1 results, Workflow step outputs up to 1 MiB) is provisional until S9 measures peak managed heap, linear-memory high-water and allocations per operation (DEC-11).
+- Limits surfaced as exceptions with documented numbers: Workflow step result ≤ 1 MiB; D1 row/blob ≤ 2 MB, statement ≤ 100 KB, ≤ 100 bound params; Queue message ≤ 128 KB including ~100 bytes of metadata, `sendBatch` ≤ 100 messages / 256 KB ([Queues limits](https://developers.cloudflare.com/queues/platform/limits/)), validated client-side before the call; DO RPC payload limits per platform (see the Durable Objects limits page).
+
+## 7. API specification
+
+All code is C# 15 / .NET 11. Names are final unless marked **(proposed)**. Every public type has XML docs; `CS1591` is an error (US-DOC-04). Namespaces: `Cloudflare.Workers`, `.Http`, `.Bindings`, `.D1`, `.DurableObjects`, `.Workflows`, `.Logging`, `.Hosting`.
+
+### 7.1 Program and host builder (US-ENV-10)
+
+```csharp
+// Program.cs
+using Cloudflare.Workers;
+
+var builder = WorkersApplication.CreateBuilder(args);
+
+builder.Services.AddSingleton<IClock, SystemClock>();          // analysed at compile time
+builder.Services.AddScoped<OrderService>();                    // per invocation
+builder.UseMiddleware<ExceptionMiddleware>();
+builder.UseWhen<AuthMiddleware>(ctx => ctx.IsHttp && ctx.Request.Path.StartsWith("/orders"));
+builder.Logging.SetMinimumLevel(LogLevel.Information);
+
+builder.Build().Run();
+```
+
+```csharp
+public sealed class WorkersApplicationBuilder
+{
+    public ServiceRegistrations Services { get; }        // not an IServiceCollection; recorded for generator
+    public LoggingOptions Logging { get; }
+    public WorkersApplicationBuilder UseMiddleware<T>() where T : class, IWorkerMiddleware;
+    public WorkersApplicationBuilder UseWhen<T>(Func<FunctionContext, bool> predicate) where T : class, IWorkerMiddleware;
+    public WorkersApplication Build();
+}
+public sealed class WorkersApplication { public void Run(); }   // registers the generated dispatcher (calls Entry.Init)
+```
+
+`ServiceRegistrations` methods (`AddSingleton<TService>`, `AddSingleton<TService, TImpl>`, `AddScoped<…>`, `AddTransient<…>`) are **markers**: the generator reads the invocation syntax and emits a `ServiceFactory` with direct constructor calls. Conditional or looped registrations are rejected (`CFW0010`) because they cannot be analysed. Constructor parameters can be: other registered services, `Env`, `ILogger<T>`, `IFetch`, `TimeProvider`, `FunctionContext` (scoped). Singletons are per-isolate.
+
+### 7.2 Function model (US-HTTP-01…09, US-TRG-01…03)
+
+```csharp
+public class HelloFunctions(ILogger<HelloFunctions> logger, Env env)
+{
+    [Function("Hello")]
+    public HttpResponseData Hello(
+        [HttpTrigger("GET", Route = "hello/{name}")] HttpRequestData req, string name)
+    {
+        logger.LogInformation("Saying hello to {Name}", name);
+        var res = req.CreateResponse(HttpStatusCode.OK);
+        res.WriteString($"Hello, {name}!");
+        return res;
+    }
+}
+```
+
+Attributes:
+
+```csharp
+[AttributeUsage(AttributeTargets.Method)] public sealed class FunctionAttribute(string name) : Attribute { public string Name { get; } }
+
+[AttributeUsage(AttributeTargets.Parameter)]
+public sealed class HttpTriggerAttribute(params string[] methods) : Attribute
+{
+    public string[] Methods { get; }
+    public string? Route { get; init; }                         // default: function name
+}
+[AttributeUsage(AttributeTargets.Parameter)] public sealed class CronTriggerAttribute(string schedule) : Attribute { … }   // 5-field
+[AttributeUsage(AttributeTargets.Parameter)] public sealed class QueueTriggerAttribute(string queue) : Attribute
+{
+    public int MaxBatchSize { get; init; } = 10;  public int MaxBatchTimeoutSeconds { get; init; } = 5;        // max 100 / 60
+    public int MaxRetries { get; init; } = 3;     public string? DeadLetterQueue { get; init; }              // max retries 100
+}
+[AttributeUsage(AttributeTargets.Property|AttributeTargets.Method|AttributeTargets.ReturnValue)]
+public sealed class QueueOutputAttribute(string queue) : Attribute { … }     // Should
+```
+
+Queues facts ([limits](https://developers.cloudflare.com/queues/platform/limits/), [configure](https://developers.cloudflare.com/queues/configuration/configure-queues/)): `max_batch_size` 10 (max 100); `max_batch_timeout` 5 s (max 60 s); `max_retries` 3 (max 100); consumer concurrency autoscales to 250; message ≤ 128 KB (including ~100 bytes of metadata); `sendBatch` ≤ 100 messages / 256 KB; 5,000 msg/s per queue; retention 4 days by default (60 s–14 days; Free fixed at 24 h); `delaySeconds` ≤ 24 h; consumer wall time 15 min. The `retry_delay` default is unconfirmed (so the attribute leaves it unset). `Queue<T>.SendAsync/SendBatchAsync` validate message size and batch count client-side. The generated `triggers.queue({ name, deadLetterQueue, maxBatchSize, maxBatchTimeout, maxConcurrency, maxRetries, retryDelay, visibilityTimeoutMs })` maps these properties.
+
+HTTP types (lightweight, own):
+
+```csharp
+public abstract class HttpRequestData
+{
+    public string Method { get; }
+    public Uri Url { get; }
+    public string Path { get; }
+    public QueryCollection Query { get; }
+    public HeadersCollection Headers { get; }            // case-insensitive
+    public CancellationToken RequestAborted { get; }
+    public ValueTask<string> ReadAsStringAsync();
+    public ValueTask<byte[]> ReadAsBytesAsync();
+    public ValueTask<T?> ReadFromJsonAsync<T>(JsonTypeInfo<T> typeInfo);    // + generated overload using project context
+    public ValueTask<FormData> ReadFormAsync();
+    public HttpResponseData CreateResponse(HttpStatusCode status = HttpStatusCode.OK);
+}
+public abstract class HttpResponseData
+{
+    public HttpStatusCode StatusCode { get; set; }
+    public HeadersCollection Headers { get; }
+    public void WriteString(string text, string contentType = "text/plain; charset=utf-8");
+    public void WriteBytes(ReadOnlySpan<byte> bytes, string contentType = "application/octet-stream");
+    public void WriteAsJson<T>(T value, JsonTypeInfo<T> typeInfo, HttpStatusCode? status = null);  // + generated overload
+    public void SetCookie(Cookie cookie);
+    public void Redirect(string location, bool permanent = false);
+}
+public sealed class FunctionContext
+{
+    public string InvocationId { get; }  public FunctionDefinition FunctionDefinition { get; }
+    public IDictionary<object, object> Items { get; }  public CancellationToken CancellationToken { get; }
+    public ILogger GetLogger(string categoryName);
+    public Env Env { get; }                                       // generated typed subclass property
+    public HttpRequestData? Request { get; }  public bool IsHttp { get; }
+}
+```
+
+(`Async` write variants exist for Azure parity: `WriteStringAsync`, `WriteAsJsonAsync` returning completed `ValueTask`; the synchronous variants are preferred because the body is buffered.)
+
+Return handling: handlers may return `void`, `Task`, `HttpResponseData`, `Task<HttpResponseData>`, or a POCO/`Results` (Should). Output-binding POCO example:
+
+```csharp
+public sealed class CreateOrderResult
+{
+    [QueueOutput("jobs")] public OrderJob? Job { get; init; }
+    public HttpResponseData Response { get; init; } = default!;
+}
+```
+
+Router (generated): compile-time `switch` on method and path segments; static prefix first; route constraints compiled to inline checks; zero allocations for match; 404/405 handled with correct `Allow` header.
+
+Route constraint set (US-HTTP-02): `int`, `long`, `guid`, `alpha`, `bool`, `minlength(n)`, `maxlength(n)`, optional `?`, catch-all `{*path}`.
+
+Middleware:
+
+```csharp
+public interface IWorkerMiddleware { ValueTask InvokeAsync(FunctionContext context, WorkerDelegate next); }
+public delegate ValueTask WorkerDelegate(FunctionContext context);
+```
+
+Generator inlines the middleware chain per trigger kind: no list/array of delegates allocated beyond one closure per invocation.
+
+Cron / queue:
+
+```csharp
+[Function("Nightly")]
+public async Task Nightly([CronTrigger("0 2 * * *")] CronContext cron, FunctionContext ctx) { … }   // CronContext: Schedule, ScheduledTime
+
+[Function("ProcessJobs")]
+public async Task ProcessJobs([QueueTrigger("jobs")] QueueBatch<OrderJob> batch)
+{
+    foreach (var msg in batch.Messages)
+    {
+        try { await Handle(msg.Body); msg.Ack(); }
+        catch { msg.Retry(delay: TimeSpan.FromSeconds(30)); }
+    }
+}
+```
+
+Fetch client (US-HTTP-07):
+
+```csharp
+public interface IFetch
+{
+    ValueTask<FetchResponse> FetchAsync(string url, FetchOptions? options = null, CancellationToken ct = default);
+}
+public sealed class Fetch : IFetch                  // default implementation over globalThis.fetch; registered as a singleton
+{
+    public static Fetch Default { get; }
+    public ValueTask<FetchResponse> FetchAsync(string url, FetchOptions? options = null, CancellationToken ct = default);
+}
+public sealed class FetchOptions { public string Method { get; init; } = "GET"; public HeadersCollection? Headers { get; init; }
+    public ReadOnlyMemory<byte> Body { get; init; } public TimeSpan? Timeout { get; init; } public RedirectMode Redirect { get; init; } }
+public sealed class FetchResponse { public int Status { get; } public bool Ok { get; } public HeadersCollection Headers { get; }
+    public ValueTask<string> ReadAsStringAsync(); public ValueTask<byte[]> ReadAsBytesAsync();
+    public ValueTask<T?> ReadFromJsonAsync<T>(JsonTypeInfo<T> typeInfo); }
+```
+
+### 7.3 Env and bindings (US-ENV-01…09, US-D1-*)
+
+```csharp
+using Cloudflare.Workers;
+using Cloudflare.Workers.Bindings;
+
+[WorkerEnv]
+public partial class Env
+{
+    [D1Database("app-db")]                public partial D1Database Db { get; }          // env name DB, resource "app-db"
+    [KvNamespace("cache")]                public partial KvNamespace Cache { get; }      // env name CACHE
+    [R2Bucket("uploads")]                 public partial R2Bucket Uploads { get; }       // env name UPLOADS
+    [QueueProducer("jobs")]               public partial Queue<OrderJob> Jobs { get; }   // env name JOBS
+    [DurableObjectBinding]                public partial DurableObjectNamespace<Counter> Counters { get; }   // env name COUNTERS
+    [WorkflowBinding]                     public partial WorkflowBinding<OrderWorkflow, OrderInput, OrderResult> Orders { get; }  // ORDERS
+    [ServiceBinding("auth")]              public partial ServiceBinding Auth { get; }    // env name AUTH
+    [Var(Default = "https://api.example.com")] public partial string ApiOrigin { get; }  // env name API_ORIGIN
+    [Secret]                              public partial Secret PaymentsApiKey { get; }  // env name PAYMENTS_API_KEY
+    [KvNamespace("sessions", Name = "SESSION_STORE")] public partial KvNamespace Sessions { get; }   // explicit env name override
+}
+```
+
+Rules:
+
+- `[WorkerEnv]` class must be `partial`, non-generic, one per project (`CFW0009`).
+- **Binding-name rule (DEC-30), identical for all binding attributes:** the *env binding name* (the JS `env` property) defaults to the **C# property name converted to UPPER_SNAKE_CASE** (`Db` → `DB`, `Cache` → `CACHE`, `Counters` → `COUNTERS`, `ApiOrigin` → `API_ORIGIN`) and can be overridden with the named argument `Name = "…"`. The **positional argument**, where present, is the *resource name*: D1 database name, KV namespace title, R2 bucket name, queue name, service name. For `[DurableObjectBinding]`/`[WorkflowBinding]` the resource is implied by the class. `[Var]`/`[Secret]` have no resource; for them an optional positional or `Name` argument is the env name. Two properties that resolve to the same env name are an error (`CFW0009`).
+- Generated property implementation: lazily wraps `host.getEnvBinding(envHandle, "DB")` (the env binding name, not the resource name) into a small struct/class holding `(int envHandle, int bindingId)`. **Secrets** return a `Secret` struct whose `ToString()` is redacted; `Secret.Reveal()` returns the string; `[Var]` returns the plain string (or default).
+- Env instance is **per invocation** (carries `envHandle`); stateless otherwise.
+- Config fragment generation: §9.2.
+
+Binding types (summary signatures):
+
+```csharp
+public readonly struct KvNamespace
+{
+    public ValueTask<string?> GetAsync(string key, CancellationToken ct = default);
+    public ValueTask<T?> GetAsync<T>(string key, JsonTypeInfo<T> typeInfo, CancellationToken ct = default);
+    public ValueTask<KvValue<byte[]>?> GetWithMetadataAsync(string key, CancellationToken ct = default);
+    public ValueTask PutAsync(string key, string value, KvPutOptions? options = null, CancellationToken ct = default);
+    public ValueTask DeleteAsync(string key, CancellationToken ct = default);
+    public ValueTask<KvListResult> ListAsync(KvListOptions? options = null, CancellationToken ct = default);
+}
+public readonly struct R2Bucket { GetAsync, HeadAsync, PutAsync(key, bytes|string, R2PutOptions?), DeleteAsync, ListAsync }   // bodies buffered in v1
+public readonly struct Queue<T> { public ValueTask SendAsync(T message, QueueSendOptions? o = null); public ValueTask SendBatchAsync(IEnumerable<T> messages, …); }
+public readonly struct ServiceBinding { public ValueTask<FetchResponse> FetchAsync(string url, FetchOptions? o = null); }
+```
+
+Workers AI, Hyperdrive and Analytics Engine are Could (US-ENV-09) and ship as separate packages to keep the core small.
+
+### 7.4 D1 (US-D1-01…07)
+
+```csharp
+public readonly struct D1Database
+{
+    public D1Statement Prepare(string sql);                                    // no I/O
+    public ValueTask<IReadOnlyList<D1Result>> BatchAsync(IEnumerable<D1Statement> statements, CancellationToken ct = default);
+    public ValueTask<D1ExecResult> ExecAsync(string sql, CancellationToken ct = default);
+    public D1Session WithSession(D1SessionConstraint constraint = D1SessionConstraint.FirstUnconstrained);
+    public D1Session WithSession(string bookmark);
+}
+public readonly struct D1Statement
+{
+    public D1Statement Bind(params ReadOnlySpan<D1Value> values);              // max 100
+    public ValueTask<T?> FirstAsync<T>(CancellationToken ct = default) where T : IRowMapper<T>;    // generated mapper
+    public ValueTask<D1Result<T>> AllAsync<T>(CancellationToken ct = default) where T : IRowMapper<T>;
+    public ValueTask<D1RunResult> RunAsync(CancellationToken ct = default);   // writes; returns meta
+    public ValueTask<D1RawResult> RawAsync(bool columnNames = false, CancellationToken ct = default);
+}
+public readonly record struct D1Value { implicit conversions from long,int,double,string,bool,byte[],DateTimeOffset,Guid,null }
+public sealed record D1Meta(double Duration, int Changes, long LastRowId, bool ChangedDb, long SizeAfter, int RowsRead, int RowsWritten, string? ServedByRegion, bool ServedByPrimary);
+```
+
+Row mapping (no reflection):
+
+```csharp
+[D1Row]
+public sealed partial record Order(long Id, string Customer, long AmountCents, [property: Column("created_at")] DateTimeOffset CreatedAt);
+```
+
+The generator implements `IRowMapper<Order>` (static abstract interface member `static abstract T Map(ref D1RowReader r)`), reading by **ordinal** resolved once per result via column-name table (cached per statement shape). Money is stored as integer cents (`long AmountCents`), the idiomatic choice for D1 (DEC-35). `decimal` is not a D1 type; a `decimal` property is mapped from REAL only with info diagnostic `CFW0017`. Supported mapper types: `long`, `int`, `double`, `string`, `bool` (0/1), `byte[]`, `DateTimeOffset` (ISO text), `Guid` (text), nullable variants, enums (as integer or text via attribute); `decimal` only with `CFW0017`.
+
+Usage:
+
+```csharp
+var order = await env.Db.Prepare("SELECT id, customer, amount_cents, created_at FROM orders WHERE id = ?1")
+                        .Bind(id).FirstAsync<Order>();
+var batch = await env.Db.BatchAsync([
+    env.Db.Prepare("INSERT INTO orders(customer,amount_cents) VALUES(?1,?2)").Bind(c, cents),
+    env.Db.Prepare("UPDATE stats SET orders = orders + 1")]);
+```
+
+Errors: `D1Exception` (message from D1, `StatementIndex` for batch). Int64 safety: DEC-27.
+
+Sessions: `D1Session` exposes the same `Prepare/BatchAsync` and `GetBookmark()`; used for read replication ([D1 read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/)).
+
+### 7.5 Durable Objects (US-DO-01…12)
+
+```csharp
+[DurableObject]
+public partial class Counter(DurableObjectState state, Env env) : DurableObject(state, env)
+{
+    protected override ValueTask OnInitAsync()           // runs under blockConcurrencyWhile
+    {
+        State.Storage.Sql.Exec("CREATE TABLE IF NOT EXISTS counts(id INTEGER PRIMARY KEY, n INTEGER NOT NULL)");
+        State.Storage.Sql.Exec("INSERT OR IGNORE INTO counts(id,n) VALUES (1,0)");
+        return ValueTask.CompletedTask;
+    }
+
+    public ValueTask<long> IncrementAsync(long by = 1)  // RPC method: public, returns Task/ValueTask/T
+    {
+        var n = State.Storage.Sql.Exec("UPDATE counts SET n = n + ?1 WHERE id = 1 RETURNING n", by).One<long>();
+        return ValueTask.FromResult(n);
+    }
+
+    public override async ValueTask AlarmAsync(AlarmInfo info) { … }
+    public override ValueTask<HttpResponseData> FetchAsync(HttpRequestData req) { … }
+    public override ValueTask WebSocketMessageAsync(WebSocketHandle ws, WebSocketMessage msg) { … }
+}
+```
+
+Base type:
+
+```csharp
+public abstract class DurableObject
+{
+    protected DurableObjectState State { get; }  protected Env Env { get; }
+    protected virtual ValueTask OnInitAsync();
+    public virtual ValueTask<HttpResponseData> FetchAsync(HttpRequestData request);
+    public virtual ValueTask AlarmAsync(AlarmInfo info);
+    public virtual ValueTask WebSocketMessageAsync(WebSocketHandle socket, WebSocketMessage message);
+    public virtual ValueTask WebSocketCloseAsync(WebSocketHandle socket, int code, string reason, bool wasClean);
+    public virtual ValueTask WebSocketErrorAsync(WebSocketHandle socket, string error);
+}
+public sealed class DurableObjectState
+{
+    public DurableObjectId Id { get; }  public DurableObjectStorage Storage { get; }
+    public ValueTask BlockConcurrencyWhileAsync(Func<ValueTask> callback);
+    public void WaitUntil(Task task);
+    public void AcceptWebSocket(WebSocketHandle socket, params string[] tags);
+    public IReadOnlyList<WebSocketHandle> GetWebSockets(string? tag = null);
+}
+public sealed class DurableObjectStorage
+{
+    public SqlStorage Sql { get; }  public KvStorage Kv { get; }
+    public T TransactionSync<T>(Func<T> body);                  // sync delegates only (CFW0013)
+    public ValueTask<long?> GetAlarmAsync();  public ValueTask SetAlarmAsync(DateTimeOffset when);  public ValueTask DeleteAlarmAsync();
+    public ValueTask DeleteAllAsync();
+}
+public sealed class SqlStorage
+{
+    public SqlCursor Exec(string sql, params ReadOnlySpan<D1Value> bindings);        // synchronous
+}
+public readonly ref struct SqlCursor   // or class
+{
+    public T[] ToArray<T>() where T : IRowMapper<T>;  public T One<T>() where T : IRowMapper<T>;
+    public IEnumerable<object?[]> Raw();  public string[] ColumnNames { get; }
+    public int RowsRead { get; }  public int RowsWritten { get; }
+}
+```
+
+RPC and stubs:
+
+- Public instance methods not inherited from `DurableObject` and returning `void`, `Task`, `Task<T>`, `ValueTask`, `ValueTask<T>` or `T` (sync) are RPC methods. Parameters/returns must be JSON-serialisable via the project context (`CFW0011` otherwise). Methods marked `[NotRpc]` are excluded.
+- **Stub typing (DEC-36).** `DurableObjectNamespace<T>.Get(id)` and `.GetByName(name)` return `DurableObjectStub<T>`. The generator emits one **extension method on `DurableObjectStub<Counter>` per exposed RPC method**; instance members of the stub (`Id`, `FetchAsync`) are reserved names and an RPC method with such a name is reported by `CFW0011`. Extension methods are used because instance members always win over extension methods; the namespace's `Get`/`GetByName` therefore stay generic and carry no per-DO overloads.
+
+```csharp
+// generated (illustrative)
+namespace Cloudflare.Workers.Generated;   // SDK adds a global using for it, like ImplicitUsings
+public static class CounterRpcExtensions
+{
+    public static ValueTask<long> IncrementAsync(this DurableObjectStub<Counter> stub, long by = 1) { … }
+}
+
+// usage
+var stub = env.Counters.GetByName("global");
+long n = await stub.IncrementAsync(1);
+HttpResponseData r = await stub.FetchAsync(req);   // instance member: forwards to the object's FetchAsync
+```
+
+```csharp
+public readonly struct DurableObjectNamespace<T> where T : DurableObject
+{
+    public DurableObjectId IdFromName(string name);
+    public DurableObjectId IdFromString(string id);
+    public DurableObjectId NewUniqueId(DurableObjectOptions? o = null);
+    public DurableObjectStub<T> Get(DurableObjectId id, GetOptions? o = null);
+    public DurableObjectStub<T> GetByName(string name, GetOptions? o = null);     // locationHint option
+}
+public readonly struct DurableObjectStub<T> where T : DurableObject
+{
+    public DurableObjectId Id { get; }
+    public ValueTask<HttpResponseData> FetchAsync(HttpRequestData request);
+    // internal InvokeAsync(methodId, argsJson) used by generated extensions
+}
+```
+
+- Entity-style convenience (Should, US-DO-09):
+
+```csharp
+[DurableObject]
+public partial class CounterEntity : DurableEntity<int>
+{
+    public void Add(int n) => State += n;               // state loaded lazily; saved after each call
+    public int Get() => State;
+}
+```
+
+`DurableEntity<TState>` stores `TState` as JSON under a reserved KV key and writes after each public call returns; differences from `TaskEntity<TState>` are in §8.
+- The JS-callable class is generated with the same method names (camelCase preserved as written: `IncrementAsync` → `incrementAsync`, configurable via `[RpcName("increment")]`) and JSON arguments (US-DO-10).
+- Alarms: `State.Storage.SetAlarmAsync(DateTimeOffset)`; `AlarmInfo(RetryCount, IsRetry)`.
+- Config: the generator emits `exports.durableObject({ storage: "sqlite", state: "created" })` per class and `bindings.durableObject({ worker, exportName })` for the namespace binding. **Lifecycle (DEC-47, US-DO-13):** renaming a class is declared with `[DurableObject(RenamedFrom = "OldName")]`, which emits `OldName: exports.durableObject({ storage: "sqlite", state: "renamed", renamedTo: "NewName" })`; deleting one is declared with `[assembly: DeletedDurableObject("OldName")]`, which emits `state: "deleted"`. Sources: [cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/). Tests: GT-CONFIG snapshots and ET-DO-LIFECYCLE (a real deploy applies created → renamed → deleted).
+- **Limitation — cold start per activation (DEC-41):** each DO activation (including a hibernated WebSocket DO waking, or an evicted object) runs in its own isolate and therefore starts its own .NET runtime (Lazy init inside the first event) before handling the message, so it pays the startup cost (hundreds of ms of CPU, **est.**; budgets in §5.2, measured in S2) and has its own memory high-water inside its own 128 MB. A Worker → DO call chain can pay two cold starts. Mitigations: keep DO classes and their dependency graph lean, avoid heavy work in `OnInitAsync`, minimise bundle size. There is no snapshot mitigation (DEC-43). Listed in the risk register (TR-11, TR-14) and the Troubleshooting docs.
+- Hibernation: `AcceptWebSocket` registers; message events call `WebSocketMessageAsync`; per-socket state via `socket.SerializeAttachment(value, typeInfo)` and `DeserializeAttachment<T>(typeInfo)`.
+
+### 7.6 Workflows (US-WF-01…09)
+
+```csharp
+[Workflow]
+public partial class OrderWorkflow : Workflow<OrderInput, OrderResult>
+{
+    public override async Task<OrderResult> RunAsync(WorkflowEvent<OrderInput> evt, WorkflowStep step)
+    {
+        var order = await step.DoAsync("reserve-stock", Reserve(evt.Payload),
+            new StepConfig { Retries = new(Limit: 5, Delay: TimeSpan.FromSeconds(2), Backoff: Backoff.Exponential),
+                             Timeout = TimeSpan.FromMinutes(2) });
+
+        await step.SleepAsync("cool-off", TimeSpan.FromSeconds(30));
+
+        var approval = await step.WaitForEventAsync<Approval>("await-approval", type: "approval", timeout: TimeSpan.FromHours(24));
+        if (!approval.Payload.Approved) throw new NonRetryableException("Order rejected");
+
+        var receipt = await step.DoAsync("charge", () => ChargeAsync(order));
+        return new OrderResult(receipt.Id);
+    }
+}
+```
+
+Types:
+
+```csharp
+public abstract class Workflow<TIn, TOut>
+{
+    protected Env Env { get; }
+    public abstract Task<TOut> RunAsync(WorkflowEvent<TIn> evt, WorkflowStep step);
+}
+public sealed record WorkflowEvent<T>(T Payload, DateTimeOffset Timestamp, string InstanceId);
+public sealed class WorkflowStep
+{
+    public Task<T> DoAsync<T>(string name, Func<Task<T>> body, StepConfig? config = null);          // name: const (CFW0005)
+    public Task<T> DoAsync<T>(string name, StepConfig config, Func<Task<T>> body);                  // Azure-like ordering variant
+    public Task DoAsync(string name, Func<Task> body, StepConfig? config = null);
+    public Task SleepAsync(string name, TimeSpan duration);
+    public Task SleepUntilAsync(string name, DateTimeOffset when);
+    public Task<WorkflowEventEnvelope<T>> WaitForEventAsync<T>(string name, string type, TimeSpan? timeout = null);
+    // StepName.For("charge", i) → "charge:<i>" for loops; constant base + deterministic primitive (int/long/string/enum) only
+}
+public sealed record WorkflowEventEnvelope<T>(T Payload, string Type, DateTimeOffset Timestamp);
+public static class StepName
+{
+    public static string For(string constantBase, long value);
+    public static string For(string constantBase, string value);
+}
+public sealed record StepConfig { public RetryPolicy? Retries { get; init; } public TimeSpan? Timeout { get; init; } }
+public sealed record RetryPolicy(int Limit, TimeSpan Delay, Backoff Backoff = Backoff.Exponential);   // mirrors Azure RetryPolicy shape
+public enum Backoff { Constant, Linear, Exponential }
+public sealed class NonRetryableException(string message) : Exception(message);
+```
+
+Platform defaults (documented, not duplicated in code when `config` omitted): 5 retries, 10 s delay, exponential, 10 min timeout. Step result serialised with source-gen JSON; > 1 MiB → `WorkflowException`. Default 10,000 steps (Paid; configurable to 25,000) **(verify)**.
+
+Client (US-WF-05):
+
+```csharp
+public readonly struct WorkflowBinding<TWorkflow, TIn, TOut>
+{
+    public ValueTask<WorkflowInstance<TOut>> CreateAsync(TIn payload, string? id = null);
+    public ValueTask<IReadOnlyList<WorkflowInstance<TOut>>> CreateBatchAsync(IEnumerable<WorkflowCreateOptions<TIn>> items);
+    public ValueTask<WorkflowInstance<TOut>> GetAsync(string id);
+}
+public sealed class WorkflowInstance<TOut>
+{
+    public string Id { get; }
+    public ValueTask<WorkflowStatus<TOut>> StatusAsync();
+    public ValueTask PauseAsync();  public ValueTask ResumeAsync();  public ValueTask TerminateAsync();  public ValueTask RestartAsync();
+    public ValueTask SendEventAsync<T>(string type, T payload, JsonTypeInfo<T> typeInfo);
+}
+public enum WorkflowState { Queued, Running, Paused, Errored, Terminated, Complete, Waiting, WaitingForPause, Unknown }
+public sealed record WorkflowStatus<TOut>(WorkflowState State, TOut? Output, string? ErrorName, string? ErrorMessage);
+```
+
+The Workflow client does not have the stub problem: `WorkflowBinding<TWorkflow, TIn, TOut>` is fully generic with instance methods (`CreateAsync`, `CreateBatchAsync`, `GetAsync`) and `WorkflowInstance<TOut>` likewise, so the generator emits no extension methods for it.
+
+Durable-Functions façade (Could, US-WF-08), as extension methods on `WorkflowStep` in a separate namespace `Cloudflare.Workers.Workflows.DurableStyle`: `CallActivityAsync<T>(name, Func<Task<T>>, StepConfig?)` → `DoAsync`; `CreateTimer(name, TimeSpan)` → `SleepAsync`; `WaitForExternalEvent<T>(name, type)`; no replay semantics added.
+
+Determinism rules in `RunAsync` (enforced by analyzers CFW0002/CFW0005): wrap `DateTimeOffset.UtcNow`, `Guid.NewGuid()`, `Random`, I/O, and `IFetch.FetchAsync` calls inside `DoAsync`. Because `RunAsync` is re-executed after hibernation while steps are memoised by name, code outside steps runs again; keep it pure.
+
+### 7.7 Logging (US-ENV-11)
+
+```csharp
+public interface ILogger { bool IsEnabled(LogLevel level); void Log(LogLevel level, EventId id, Exception? ex, string template, ReadOnlySpan<object?> args); IDisposable? BeginScope(string name, object? value); }
+public interface ILogger<T> : ILogger { }
+public enum LogLevel { Trace, Debug, Information, Warning, Error, Critical, None }
+public static class LoggerExtensions { LogInformation(this ILogger l, string template, params ReadOnlySpan<object?> args) … }
+```
+
+Message templates are processed with named holes (`{Name}`); the generator provides `[LoggerMessage]`-style partial method support in Should. Output is **one JSON object per `console.log/warn/error`** so Workers Logs index fields and `cf observability tail` shows them:
+
+```json
+{"level":"info","msg":"Saying hello to Ada","category":"Orders.HelloFunctions","invocation":"…","function":"Hello","props":{"Name":"Ada"}}
+```
+
+Exceptions add `exception.type/message/stack`. Secrets are never logged by library code.
+
+**MEL adapter (POC, US-ENV-12, DEC-45).** `Cloudflare.Workers.Logging.Extensions` provides an `ILoggerProvider` (`AddWorkersLogger`) modelled on MEL's `ConsoleLogger`: a **JSON formatter** shaped like `JsonConsoleFormatter` (one JSON object per `console.*` call, the format above) for Workers Logs and `cf observability tail`, and a **simple formatter** (`[level] category: message`) for local dev. It is implemented over `Microsoft.Extensions.Logging.Abstractions` only. It does not reference `Microsoft.Extensions.Logging.Console` because that package pulls in Options, Configuration and DI, which the ledger rejects.
+
+### 7.8 Public API quality bars
+
+`TrimMode`/`IsAotCompatible` analyzers on; `PublicApiAnalyzers`; XML docs required; `[RequiresUnreferencedCode]` forbidden in shipped APIs; all JSON overloads take `JsonTypeInfo<T>`.
+
+## 8. Azure Functions → Cloudflare .NET mapping
+
+Audience: Priya (US-DOC-05). This table is also the source of the migration guide.
+
+| Azure Functions (isolated) / Durable | Cloudflare .NET | Notes / differences |
+|---|---|---|
+| `[Function("Name")]` | same | Same attribute shape. |
+| `[HttpTrigger(AuthorizationLevel.Anonymous, "get","post", Route="…")] HttpRequestData req` | `[HttpTrigger("GET","POST", Route="…")] HttpRequestData req` | No `AuthorizationLevel`; auth via middleware / Cloudflare Access. Methods upper-case. |
+| Route constraints `{id:int?}` | same subset | Constraint set smaller (§7.2). |
+| `HttpResponseData.CreateResponse`, `WriteAsJsonAsync` | `req.CreateResponse`, `WriteAsJson(value, typeInfo)` | JSON needs `JsonTypeInfo` (source-gen), not reflection. |
+| `[TimerTrigger("0 */5 * * * *")]` (6-field NCRONTAB) | `[CronTrigger("*/5 * * * *")]` | 5-field Cloudflare cron; analyzer `CFW0004` converts. `RunOnStartup`, `UseMonitor` not available. |
+| `[QueueTrigger]` (Azure Storage Queue / Service Bus) | `[QueueTrigger("jobs")]` (Cloudflare Queues) | Batch + explicit ack/retry; no poison queue by default (`DeadLetterQueue`). |
+| `[BlobTrigger]`, Event Hub, Cosmos triggers | — | Not supported. R2 event notifications via Queues is the pattern. |
+| `[BlobInput]` / `[BlobOutput]` | `R2Bucket` on `Env` | No declarative input bindings; use `Env`. |
+| `[QueueOutput]` on return | `[QueueOutput]` on return POCO property (Should) or `Env.Jobs.SendAsync` | |
+| `FunctionContext` | `FunctionContext` | `Items`, `InvocationId`, `GetLogger`. `BindingContext` absent. |
+| `host.json`, `local.settings.json` | `cloudflare.config.ts`, `.dev.vars`, generated fragment | No host.json; limits via `limits.cpuMs`. |
+| `Program.cs` `FunctionsApplication.CreateBuilder` | `WorkersApplication.CreateBuilder` | `Services` are compile-time analysed; no `IServiceCollection`/`IConfiguration`. |
+| `UseMiddleware<T>()`, `UseWhen` | same | Middleware shape `InvokeAsync(FunctionContext, next)`. |
+| `ILogger<T>` (MEL) | own `ILogger<T>` (+ optional MEL adapter) | Structured JSON to console. |
+| App settings / `Environment.GetEnvironmentVariable` | `[Var]`, `[Secret]` on `Env` | No process environment. |
+| Durable `[DurableClient] DurableTaskClient` | `Env.Orders` (`WorkflowBinding`) | `ScheduleNewOrchestrationInstanceAsync` → `CreateAsync`; `RaiseEventAsync` → `SendEventAsync`; `GetInstanceAsync` → `GetAsync(id).StatusAsync()`; `TerminateInstanceAsync` → `TerminateAsync`. |
+| `[OrchestrationTrigger] TaskOrchestrationContext ctx` | `Workflow<TIn,TOut>.RunAsync(evt, step)` | **Semantics differ:** Durable replays by *history position*; Workflows memoise by *step name* and re-run `run()` after hibernation. Names must be unique, constant, and stable across deploys. |
+| `ctx.CallActivityAsync<T>("Name", input, options)` | `step.DoAsync("name", body, config)` | Activities are inline lambdas in the same Workflow, not separate triggers. (Façade in Could.) |
+| `TaskOptions.FromRetryPolicy(new RetryPolicy(max, first, backoff))` | `StepConfig.Retries = new RetryPolicy(Limit, Delay, Backoff)` | `Backoff` enum instead of coefficient; no `MaxRetryInterval`/`RetryTimeout`/`Handle` predicate — throw `NonRetryableException` instead. |
+| `ctx.CreateTimer(fireAt)` | `step.SleepAsync`/`SleepUntilAsync` | Name required. |
+| `ctx.WaitForExternalEvent<T>(name, timeout)` | `step.WaitForEventAsync<T>(name, type, timeout)` | Event type string; timeout throws. |
+| `ctx.CurrentUtcDateTime`, `ctx.NewGuid()` | `DoAsync` returning `DateTimeOffset.UtcNow` / `Guid.NewGuid()` (use `evt.Timestamp` for start time) | Analyzer flags direct use. |
+| `ctx.CallSubOrchestratorAsync` | `Env.Other.CreateAsync(...)` inside a step + wait via event | No native sub-orchestration. |
+| Fan-out/fan-in `Task.WhenAll(activities)` | `Task.WhenAll(step.DoAsync(...), step.DoAsync(...))` | Supported by platform (parallel steps, names unique) — verified in S2 tests. |
+| `ctx.ContinueAsNew` | create new instance from a final step | No eternal orchestrations; step-count limits apply. |
+| `IsReplaying`, replay-safe logger | not needed | Logging outside steps may repeat on re-run; log inside steps or use `step`-scoped logging. |
+| `TaskFailedException` | `WorkflowException`/original exception type name in status | Error name/message preserved, stack trimmed. |
+| Entities `TaskEntity<TState>`, `[EntityTrigger]` | `[DurableObject] DurableEntity<TState>` or a plain `DurableObject` | **Differences:** DO RPC methods return values directly (entities signal and `CallEntityAsync` returns result only when called from orchestration); no signal queue — calls are serialised by the DO input gate; state persisted after each public call; `EntityInstanceId(name,key)` → `GetByName(key)` per class; no entity locking (`LockEntitiesAsync`) — use a coordinating DO. |
+| Durable Task Scheduler / storage providers | Cloudflare platform | Nothing to configure. |
+| `[Function]` source generation (`Azure.Functions.Sdk`) | `Cloudflare.Workers.Sdk` + Generators | `Sdk` attribute different: `<Project Sdk="Cloudflare.Workers.Sdk">`. |
+| Application Insights | `console` JSON → Workers Logs / Logpush; Analytics Engine (Could) | |
+| Deployment (`func azure functionapp publish`) | `dotnet publish` + `cf deploy` | §10. |
+
+---
+
+## 9. Tooling: SDK, generators, analyzers, templates, VS Code assets
+
+### 9.1 `Cloudflare.Workers.Sdk` (US-SDK-01…09, US-RT-02/03/06)
+
+Usage and pin:
+
+```xml
+<!-- global.json -->
+{ "sdk": { "version": "11.0.100", "rollForward": "latestFeature" },
+  "msbuild-sdks": { "Cloudflare.Workers.Sdk": "1.0.0" } }
+
+<!-- Orders.Worker.csproj -->
+<Project Sdk="Cloudflare.Workers.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Orders</RootNamespace>
+    <CloudflareSizeBudgetKB>9216</CloudflareSizeBudgetKB>
+  </PropertyGroup>
+</Project>
+```
+
+The SDK's `Sdk.props` imports `Microsoft.NET.Sdk.WebAssembly` (the SDK used by `dotnet new wasmbrowser`; `blazorwebworker` uses `Microsoft.NET.Sdk.Razor`, so it is **not** a model for this SDK; sources: [browser.0.csproj](https://github.com/dotnet/runtime/blob/main/src/mono/wasm/templates/browser/browser.0.csproj), [Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props)) as a *wrapper SDK that imports its props and targets* — an inference proven in S3. The WebAssembly `Sdk.props` sets `RuntimeIdentifier=browser-wasm` when it is empty, so the wrapper must decide the RID *before* the import (DEC-14). `WasmEnableWebcil` defaults to true upstream; this SDK turns it off (DEC-17). The SDK sets the properties below. `Sdk.targets` adds an implicit `PackageReference` to `Cloudflare.Workers` (same version), the target `CloudflarePackageWorker` (after `Publish`), `CloudflareSizeGate`, and `CloudflareGenerateConfig` (after `CoreCompile`).
+
+**Build vs publish (DEC-14, US-SDK-07):** because the stock WebAssembly props force `browser-wasm`, Candidate A pre-sets `RuntimeIdentifier` to the host RID for ordinary builds and the wrapper SDK sets `RuntimeIdentifier=browser-wasm` itself when `_IsPublishing=true` (or when `CloudflarePublish=true`, fallback A′), so `dotnet build/test` produce a normal net11.0 assembly (the runtime library uses `IHostBridge` fakes, with `OperatingSystem.IsBrowser()` guarding JS-only code) and `dotnet publish` cross-compiles for browser-wasm with the `Microsoft.NET.Runtime.WebAssembly` packs. The claim that `PublishRuntimeIdentifier` is only honoured when `RuntimeIdentifier` is empty is unverified and is an S3 check. Spike S3 validates restore (publish needs RID-specific runtime packs restored), the two POC publish paths (`dotnet publish`, `dotnet msbuild -t:Publish`) and test-project reference behaviour in VS Code (the VS Publish profile and VS Test Explorer move to 03, FC-1). Candidate B (fallback): the template splits `<Name>.Core` from the thin `<Name>.Worker` Exe.
+
+Defaults set by `Sdk.props` (override with the same property in the csproj):
+
+| Property | Default | Meaning |
+|----------|---------|---------|
+| `UseMonoRuntime` | `true` | DEC-01 |
+| `WasmEnableThreads` | `false` | DEC-02 |
+| `BlazorWebAssemblyJiterpreter` | `false` | DEC-04 |
+| `WasmEnableWebcil` | `false` | DEC-17 |
+| `RunAOTCompilation` | `$(CloudflareAot)` (false) | DEC-05 |
+| `PublishTrimmed` / `TrimMode` | `true` / `full` | §5.3 |
+| `InvariantGlobalization`, `InvariantTimezone` | `true` | |
+| `UseSystemResourceKeys` | `true` | |
+| `EventSourceSupport`, `DebuggerSupport`, `MetadataUpdaterSupport`, `NullabilityInfoContextSupport` | `false` | feature switches |
+| `WasmBuildNative` | `false` (true automatically when AOT, or when `CloudflareHeapMaxMB` or `CloudflareHeapInitialMB` is set; S8 decides if relink becomes default) | avoid `wasm-tools` requirement |
+| `WasmBundlerFriendlyBootConfig` | `true` | inlinable boot config |
+| `GenerateDocumentationFile` | `true` | CS1591 helps authors of libraries; off for apps by default via `NoWarn` |
+| `Nullable`, `ImplicitUsings`, `LangVersion` | `enable`, `enable`, `latest` | |
+| `EnableTrimAnalyzer`, `EnableAotAnalyzer` | `true` | CI also enforces warnings-as-errors for IL2xxx/IL3xxx |
+
+Public `Cloudflare*` properties:
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `CloudflareWorkerDir` | `$(MSBuildProjectDirectory)/bin/worker` | Output folder of packaging. The generated fragment's `entrypoint` is derived from it (relative path from the project root + `/worker.mjs`). |
+| `CloudflareStartup` | `Lazy` (provisional, DEC-15) | `Lazy` or `Eager` (opt-in; §3.5). |
+| `CloudflareAot` | `false` | Opt-in AOT; requires `wasm-tools`. |
+| `CloudflareSizeBudgetKB` | `16384` (guard) | Total uncompressed budget. Templates set a tighter number. |
+| `CloudflareSizeBudgetMode` | `Error` | `Error`, `Warning`, `Off`. |
+| `CloudflareAssetBudgets` | empty | `name=KB;name=KB` per-assembly caps. |
+| `CloudflareSizeBaseline` | empty | Path to baseline `size-report.json` for diff. |
+| `CloudflareRunCheck` | `false` | Run `cf workers check` after publish for local profiling/trends; findings are warnings only (DEC-34). |
+| `CloudflareStartupBudgetMs` | `700` (template default; Orders sample sets `800`) | Per-project hard budget compared against the deploy/upload-reported `startup_time_ms` (read by CI or `cf` output parsing; availability in `cf` output is proven in S5). |
+| `CloudflareHeapInitialMB` | unset (prebuilt initial memory as-is; provisional, S8) | Maps to `EmccInitialHeapSize` (bytes; multiple of 16384; `-s INITIAL_MEMORY`), an emcc **link-time** flag that may have no effect on the prebuilt runtime. Setting it auto-enables `WasmBuildNative` (and the `wasm-tools` workload) if S8 shows a relink is needed (same as `CloudflareHeapMaxMB`). |
+| `CloudflareGcSoftLimitMB` / `CloudflareGcMaxHeapMB` | S8 results (provisional) | Mono GC limits written into `MONO_GC_PARAMS` (`soft-heap-limit`, `max-heap-size`; plus `nursery-size`); effective-on-wasm status proven in S8. |
+| `CloudflareHeapMaxMB` | unset | `EmccMaximumHeapSize` is a **link-time** flag (default 2 GB); setting it forces a native relink (`WasmBuildNative`, `wasm-tools`) and raises `CFW2003` if the workload is missing. Default unset unless S8 shows it is needed. |
+| `CloudflareMaxBodyBytes` | `4194304` | Buffered body cap. |
+| `CloudflareDetailedErrors` | `false` | Include exception detail in 500 responses (never in Production mode). |
+| `CloudflareConfigFragmentPath` | `cloudflare.dotnet.ts` | Generated fragment path (project root; DEC-07). |
+| `CloudflareVerifyGeneratedConfig` | `false` locally; `true` when `ContinuousIntegrationBuild=true` or env `CI=true` | Regenerate the fragment into `obj/` and fail with `CFW2009` if it differs from the committed file (DEC-38). |
+| `CloudflareGenerateWranglerJsonc` | `false` | Could (US-SDK-09). |
+| `CloudflareDeploy` | `false` | Could (US-DEP-06): run `cf deploy` after publish. |
+| `CloudflareFastPublish` | `true` for Debug | Inner loop: `TrimMode=partial`, no budget gate. |
+| `CloudflareHostVersion` | read-only | Version of embedded `host.mjs`. |
+| `CloudflarePublish` | `false` | Fallback A′ (DEC-14): explicit `-p:CloudflarePublish=true` makes the SDK set `RuntimeIdentifier=browser-wasm`; passed by the template's publish profile and the docs when `_IsPublishing` is not set (a VS Publish profile in 03, or `dotnet msbuild -t:Publish` if it does not set it). |
+
+Packaging target steps (`CloudflarePackageWorker`):
+
+1. Take the .NET publish output (`_framework` layout).
+2. Copy `dotnet.native.wasm`, `dotnet.native.mjs`, `dotnet.runtime.mjs`; apply loader patch if required (§6.1) with checksum assertion; run `cfw-scan` for forbidden constructs.
+3. Rename assemblies to `.bin` (DEC-29); drop symbols, `.map`, ICU, `dotnet.js`, unused JS (`dotnet.boot.js` inlined).
+4. Generate `worker.mjs` from the manifest (§9.2); generate `host.mjs` with the inlined boot config, the import list and the asset table, resolving fingerprinted `dotnet.*` file names (§6.1).
+5. Write `size-report.json` (machine-readable), `size-report.md` (human summary used for the CI job summary) and a console table (US-SDK-05) to `bin/worker.reports/` (outside the Worker folder).
+6. Run budget gate: compare uncompressed bytes (sum of files in Worker folder) and per-asset caps → `CFW2001` error or warning.
+7. If `CloudflareRunCheck`: run `cf workers check` for local profiling; findings are **trend and warning only** (DEC-34). The hard startup gate uses the deploy/upload-reported `startup_time_ms` (`CFW2002`).
+8. If `CloudflareDeploy`: invoke `cf deploy` from the project directory (it bundles through Wrangler) **(verify)**.
+
+Build diagnostics:
+
+| ID | Severity | Meaning |
+|----|----------|---------|
+| `CFW2001` | Error/Warning | Size budget exceeded (total or per asset). |
+| `CFW2002` | Error/Warning | Deploy/upload-reported `startup_time_ms` exceeds `CloudflareStartupBudgetMs` (error); local `cf workers check` regression vs baseline (warning only). |
+| `CFW2003` | Error | AOT requested but `wasm-tools` workload missing. |
+| `CFW2004` | Error | Forbidden runtime code generation detected in output (`eval`, `new Function`, compile-from-bytes, jiterpreter enabled). |
+| `CFW2005` | Error | Dependency not in ledger / bundle contains unlisted assembly. |
+| `CFW2006` | Error | Version skew between SDK and `Cloudflare.Workers`. |
+| `CFW2007` | Warning | `cf`/Node/Wrangler prerequisites missing for post-publish steps. |
+| `CFW2008` | Error | Loader patch checksum mismatch (unexpected runtime pack version). |
+| `CFW2010` | Warning | The user's `cloudflare.config.ts` re-enables Node compat (`nodejs_compat`/`nodejs_compat_v2`) or sets a compat date ≥ 2026-08-04 without `no_nodejs_compat` + `no_nodejs_compat_v2` (DEC-46); the loader would detect Node. **Publish-time heuristic text scan** of `compatibilityDate`/`compatibilityFlags`; **limitation:** it cannot see computed configs (function-form `defineConfig`, spread or imported flags, `mode`-dependent values). **Authoritative check:** the WT-NODECOMPAT CI/test step reads the cf-evaluated config from `.cloudflare/output/v1/config.json` after `cf build` and fails if Node compat is on (compat date ≥ 2026-08-04 without the `no_` flags, or an explicit `nodejs_compat*` flag). |
+| `CFW2009` | Error | Committed `cloudflare.dotnet.ts` is stale: regenerated content differs (`CloudflareVerifyGeneratedConfig`; on in CI). Fix: build locally and commit. |
+
+### 9.2 Generators (US-GEN-01, US-GEN-04)
+
+`Cloudflare.Workers.Generators` (netstandard2.0, `IIncrementalGenerator`, no dependencies other than Roslyn, deterministic output, no file I/O, no network). Pipelines (each keyed on syntax providers with attribute filters via `ForAttributeWithMetadataName` for incrementality):
+
+| Generator | Input | Output |
+|-----------|-------|--------|
+| `FunctionGenerator` | `[Function]` methods | `Dispatcher` (JSExport entry targets), argument binding, route table/router, middleware chain inlining, return handling, output bindings |
+| `ProgramGenerator` | `Program.cs` builder calls | `ServiceFactory` with direct construction; startup registration; `CFW0010` diagnostics |
+| `EnvGenerator` | `[WorkerEnv]` partial class | Partial property implementations, `Env.Create(envHandle)`, binding metadata |
+| `D1RowGenerator` | `[D1Row]` types | `IRowMapper<T>` implementations |
+| `DurableObjectGenerator` | `[DurableObject]` classes | Dispatch table (method IDs, argument deserialisation, result serialisation), **extension methods on `DurableObjectStub<T>`** (one per RPC method; no per-DO stub type), `CreateObject` factory |
+| `WorkflowGenerator` | `[Workflow]` classes | Run dispatch, JSON/type registration for the generic `WorkflowBinding` client (instance methods only, so no extension methods or name clashes), event types |
+| `JsonContextGenerator` | all serialisable types seen | `WorkersJsonContext : JsonSerializerContext` partial with `[JsonSerializable]` per type |
+| `ManifestGenerator` | all of the above | `[assembly: CloudflareManifest("…json…")]` |
+
+Manifest (read by the packaging MSBuild task from the compile-time assembly with `System.Reflection.Metadata`; not from the trimmed bundle):
+
+```json
+{ "version": 1, "worker": "Orders.Worker",
+  "http": [{ "name": "Hello", "methods": ["GET"], "route": "hello/{name}" }],
+  "scheduled": [{ "name": "Nightly", "cron": "0 2 * * *" }],
+  "queues": [{ "name": "ProcessJobs", "queue": "jobs", "maxBatchSize": 10 }],
+  "durableObjects": [{ "class": "Counter", "binding": "COUNTERS", "storage": "sqlite",
+                       "rpc": [{ "name": "IncrementAsync", "jsName": "incrementAsync", "id": 1 }],
+                       "hasFetch": false, "hasAlarm": true, "hasWebSockets": false }],
+  "workflows": [{ "class": "OrderWorkflow", "binding": "ORDERS" }],
+  "bindings": [{ "name": "DB", "type": "d1", "database": "app-db" }, { "name": "CACHE", "type": "kv", "namespace": "cache" },
+               { "name": "JOBS", "type": "queue", "queue": "jobs" }, { "name": "API_ORIGIN", "type": "var", "default": "https://api.example.com" },
+               { "name": "PAYMENTS_API_KEY", "type": "secret" }] }
+```
+
+Requirements on generated code: reflection-free; `[DynamicallyAccessedMembers]` not needed; `partial` only; stable ordering (sorted by metadata name); `#nullable enable`; `// <auto-generated/>`; hint names stable; no timestamps. Snapshot-tested (§14.3).
+
+**Generated file layout** (in a user's project after build/publish):
+
+```
+src/Orders.Worker/
+  cloudflare.config.ts                    # user-owned (template), imports and spreads the generated fragment
+  cloudflare.dotnet.ts                    # GENERATED on every build (DEC-07); COMMITTED; deterministic; stale copy fails CI (CFW2009)
+  package.json  tsconfig.json (includes cloudflare.dotnet.ts)  .dev.vars.example  .gitignore
+  Migrations/0001_init.sql
+  .cloudflare/                            # cf-owned; the SDK writes nothing here
+    types/index.d.ts                      # written by `cf workers types` (optional)
+    output/v1/                            # written by `cf build` (git-ignored)
+  obj/…/generated/*.g.cs                  # Roslyn generated sources (EmitCompilerGeneratedFiles optional)
+  bin/worker/                             # publish output (git-ignored)
+    worker.mjs  host.mjs
+    dotnet.native.wasm  dotnet.native.mjs  dotnet.runtime.mjs
+    managed/*.bin                         # assemblies as Data modules (DEC-29)
+  bin/worker.reports/size-report.json  size-report.md  startup-check.json
+```
+
+`cloudflare.dotnet.ts` (illustrative; shapes follow the [cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/) page: `exports.workflow({ name, limits: { steps }, concurrency: { limit }, schedules, defaultRetention, jurisdiction })` — `name` is required —, `bindings.workflow({ name, worker, exportName })`, `bindings.durableObject({ worker, exportName })`). The `entrypoint` is **derived from `CloudflareWorkerDir`** (relative path from the project root + `/worker.mjs`), so changing the property keeps the fragment correct:
+
+```ts
+// <auto-generated by Cloudflare.Workers.Sdk — do not edit>
+import { bindings, exports, triggers } from "cf/config";
+
+export const generated = {
+  entrypoint: "./bin/worker/worker.mjs",
+  env: {
+    DB: bindings.d1({ name: "app-db" }),
+    CACHE: bindings.kv({ name: "cache" }),
+    JOBS: bindings.queue({ name: "jobs" }),
+    API_ORIGIN: bindings.text("https://api.example.com"),
+    PAYMENTS_API_KEY: bindings.secret(),
+    COUNTERS: bindings.durableObject({ exportName: "Counter" }),          // worker defaults to this Worker
+    ORDERS: bindings.workflow({ name: "order-workflow", exportName: "OrderWorkflow" }),
+  },
+  exports: {
+    Counter: exports.durableObject({ storage: "sqlite" }),
+    OrderWorkflow: exports.workflow({ name: "order-workflow" }),                  // name is required
+  },
+  triggers: [
+    triggers.scheduled({ schedule: "0 2 * * *" }),
+    triggers.queue({ name: "jobs" }),
+  ],
+};
+```
+
+User-owned `cloudflare.config.ts` (US-ENV-04):
+
+```ts
+import { defineConfig } from "cf/config";
+import { generated } from "./cloudflare.dotnet.ts";      // explicit .ts extension, as in cf docs; resolution by cf's loader proven in S5
+
+export default defineConfig({
+  worker: {
+    name: "orders",
+    compatibilityDate: "2026-11-25",          // pinned by template; must be ≥ 2026-11-17 (request.signal, module registry; DEC-46/49)
+    compatibilityFlags: ["no_nodejs_compat", "no_nodejs_compat_v2"],   // keeps the .NET loader on the shell path (S1)
+    entrypoint: generated.entrypoint,
+    env: { ...generated.env },
+    exports: { ...generated.exports },
+    triggers: [...generated.triggers],
+    limits: { cpuMs: 30000 },                  // Paid plan
+    observability: { enabled: true },
+  },
+});
+```
+
+No secret *values* are written anywhere (US-SEC-01); `bindings.secret()` is a declaration only.
+
+To pin an existing D1 database (DEC-32) the user overrides in the hand-written file: `env: { ...generated.env, DB: bindings.d1({ name: "app-db", id: "<database-id>" }) }`. When an ID is set, `cf deploy` does not auto-provision it.
+
+**Verify (S5):** that cf's config loader resolves the relative `.ts` import; and how Wrangler-delegated builds use the generated experimental `wrangler.config.ts` — whether the SDK or template must supply module rules or build settings there (expected: none, thanks to DEC-29).
+
+### 9.3 Test-project and inner loop
+
+- `dotnet test` runs on CoreCLR desktop; `Cloudflare.Workers.Testing` supplies `TestHostBridge : IHostBridge` (§14.2).
+- Inner loop: F5 / `dotnet watch`: build → `dotnet publish -c Debug -p:CloudflareFastPublish=true` → `cf dev`. `cf dev` serves the output folder through Wrangler; rebuild on publish **(verify watch behaviour)**.
+
+### 9.4 Analyzers and code fixes (US-GEN-02, US-GEN-03, US-WF-07)
+
+| ID | Title | Severity (default) | Code fix | Stories |
+|----|-------|-------------------|----------|---------|
+| `CFW0001` | Function must have exactly one trigger parameter | Error | Add `[HttpTrigger]` | HTTP-01 |
+| `CFW0002` | Non-deterministic API used in workflow outside a step (`DateTime.Now/UtcNow`, `DateTimeOffset.UtcNow`, `Guid.NewGuid`, `Random`, `Fetch`/`IFetch.FetchAsync`, D1/KV/R2 calls, `Task.Delay`) | Warning | Wrap expression in `step.DoAsync` | WF-07 |
+| `CFW0003` | `[DurableObject]`/`[Workflow]`/`[WorkerEnv]`/`[D1Row]` type must be `partial` and public, non-generic | Error | Make `partial` | DO-01, WF-01 |
+| `CFW0004` | 6-field (NCRONTAB) cron or invalid 5-field expression | Error | Convert to 5-field | TRG-01 |
+| `CFW0005` | Workflow step name not a compile-time constant, or duplicated within the workflow. **Exempt:** `StepName.For(<constant>, <value>)` where `<value>` is a primitive (`int`, `long`, `string`, enum) built only from deterministic sources (workflow input/payload, loop indices over deterministic collections, prior step results); the analyzer treats it as a distinct name per value and still applies `CFW0002` to the value expression | Error | Introduce constant / `StepName.For` | WF-02, WF-07 |
+| `CFW0006` | Type used in JSON/bodies/DO RPC/step results is not in a `JsonSerializerContext` or reflection overload used | Error | Add `[JsonSerializable]` | HTTP-03 |
+| `CFW0007` | Blocking wait on a Task (`.Result`, `.Wait()`, `GetAwaiter().GetResult()`, `Thread.Sleep`) — deadlocks the single-threaded runtime | Error | Convert to `await` | DO-12 |
+| `CFW0008` | Trim-unsafe reflection or dynamic code (`Type.GetType`, `Activator.CreateInstance`, `Expression.Compile`, `Reflection.Emit`) | Warning | — | GEN-04 |
+| `CFW0009` | Env binding name invalid or duplicate (after UPPER_SNAKE conversion or `Name =` override, DEC-30), `[WorkerEnv]` declared more than once, or DO/Workflow binding refers to an undefined type | Error | Rename / add `Name =` | ENV-01 |
+| `CFW0010` | Unresolvable or unsupported service registration (conditional/looped, missing implementation, cyclic) | Error | — | ENV-10 |
+| `CFW0011` | Unsupported type in DO RPC signature (not JSON-serialisable, `ref`/`out`, delegates, `Stream`), or RPC method named like a reserved stub member (`Id`, `FetchAsync`, `ToString`, `Equals`, `GetHashCode`, `GetType`) | Error | — | DO-02 |
+| `CFW0012` | Ambiguous or conflicting HTTP routes (same method + overlapping template) | Error | — | HTTP-02 |
+| `CFW0013` | Async/`await` inside `TransactionSync` delegate | Error | Make sync | DO-05 |
+| `CFW0014` | Mutable static state shared across requests/instances | Info | — | §3.6 |
+| `CFW0015` | Possible secret literal in source or `[Var]` default (high-entropy string or `key`/`token` name) | Warning | Convert to `[Secret]` | SEC-01 |
+| `CFW0016` | `HttpClient`/`System.Net.Http` or threading APIs used (unsupported in browser-wasm single-thread) | Warning | — | HTTP-07, GEN-04 |
+| `CFW0017` | `decimal` property in a `[D1Row]` type (D1 has no decimal; mapped from REAL; prefer integer cents) | Info | Change to `long …Cents` | D1-02 |
+
+Each diagnostic has: helpLink to `docs/diagnostics/CFWxxxx.md`, message format, rationale, example, fix; `.editorconfig` severity configurable. Because `cron` validation needs no library, a 60-line validator checks field counts, ranges, steps and names (Cloudflare 5-field).
+
+### 9.5 Templates and VS Code assets (`Cloudflare.Workers.Templates`; US-DX-02, US-DX-09, US-DX-13…18)
+
+Pack contents under `templates/<name>/.template.config/template.json`:
+
+| Short name | Type | Output |
+|------------|------|--------|
+| `cfworker` | project (solution) | `<Name>.sln` (derived from `sourceName`), `src/<Name>.Worker`, `tests/<Name>.Tests`, `global.json`, README |
+| `cffunction` | item | `Functions/<Name>.cs`; `--trigger http|cron|queue`, `--route`, `--schedule` (5-field), `--queue`, `--namespace` |
+| `cfdurableobject` | item | `DurableObjects/<Name>.cs` with an RPC sample; `--binding-name` (default: pluralised class name) also emits `Env.<BindingName>.cs`, a `partial class Env` with `[DurableObjectBinding]`; `--no-binding` skips it |
+| `cfworkflow` | item | `Workflows/<Name>.cs` plus input/output records; `--input`, `--output`; emits `Env.<BindingName>.cs` with `[WorkflowBinding]` unless `--no-binding` |
+| `cfmigration` | item | `Migrations/NNNN_<name>.sql`; `--seq` (the CLI cannot compute the next number; the README shows `ls Migrations`) |
+| `cfbinding` | item | `Env.<Name>.cs`: a `partial class Env` with one attributed partial property; `--type d1|kv|r2|queue|service|var|secret`, `--name`, `--resource`, `--env-name` (DEC-30 rules) |
+| `cfenv` | item | `Env.cs` skeleton with sample bindings |
+
+**Add flow in the POC (DEC-55)** — the "Add Worker / Durable Object / Workflow / D1 migration / Binding" experience is the item templates, run from the project folder (macOS shown; identical on Windows/Linux). `--namespace` takes the project's root namespace (`dotnet new` cannot infer it; the Visual Studio extension passes it automatically, see 03):
+
+```bash
+cd src/Orders.Worker
+dotnet new cffunction     -n GetOrder  --trigger http --route "orders/{id}" -o Functions --namespace Orders.Worker.Functions
+dotnet new cffunction     -n Nightly   --trigger cron --schedule "0 2 * * *" -o Functions --namespace Orders.Worker.Functions
+dotnet new cfdurableobject -n Counter  --binding-name Counters -o DurableObjects --namespace Orders.Worker.DurableObjects
+dotnet new cfworkflow     -n OrderWorkflow --input OrderInput --output OrderResult -o Workflows --namespace Orders.Worker.Workflows
+dotnet new cfmigration    -n create_orders --seq 2 -o Migrations
+dotnet new cfbinding      --type d1 --name Db --resource app-db -o .
+```
+
+Generated files are picked up by SDK-style globbing; `Env.<Name>.cs` files are additional declarations of the one `[WorkerEnv] partial class Env`, so no existing file is edited. After the command, the generators regenerate `cloudflare.dotnet.ts` on build (DEC-38).
+
+template.json essentials: `identity` (`Cloudflare.Workers.Templates.Worker`), `shortName`, `tags: { language: "C#", type: "solution" }`, `classifications: ["Cloud","Cloudflare","Workers","WebAssembly"]`, `sourceName`, symbols (`durableObjects`, `workflow`, `d1`, `vscode` (default true; `--no-vscode`), `testFramework` choice xunit|mstest, `compatibilityDate` generated, ≥ 2026-11-17; flags `no_nodejs_compat`/`no_nodejs_compat_v2` written into `cloudflare.config.ts`), `postActions` (`restore`; optional `npm install` as a *prompted* post action — never silent), `primaryOutputs`.
+
+Project template file set (worker project; names shown for `-n Orders`, all derived from `sourceName`):
+
+```
+src/Orders.Worker/
+  Orders.Worker.csproj        # <Project Sdk="Cloudflare.Workers.Sdk">
+  Program.cs  Env.cs  Functions/HelloFunctions.cs
+  DurableObjects/Counter.cs   Workflows/OrderWorkflow.cs  Models.cs
+  Migrations/0001_init.sql
+  cloudflare.config.ts  package.json  tsconfig.json
+  cloudflare.dotnet.ts        # initial generated copy shipped by the template; regenerated and committed (DEC-38)
+  .dev.vars.example  .gitignore
+  .vscode/tasks.json  .vscode/launch.json  .vscode/extensions.json   # POC IDE support (§9.7)
+tests/Orders.Tests/…          # xUnit v3 + Cloudflare.Workers.Testing
+```
+
+`package.json` (exact versions pinned at template build; verify names):
+
+```json
+{ "name": "orders-worker", "private": true, "type": "module",
+  "scripts": { "build": "dotnet publish -c Release", "dev": "cf dev", "deploy": "dotnet publish -c Release && cf deploy" },
+  "devDependencies": { "cf": "^1.0.0", "wrangler": "^4.0.0" } }
+```
+
+Key rules: template output compiles and passes tests offline except for restore; no network at generation; `README.md` contains the Quick start; Paid-plan note; `compatibilityDate` generated at template build time.
+
+IDE reach: `dotnet new` project and item templates work from the CLI and the VS Code terminal on macOS, Windows and Linux (the POC path). Visual Studio shows project templates after `dotnet new install` but not item templates in *Add New Item*, which is why the VS follow-up needs a VSIX — see [03-vs-spec.md](03-vs-spec.md) §4.
+
+### 9.6 Visual Studio extension (post-POC)
+
+Moved to [03-vs-spec.md](03-vs-spec.md) §4 (design), §5 (spike S4) and §6 (tests); US-DX-01, 03–08, 10, 11 and DEC-44/DEC-57 live there. The VSIX builds on this section's template pack and reuses the generators and SDK unchanged.
+
+### 9.7 VS Code (and Rider) — the POC IDE support (US-DX-09, US-DX-18)
+
+The POC developer experience is **VS Code + the `dotnet new` CLI on macOS** (DEC-55). The `cfworker` project template ships (parameter `--vscode`, default true):
+
+| File | Content |
+|------|---------|
+| `.vscode/tasks.json` | tasks `build` (`dotnet build`), `test` (`dotnet test`), `publish` (`dotnet publish -c Release`, with `CloudflareFastPublish` in Debug), `cf: dev` (depends on `publish`; runs `cf dev` as a background task), `cf: deploy` (depends on `publish`; `cf deploy`), `cf: d1 migrate (local)` (`cf d1 migrations apply <id> --local`) |
+| `.vscode/launch.json` | **debugging desktop unit tests**: a `coreclr` *attach* configuration (`processId: ${command:pickProcess}`) used with a `test (debug)` task that starts `dotnet test` with `VSTEST_HOST_DEBUG=1` so the test host waits for the debugger (exact flow confirmed during implementation); the Worker itself runs in workerd under `cf dev` (debugging in workerd is a deferred investigation, §12.8) |
+| `.vscode/extensions.json` | `recommendations`: `ms-dotnettools.csharp` (the open-source C# extension is sufficient). The optional C# Dev Kit (`ms-dotnettools.csdevkit`) is noted in a comment/README only |
+
+**Licence caveat (DEC-56):** C# Dev Kit is licensed under Visual Studio Community licence terms (free only for eligible use); the open-source C# extension alone is enough for everything in the POC, so the template recommends only that.
+
+**macOS notes:** `dotnet msbuild` replaces the standalone `msbuild`; arm64 supported; `cf` and Node.js LTS via `npm`/Homebrew.
+
+**Rider (Could, US-DX-18):** `dotnet new` templates appear in the New Solution dialog (confirm during POC testing); no Rider-specific files are shipped.
+
+## 10. Build, publish and deploy with `cf`
+
+Requirements: US-DEP-01…07, US-DX-09. All `cf` facts verified 2026-11-25 against [cf docs](https://developers.cloudflare.com/cf/) (CLI is a **1.0 release candidate**). Anything not in those pages is labelled **(verify against cf 1.0 GA)**.
+
+### 10.1 Prerequisites
+
+| Requirement | Notes |
+|-------------|-------|
+| .NET 11 SDK | `dotnet --version` ≥ 11.0.100 (global.json pins feature band). |
+| Node.js LTS | Required by `cf`; Bun unsupported for config loading. |
+| `cf` CLI | `npm install --global cf` (binary alias `cloudflare`). |
+| Local package feed (POC) | `nuget.config` points at `artifacts/packages`; `dotnet new install` of the templates `.nupkg` from the local folder; (DEC-40, DEC-55; the VSIX follow-up is in 03). |
+| Cloudflare account on **Workers Paid** | DEC-16. |
+| `wasm-tools` workload | **Only** if `CloudflareAot=true` or a native relink (`CloudflareHeapMaxMB`; S8 may make a relink mandatory): `dotnet workload install wasm-tools`. |
+| Wrangler | Listed in project `package.json`; `cf` delegates bundling to it when the Cloudflare Vite plugin is not present. |
+| Sign-in | `cf auth login` (interactive); CI uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. |
+
+### 10.2 Local build and run
+
+```bash
+cd src/Orders.Worker
+npm install                              # installs cf + wrangler as dev dependencies
+dotnet publish -c Release                # SDK writes bin/worker (+ size report; fails on budget breach)
+cf dev                                   # local workerd; reads .dev.vars; Local Explorer at /cdn-cgi/local/explorer
+cf workers check                         # LOCAL only: bundle size + startup timings JSON, CPU profile (trend, not a gate)
+cf workers types                         # optional: .cloudflare/types/index.d.ts
+```
+
+### 10.3 Deploy
+
+```bash
+dotnet publish -c Release
+cf deploy                                # builds (through Wrangler), validates, uploads a Worker Version, deploys
+# useful options: --dry-run  --message "…"  --tag v1.0.0  --secrets-file <file>  --no-provision  --mode <mode>
+```
+
+Notes:
+
+- **Explicit D1 provisioning (recommended for templates and CI, DEC-32).** Create the database once, record its ID in `cloudflare.config.ts` (ID set ⇒ no auto-provision), then apply migrations **before every deploy**:
+
+```bash
+cf d1 create --name app-db                                     # once; `cf d1 list` shows the database ID
+# copy the printed database ID into cloudflare.config.ts: bindings.d1({ name: "app-db", id: "<id>" })
+cf d1 migrations apply <DATABASE_ID> --dir Migrations          # remote is the default; run before each deploy
+cf d1 migrations apply <DATABASE_ID> --dir Migrations --local  # local dev database
+cf d1 raw <DATABASE_ID> --sql "SELECT count(*) FROM orders" --local
+cf deploy
+```
+
+- **Alternative for quick starts (auto-provision).** Bindings that omit IDs (D1, KV, Queues) are auto-provisioned on first `cf deploy` (disable with `--no-provision`). Then apply migrations and, if code needs the schema at startup, redeploy.  Database IDs are discovered with `cf d1 list`.
+- **Secrets:** `cf deploy --secrets-file <file>` where the file is **JSON or `.env`** format ([migrate](https://developers.cloudflare.com/cf/wrangler/migrate/)); `wrangler secret put` maps to `cf workers secrets update` (full flags still unconfirmed — **verify against cf 1.0 GA**). Local development uses `.dev.vars` (git-ignored); `.dev.vars.example` is committed.
+- **Delete:** `cf workers delete` (`--force` is required in non-interactive runs; used in E2E teardown).
+- **Logs:** `cf observability tail --worker orders`.
+- **Previews:** `cf previews deploy`; **versions:** `cf workers versions create` then deploy gradually.
+- **Discovery:** `cf cli search "d1"` finds commands.
+- **Optional convenience (Could):** `dotnet publish -c Release -p:CloudflareDeploy=true` runs `cf deploy` after packaging.
+
+### 10.4 CI/CD
+
+Split build and deploy to reuse the artifact:
+
+```bash
+dotnet publish -c Release                       # produces bin/worker + reports
+cf build --mode production                      # writes .cloudflare/output/v1/ (no credentials); records the mode
+cf deploy --prebuilt --mode production          # uploads prebuilt output
+```
+
+**Mode rule (DEC-31):** with Wrangler-delegated builds, a build records a mode only when `cf build --mode` is passed; if no mode was recorded, `cf deploy --prebuilt` must not pass `--mode`. So the pair above is always used together (see [cf projects](https://developers.cloudflare.com/cf/projects/#deploy-a-prebuilt-build)). ET-CI asserts the recorded mode (`buildContext.mode` in `.cloudflare/output/v1/config.json`). The same file is read by the authoritative Node-compat check (WT-NODECOMPAT, `CFW2010`): after `cf build` CI fails if the cf-evaluated config has Node compat on.
+
+GitHub Actions sketch (Paid-plan account; secrets stored in repo secrets):
+
+```yaml
+name: deploy
+on: { push: { branches: [main] } }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}", CLOUDFLARE_ACCOUNT_ID: "${{ secrets.CLOUDFLARE_ACCOUNT_ID }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - run: npm ci
+        working-directory: src/Orders.Worker
+      - run: dotnet test -c Release
+      - run: dotnet publish src/Orders.Worker -c Release -p:ContinuousIntegrationBuild=true   # also enables CloudflareVerifyGeneratedConfig (CFW2009)
+      - run: npx cf workers check                # local profile/trend only; not a hard gate (DEC-34)
+        working-directory: src/Orders.Worker
+      # D1 was created once with `cf d1 create` and its ID recorded in cloudflare.config.ts (DEC-32)
+      - run: npx cf d1 migrations apply ${{ vars.D1_DATABASE_ID }} --dir Migrations
+        working-directory: src/Orders.Worker
+      - run: npx cf build --mode production && npx cf deploy --prebuilt --mode production
+        working-directory: src/Orders.Worker
+      - run: cat src/Orders.Worker/bin/worker.reports/size-report.md >> "$GITHUB_STEP_SUMMARY"
+```
+
+After deploy, a step reads the deploy/versions-upload output for `startup_time_ms` and fails if it exceeds `CloudflareStartupBudgetMs` (availability in `cf` output: S5). Azure Pipelines sample provided in docs. Version pinning of actions to be updated at implementation.
+
+### 10.5 Environments and modes
+
+`cf deploy --mode` and `defineConfig` function form `({ mode, isPreview })` are used for staging/production differences (names, routes, vars). The generated fragment contains only code-derived items; per-environment values live in the user-owned file.
+
+### 10.6 `wrangler.jsonc` fallback (Could)
+
+`CloudflareGenerateWranglerJsonc=true` emits `wrangler.jsonc` with the same bindings/exports/triggers for users who prefer Wrangler directly. `cf dev/build/deploy` ignore it. Marked unsupported for features not expressible there.
+
+## 11. Security, observability, telemetry, accessibility
+
+### 11.1 Secrets
+
+- Declared with `[Secret]`; value held in `Secret` struct, `ToString()` returns `"***"`; `Reveal()` explicit. Never in `JsonSerializer` output (no converter registered), never in logs.
+- Generated files (`cloudflare.dotnet.ts` — **committed**, so it is scanned in CI —, manifest, size report, README) never contain secret values; tests grep generated outputs for registered test secrets (US-SEC-01).
+- `.dev.vars` is in the template `.gitignore`; `.dev.vars.example` lists names only.
+- Analyzer `CFW0015` warns on likely literals.
+
+### 11.2 Supply chain
+
+- **Post-POC:** NuGet packages signed for public feeds (author signing certificate). POC: local feed, unsigned. SBOM (CycloneDX) per release, **reproducible builds** (`ContinuousIntegrationBuild`, deterministic compilation, `SourceLink`).
+- `host.mjs` is built from TypeScript in the repo with a pinned toolchain; committed output hash verified in CI.
+- Generators and MSBuild tasks perform no network access and no process execution (the `cf` invocations are explicit opt-in targets).
+- Dependency scanning: `dotnet list package --vulnerable`, `npm audit` for templates' dev deps, GitHub Dependabot; ledger enforcement (§5.5).
+- Loader patch (if any) is applied from checksummed upstream files; any mismatch fails (`CFW2008`).
+
+### 11.3 Runtime security
+
+- Request body caps and header size defaults; no `eval`; no `Function`.
+- Error responses omit stack traces unless `CloudflareDetailedErrors` and Development mode.
+- Cookie helper defaults `HttpOnly; Secure; SameSite=Lax`.
+
+### 11.4 Observability
+
+- Structured JSON logs (§7.7), including `invocation`, `function`, `request id` (`cf-ray` header when present), `colo` when available.
+- Startup report logged once per isolate: `{ "event":"dotnet.started", "ms": N }` (counts toward Workers Logs; disabled by `CloudflareStartupLog=false`).
+- Metrics: optional Analytics Engine package (Could).
+- `cf observability tail --worker <name>` and Workers Logs consume the output.
+
+### 11.5 Accessibility (docs; VSIX in 03)
+
+- VS dialog accessibility moved to [03-vs-spec.md](03-vs-spec.md) §4.6.
+- Docs: WCAG 2.2 AA for the site (DocFX modern template, checked with axe in CI), alt text on diagrams, code blocks with language labels.
+
+### 11.6 Telemetry
+
+None by default; no phoning home in SDK, generators, templates (the VSIX: US-SEC-03-VS in 03). If added later it MUST be opt-in, documented, and respect `DOTNET_CLI_TELEMETRY_OPTOUT` (US-SEC-03).
+
+---
+
+## 12. Spikes
+
+### 12.0 Rule and overview
+
+**A spike exists only when something must be built and run or measured to answer it.** Questions that documentation, code review, a `--help` lookup or a docs inspection can answer are answered in this spec or become documentation tasks instead (table below). Each spike produces a short report in `spikes/Sn-*/REPORT.md` (and a summary in `docs/spikes/Sn.md`) and finalises the decisions it names. Spike code is throwaway and lives under `spikes/` (§4.1).
+
+**P0 spikes (gating the architecture): S1, S2, S3, S5, S8, S9.** The ID **S4 is reserved for the post-POC Visual Studio spike and now lives in [03-vs-spec.md](03-vs-spec.md) §5** (DEC-54). The IDs **S6 and S7 are reserved and not used**: the two former candidates are now "Deferred investigations (not spikes)" (§12.8) because neither has a concrete need for the POC. Spike dependencies: S1 first; **S2, S3, S5, S8 and S9 start after S1** (they need the S1 host shim and publish output).
+
+| Spike | Topic | Phase | Time-box | Finalises |
+|-------|-------|-------|----------|-----------|
+| S1 | Loader on workerd | P0 | 2 weeks | DEC-03, 04, 17, 29, 33, 46, 50; budgets §5.2 (size) |
+| S2 | Startup and cold start (Worker, DO activation, Worker→DO) | P0 | 1.5 weeks (after S1) | DEC-15, 37, 41; §5.2 cold budgets; startup gates |
+| S3 | Project shape (SDK layering, test referencing) | P0 | 1 week (after S1) | DEC-14 |
+| S4 | *Moved to 03-vs-spec.md §5 (post-POC; ID reserved)* | Post-POC | 1.5 weeks | see 03 |
+| S5 | `cf` + Wrangler bundling | P0 | 1 week (after S1) | DEC-29, DEC-34, DEC-47 |
+| S8 | Heap and GC sizing under 128 MB | P0 | 1 week (after S1) | DEC-48; memory budgets; `wasm-tools` prerequisite |
+| S9 | JSON memory footprint | P0 | 1 week (after S1) | DEC-11, DEC-13 frame format; STJ ledger entry |
+
+### 12.0.1 Resolved without a spike
+
+| Question | Answer | Source |
+|----------|--------|--------|
+| Which SDK does `dotnet new wasmbrowser` use? Does `blazorwebworker`? | `wasmbrowser` uses `Microsoft.NET.Sdk.WebAssembly`; `blazorwebworker` uses `Microsoft.NET.Sdk.Razor` (not a model for us) | [browser.0.csproj](https://github.com/dotnet/runtime/blob/main/src/mono/wasm/templates/browser/browser.0.csproj) |
+| Does the WebAssembly SDK force a RID? | `Sdk.props` sets `RuntimeIdentifier=browser-wasm` when empty (shapes DEC-14/S3) | [Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props) |
+| Webcil default? | `WasmEnableWebcil` defaults to true; DEC-17 turns it off | Sdk.props, features.md |
+| Heap property names and semantics | `EmccInitialHeapSize` multiple of 16384 → `-s INITIAL_MEMORY` and `EmccMaximumHeapSize` (default 2 GB) are both emcc link-time flags; prebuilt runtime links with `ALLOW_MEMORY_GROWTH=1`, so a cap needs a relink and the initial heap may need one too (tested in S8) | [browser.proj](https://github.com/dotnet/runtime/blob/main/src/mono/browser/browser.proj), [BrowserWasmApp.targets](https://github.com/dotnet/runtime/blob/main/src/mono/browser/build/BrowserWasmApp.targets), [features.md](https://github.com/dotnet/runtime/blob/main/src/mono/wasm/features.md) |
+| Mono GC keys | `MONO_GC_PARAMS`: `nursery-size`, `soft-heap-limit`, `max-heap-size` (effect on wasm is S8) | [sgen-gc.c](https://github.com/dotnet/runtime/blob/main/src/mono/mono/sgen/sgen-gc.c) |
+| Does the runtime TS use runtime codegen? | `new Function` only in Debug-gated invoke paths (cspPolicy fallback) and `debug.ts`; jiterpreter uses `new WebAssembly.Module` (disabled, DEC-04); no `WebAssembly.compile`/`compileStreaming` in runtime TS; `DYNAMIC_EXECUTION` not set (default 1). Whether the built `dotnet.native.js` has call sites is `cfw-scan` in S1 | dotnet/runtime source review |
+| Workflow time-skipping and DO alarms in tests (OQ-5) | `@cloudflare/vitest-plugin` v1: `introspectWorkflowInstance`/`introspectWorkflow` with `disableSleeps()`, `disableRetryDelays()`, `mockStepResult()`, `mockStepError()`, `forceStepTimeout()`, `mockEvent()`, `forceEventTimeout()`; `runDurableObjectAlarm(stub)`; `createTestHarness`; workflows in `exports` need `miniflare.workflows` (plugin ≥ 1.3.0); `wrangler dev` supports Workflow pause/resume/restart/terminate | [test APIs](https://developers.cloudflare.com/workers/testing/vitest-integration/test-apis/), [harness](https://developers.cloudflare.com/workers/testing/test-harness/interact-with-workers/), [changelog](https://developers.cloudflare.com/changelog/post/2026-03-23-local-dev-instance-methods/) |
+| `--secrets-file` format; D1 create/list; Worker delete | JSON or `.env`; `cf d1 create --name`, `cf d1 list`; `cf workers delete --force` | [migrate](https://developers.cloudflare.com/cf/wrangler/migrate/), [agents](https://developers.cloudflare.com/cf/agents/) |
+| DO lifecycle and Workflow/Queue config shapes | `exports.durableObject({ storage, state?, renamedTo? })`; `exports.workflow({ name, limits, concurrency, schedules, defaultRetention, jurisdiction })`; `bindings.workflow({ name, worker, exportName })`; `triggers.queue({...})` | [cloudflare-config](https://developers.cloudflare.com/cf/projects/cloudflare-config/) |
+| Exact `cf workers secrets update` flags | **Documentation task** (not a spike): read `cf workers secrets update --help` against the GA CLI and fill the secrets docs; owner phase **P2** (secrets/bindings docs; re-check at P7) | `cf` CLI help |
+| Build Output emission feasibility (DEC-06, US-SDK-10) | **Documentation task** (not a spike): inspect the `cf` Build Output docs at `cf` 1.0 GA; owner phase **P7** (post-POC GA re-verification) | cf docs at GA |
+| Module rules in the `cf` builder API | Not exposed; for Wrangler-delegated builds they live in generated `wrangler.config.ts`. Do CompiledWasm/Data defaults apply there? → S5 | [cf wrangler](https://developers.cloudflare.com/cf/wrangler/) |
+| `FinalizationRegistry`, `request.signal`, `import.meta.url` (OQ-7) | `FinalizationRegistry`/`WeakRef` on via `enable_weak_ref` (default since 2025-05-05); `request.signal` fires on disconnect for compat dates ≥ 2026-11-17; new module registry default 2026-11-17 provides `import.meta.url` | [compat flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) |
+| `process.versions.node` under `nodejs_compat` | Compat dates ≥ 2026-08-04 enable `nodejs_compat`/`_v2` by default (Node 24 from 2026-11-24); decision DEC-46; the loader behaviour under the chosen flags is proven in S1 | compat flags |
+| Queues defaults and limits (OQ-11) | See §7.2 | [limits](https://developers.cloudflare.com/queues/platform/limits/), [configure](https://developers.cloudflare.com/queues/configuration/configure-queues/) |
+| Isolate sharing between DO instances (OQ-4) | Assumed **not** shared (DEC-41); platform docs say isolates are not long-lived and routing is not sticky; measured consequences are S2 | [how Workers works](https://developers.cloudflare.com/workers/reference/how-workers-works/) |
+| VS 2026 extensibility facts | *Moved to [03-vs-spec.md](03-vs-spec.md) §5.7 (post-POC).* | — |
+
+### 12.1 S1 — Loader on workerd
+
+**What the spike will build** (`spikes/S1-loader/`): a hello-world .NET 11 `browser-wasm` app (jiterpreter off, Release runtime flavour and a Debug flavour); a generated `host.mjs` (§6.1) importing `dotnet.native.wasm` as `WebAssembly.Module` and calling `instantiateWasm`; two assembly layouts (`.bin` Data imports and Webcil `.wasm` CompiledWasm imports); the `cfw-scan` tool; a Node-compat harness (template config with `no_nodejs_compat`/`no_nodejs_compat_v2` vs Node compat on vs host masking `process`); an init-instrumentation shim that spies on `crypto.getRandomValues`, `setTimeout`/`setInterval`, `fetch`, `Date.now`, `performance.now`; a handle-release test using `FinalizationRegistry`; run under `cf dev` and deployed to a test account.
+
+**What the spike will show us:** (1) whether the stock loader can be driven without compile-from-bytes; (2) the `cfw-scan` result on the *real* `dotnet.native.js` (any `eval`/`new Function` call sites — decides patch vs relink, DEC-50); (3) loader behaviour with the chosen compat flags versus masked `process` (DEC-46); (4) Release vs Debug flavour, including the `cspPolicy` fallback; (5) the global-scope audit: which forbidden APIs init touches, whether the clock is valid, and whether Eager or partial-eager is possible (feeds DEC-15); (6) Webcil vs `.bin` startup and deploy-validation cost (DEC-17, DEC-29); (7) per-component size (finalises §5.2 sizes, `System.Net.Primitives` re-decision DEC-33 and the BCL allow-list closure); (8) handle release via `FinalizationRegistry` works in workerd (TR-2).
+
+**Why we need this spike:** the stock loader and Emscripten glue are only inspectable statically; whether workerd accepts the resulting module and which APIs init actually calls can only be observed by running it (TR-1, TR-10, TR-13). Unblocks US-RT-01, US-RT-02, US-RT-03, US-RT-09 and every handler story.
+
+**Exit criteria:** (1) `GET /` returns a string computed in C#. (2) `cfw-scan` finds no forbidden constructs in the built output (or a documented patch/relink removes them). (3) Deploy accepted with no codegen error and no 10021. (4) JSExport async and JSImport sync/async round trips work. (5) Node compat off works (flags) or masking works (fallback), with the loader on the shell path. (6) Global-scope audit report written; Lazy proven to deploy. (7) Sizes recorded per component; Webcil vs `.bin` decision applied. (8) Handle-release leak test passes (100 k requests).
+
+**Fallback:** patch `dotnet.runtime.mjs`/`dotnet.native.mjs` at publish time; if impossible, relink with `-sDYNAMIC_EXECUTION=0` (needs `wasm-tools`); if still blocked, escalate to Cloudflare/Microsoft with a minimal repro and pause the project.
+
+**Time-box / phase:** 2 weeks, P0.
+
+### 12.2 S2 — Startup and cold start
+
+**What the spike will build** (`spikes/S2-startup/`): the S1 Worker plus the Orders sample skeleton (HTTP + D1 + Counter DO + OrderWorkflow stub); a deploy-and-measure harness that uploads a fresh version, sends the first request, and extracts CPU and wall time from the Workers Logs invocation log; scenarios: (a) stateless Worker first request, (b) first RPC to a never-used DO name (DO activation), (c) Worker → DO chain with both cold; Lazy vs partial-eager vs Eager (only if the S1 audit is clean); JIT vs AOT variants.
+
+**What the spike will show us:** deploy/upload-reported `startup_time_ms` (module parse + global scope under Lazy); cold first-request CPU/wall (DEC-37); **per-DO-activation cold start** and the Worker → DO chain (DEC-41); memory high-water per scenario; whether warm requests meet the warm budgets; whether tightening the startup gates to measured p95 × 1.5 is justified. Feeds DEC-15, DEC-37, DEC-41, §5.2 and PT-START/PT-COLD/PT-COLD-DO/PT-COLD-CHAIN thresholds.
+
+**Why we need this spike:** cold-start cost is a first-order concern even for stateless Workers because isolates are not long-lived and routing is not sticky; no documentation gives numbers for a .NET runtime. The costs exist only in a deployed, fresh isolate (TR-11, TR-14, R3, R12).
+
+**Exit criteria:** p95 over ≥ 10 runs in ≥ 2 regions documented for all three scenarios; Lazy within the DEC-37/DEC-41 budgets or the budgets recalibrated with justification; Eager decision (default / opt-in / reject) recorded; startup gates tightened per measurement; plan implication (Free/Paid) restated with data.
+
+**Fallback:** Lazy stays default; trim further; reduce heap; if cold start is unacceptable even for stateless Workers, publish the plan implication and the measured numbers and treat startup as the headline limitation of the POC (no snapshot mitigation, DEC-43).
+
+**Time-box / phase:** 1.5 weeks, P0 (after S1).
+
+### 12.3 S3 — Project shape
+
+**What the spike will build** (`spikes/S3-project-shape/`): a wrapper SDK `Cloudflare.Workers.Sdk` prototype that imports `Microsoft.NET.Sdk.WebAssembly` props/targets (inference to prove); Candidate A (single project, RID pre-set to host for build, SDK sets `browser-wasm` itself when `_IsPublishing=true`; fallback A′ with `-p:CloudflarePublish=true`); Candidate B (`Orders.Core` library + thin `Orders.Worker`); an xUnit v3 test project referencing each; run with `dotnet test` and VS Code unit-test attach debugging (C# extension), and Rider (Could).
+
+**What the spike will show us:** whether a wrapper SDK can import the WebAssembly SDK cleanly; whether pre-setting `RuntimeIdentifier` (given `Sdk.props` forces `browser-wasm` when empty) restores and builds on the host and still publishes for `browser-wasm`; whether `PublishRuntimeIdentifier` is really ignored when `RuntimeIdentifier` is set (recalled, unverified); whether `_IsPublishing=true` is set on each POC publish path — `dotnet publish` and `dotnet msbuild -t:Publish` (macOS has no standalone `msbuild`) — and whether fallback A′ is needed (the VS Publish profile path is in 03, FC-1); whether a test project can reference an Exe that will later publish for WASM; what the user sees in VS Code. Finalises DEC-14 and the template shape. (VS Publish profile and VS Test Explorer checks moved to 03 §5.8, FC-1.)
+
+**Why we need this spike:** MSBuild/SDK interplay and RID/restore behaviour cannot be judged from reading props files (R6). Unblocks US-SDK-01, US-SDK-07, US-DX-01/02.
+
+**Exit criteria:** `dotnet test` works with no extra user steps on Windows, macOS, Linux; unit-test debugging works in VS Code (attach via `launch.json`); both publish paths produce the S1-compatible output (or A′ is adopted for the ones that do not); a chosen candidate is documented.
+
+**Fallback:** Candidate B becomes the template shape.
+
+**Time-box / phase:** 1 week, P0 (after S1: needs the S1 host shim and publish output).
+
+### 12.4 S4 — Moved to 03-vs-spec.md
+
+The Visual Studio 2026 extension spike (all five headings, OQ-17 and the recorded research facts) is in [03-vs-spec.md](03-vs-spec.md) §5. **The ID S4 stays reserved there;** it is not part of P0 (DEC-54).
+
+### 12.5 S5 — `cf` + Wrangler bundling
+
+**What the spike will build** (`spikes/S5-cf-bundling/`): a `cloudflare.config.ts` + `cloudflare.dotnet.ts` project over the S1 output with Wrangler in `package.json`; deploys to a test account of: the Worker folder, a DO class lifecycle sequence (created → renamed → deleted), a Workflow export and a queue consumer; capture of the generated experimental `wrangler.config.ts`.
+
+**What the spike will show us:** whether CompiledWasm/Data default rules apply in the generated `wrangler.config.ts` (module rules are not exposed by the `cf` builder API) so `.bin` → Data and `.wasm` → CompiledWasm work unmodified (DEC-29); whether cf's config loader resolves `import … from "./cloudflare.dotnet.ts"`; whether `cf deploy` / `cf workers versions create` print `startup_time_ms` (DEC-34); whether a real deploy applies DO `state` transitions as documented (DEC-47); validation time for many modules. (The `cf workers secrets update` flags and Build Output emission feasibility are documentation tasks, §12.0.1.)
+
+**Why we need this spike:** these require a real `cf` and a real account; docs describe the config shape but not the generated Wrangler build settings or output text (TR-3, TR-4). Unblocks US-DEP-01…04, US-ENV-03/04, US-DO-13.
+
+**Exit criteria:** `cf deploy` succeeds unmodified with no custom rules, or the needed `wrangler.config.ts` settings are documented and generated by the SDK; fragment import resolved; DO state transitions accepted; `startup_time_ms` source identified.
+
+**Fallback:** `wrangler.jsonc` generation with explicit rules (`CloudflareGenerateWranglerJsonc`), or a custom bundling step.
+
+**Time-box / phase:** 1 week, P0 (after S1).
+
+### 12.6 S8 — Heap and GC sizing under 128 MB (new)
+
+**What the spike will build** (`spikes/S8-heap/`): a stress Worker and a DO with configurable `MONO_GC_PARAMS` (`soft-heap-limit`, `max-heap-size`, `nursery-size`), and a matrix of the initial heap (`EmccInitialHeapSize`) **with and without** a native relink (needs `wasm-tools`) plus a relinked build with `EmccMaximumHeapSize`; allocation scenarios (many small, a few large, retained and transient, 1 MiB step outputs, 100-row D1 results).
+
+**What the spike will show us:** high-water memory per scenario; whether GC limits alone keep the isolate under 128 MB (linear memory is included and never shrinks); whether `MONO_GC_PARAMS` set through `environmentVariables` actually applies on wasm (an inference); whether the initial heap has any effect without a relink, and whether a relink (and so the `wasm-tools` workload) is required by default; what happens at the limit (isolate replacement, error 1102); per-DO-activation behaviour.
+
+**Why we need this spike:** 128 MB includes wasm linear memory, the prebuilt runtime grows memory freely up to 2 GB, wasm memory cannot shrink, and no documentation states safe values (TR-12). Finalises SDK heap defaults (GC properties first; `CloudflareHeapInitialMB` only if effective), the memory budgets in §5.2, and whether `wasm-tools` becomes a prerequisite (DEC-48, US-RT-06).
+
+**Exit criteria:** recommended defaults documented and verified under load; behaviour at the limit documented; relink decision recorded.
+
+**Fallback:** if GC limits do not apply, require the relink path (adds the `wasm-tools` prerequisite); if still unsafe, lower payload caps (`CloudflareMaxBodyBytes`) and document the ceiling.
+
+**Time-box / phase:** 1 week, P0 (after S1).
+
+### 12.7 S9 — JSON memory footprint (new)
+
+**What the spike will build** (`spikes/S9-json/`): benchmark Workers comparing, for internal frames and typical payloads (small request JSON, 100-row D1 result, 1 MiB Workflow step output): (a) STJ source-gen serializer; (b) `Utf8JsonReader/Writer` directly with no serializer; (c) parsing in JS (`JSON.parse`) and handing typed fields or bytes across the boundary; (d) a minimal custom reader/writer for internal frames only.
+
+**What the spike will show us:** peak and steady managed heap, linear-memory high-water, allocations per operation, CPU, and trimmed size delta for each option. Finalises DEC-11/DEC-13 (interop frame format), the STJ ledger entry (Accept remains provisional until S9) and any custom-writer decision.
+
+**Why we need this spike:** STJ is CPU-efficient but its memory footprint is the concern inside a 128 MB isolate; only measurement on the Mono wasm runtime can answer (TR-15).
+
+**Exit criteria:** a table of measurements per option and payload; a recommendation per path (internal frames, user payloads, large step outputs); the ledger entry updated.
+
+**Fallback:** keep STJ source-gen for user types and use `Utf8JsonReader/Writer` for all internal frames; JS-side parsing for large D1 results if (c) wins.
+
+**Time-box / phase:** 1 week, P0 (after S1: needs the S1 Worker harness).
+
+### 12.8 Deferred investigations (not spikes)
+
+The IDs **S6 and S7 are reserved and must not be reused.** These are *not* spikes: neither has a concrete need for the POC. Each has a trigger that would promote it to a spike.
+
+| Investigation (reserved ID) | What it would be | Why it is not a spike now | Promoted to a spike when |
+|-----------------------------|------------------|----------------------------|--------------------------|
+| CoreCLR-WASM (S6) | Build hello with `UseMonoRuntime=false` on .NET 11 and compare size and startup (tracked at [dotnet/runtime#121511](https://github.com/dotnet/runtime/issues/121511)) | The POC targets Mono (DEC-01); CoreCLR-WASM is not needed | CoreCLR-WASM becomes the default runtime for browser-wasm, or .NET 12 previews ship with it supported |
+| Visual Studio 2026 extension (S4) | Spike with its five headings | *Moved to [03-vs-spec.md](03-vs-spec.md) §5*: no VS 2026 / Windows agentic environment for the POC | The post-POC follow-up starts (03 §2 prerequisites met) |
+| Debugging in workerd (S7) | Attach a .NET debugger via workerd's DevTools inspector and the Mono debugger proxy (CDP) | Supports only US-DX-12 (Could); log-based debugging suffices for the POC | US-DX-12 is promoted to Should or Must |
+
+## 12A. Technical risk register
+
+IDs are stable. "Spike" names the spike that retires or measures the risk.
+
+| ID | Risk | Mitigation | Spike |
+|----|------|------------|-------|
+| TR-1 | Runtime pack update breaks loader patch | Version-pin runtime pack, checksum assertion (`CFW2008`), CI against .NET servicing previews | S1 |
+| TR-2 | `FinalizationRegistry`/handle release unreliable in workerd (available via `enable_weak_ref`) | Explicit release on completion; leak test | S1 |
+| TR-3 | Wrangler module-rule defaults differ in the generated `wrangler.config.ts` | `.bin` Data convention; fallback config | S5 |
+| TR-4 | `cf` command syntax changes at GA | `cf` usage centralised in docs snippets and CI scripts; re-verify checklist at GA | S5 |
+| TR-5 | D1 numbers lose precision | DEC-27 | — |
+| TR-6 | Workflow replay re-executes code outside steps | Analyzers + test runner (non-determinism detection) | — |
+| TR-7 | Binary size growth through BCL features pulled by user code | Size report, ledger, per-assembly caps | S1 |
+| TR-8 | *Moved to [03-vs-spec.md](03-vs-spec.md) §8 (ID kept).* | — | S4 (03) |
+| TR-9 | Free plan expectations | Docs, template README; Paid is the supported baseline (DEC-16) | S2 |
+| TR-10 | Mono/Emscripten init uses APIs disallowed in global scope or a clock that returns the epoch; error 10021 at deploy | Lazy default; S1 global-scope audit; Eager only if clean; no API stubbing in defaults | S1 |
+| TR-11 | DO/hibernated WebSocket wakes in a fresh isolate and pays a cold .NET start (**raised: first-order**) | Lean DO classes and `OnInitAsync`; per-activation budgets (DEC-41); no snapshot mitigation (DEC-43) | S2 |
+| TR-12 | Wasm linear memory grows without shrinking; the prebuilt runtime allows 2 GB growth; isolate exceeds 128 MB (error 1102) | GC limits + initial heap; relink if S8 requires; payload caps | S8 |
+| TR-13 | Node-compat misdetection: compat dates ≥ 2026-08-04 define `process.versions.node` and the loader takes Node paths | Template flags `no_nodejs_compat`/`no_nodejs_compat_v2`, compat date ≥ 2026-11-17, `process` masking fallback, `CFW2010` (DEC-46) | S1 |
+| TR-14 | Cold start is first-order for **stateless** Workers too (isolates short-lived, routing not sticky) and a Worker → DO chain can pay two cold starts (**priority raised**) | DEC-37/DEC-41 budgets; PT-COLD, PT-COLD-DO, PT-COLD-CHAIN; size policy; documented as the headline limitation | S2 |
+| TR-15 | System.Text.Json memory footprint (allocations, linear-memory growth) is too high for 128 MB | S9 comparison; `Utf8JsonReader/Writer` for internal frames; JS-side parsing option | S9 |
+
+## 13. Documentation plan
+
+Requirements: US-DOC-01…08 and all stories' "docs" criteria. Goal: documentation that follows regular .NET expectations — **Quick start, Beginner, Intermediate, Advanced (API reference)** — in the learn.microsoft.com style, fully compiled and tested.
+
+### 13.1 Toolchain and principles (DEC-20)
+
+- **DocFX** (current .NET docs-as-code tool): Markdown content + `xref` links + API reference generated from XML doc comments (`CS1591` as an error in shipped packages, so reference coverage is 100 % by construction). Output is a static site (deployed to Cloudflare Workers Static Assets/Pages; PR previews via `cf previews deploy`/preview deployments).
+- Source in `docs/`, versioned with the code; every PR that changes public API or behaviour changes docs (PR template checkbox, enforced by a CI check on `PublicAPI.Unshipped.txt` changes requiring `docs/` or `api` doc changes).
+- **Snippets are code, not text** (DEC): all code samples live in `samples/**` as compiled projects with region markers (`// <snippet_name>`), included via DocFX `[!code-csharp[](…?name=snippet_name)]`. Snippet projects are built in CI on every PR; a broken or missing snippet fails the build (US-DOC-06).
+- Command-line examples are in `docs/**/commands/*.sh` and `*.ps1` executed in CI against fixtures where possible (quick start is executed end to end, §14.9).
+- Style: second person, present tense, active voice; Microsoft Writing Style Guide; one H1 per page; every page has a **front-matter**: title, description, author/owner, `ms.date`-equivalent last-reviewed date, applies-to (package versions, `cf` version).
+- Every unverified external fact is marked with a "Verify" admonition until confirmed (e.g. `cf` syntax before 1.0 GA).
+- Content templates in `docs/_templates/` for: Quickstart, Tutorial, How-to, Concept, Reference, Troubleshooting, Diagnostic page.
+
+### 13.2 Tier 1 — Quick start (US-DOC-01)
+
+One page, ≤ 10 minutes, tabs for **CLI** and **VS Code** (macOS first; Windows/Linux where cheap). Visual Studio tab and screenshots are post-POC (US-DOC-01-VS, 03 §7). Steps:
+
+1. **Prerequisites** (table): .NET 11 SDK, Node.js LTS, `npm i -g cf`, `cf auth login`, Workers Paid account (callout explaining why).
+2. **Install templates**: `dotnet new install Cloudflare.Workers.Templates` (POC: from the local feed folder).
+3. **Create**: `dotnet new cfworker -n Hello`, then `code Hello` (VS Code recommends the C# extension from `.vscode/extensions.json`). Try an item template: `dotnet new cffunction -n Greet --trigger http --route "greet/{name}" -o Functions --namespace Hello.Worker.Functions`.
+4. **Run locally**: in VS Code run the task **cf: dev** (it depends on `publish`), or `cd src/Hello.Worker && npm install && dotnet publish -c Release && cf dev`; curl/browse `http://localhost:8787/hello/Ada` (no route prefix; matches `[HttpTrigger("GET", Route = "hello/{name}")]`).
+5. **Inspect size**: view the publish size report (explains budget).
+6. **Deploy**: `cf deploy`; copy the URL.
+7. **Logs and clean up**: `cf observability tail --worker hello`; how to delete the Worker (`cf workers delete`; `--force` when non-interactive).
+8. **Next steps** links to Beginner tutorials.
+
+Acceptance: ET-QUICKSTART has two legs (DEC-39): **WT-QUICKSTART** runs the Quick start locally in workerd (template → publish → `cf dev` → curl, no deploy) on **Linux for every PR**; **ET-QUICKSTART** adds the deploy to a test account (auto-teardown by derived name) on **label, nightly and at release**, with **Windows and macOS legs nightly and as a release gate**; the VS Code walkthrough is reviewed manually each release (checklist; VS screenshots are in 03). Time-to-first-deploy measured and recorded.
+
+### 13.3 Tier 2 — Beginner tutorials (US-DOC-02)
+
+Each tutorial targets 15–30 minutes (**testable:** a usability session with ≥ 5 participants per tutorial each release, median completion ≤ 30 min), learning objectives, prerequisites, step-by-step, "what you built", cleanup, links; downloadable finished project in `samples/tutorials/*`.
+
+| # | Tutorial | Covers | Stories |
+|---|----------|--------|---------|
+| B1 | Build your first HTTP API | `dotnet new cffunction`, `[Function]`, `HttpTrigger`, routes, JSON, responses | HTTP-01…04 |
+| B2 | Store data in D1 with SQL | `Env`, `dotnet new cfbinding`/`cfmigration`, `D1Database`, migrations, `[D1Row]`, batch | D1-01…05, ENV-01 |
+| B3 | Your first Durable Object | `dotnet new cfdurableobject`, counter, RPC, SQL storage, typed stub | DO-01…05 |
+| B4 | Your first Workflow | `dotnet new cfworkflow`, steps, retries, sleep, `NonRetryableException` | WF-01…06 |
+| B5 | Bindings, variables and secrets | `Env`, `[Var]`, `[Secret]`, `.dev.vars`, generated config | ENV-01…04, DEP-03 |
+| B6 | Test your worker | unit tests with `Cloudflare.Workers.Testing`, D1 fake | TST-01/02 |
+| B7 | Deploy with `cf` and CI | deploy, migrations, GitHub Actions | DEP-01…04 |
+
+### 13.4 Tier 3 — Intermediate (US-DOC-03)
+
+How-to guides and concept articles.
+
+| Area | Pages |
+|------|-------|
+| Durable Objects | SQL vs KV storage; alarms and retries; WebSocket hibernation chat room; input/output gates and `await`; calling DOs from JS Workers; entity-style state |
+| Workflows | retries and timeouts; sleep and wait-for-event; determinism and replay; parallel steps; instance management; Durable Functions comparison |
+| Triggers | cron (5-field), queue consumers and producers, batching and retries, dead-letter |
+| Data | D1 sessions/read replication; batch/transactions; mapping rules and int64; KV and R2 patterns |
+| Integration | service bindings and RPC to/from JS; outbound `Fetch`; `HttpClient` adapter and its cost |
+| App structure | middleware; logging and `cf observability tail`; configuration and environments (`mode`); `cloudflare.config.ts` customisation |
+| Operations | CI/CD with `cf`; staged rollouts; limits and quotas; cost awareness |
+| Performance | **Size optimisation** (size report, per-assembly cost, feature switches, AOT trade-off); startup tuning (Lazy default; Eager opt-in); memory |
+| Migration | **Azure Functions / Durable Functions → Cloudflare .NET** (US-DOC-05) including the mapping table (§8), a ported sample, and a checklist |
+| Testing | DO harness, Workflow runner, workerd integration tests |
+
+### 13.5 Tier 4 — Advanced and API reference (US-DOC-04, US-DOC-07)
+
+| Section | Content | Source |
+|---------|---------|--------|
+| **API reference** | Every public namespace/type/member of `Cloudflare.Workers`, `.Testing`, extras | DocFX from XML docs; each type has remarks and a snippet (Should) |
+| **MSBuild reference** | All `Cloudflare*` properties and defaults, build diagnostics `CFW2xxx` | §9.1 tables, generated from a properties manifest |
+| **Analyzer reference** | One page per `CFW0001…`: description, rationale, example, fix, suppression | `diagnostics/CFWxxxx.md`; CI verifies one page per ID and helpLink resolution |
+| **Interop internals** | Frame format, handle lifetime, error mapping, host shim | §6 (condensed) |
+| **Architecture** | Request flow diagrams, startup phases, DO/Workflow shims, generated file layout | §3, §9 |
+| **AOT and size tuning** | AOT cost model, Webcil vs Data, ICU, trimming roots, ledger | §5 |
+| **Troubleshooting** | Error 10021 (startup exceeded CPU time; startup exceeded memory limit; or *"Disallowed operation called within global scope"* — async I/O, timers, random values), Node-compat misdetection (CFW2010), silent epoch clock (`Date.now()` = 0 at module scope; secondary source, verify), cold start after DO/WebSocket wake, 1102 (CPU/memory), "code generation disallowed", size budget failures, loader mismatch, `cf` auth/provision errors, local vs remote D1 | table: symptom, cause, check, fix |
+| **Limits** | Workers limits relevant to .NET (64 MiB, 1 s startup, 128 MB, CPU, subrequests, DO/Workflow/D1 limits) with source links and "last verified" dates | upstream links |
+| **Compatibility** | Support matrix (§14.12) | generated |
+| **Security** | Secrets, supply chain, SBOM | §11 |
+
+### 13.6 Samples gallery
+
+`samples/`: **HelloWorker** (Quick start), **Orders** (reference: HTTP + D1 + Counter + OrderWorkflow + Queue), **ChatRoom** (DO WebSockets), **JsInterop** (JS Worker calling a .NET DO and vice versa), **CronReport**, **AzureMigration** (before/after pair). Each has README, runs in CI (unit + workerd integration), and is the source of snippets. A gallery page lists samples with "Open in VS / `dotnet new`" instructions and size/startup numbers from the latest CI run.
+
+### 13.7 Docs tests (US-DOC-06; §14.10)
+
+- Snippet compilation (all samples build with warnings as errors).
+- Link check (internal and external, with allow-list for rate-limited domains), anchor check.
+- API coverage: every public symbol has a reference page (DocFX warnings = errors).
+- Diagnostics: one page per `CFW` ID, matching helpLinks.
+- Quick start end-to-end execution (§14.9).
+- Accessibility: axe checks on a sample of rendered pages (WCAG 2.2 AA).
+- Spell check/lint (Vale with Microsoft style package) as non-blocking warnings initially.
+- "Verify" admonitions tracked: a CI report lists unresolved ones; release blocked if any remain for items that `cf` GA could have settled.
+
+### 13.8 Workflow, ownership, versioning
+
+- **Docs as code**: PR-based, reviewed by docs lead + one engineer; definition of done includes docs, samples, diagnostics page, changelog line.
+- **Ownership**: each area has a named owner (CODEOWNERS): Quick start/Beginner (docs lead), Reference (engineering), Troubleshooting (support rotation).
+- **Versioning**: docs are versioned per minor (`/docs/1.0/`, `/docs/latest/`); preview docs published from main; banner for pre-release; "applies to" metadata.
+- **Changelog and breaking changes**: `CHANGELOG.md` and a "What's new" page per release; breaking-change documents per major.
+- **Localisation**: Won't (US-DOC-08) — English only; Markdown structure keeps strings extractable.
+- **Feedback**: "Was this helpful?" link to GitHub issues template; doc survey for Quick start.
+- **Metrics**: time-to-first-deploy, page-level search queries, top troubleshooting hits; reviewed per milestone.
+
+### 13.9 Documentation delivery by phase
+
+| Phase | Docs deliverable |
+|-------|------------------|
+| P1 | Quick start draft, size policy page, repo contributor guide |
+| P2 | B1, B2, B5; bindings reference; deploy section; troubleshooting seed |
+| P3 | B3; DO intermediate pages |
+| P4 | B4; Workflow intermediate pages; Azure migration mapping |
+| P5 | B6, B7; templates & VS Code guide (including the `dotnet new` item-template reference); testing guides |
+| P6 | Full API reference, diagnostics pages, size optimisation guide, CI/CD guide, final Quick start validation |
+| P7 | Re-verify every "Verify" item against `cf` GA; freeze 1.0 docs |
+
+## 14. Testing plan
+
+### 14.1 Strategy
+
+- **Test pyramid**: many fast desktop tests (unit, generator, analyzer); a medium layer of MSBuild/SDK and interop contract tests; a thinner layer of in-workerd integration tests; a few end-to-end deploy tests against a **test Cloudflare account**; manual checklists only for what cannot be automated (VS Code walkthrough; Visual Studio UI visuals are in 03).
+- **Framework** (DEC-19): **xUnit v3 on Microsoft.Testing.Platform** (modern runner; native `dotnet test` in .NET 11; parallel by default; `Assert` and fixture model; good for source-generator test volumes). MSTest is supported in the user-facing template via a `--test-framework` parameter and covered by TT tests. Justification: xUnit v3 is the widest-used modern choice, MTP-native, and has first-class support for the analyzer/generator test libraries.
+- **Snapshots**: Verify for generator output, manifest, config fragment, size reports (normalised), diagnostics.
+- **Analyzer/fix tests**: `Microsoft.CodeAnalysis.Testing`.
+- **Template tests**: `Microsoft.TemplateEngine.Authoring.TemplateVerifier` (+ build/test/publish of generated output).
+- **In-workerd tests**: `vitest` + **`@cloudflare/vitest-plugin`** (v1, 2026-08-19; renamed from `@cloudflare/vitest-pool-workers`, whose old package is at 0.13.x) for JS-side contract tests (e.g. the generated `worker.mjs` classes with stubbed .NET); and a **.NET-driven workerd harness** (`WorkerdFixture`) that publishes the sample Worker, starts `cf dev` on a random port, and exercises it over HTTP/WebSocket. Playwright is used only for docs-site smoke tests if needed.
+- **Determinism**: tests use `TimeProvider`/fake time; no sleeps; alarms and workflow sleeps are driven by harness clocks (desktop) or, in workerd, by the plugin's Workflow introspection modifiers (`disableSleeps()`, `disableRetryDelays()`, `mockStepResult()`, `mockStepError()`, `forceStepTimeout()`, `mockEvent()`, `forceEventTimeout()`; use `await using` for isolation) and `runDurableObjectAlarm(stub)`. Workflows declared in `exports` need a test-only `miniflare.workflows` binding (plugin ≥ 1.3.0). `wrangler dev` also supports Workflow pause/resume/restart/terminate locally ([changelog](https://developers.cloudflare.com/changelog/post/2026-03-23-local-dev-instance-methods/)), used by the .NET-driven harness.
+- **Naming**: suite IDs (below) are used in CI job names, test traits `[Trait("Suite","UT-D1")]`, and the traceability table (§16).
+
+### 14.2 Layer 1 — Runtime unit tests (CoreCLR, desktop)
+
+Runs `Cloudflare.Workers` with the `TestHostBridge` from `Cloudflare.Workers.Testing`.
+
+| Suite | Scope |
+|-------|-------|
+| UT-HTTP-ROUTE | Route templates, constraints, optional/catch-all, 404/405 and `Allow` header, ambiguity |
+| UT-HTTP-MSG | Request/response objects, headers (case-insensitivity), query, cookies, JSON/text/bytes/form bodies, body cap (413) |
+| UT-HTTP-MW | Middleware order, `UseWhen`, short-circuit, exceptions → 500 |
+| UT-FETCH | Fetch options, response reading, timeouts, redirect, errors; fake fetch |
+| UT-CANCEL | Cancellation propagation |
+| UT-CRON | Cron trigger context |
+| UT-QUEUE | Queue batch ack/retry semantics, producer limits |
+| UT-ENV | Binding wrappers (KV/R2/Queue/service), vars, secrets redaction, missing-secret error |
+| UT-DI | Generated service wiring, lifetimes, per-invocation scope |
+| UT-LOG | JSON format, levels, scopes, exception fields, no secret leakage |
+| UT-D1 | Statement bind limits, results/meta, batch atomicity and errors, mappers (all supported types), int64 boundary (2^53), nulls, `DateTimeOffset`/`Guid` text |
+| UT-DO-SQL | `Sql.Exec`, cursor API, transactions, rollback, `TransactionSync` |
+| UT-DO-RPC | Dispatch tables, argument/return serialisation, typed stubs |
+| UT-DO-ALARM | Alarm set/get/delete, retry info |
+| UT-DO-WS | WebSocket accept, tags, attachments, message/close/error dispatch |
+| UT-DO-ENTITY | `DurableEntity<TState>` load/save semantics |
+| UT-WF-STEP | Step API against the simulated runner: memoisation, retry/backoff, timeout, `NonRetryableException`, sleep, waitForEvent (timeout and delivery), re-execution after "hibernation" |
+| UT-WF-CLIENT | Create/get/status/pause/resume/terminate/restart/sendEvent on fake binding |
+| UT-TEST-KIT | The Testing package itself: KV/R2/Queue fakes semantics vs documented platform behaviour; D1 fake (SQLite) applying `Migrations/*.sql`; DO harness; Workflow runner; `TestHost.InvokeAsync` |
+
+Coverage goal: ≥ 85 % line / 75 % branch on runtime library; 100 % of public API exercised by at least one test (checked by API-usage report).
+
+### 14.3 Layer 2 — Generator snapshot tests
+
+`Cloudflare.Workers.Generators.Tests` with Verify. Each generator has input fixtures (valid, edge, error) and snapshots of generated sources and diagnostics. Suites: **GT-FUNC** (dispatch/router/middleware), **GT-ENV**, **GT-D1ROW**, **GT-DO**, **GT-WF**, **GT-JSON**, **GT-MANIFEST**, **GT-CONFIG** (the `.ts` fragment is produced by the MSBuild task from the manifest; snapshot of output). Additional checks: **GT-DO compile test** (every generated RPC extension on `DurableObjectStub<T>` resolves without ambiguity or shadowing when called via `env.Counters.GetByName(...)`, **including from a different namespace** than `Cloudflare.Workers.Generated`, relying on the SDK's global using); incrementality (re-running with an unrelated edit yields cached steps), determinism (two runs on different machines/paths produce identical output), compile-clean with `-warnaserror` and trim/AOT analyzers, no reflection usage in generated code (assertion over syntax trees).
+
+### 14.4 Layer 3 — Analyzer and code-fix tests
+
+One suite per diagnostic: **AT-CFW0001 … AT-CFW0017**. Each has positive, negative and edge cases (e.g. `DateTime.Now` inside a step lambda is allowed; `.Result` inside `Task.Run` flagged), code-fix before/after, fix-all, and `.editorconfig` severity override tests. A meta-test asserts every ID has docs page and helpLink.
+
+### 14.5 Layer 4 — Interop contract tests
+
+Run in two modes: (1) with a **real .NET WASM runtime inside Node** via the same `host.mjs` (fast, no workerd) and (2) inside workerd (WT-*). Suites:
+
+| Suite | Scope |
+|-------|-------|
+| CT-FRAME | Frame encode/decode, versioning, malformed frames, large bodies, UTF-8 edge cases |
+| CT-TYPES | Every supported type round-trip (§6.4): string, bool, int, double, long boundary, byte[], DateTimeOffset, JSON POCO; unsupported-type diagnostics |
+| CT-ERRORS | JS exception → typed .NET exception; .NET exception → JS; `NonRetryableException` ↔ `NonRetryableError`; promise rejection mapping; no secret in messages |
+| CT-HANDLES | Handle allocation/release; 100 k request loop no growth; DO handle release |
+| CT-CANCEL | AbortSignal propagation |
+| PT-INTEROP-CALLS | Counts JS↔.NET crossings per scenario (HTTP+D1 ≤ 6); fails on regression |
+
+### 14.6 Layer 5 — MSBuild SDK integration tests
+
+`Sdk.IntegrationTests` run real `dotnet build/publish` in temp directories against fixture projects with a locally packed SDK (`nuget.config` local feed), asserting on binary logs (`-bl`) and output.
+
+| Suite | Scope |
+|-------|-------|
+| MT-SDK-BUILD | Minimal csproj builds/restore offline from local feed; implicit package reference; version-skew error `CFW2006` |
+| MT-SDK-DEFAULTS | Effective property values (via `msbuild -getProperty`) match §9.1 table; overrides work |
+| MT-SDK-PUBLISH | Output layout (§9.2 tree), determinism (publish twice → identical bytes, hash compare), no forbidden constructs (`cfw-scan`; `CFW2004` raised when fixture introduces `eval`), trim/AOT analyzers produce zero IL2xxx/IL3xxx warnings for template app, secret-free config |
+| MT-SIZE-GATE | Fixture exceeding budget → `CFW2001`; `Warning` and `Off` modes; per-asset caps; report content and baseline diff |
+| MT-TESTREF | Template solution: `dotnet test` works w/o RID flags; publish works afterwards; Windows/macOS/Linux |
+| MT-CONFIG-VERIFY | Stale committed `cloudflare.dotnet.ts` → `CFW2009` when `CloudflareVerifyGeneratedConfig=true`; up-to-date file passes; local build rewrites it deterministically; template's shipped copy equals a fresh generation |
+| MT-LEDGER | Ledger check fails on an unlisted dependency (`CFW2005`) in the Orders closure; **also covers the MEL adapter's dependency closure** (only Logging.Abstractions and the transitive DI.Abstractions allowed; neither may appear in the default bundle) |
+| MT-AOT | `CloudflareAot=true` with/without `wasm-tools` (`CFW2003`); size delta recorded (nightly) |
+
+### 14.7 Layer 6 — Workerd integration tests (WASM in the real runtime)
+
+`Workerd.IntegrationTests` (.NET-driven `WorkerdFixture`: publish sample → `cf dev` on random port → HTTP/WebSocket clients; skipped with clear message if Node/`cf` unavailable). Local D1/KV/R2/Queues/DO/Workflows use Miniflare-backed local state. One test per binding and per feature:
+
+| Suite | Scenario |
+|-------|----------|
+| WT-QUICKSTART | Linux, every PR: generate from template, `dotnet publish`, `cf dev`, `curl /hello/Ada` returns the expected body; no Cloudflare credentials needed |
+| WT-HTTP | routing, JSON, headers, errors → 500 + log, body cap, cancellation |
+| WT-NOCODEGEN | Worker starts without codegen errors; scan; negative test (inject `new Function`) proves detection |
+| WT-STARTUP | Lazy mode starts with no global-scope violations (no timers/random/fetch in module scope; scan + workerd run) **with `no_nodejs_compat`/`no_nodejs_compat_v2` set** and the loader taking the shell path (WT-NODECOMPAT below); Eager opt-in mode tested separately and only if S1 audit passed; local `cf workers check` trend recorded |
+| WT-NODECOMPAT | Compat flags from the template keep `process.versions.node` undefined; with Node compat on (negative test) the loader's environment detection is observed; `CFW2010` is raised for a config that re-enables it; **authoritative step:** after `cf build`, read the cf-evaluated config in `.cloudflare/output/v1/config.json` and fail if Node compat is effectively on (covers computed/function-form configs the heuristic scan cannot see) |
+| WT-D1 | CRUD, batch atomic failure rollback, sessions/bookmark, int64 boundary, migrations applied via `cf d1 migrations apply --local`, parity test vs D1 fake (same SQL fixture, same results) |
+| WT-KV, WT-R2, WT-QUEUE, WT-CRON | Producer/consumer round trip, ack/retry, cron trigger invocation (`cf dev` scheduled endpoint) **(verify)** |
+| WT-SVC | service binding to a JS Worker and a second .NET Worker (multi-Worker tests via `createTestHarness`) |
+| WT-DO | RPC, SQL storage persistence across eviction/restart, `TransactionSync` rollback, input-gate ordering (concurrent requests produce serialised increments), unique/named ids, location hint option accepted |
+| WT-DO-ALARM | set alarm, fire immediately with `runDurableObjectAlarm(stub)` (DO in the main Worker), retry with `isRetry`, delete |
+| WT-DO-WS | hibernation: connect, message, evict/restart, attachment restored, broadcast by tag |
+| WT-JS-RPC | JS Worker calls .NET DO methods; .NET calls JS service entrypoint |
+| WT-WF | Workflow run, step retries with failing step (`mockStepError`/`disableRetryDelays`), `NonRetryableException`, sleep (`disableSleeps`), restart/terminate/pause/resume (local `wrangler dev` instance methods), status transitions, replay after hibernation does not duplicate side effects; steps/events mocked with `mockStepResult`/`mockEvent` where the test targets orchestration only |
+| WT-WF-EVENT | waitForEvent delivery (`mockEvent`), timeout (`forceEventTimeout`), `sendEvent` from client |
+| PT-* (smoke) | Memory high-water and requests/sec micro-benchmarks run in this harness (nightly) |
+
+JS-side tests with `@cloudflare/vitest-plugin` (`cloudflare:test`: `env`, `SELF`, `runInDurableObject`, `runDurableObjectAlarm(stub)` (DOs in the main Worker only), `applyD1Migrations`, `introspectWorkflowInstance`/`introspectWorkflow`, `createTestHarness` for multi-Worker tests; [test APIs](https://developers.cloudflare.com/workers/testing/vitest-integration/test-apis/), [test harness](https://developers.cloudflare.com/workers/testing/test-harness/interact-with-workers/)) verify the generated `worker.mjs` shapes against a **stub host** (fast, no .NET), including DO class method surface and Workflow entrypoint behaviour.
+
+### 14.8 Layer 7 — Template tests (US-DX-02, US-DX-09, US-DX-13…18)
+
+| Suite | Scope |
+|-------|-------|
+| TT-PROJECT | TemplateVerifier snapshots for each parameter combination (`--durable-objects`, `--workflow`, `--d1`, `--no-tests`, `--test-framework`); then `dotnet restore/build/test/publish` of generated output; compare file lists; `.gitignore` covers `.dev.vars`, `bin/worker`, `.cloudflare/output` (and does **not** ignore `cloudflare.dotnet.ts`); fresh-clone check: the generated project's `cloudflare.config.ts` loads before any build (e.g. `cf workers types`; verify command) |
+| TT-ITEMS | Each item template (`cffunction` for http/cron/queue, `cfdurableobject`, `cfworkflow`, `cfmigration`, `cfbinding` for every `--type`) applied with the documented command lines to the project template output; project still builds; analyzers clean; the `Env.<Name>.cs` partial declarations compile with the single `[WorkerEnv] partial class Env`; `cfbinding` with a duplicate env name raises `CFW0009` |
+| TT-VSCODE | The generated project contains `.vscode/tasks.json` (tasks `build`, `test`, `publish`, `cf: dev`, `cf: deploy`), `.vscode/launch.json` (attach configuration) and `.vscode/extensions.json` (recommends `ms-dotnettools.csharp`); JSON parses (JSONC); every task command is runnable (`dotnet build/test/publish` succeed; `cf` tasks reference existing scripts); `--no-vscode` omits them |
+| TT-IDE | Manual per-release checklist on macOS: VS Code with the C# extension opens the generated project, tasks run, unit-test attach debugging works; Rider lists the templates (Could). Visual Studio is in 03. |
+
+### 14.9 Layer 8 — End-to-end deploy tests (test Cloudflare account)
+
+Run nightly and before release; use **dedicated test account and token with least privilege**; never run on forks.
+
+- **Resource naming**: every resource name is derived from `cfw-e2e-<run-id>-<suffix>` (e.g. Worker `cfw-e2e-1234-orders`, D1 `cfw-e2e-1234-db`). The teardown script deletes **only** names matching the derived pattern recorded in the run manifest, using `cf workers delete --force` (required for non-interactive runs) and the matching `cf` D1/KV/Queue delete commands; it verifies deletion by name afterwards and fails the job if any resource remains. Orphan reaper (nightly) removes resources with the `cfw-e2e-` prefix older than 24 h. Credentials are never printed.
+
+| Suite | Scenario |
+|-------|----------|
+| ET-QUICKSTART | Execute the Quick start commands from a clean environment (CLI path): template → publish → `cf deploy` → `curl /hello/Ada` smoke test → teardown. Records time-to-first-deploy. **Matrix (DEC-39):** deploy leg on label, nightly and at release; **Windows and macOS nightly and as a release gate.** The every-PR Linux run is the local WT-QUICKSTART (no deploy). |
+| ET-DEPLOY | Orders sample: deploy, smoke test endpoints, read deploy-reported `startup_time_ms`, size gate vs budget |
+| ET-MIGRATE | `cf d1 migrations apply` remote; idempotent re-apply |
+| ET-SECRETS | `--secrets-file` (JSON and `.env`) / `cf workers secrets update`; check the secret is readable by Worker but absent from logs/config |
+| ET-CI | Run the documented GitHub Actions/Azure Pipelines flow with `CLOUDFLARE_API_TOKEN`/`CLOUDFLARE_ACCOUNT_ID`; `cf build --mode production` + `cf deploy --prebuilt --mode production`; **asserts the recorded mode** (`buildContext.mode` equals `production` in `.cloudflare/output/v1/config.json`) and that deploy without a recorded mode does not pass `--mode` |
+| ET-TAIL | `cf observability tail --worker …` captures JSON log lines (US-ENV-11, US-DEP-05) |
+| ET-WF | Deployed Workflow: create, wait for event, complete |
+| ET-DO-LIFECYCLE | Deploy a DO class (`created`), rename it with `RenamedFrom` (`renamed` → `renamedTo`), delete it with `DeletedDurableObject` (`deleted`); each step accepted by the platform and data preserved across the rename (DEC-47, US-DO-13) |
+
+### 14.10 Layer 9 — Docs tests
+
+**DT-SNIPPETS** (all snippets compile), **DT-QUICKSTART** (the page's commands extracted and executed = WT-QUICKSTART locally and ET-QUICKSTART with deploy), **DT-LINKS**, **DT-API-COVERAGE** (zero DocFX warnings), **DT-DIAG-PAGES** (one page per `CFW` ID), **DT-A11Y** (axe on rendered site sample).
+
+### 14.11 Layer 10 — VSIX tests (moved)
+
+The VSIX test layer (VT-NEWPROJ, VT-ADD, VT-BINDING, VT-LAUNCH, VT-A11Y and the manual VS checklist) moved to [03-vs-spec.md](03-vs-spec.md) §6.1 (suite IDs kept).
+
+### 14.12 Performance, size and compatibility
+
+| Suite | Metric | Gate |
+|-------|--------|------|
+| PT-SIZE | Per-assembly and total sizes (hello, Orders) vs `eng/size-baseline.json` | > 3 % growth fails PR; budgets (§5.2) fail release |
+| PT-START | **Hard gate:** deploy/upload-reported `startup_time_ms` (nightly E2E; availability in `cf` output proven in S5). **Trend only:** local `cf workers check` | ≤ `CloudflareStartupBudgetMs`; trend graph; ≥ 15 % local regression opens an issue |
+| PT-COLD | **Cold first request, stateless Worker (Lazy, DEC-37):** upload a fresh Worker version (a new version runs in a new isolate), issue the first request, read CPU and wall time from the Workers Logs invocation log; ≥ 10 runs, ≥ 2 regions, p95 | hello CPU ≤ 400 ms / wall ≤ 600 ms (fail 900 ms wall); Orders CPU ≤ 550 ms / wall ≤ 800 ms (fail 1,200 ms wall); nightly E2E and release |
+| PT-COLD-DO | **Cold DO activation (DEC-41):** fresh version, first RPC to a never-used `idFromName`; same logs | CPU ≤ 450 ms / wall ≤ 650 ms (fail 1,000 ms wall) |
+| PT-COLD-CHAIN | **Worker → DO chain, both cold:** fresh version, first Worker request that calls a DO | CPU ≤ 850 ms (sum of the Worker and DO invocations) / wall ≤ 1,250 ms (fail 1,900 ms wall) |
+| PT-HEAP | Memory high-water per isolate for hello, Orders and a DO activation with the S8 defaults; each activation inside its own 128 MB | within §5.2 budgets; no 1102 under load test |
+| PT-MEM | Memory high-water under load (100 concurrent, 10 k requests) | ≤ budget; no growth over time (leak) |
+| PT-RPS | Requests/sec and p50/p95 latency of hello and Orders in workerd (informational baseline) | regression > 20 % fails nightly |
+| PT-INTEROP-CALLS | Crossings per request | ≤ budget (§6.3) |
+
+**Compatibility matrix** (CI matrix and nightly):
+
+| Dimension | Values |
+|-----------|--------|
+| Dev OS | Windows 11, macOS (arm64), Ubuntu LTS (x64 and arm64) |
+| .NET SDK | 11.0.1xx latest + previous servicing band + next preview (allowed-failure) |
+| IDE | VS Code with the C# extension `ms-dotnettools.csharp` (primary, macOS arm64; Windows/Linux via CLI), Rider (Could). Visual Studio rows moved to 03 §6.3 |
+| `cf` | latest 1.x, minimum supported 1.x, RC (until GA) |
+| Node.js | LTS current + previous |
+| Compatibility date | template date, current date − 6 months |
+| Wrangler | version pinned by template, latest |
+
+### 14.13 Security tests
+
+**ST-SECRETS** (scan generated files, logs, size report, exceptions for registered test secrets), **ST-NETWORK** (build and generator run with network blocked succeeds; no outbound traffic observed during build), **ST-SBOM** (SBOM present, matches package contents, signature verifies), **ST-DEPS** (vulnerability scan: `dotnet list package --vulnerable --include-transitive`, `npm audit` for template dependencies; ledger diff).
+
+### 14.14 Test data, environments, flake policy
+
+- Fixtures live in `tests/fixtures/` (SQL schema, sample JSON); samples double as fixtures.
+- Local developer run: `./eng/test.ps1 -Layer unit|generators|sdk|workerd|all`.
+- Flaky tests are quarantined within 24 h with an owner and issue; quarantined tests do not block merge but are tracked; a test flaking > 3 times is rewritten.
+- E2E tests are retried once on infrastructure error classes only (HTTP 5xx from Cloudflare API), never on assertion failures.
+
+### 14.15 CI stages and gates (CI-0 … CI-8)
+
+| Stage | Contents | Blocks merge | Blocks release |
+|-------|----------|:------------:|:--------------:|
+| CI-0 Lint/format | build with warnings-as-errors, public API analyzers, JS lint (eslint/tsc) for host, formatting, ledger check | Yes | Yes |
+| CI-1 Fast | UT-*, GT-*, AT-*, CT-FRAME/TYPES/ERRORS (Node-hosted), DT-SNIPPETS/LINKS | Yes | Yes |
+| CI-2 SDK | MT-* (matrix: Windows/macOS/Linux), PT-SIZE, PT-INTEROP-CALLS, template TT-PROJECT/ITEMS | Yes | Yes |
+| CI-3 Workerd | WT-* (including WT-QUICKSTART) on Linux (+ macOS nightly), PT-START/MEM (local) | Yes (core subset: WT-HTTP, WT-D1, WT-DO, WT-WF, WT-NOCODEGEN) | Yes (all) |
+| CI-4 E2E | ET-* and PT-COLD on test account (main, release branches, nightly; PRs from maintainers on label only) | No (nightly alerts) | Yes |
+| CI-5 (reserved) | *VSIX stage moved to [03-vs-spec.md](03-vs-spec.md) §6.2 (post-POC)* | — | — |
+| CI-6 Docs | docs build, DT-*, accessibility | Yes for docs changes | Yes |
+| CI-7 Security | ST-*, SBOM generation; signing verification (**post-POC**) | Yes (ST-SECRETS/ST-NETWORK) | Yes (all; signing post-POC) |
+| CI-8 Release | Compatibility matrix full, manual VS Code checklist (macOS), budget lock | — | Yes |
+
+Release exit rule (POC milestone and, post-POC, 1.0): all Must acceptance tests (§16) green on the release candidate commit; zero open P0/P1 defects; budgets met; docs "Verify" items resolved for `cf` and external facts.
+
+### 14.16 Acceptance tests mapped to requirements
+
+Each Must story has at least one **acceptance test** (the suites in §16, named `AC-<story id>` via trait `[Trait("Story","US-D1-02")]`). A CI report lists stories with no passing test; the release gate requires zero for Must stories.
+
+## 15. Project CI/CD and release
+
+**POC scope (DEC-40):** local builds; packages to a local folder feed; VS Code + CLI on macOS; MIT, no CLA. Items marked **post-POC** below are retained for GA.
+
+- **Repository**: single repo, trunk-based; PRs require CI-0–CI-3 and CI-6 as relevant, and one review (two for generators/SDK/interop).
+- **Build agents**: GitHub Actions (Linux/macOS/Windows); secrets for E2E restricted to protected branches.
+- **Versioning**: MinVer/Nerdbank.GitVersioning from tags; pre-releases `-preview.N` from main; **post-POC:** release branches `release/1.x`.
+- **Packages**: `dotnet pack` for all NuGet packages (SDK uses `MSBuildSdk` packaging) into the **local folder feed `artifacts/packages`** (POC); templates pack; docs site; SBOM (CycloneDX). **Post-POC:** NuGet author signing, push to nuget.org (VSIX packaging, signing and Marketplace are in 03) with an approval gate, `Cloudflare.Workers.*` prefix reservation under a Cloudflare identity.
+- **Release checklist**: compatibility matrix, size baseline update, changelog, docs freeze, "Verify" items resolved, E2E on production-like account, VS Code manual checklist, security scan, tag. **Post-POC:** support policy and 1.0 lock.
+- **Servicing**: monthly .NET servicing runtime pack check (loader patch `CFW2008` guard); `cf` and Wrangler minor bumps tested in nightly matrix; compatibility date policy documented.
+- **Governance**: CODEOWNERS; ledger changes require the "perf" label and a second approver; breaking-change process with RFC template in `docs/rfcs/`.
+
+---
+
+## 16. Traceability
+
+Suite IDs are defined in §14. "Spec" refers to sections of this document. Every **Must** story has at least one spec section and one automated test (or, for DOC/DX items, a docs/template test).
+
+### 16.1 Must stories (68)
+
+| Story | Spec | Tests |
+|-------|------|-------|
+| US-DX-02 | §9.5, §9.7 | TT-PROJECT, TT-VSCODE, WT-QUICKSTART, ET-QUICKSTART |
+| US-DX-09 | §9.5, §9.7, DEC-55, DEC-56 | TT-VSCODE, TT-IDE |
+| US-DX-13 | §9.5, §7.2 | TT-ITEMS, GT-FUNC |
+| US-DX-14 | §9.5, §7.5 | TT-ITEMS, GT-DO |
+| US-DX-15 | §9.5, §7.6 | TT-ITEMS, GT-WF |
+| US-DX-16 | §9.5, §10.3 | TT-ITEMS, ET-MIGRATE |
+| US-DX-17 | §9.5, §7.3, DEC-30 | TT-ITEMS, GT-ENV, AT-CFW0009 |
+| US-SDK-01 | §9.1 | MT-SDK-BUILD, MT-SDK-DEFAULTS |
+| US-SDK-02 | §9.1, §9.2 | MT-SDK-PUBLISH, WT-HTTP |
+| US-SDK-03 | §5.3, §9.1 | MT-SDK-DEFAULTS, PT-SIZE |
+| US-SDK-04 | §5.2, §9.1 | MT-SIZE-GATE |
+| US-SDK-07 | §9.1, DEC-14, §12 (S3) | MT-TESTREF |
+| US-SDK-08 | §5.1, §5.5 | MT-LEDGER, ST-DEPS |
+| US-HTTP-01 | §7.2, §9.2 | UT-HTTP-ROUTE, GT-FUNC, AT-CFW0001, WT-HTTP |
+| US-HTTP-02 | §7.2 | UT-HTTP-ROUTE, AT-CFW0012 |
+| US-HTTP-03 | §7.2, §6.10 | UT-HTTP-MSG, AT-CFW0006, WT-HTTP |
+| US-HTTP-04 | §7.2 | UT-HTTP-MSG, WT-HTTP |
+| US-HTTP-07 | §7.2, §6.7 | UT-FETCH, CT-ERRORS, WT-HTTP |
+| US-TRG-01 | §7.2, §9.4 | UT-CRON, AT-CFW0004, WT-CRON |
+| US-TRG-02 | §7.2 | UT-QUEUE, WT-QUEUE |
+| US-ENV-01 | §7.3 | UT-ENV, GT-ENV, AT-CFW0009 |
+| US-ENV-02 | §7.3, §11.1 | UT-ENV, ST-SECRETS |
+| US-ENV-03 | §9.2, DEC-38 | GT-CONFIG, MT-SDK-PUBLISH, MT-CONFIG-VERIFY |
+| US-ENV-04 | §9.2, §9.5, §10.5 | TT-PROJECT, ET-DEPLOY |
+| US-ENV-05 | §7.3 | UT-ENV, WT-KV |
+| US-ENV-07 | §7.2 (Queues limits), §7.3 | UT-ENV, UT-QUEUE (client-side size/batch validation), WT-QUEUE |
+| US-ENV-10 | §7.1 | UT-DI, GT-FUNC, AT-CFW0010 |
+| US-ENV-11 | §7.7, §11.4 | UT-LOG, ET-TAIL |
+| US-D1-01 | §7.4 | UT-D1, WT-D1 |
+| US-D1-02 | §7.4 | GT-D1ROW, UT-D1 |
+| US-D1-03 | §7.4 | UT-D1, WT-D1 |
+| US-D1-04 | §10.3, DEC-23 | ET-MIGRATE, UT-TEST-KIT, WT-D1 |
+| US-D1-05 | §6.4, DEC-27 | UT-D1, CT-TYPES, WT-D1 |
+| US-DO-01 | §7.5, §3.3 | GT-DO, AT-CFW0003, WT-DO |
+| US-DO-02 | §7.5 | GT-DO, AT-CFW0011, WT-DO |
+| US-DO-03 | §7.5 | UT-DO-RPC, GT-DO, WT-DO |
+| US-DO-04 | §7.5 | UT-DO-SQL, WT-DO |
+| US-DO-05 | §7.5 | UT-DO-SQL, AT-CFW0013, WT-DO |
+| US-DO-06 | §7.5 | UT-DO-ALARM, WT-DO-ALARM |
+| US-DO-12 | §3.6, §9.4 | AT-CFW0007, WT-DO |
+| US-WF-01 | §7.6, §3.4 | GT-WF, AT-CFW0003, WT-WF |
+| US-WF-02 | §7.6 | UT-WF-STEP, AT-CFW0005, WT-WF |
+| US-WF-03 | §7.6 | UT-WF-STEP, WT-WF |
+| US-WF-04 | §7.6 | UT-WF-STEP, WT-WF-EVENT |
+| US-WF-05 | §7.6 | UT-WF-CLIENT, WT-WF, ET-WF |
+| US-WF-06 | §7.6, §6.6 | UT-WF-STEP, CT-ERRORS, WT-WF |
+| US-WF-07 | §9.4 | AT-CFW0002, AT-CFW0005 |
+| US-RT-01 | §6.1 | WT-NOCODEGEN, MT-SDK-PUBLISH, WT-STARTUP |
+| US-RT-02 | §6.1, DEC-04 | WT-NOCODEGEN, MT-SDK-PUBLISH (CFW2004) |
+| US-RT-03 | §3.5, §3.7, §5.2, §6.9, DEC-15, DEC-37, DEC-41 | WT-STARTUP, PT-START, PT-COLD, PT-COLD-DO, PT-COLD-CHAIN |
+| US-RT-04 | §6.6 | CT-ERRORS, UT-D1, UT-HTTP-MW |
+| US-RT-06 | §6.8, DEC-48 | PT-MEM, PT-HEAP, CT-HANDLES |
+| US-RT-09 | §6.1 (rule 5), DEC-46, §9.1 (CFW2010), S1 | WT-NODECOMPAT, WT-STARTUP, MT-SDK-DEFAULTS |
+| US-GEN-01 | §9.2 | GT-FUNC, GT-ENV, GT-D1ROW, GT-DO, GT-WF, GT-JSON, GT-MANIFEST |
+| US-GEN-02 | §9.4 | AT-CFW0001 … AT-CFW0017, DT-DIAG-PAGES |
+| US-GEN-04 | §5.1, §9.2 | MT-SDK-PUBLISH (zero IL2xxx/IL3xxx), PT-SIZE |
+| US-DEP-01 | §10.1–§10.3 | ET-DEPLOY, ET-QUICKSTART, DT-QUICKSTART |
+| US-DEP-02 | §10.3 | ET-MIGRATE |
+| US-DEP-03 | §10.3, §11.1 | ET-SECRETS, ST-SECRETS |
+| US-DEP-04 | §10.4 | ET-CI |
+| US-TST-01 | §14.2 | UT-TEST-KIT |
+| US-TST-02 | §14.2, DEC-18 | UT-TEST-KIT, WT-D1 (parity) |
+| US-DOC-01 | §13.2, DEC-39 | DT-QUICKSTART, WT-QUICKSTART (Linux, every PR), ET-QUICKSTART (deploy: label/nightly/release; Windows/macOS nightly + release gate) |
+| US-DOC-02 | §13.3 | DT-SNIPPETS, usability session (median ≤ 30 min, ≥ 5 participants; release checklist) |
+| US-DOC-04 | §13.5 | DT-API-COVERAGE, DT-DIAG-PAGES |
+| US-DOC-06 | §13.1, §13.7 | DT-SNIPPETS, DT-LINKS |
+| US-SEC-01 | §11.1 | ST-SECRETS, MT-SDK-PUBLISH |
+| US-SEC-03 | §11.6 | ST-NETWORK |
+
+### 16.2 Should, Could and Won't stories
+
+**Moved to [03-vs-spec.md](03-vs-spec.md) (traceability in its §9):** US-DX-01, 03, 04, 05, 06, 07, 08, 10, 11 (plus US-SDK-07-VS, US-SEC-03-VS, US-DOC-01-VS).
+
+| Story | MoSCoW | Spec | Tests |
+|-------|--------|------|-------|
+| US-DX-12 | Could | §12.8 (deferred investigation; S7 reserved) | Manual |
+| US-DX-18 | Could | §9.7 | TT-IDE (Rider list, manual) |
+| US-SDK-05 | Should | §9.1 | MT-SIZE-GATE |
+| US-SDK-06 | Should | §9.1, §5.3 | MT-AOT |
+| US-SDK-09 | Could | §10.6 | MT-SDK-PUBLISH |
+| US-SDK-10 | Won't | DEC-06 | — |
+| US-HTTP-05 | Should | §7.2 | UT-HTTP-MSG |
+| US-HTTP-06 | Should | §7.2 | UT-HTTP-MW |
+| US-HTTP-08 | Should | §6.7 | UT-CANCEL, CT-CANCEL |
+| US-HTTP-09 | Could (deferred, DEC-42) | §6.3 | PT-MEM |
+| US-HTTP-10 | Won't | §1 | — |
+| US-TRG-03 | Should | §7.2 | UT-QUEUE, GT-FUNC |
+| US-TRG-04 | Won't | §1 | — |
+| US-ENV-06 | Should | §7.3 | UT-ENV, WT-R2 |
+| US-ENV-08 | Should | §7.3 | WT-SVC, WT-JS-RPC |
+| US-ENV-09 | Could | §7.3 | — (separate packages) |
+| US-ENV-12 | Should | §7.7, DEC-45, §5.4 | UT-LOG (adapter formatters), UT-ENV, MT-LEDGER |
+| US-D1-06 | Should | §7.4 | WT-D1 |
+| US-D1-07 | Should | §7.4 | UT-D1 |
+| US-D1-08 | Won't | §5.4 | — |
+| US-DO-07 | Should | §7.5 | UT-DO-WS, WT-DO-WS |
+| US-DO-08 | Should | §7.5 | UT-DO-SQL, WT-DO |
+| US-DO-09 | Should | §7.5, §8 | UT-DO-ENTITY |
+| US-DO-10 | Should | §7.5 | WT-JS-RPC |
+| US-DO-11 | Should | §7.5 | UT-DO-RPC, WT-DO |
+| US-DO-13 | Should | §7.5, DEC-47 | GT-CONFIG (lifecycle snapshots), ET-DO-LIFECYCLE |
+| US-WF-08 | Could | §7.6 | UT-WF-STEP |
+| US-WF-09 | Should | §7.6 | UT-WF-CLIENT, WT-WF |
+| US-RT-05 | Should | §6.3 | PT-INTEROP-CALLS |
+| US-RT-07 | Won't | DEC-43 | — |
+| US-RT-08 | Won't | DEC-01, §12.8 (S6 reserved) | — |
+| US-GEN-03 | Should | §9.4 | AT-CFW0003, AT-CFW0004, AT-CFW0006 (fix tests) |
+| US-GEN-05 | Could | §5.4 | — |
+| US-DEP-05 | Should | §10.3 | ET-TAIL |
+| US-DEP-06 | Could | §9.1, §10.3 | MT-SDK-PUBLISH |
+| US-DEP-07 | Should | §9.1, §6.9, §14.15 | PT-START |
+| US-TST-03 | Should | §14.2 | UT-TEST-KIT |
+| US-TST-04 | Should | §14.2 | UT-TEST-KIT, UT-WF-STEP |
+| US-TST-05 | Should | §14.7 | WT-HTTP |
+| US-DOC-03 | Should | §13.4 | DT-SNIPPETS |
+| US-DOC-05 | Should | §8, §13.4 | DT-SNIPPETS |
+| US-DOC-07 | Should | §13.5, §6.9 | DT-LINKS |
+| US-DOC-08 | Won't | §13.8 | — |
+| US-SEC-02 | Should (post-POC for public-feed signing) | §11.2 | ST-SBOM |
+
+## 17. Open questions
+
+### 17.1 Resolved
+
+| OQ | Answer / decision | Source |
+|----|-------------------|--------|
+| OQ-1 NuGet prefix and ownership | This is a **POC**: local folder NuGet feed; POC IDE support is VS Code + `dotnet new` (VSIX post-POC, 03); the prefix will be owned by a Cloudflare identity later (post-POC); **not reserved now**. GA-only work labelled post-POC | User decision; DEC-40 |
+| OQ-2 Licence | **MIT**, no CLA for the POC | User decision; DEC-40 |
+| OQ-3 SDK to layer on | `Microsoft.NET.Sdk.WebAssembly` (used by `wasmbrowser`; `blazorwebworker` uses `Microsoft.NET.Sdk.Razor`). `Sdk.props` forces `browser-wasm` when RID is empty → DEC-14; wrapper-SDK mechanics proven in S3 | [browser.0.csproj](https://github.com/dotnet/runtime/blob/main/src/mono/wasm/templates/browser/browser.0.csproj), [Sdk.props](https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props); S3 |
+| OQ-4 DO isolate sharing | Assume **not shared**; each activation has its own runtime, cold start and 128 MB; Worker→DO chain may pay two; measured in S2 | User decision; DEC-41; [how Workers works](https://developers.cloudflare.com/workers/reference/how-workers-works/) |
+| OQ-5 Time-skipping in tests | `@cloudflare/vitest-plugin` v1 Workflow introspection modifiers, `runDurableObjectAlarm`, `createTestHarness`; `wrangler dev` Workflow instance methods | §12.0.1; test-API docs |
+| OQ-6 `cf` details | `--secrets-file` JSON or `.env`; `cf d1 create --name`, `cf d1 list`; `cf workers delete --force`; DO lifecycle states; workflow/queue/DO config shapes; module rules not in builder API. **Residual** (needs a real deploy): `cf workers secrets update` full flags, `startup_time_ms` in `cf` output, CompiledWasm/Data in generated `wrangler.config.ts`, import of `cloudflare.dotnet.ts` | §12.0.1; S5 |
+| OQ-7 Workers runtime behaviours | `FinalizationRegistry` on (`enable_weak_ref`); `request.signal` (compat ≥ 2026-11-17); `import.meta.url` via module registry; Node compat default-on for compat ≥ 2026-08-04 → DEC-46. Loader behaviour under those settings: S1 | [compat flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/); S1 |
+| OQ-8 Memory snapshots | **None from Cloudflare** for now; US-RT-07 → Won't; startup is a permanent constraint | User decision; DEC-43 |
+| OQ-9 Streaming bodies | Deferred (US-HTTP-09 Could); valuable later for WebSocket support | User decision; DEC-42 |
+| OQ-10 VS support and publisher | VS 2026 only; VS 2022 → Won't (US-DX-10); no publisher, side-loaded local `.vsix`, signing optional. **All VS/VSIX work is post-POC and lives in [03-vs-spec.md](03-vs-spec.md)** | User decision; DEC-44, DEC-54 |
+| OQ-11 Queue defaults and limits | Documented in §7.2 (`retry_delay` default still unconfirmed) | [limits](https://developers.cloudflare.com/queues/platform/limits/), [configure](https://developers.cloudflare.com/queues/configuration/configure-queues/) |
+| OQ-12 MEL adapter | **In the POC**: ConsoleLogger-modelled provider with JSON and simple formatters over Abstractions only (not Logging.Console); story US-ENV-12 (Should) | User decision; DEC-45 |
+| OQ-13 STJ size/memory | STJ is CPU-efficient; its **memory footprint** is the concern → new spike S9; STJ stays Accept (provisional) | User concern; S9; DEC-11 |
+| OQ-14 Heap property names and values | Property names resolved by docs (§6.8); choosing values under 128 MB → new spike S8 | §12.0.1; S8; DEC-48 |
+
+### 17.2 Still open
+
+| # | Question | Needed by |
+|---|----------|-----------|
+| OQ-9 | Streaming body and `ReadableStream` interop design (deferred; relevant to later WebSocket support) | post-POC |
+| OQ-15 | Whether `cf deploy` / `cf workers versions create` print `startup_time_ms` (S5). The `cf workers secrets update` flags are a documentation task (`--help`, owner P2), not an open question | S5 |
+| OQ-16 | `retry_delay` default for Queue consumers (unconfirmed) | P2 |
+| OQ-17 | *Moved to [03-vs-spec.md](03-vs-spec.md) §8 (ID kept): Add-submenu placement ID, Project Query file-creation stability, VSIX-delivered templates (S4).* | post-POC |
+| OQ-18 | Whether `MONO_GC_PARAMS` through `environmentVariables` takes effect on wasm, whether `EmccInitialHeapSize` is effective without a relink, and whether a relink becomes mandatory (S8) | S8 |
+| OQ-19 | Which Cloudflare identity will own the `Cloudflare.Workers.*` prefix and when (post-POC) | post-POC |
+
+## 18. References
+
+Verified 2026-11-25 unless noted.
+
+**Cloudflare Workers platform**
+- Workers limits — https://developers.cloudflare.com/workers/platform/limits/
+- WebAssembly in Workers — https://developers.cloudflare.com/workers/runtime-apis/webassembly/
+- Wrangler bundling / module rules — https://developers.cloudflare.com/workers/wrangler/bundling/
+- Python Workers (precedent only; Cloudflare memory snapshots are not available for .NET, DEC-43) — https://blog.cloudflare.com/python-workers/ ; https://developers.cloudflare.com/workers/languages/python/how-python-workers-work/
+- workers-rs — https://github.com/cloudflare/workers-rs
+- Durable Objects: https://developers.cloudflare.com/durable-objects/api/base/ · /api/state/ · /api/sqlite-storage-api/ · /api/alarms/ · /best-practices/websockets/
+- Workflows: https://developers.cloudflare.com/workflows/build/workers-api/ · /build/rules-of-workflows/ · /build/sleeping-and-retrying/ · /build/events-and-parameters/ · /reference/limits/
+- D1: https://developers.cloudflare.com/d1/worker-api/d1-database/ · /worker-api/prepared-statements/ · /worker-api/return-object/ · /best-practices/read-replication/ · /platform/limits/
+- Testing: `@cloudflare/vitest-plugin` — https://developers.cloudflare.com/workers/testing/vitest-integration/test-apis/ · https://developers.cloudflare.com/workers/testing/test-harness/interact-with-workers/ · https://developers.cloudflare.com/changelog/post/2026-03-23-local-dev-instance-methods/
+- How Workers works — https://developers.cloudflare.com/workers/reference/how-workers-works/
+- Compatibility flags — https://developers.cloudflare.com/workers/configuration/compatibility-flags/
+- Queues limits and configuration — https://developers.cloudflare.com/queues/platform/limits/ · https://developers.cloudflare.com/queues/configuration/configure-queues/
+
+**`cf` CLI** (1.0 release candidate)
+- https://developers.cloudflare.com/cf/agents/ · /cf/ · /cf/projects/ · /cf/projects/cloudflare-config/ · /cf/wrangler/ · /cf/wrangler/migrate/ · /cf/wrangler/reference/ · /cf/ci/
+
+**.NET 11 and WebAssembly**
+- .NET 11 announcement — https://devblogs.microsoft.com/dotnet/announcing-dotnet-11
+- .NET 11 runtime what's new — https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-11/runtime
+- CoreCLR-WASM tracking — https://github.com/dotnet/runtime/issues/121511
+- WASI — https://github.com/dotnet/runtime/issues/65895
+- .NET on Web Workers — https://learn.microsoft.com/en-us/aspnet/core/client-side/dotnet-on-webworkers?view=aspnetcore-10.0
+- JS interop — https://learn.microsoft.com/en-us/aspnet/core/client-side/dotnet-interop?view=aspnetcore-10.0
+- Loader API — https://raw.githubusercontent.com/dotnet/runtime/main/src/mono/browser/runtime/dotnet.d.ts ; features — https://github.com/dotnet/runtime/blob/main/src/mono/wasm/features.md
+- Loader sources (assets.ts, run.ts, startup.ts, globals.ts, polyfills.ts) — https://github.com/dotnet/runtime/tree/main/src/mono/browser/runtime/loader
+- Jiterpreter — https://github.com/dotnet/runtime/blob/main/docs/design/mono/jiterpreter.md
+- Size/startup reference (secondary source) — https://procoding.hr/blog/blazor-webassembly-size-startup
+- .NET trimming options and feature switches — Microsoft Learn ".NET trimming options" (confirm exact property names during S1)
+- WebAssembly SDK and heap: https://github.com/dotnet/runtime/blob/main/src/mono/wasm/templates/browser/browser.0.csproj · https://github.com/dotnet/sdk/blob/main/src/WasmSdk/Sdk/Sdk.props · https://github.com/dotnet/runtime/blob/main/src/mono/browser/browser.proj · https://github.com/dotnet/runtime/blob/main/src/mono/browser/build/BrowserWasmApp.targets · https://github.com/dotnet/runtime/blob/main/src/mono/mono/sgen/sgen-gc.c
+- VS extensibility references: see [03-vs-spec.md](03-vs-spec.md).
+- Custom `dotnet new` templates — https://learn.microsoft.com/en-us/dotnet/core/tools/custom-templates
+
+**Azure Functions and Durable**
+- Isolated worker guide — https://learn.microsoft.com/en-us/azure/azure-functions/dotnet-isolated-process-guide
+- Durable Functions isolated overview — https://learn.microsoft.com/en-us/azure/durable-task/durable-functions/durable-functions-dotnet-isolated-overview
+- Entities — https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-entities
+- Code constraints — https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-code-constraints
+- Error handling — https://learn.microsoft.com/en-us/azure/durable-task/common/durable-task-error-handling
+- durabletask-dotnet — https://github.com/microsoft/durabletask-dotnet
+
+*End of document.*
