@@ -38,7 +38,12 @@
        when RuntimeIdentifier is browser-wasm, yet its Sdk.targets imports the StaticWebAssets targets for every RID
        except wasi-wasm. With a host RID that leaves targets without props (MSB4057 PrepareProjectReferences), so we
        import the StaticWebAssets props ourselves in that case. -->
-  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.props" Condition="'$(RuntimeIdentifier)' != 'browser-wasm'" />
+  <!-- _CloudflareImportedStaticWebAssets remembers this decision for Sdk.targets: RuntimeIdentifier can change between
+       props and targets (a project body that sets it), so the targets must not re-derive the decision from the RID. -->
+  <PropertyGroup>
+    <_CloudflareImportedStaticWebAssets Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">true</_CloudflareImportedStaticWebAssets>
+  </PropertyGroup>
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.props" Condition="'$(_CloudflareImportedStaticWebAssets)' == 'true'" />
   <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.props" />
 
   <!-- WebAssembly Sdk.props forces SelfContained=true; on the host we want an ordinary framework-dependent build

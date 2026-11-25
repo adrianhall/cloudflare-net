@@ -2,13 +2,23 @@
   <!-- Cloudflare.Workers.Sdk (spike S3 prototype), targets part. Evaluated AFTER the user's project body. -->
   <!-- Mirror of the props side: with a host RID the WebAssembly props did not import StaticWebAssets, so its targets
        would skip them too (it keys off UsingMicrosoftNETSdkStaticWebAssets). Import them first in that case. -->
-  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.targets" Condition="'$(RuntimeIdentifier)' != 'browser-wasm'" />
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.targets" Condition="'$(_CloudflareImportedStaticWebAssets)' == 'true'" />
   <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.targets" />
 
   <!-- `dotnet msbuild -t:Publish` (and IDE publish) does not set _IsPublishing, so the project would silently publish
        for the host RID. Refuse instead of producing a wrong artefact. -->
   <Target Name="_CloudflareGuardPublish" BeforeTargets="PrepareForPublish" Condition="'$(CloudflarePublish)' != 'true'">
     <Error Code="CFW3001" Text="Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool." />
+  </Target>
+
+  <!-- The mode (host or browser-wasm) is decided in Sdk.props. A RuntimeIdentifier that disagrees with it (set by
+       `dotnet publish -r osx-arm64`, or in the project body, where it also loses against PublishRuntimeIdentifier)
+       would give a half-configured build, so refuse it with an explanation. -->
+  <Target Name="_CloudflareGuardRuntimeIdentifier" BeforeTargets="Restore;_CheckForInvalidConfigurationAndPlatform;PrepareForPublish">
+    <Error Code="CFW3002" Condition="'$(CloudflarePublish)' == 'true' and '$(RuntimeIdentifier)' != 'browser-wasm'"
+           Text="A Cloudflare Worker is published for browser-wasm, but RuntimeIdentifier is '$(RuntimeIdentifier)' (for example from 'dotnet publish -r' or a RuntimeIdentifier element in the project). Remove it; Cloudflare.Workers.Sdk sets the runtime identifier itself." />
+    <Error Code="CFW3003" Condition="'$(CloudflarePublish)' != 'true' and '$(RuntimeIdentifier)' == 'browser-wasm'"
+           Text="RuntimeIdentifier is browser-wasm outside a publish. Do not set RuntimeIdentifier in the project; use 'dotnet publish' or -p:CloudflarePublish=true." />
   </Target>
 
   <Target Name="_CloudflareSdkInfo" Condition="'$(CloudflareSdkInfo)' == 'true'" BeforeTargets="Build">

@@ -5,4 +5,10 @@
     <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
   </PropertyGroup>
+
+  <!-- -p:BodyRid=true sets both RIDs in the project body instead of on the command line. -->
+  <PropertyGroup Condition="'$(BodyRid)' == 'true'">
+    <RuntimeIdentifier>osx-arm64</RuntimeIdentifier>
+    <PublishRuntimeIdentifier>browser-wasm</PublishRuntimeIdentifier>
+  </PropertyGroup>
 </Project>

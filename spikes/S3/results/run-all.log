@@ -1,0 +1,316 @@
+cleaned: .stage, candidate-a/Orders.Tests/bin, candidate-a/Orders.Tests/obj, candidate-a/Orders.Worker/bin, candidate-a/Orders.Worker/obj, candidate-b/Orders.Core/bin, candidate-b/Orders.Core/obj, candidate-b/Orders.Tests/bin, candidate-b/Orders.Tests/obj, candidate-b/Orders.Worker/bin, candidate-b/Orders.Worker/obj, feed, out, probe-pubrid/bin, probe-pubrid/obj, sdk/Cloudflare.Workers.Sdk/bin, sdk/Cloudflare.Workers.Sdk/obj
+
+### pack wrapper SDK
+$ (cd .) node scripts/pack-sdk.mjs
+$ dotnet build-server shutdown
+Shutting down MSBuild server...
+Shutting down VB/C# compiler server...
+VB/C# compiler server shut down successfully.
+MSBuild server shut down successfully.
+$ dotnet pack sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj -c Release --nologo
+  Determining projects to restore...
+  Restored <S3>/sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj (in N ms).
+  Cloudflare.Workers.Sdk -> <S3>/sdk/Cloudflare.Workers.Sdk/bin/Release/netstandard2.0/Cloudflare.Workers.Sdk.dll
+  The package Cloudflare.Workers.Sdk.0.0.3-spike is missing a readme. Go to https://aka.ms/nuget/authoring-best-practices/readme to learn why package readmes are important.
+  Successfully created package '<S3>/sdk/Cloudflare.Workers.Sdk/../../feed/Cloudflare.Workers.Sdk.0.0.3-spike.nupkg'.
+
+=> exit 0 (as expected)
+
+### a: dotnet test (clean)
+$ (cd ./candidate-a) dotnet test
+<S3>/candidate-a/Orders.Tests/OrderHandlerTests.cs(32,60): warning CA1416: This call site is reachable on all platforms. 'Hello.HostUpper(string)' is only supported on: 'browser'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [<S3>/candidate-a/Orders.Tests/Orders.Tests.csproj]
+Running tests from <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64)
+<S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+5/x0/?0] (Nms)
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 876ms
+
+=> exit 0 (as expected)
+
+### a: dotnet publish
+$ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --nologo -o <S3>/out/a-publish
+  Determining projects to restore...
+  Restored <S3>/candidate-a/Orders.Worker/Orders.Worker.csproj (in N ms).
+  Orders.Worker -> <S3>/candidate-a/Orders.Worker/bin/Release/net11.0/Orders.Worker.dll
+  Optimizing assemblies for size. This process might take a while.
+  Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
+  [1/4] driver.c -> driver.o [took 0.728s]
+  [2/4] corebindings.c -> corebindings.o [took 0.970s]
+  [3/4] pinvoke.c -> pinvoke.o [took 1.228s]
+  [4/4] runtime.c -> runtime.o [took 1.274s]
+  Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
+  Linking with emcc with -O2. This may take a while ...
+  Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
+  Orders.Worker -> <S3>/out/a-publish/
+
+=> exit 0 (as expected)
+
+### a: dotnet msbuild -t:Publish WITHOUT CloudflarePublish (expect CFW3001)
+$ (cd ./candidate-a) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configuration=Release -p:PublishDir=<S3>/out/a-msbuild-plain/ -nologo -v:m
+  Determining projects to restore...
+  Restored <S3>/candidate-a/Orders.Worker/Orders.Worker.csproj (in N ms).
+  Orders.Worker -> <S3>/candidate-a/Orders.Worker/bin/Release/net11.0/osx-arm64/Orders.Worker.dll
+~/.nuget/packages/cloudflare.workers.sdk/0.0.3-spike/Sdk/Sdk.targets(11,5): error CFW3001: Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool. [<S3>/candidate-a/Orders.Worker/Orders.Worker.csproj]
+
+=> exit 1 (as expected)
+
+### a: dotnet msbuild -t:Publish -p:CloudflarePublish=true (A')
+$ (cd ./candidate-a) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configuration=Release -p:CloudflarePublish=true -p:PublishDir=<S3>/out/a-msbuild/ -nologo -v:m
+  Determining projects to restore...
+  Restored <S3>/candidate-a/Orders.Worker/Orders.Worker.csproj (in N ms).
+  Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
+  [1/4] pinvoke.c -> pinvoke.o [took 0.720s]
+  [2/4] runtime.c -> runtime.o [took 0.994s]
+  [3/4] corebindings.c -> corebindings.o [took 1.241s]
+  [4/4] driver.c -> driver.o [took 1.251s]
+  Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
+  Linking with emcc with -O2. This may take a while ...
+  Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
+  Orders.Worker -> <S3>/candidate-a/Orders.Worker/bin/Release/net11.0/Orders.Worker.dll
+  Optimizing assemblies for size. This process might take a while.
+  Orders.Worker -> <S3>/out/a-msbuild/
+
+=> exit 0 (as expected)
+
+### b: dotnet test (clean)
+$ (cd ./candidate-b) dotnet test
+Running tests from <S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64)
+<S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+3/x0/?0] (1s 713ms)
+
+Test run summary: Passed!
+  total: 3
+  failed: 0
+  succeeded: 3
+  skipped: 0
+  duration: 2s 559ms
+
+=> exit 0 (as expected)
+
+### b: dotnet publish
+$ (cd ./candidate-b) dotnet publish Orders.Worker -c Release --nologo -o <S3>/out/b-publish
+  Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
+  Orders.Worker -> <S3>/candidate-b/Orders.Worker/bin/Release/net11.0/Orders.Worker.dll
+  Optimizing assemblies for size. This process might take a while.
+  Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
+  Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
+  [1/4] driver.c -> driver.o [took 0.721s]
+  [2/4] corebindings.c -> corebindings.o [took 0.970s]
+  [3/4] pinvoke.c -> pinvoke.o [took 1.226s]
+  [4/4] runtime.c -> runtime.o [took 1.250s]
+  Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
+  Linking with emcc with -O2. This may take a while ...
+  Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
+  Orders.Worker -> <S3>/out/b-publish/
+
+=> exit 0 (as expected)
+
+### b: dotnet msbuild -t:Publish WITHOUT CloudflarePublish (expect CFW3001)
+$ (cd ./candidate-b) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configuration=Release -p:PublishDir=<S3>/out/b-msbuild-plain/ -nologo -v:m
+  Determining projects to restore...
+  Restored <S3>/candidate-b/Orders.Worker/Orders.Worker.csproj (in N ms).
+  1 of 2 projects are up-to-date for restore.
+  Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
+  Orders.Worker -> <S3>/candidate-b/Orders.Worker/bin/Release/net11.0/osx-arm64/Orders.Worker.dll
+~/.nuget/packages/cloudflare.workers.sdk/0.0.3-spike/Sdk/Sdk.targets(11,5): error CFW3001: Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool. [<S3>/candidate-b/Orders.Worker/Orders.Worker.csproj]
+
+=> exit 1 (as expected)
+
+### b: dotnet msbuild -t:Publish -p:CloudflarePublish=true (A')
+$ (cd ./candidate-b) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configuration=Release -p:CloudflarePublish=true -p:PublishDir=<S3>/out/b-msbuild/ -nologo -v:m
+  Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
+  Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
+  [1/4] corebindings.c -> corebindings.o [took 0.717s]
+  [2/4] driver.c -> driver.o [took 0.982s]
+  [3/4] pinvoke.c -> pinvoke.o [took 1.240s]
+  [4/4] runtime.c -> runtime.o [took 1.256s]
+  Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
+  Linking with emcc with -O2. This may take a while ...
+  Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
+  Orders.Worker -> <S3>/candidate-b/Orders.Worker/bin/Release/net11.0/Orders.Worker.dll
+  Optimizing assemblies for size. This process might take a while.
+  Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
+  Orders.Worker -> <S3>/out/b-msbuild/
+
+=> exit 0 (as expected)
+
+### serve a-publish under cf dev
+$ (cd .) node scripts/serve-probe.mjs a-publish out/a-publish --runner cf --port 8791
+staged 3 assemblies as .bin; patches: P1-probe-validate (dotnet.js, 1x), P2-native-wasm-is-module (dotnet.js, 1x), P5-loader-node-imports (dotnet.js, 4x), P7-diag-loader-env (dotnet.js, 1x), P3-runtime-new-Function (dotnet.runtime.js, 1x), P4-jiterpreter-new-Module (dotnet.runtime.js, 3x), P6-native-node-module (dotnet.native.js, 1x), P8-diag-emscripten-env (dotnet.native.js, 1x), B1-resolvedUrl-to-buffer (boot config, 4x)
+
+$ npx --no-install cf dev --port 8791   (cwd <S3>/.stage/a-publish)
+GET / -> HTTP 200
+Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500
+PASS (a-publish, cf)
+
+=> exit 0 (as expected)
+
+### serve a-msbuild under cf dev
+$ (cd .) node scripts/serve-probe.mjs a-msbuild out/a-msbuild --runner cf --port 8792
+staged 3 assemblies as .bin; patches: P1-probe-validate (dotnet.js, 1x), P2-native-wasm-is-module (dotnet.js, 1x), P5-loader-node-imports (dotnet.js, 4x), P7-diag-loader-env (dotnet.js, 1x), P3-runtime-new-Function (dotnet.runtime.js, 1x), P4-jiterpreter-new-Module (dotnet.runtime.js, 3x), P6-native-node-module (dotnet.native.js, 1x), P8-diag-emscripten-env (dotnet.native.js, 1x), B1-resolvedUrl-to-buffer (boot config, 4x)
+
+$ npx --no-install cf dev --port 8792   (cwd <S3>/.stage/a-msbuild)
+GET / -> HTTP 200
+Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500
+PASS (a-msbuild, cf)
+
+=> exit 0 (as expected)
+
+### serve b-publish under cf dev
+$ (cd .) node scripts/serve-probe.mjs b-publish out/b-publish --runner cf --port 8793
+staged 4 assemblies as .bin; patches: P1-probe-validate (dotnet.js, 1x), P2-native-wasm-is-module (dotnet.js, 1x), P5-loader-node-imports (dotnet.js, 4x), P7-diag-loader-env (dotnet.js, 1x), P3-runtime-new-Function (dotnet.runtime.js, 1x), P4-jiterpreter-new-Module (dotnet.runtime.js, 3x), P6-native-node-module (dotnet.native.js, 1x), P8-diag-emscripten-env (dotnet.native.js, 1x), B1-resolvedUrl-to-buffer (boot config, 5x)
+
+$ npx --no-install cf dev --port 8793   (cwd <S3>/.stage/b-publish)
+GET / -> HTTP 200
+Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500
+PASS (b-publish, cf)
+
+=> exit 0 (as expected)
+
+### serve b-msbuild under cf dev
+$ (cd .) node scripts/serve-probe.mjs b-msbuild out/b-msbuild --runner cf --port 8794
+staged 4 assemblies as .bin; patches: P1-probe-validate (dotnet.js, 1x), P2-native-wasm-is-module (dotnet.js, 1x), P5-loader-node-imports (dotnet.js, 4x), P7-diag-loader-env (dotnet.js, 1x), P3-runtime-new-Function (dotnet.runtime.js, 1x), P4-jiterpreter-new-Module (dotnet.runtime.js, 3x), P6-native-node-module (dotnet.native.js, 1x), P8-diag-emscripten-env (dotnet.native.js, 1x), B1-resolvedUrl-to-buffer (boot config, 5x)
+
+$ npx --no-install cf dev --port 8794   (cwd <S3>/.stage/b-msbuild)
+GET / -> HTTP 200
+Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500
+PASS (b-msbuild, cf)
+
+=> exit 0 (as expected)
+
+### guard: dotnet publish -r osx-arm64 (expect CFW3002)
+$ (cd ./candidate-a) dotnet publish Orders.Worker -c Release -r osx-arm64 --nologo -o <S3>/out/a-rid
+  Determining projects to restore...
+~/.nuget/packages/cloudflare.workers.sdk/0.0.3-spike/Sdk/Sdk.targets(18,5): error CFW3002: A Cloudflare Worker is published for browser-wasm, but RuntimeIdentifier is 'osx-arm64' (for example from 'dotnet publish -r' or a RuntimeIdentifier element in the project). Remove it; Cloudflare.Workers.Sdk sets the runtime identifier itself. [<S3>/candidate-a/Orders.Worker/Orders.Worker.csproj]
+
+=> exit 1 (as expected)
+
+### guard: RuntimeIdentifier=browser-wasm in the project body, dotnet build (expect CFW3003)
+$ (cd ./probe-bodyrid) dotnet build -p:Body=wasm --nologo
+
+Time Elapsed 00:00:00.04
+
+=> exit 1 (as expected)
+
+### guard: RuntimeIdentifier=osx-arm64 in the project body, dotnet publish (expect CFW3002)
+$ (cd ./probe-bodyrid) dotnet publish -p:Body=host -c Release --nologo
+  Determining projects to restore...
+~/.nuget/packages/cloudflare.workers.sdk/0.0.3-spike/Sdk/Sdk.targets(18,5): error CFW3002: A Cloudflare Worker is published for browser-wasm, but RuntimeIdentifier is 'osx-arm64' (for example from 'dotnet publish -r' or a RuntimeIdentifier element in the project). Remove it; Cloudflare.Workers.Sdk sets the runtime identifier itself. [<S3>/probe-bodyrid/Probe.csproj]
+
+=> exit 1 (as expected)
+
+### PublishRuntimeIdentifier, global RuntimeIdentifier (plain SDK probe): RID wins
+$ (cd ./probe-pubrid) dotnet publish -p:RuntimeIdentifier=osx-arm64 -p:PublishRuntimeIdentifier=browser-wasm -c Release -getProperty:RuntimeIdentifier
+osx-arm64
+
+=> exit 0 (as expected)
+
+### PublishRuntimeIdentifier, RuntimeIdentifier in the project body (plain SDK probe): PublishRuntimeIdentifier WINS
+$ (cd ./probe-pubrid) dotnet publish -p:BodyRid=true -c Release -getProperty:RuntimeIdentifier
+browser-wasm
+
+=> exit 0 (as expected)
+
+### unsupported: dotnet build, then dotnet publish --no-build (expect NETSDK1047)
+$ (cd ./candidate-a) dotnet build Orders.Worker -c Release --nologo
+Time Elapsed 00:00:00.23
+
+=> exit 0 (as expected)
+
+###   ... publish --no-build
+$ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --no-build --nologo -o <S3>/out/a-nobuild
+/usr/local/share/dotnet/sdk/11.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1047: Assets file '<S3>/candidate-a/Orders.Worker/obj/project.assets.json' doesn't have a target for 'net11.0/browser-wasm'. Ensure that restore has run and that you have included 'net11.0' in the TargetFrameworks for your project. You may also need to include 'browser-wasm' in your project's RuntimeIdentifiers. [<S3>/candidate-a/Orders.Worker/Orders.Worker.csproj]
+
+=> exit 1 (as expected)
+
+###   ... publish --no-restore (assets are host-RID)
+$ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --no-restore --nologo -o <S3>/out/a-norestore
+/usr/local/share/dotnet/sdk/11.0.100/Sdks/Microsoft.NET.Sdk/targets/Microsoft.PackageDependencyResolution.targets(266,5): error NETSDK1047: Assets file '<S3>/candidate-a/Orders.Worker/obj/project.assets.json' doesn't have a target for 'net11.0/browser-wasm'. Ensure that restore has run and that you have included 'net11.0' in the TargetFrameworks for your project. You may also need to include 'browser-wasm' in your project's RuntimeIdentifiers. [<S3>/candidate-a/Orders.Worker/Orders.Worker.csproj]
+
+=> exit 1 (as expected)
+
+###   ... plain dotnet publish afterwards works (restores for browser-wasm)
+$ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --nologo -o <S3>/out/a-publish-again
+  Orders.Worker -> <S3>/out/a-publish-again/
+
+=> exit 0 (as expected)
+
+###   ... dotnet build --no-restore afterwards fails (assets are browser-wasm)
+$ (cd ./candidate-a) dotnet build Orders.Worker -c Release --no-restore --nologo
+Time Elapsed 00:00:00.02
+
+=> exit 1 (as expected)
+
+###   ... plain dotnet test afterwards works (re-restores for the host)
+$ (cd ./candidate-a) dotnet test
+  succeeded: 5
+  skipped: 0
+  duration: 618ms
+
+=> exit 0 (as expected)
+
+### debug-wait task (candidate-a): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
+$ (cd ./candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests -- dotnet run --project Orders.Tests -- -waitForDebugger
+[+   829 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
+[+   829 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
+[+ 10099 ms] <ps while waiting>
+    1100 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
+     1102 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
+[+ 12003 ms] <killing after 12 s>
+[+ 12026 ms] <process exited: code=143 signal=null>
+
+=> exit 0 (as expected)
+
+### debug-wait task (candidate-b): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
+$ (cd ./candidate-b) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests -- dotnet run --project Orders.Tests -- -waitForDebugger
+[+   670 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
+[+   670 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
+[+ 10084 ms] <ps while waiting>
+    1484 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
+     1498 S    <S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
+[+ 12004 ms] <killing after 12 s>
+[+ 12027 ms] <process exited: code=143 signal=null>
+
+=> exit 0 (as expected)
+
+### contrast: 'dotnet test' (MTP) prints nothing until it ends
+$ (cd ./candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests --env TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1 -- dotnet test --project Orders.Tests
+[+ 10079 ms] <ps while waiting>
+    1750 Ss   dotnet test --project Orders.Tests
+     1830 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests --server dotnettestcli --dotnet-test-p
+[+ 12005 ms] <killing after 12 s>
+[+ 12021 ms] <process exited: code=0 signal=null>
+
+=> exit 0 (as expected)
+
+=== SUMMARY ===
+ok   pack wrapper SDK
+ok   a: dotnet test (clean)
+ok   a: dotnet publish
+ok   a: dotnet msbuild -t:Publish WITHOUT CloudflarePublish (expect CFW3001)
+ok   a: dotnet msbuild -t:Publish -p:CloudflarePublish=true (A')
+ok   b: dotnet test (clean)
+ok   b: dotnet publish
+ok   b: dotnet msbuild -t:Publish WITHOUT CloudflarePublish (expect CFW3001)
+ok   b: dotnet msbuild -t:Publish -p:CloudflarePublish=true (A')
+ok   serve a-publish under cf dev
+ok   serve a-msbuild under cf dev
+ok   serve b-publish under cf dev
+ok   serve b-msbuild under cf dev
+ok   guard: dotnet publish -r osx-arm64 (expect CFW3002)
+ok   guard: RuntimeIdentifier=browser-wasm in the project body, dotnet build (expect CFW3003)
+ok   guard: RuntimeIdentifier=osx-arm64 in the project body, dotnet publish (expect CFW3002)
+ok   PublishRuntimeIdentifier, global RuntimeIdentifier (plain SDK probe): RID wins
+ok   PublishRuntimeIdentifier, RuntimeIdentifier in the project body (plain SDK probe): PublishRuntimeIdentifier WINS
+ok   unsupported: dotnet build, then dotnet publish --no-build (expect NETSDK1047)
+ok     ... publish --no-build
+ok     ... publish --no-restore (assets are host-RID)
+ok     ... plain dotnet publish afterwards works (restores for browser-wasm)
+ok     ... dotnet build --no-restore afterwards fails (assets are browser-wasm)
+ok     ... plain dotnet test afterwards works (re-restores for the host)
+ok   debug-wait task (candidate-a): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
+ok   debug-wait task (candidate-b): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
+ok   contrast: 'dotnet test' (MTP) prints nothing until it ends

@@ -1,0 +1,8 @@
+<Project Sdk="Cloudflare.Workers.Sdk">
+  <!-- -p:Body=wasm|host puts a RuntimeIdentifier in the project body, which the wrapper SDK does not support (CFW3002/3003). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RuntimeIdentifier Condition="'$(Body)' == 'wasm'">browser-wasm</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(Body)' == 'host'">osx-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+</Project>

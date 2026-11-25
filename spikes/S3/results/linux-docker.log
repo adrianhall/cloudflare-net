@@ -1,0 +1,41 @@
+$ rsync -a --exclude bin/ --exclude obj/ --exclude .stage/ --exclude out/ --exclude feed/ --exclude .nuget-fresh/ --exclude results/ ~/gitlab/cloudflare-net/spikes/S3/ <tmp>
+$ docker run --rm -v <tmp> -v ~/.nuget/packages:/hostpkgs:ro -w /s mcr.microsoft.com/dotnet/sdk:11.0 bash -c set -e; export NUGET_FALLBACK_PACKAGES=/hostpkgs; dotnet --version; uname -m; cat /etc/os-release | head -2; dotnet pack sdk/Cloudflare.Workers.Sdk -c Release --nologo -v:m; cd candidate-a; echo '### dotnet test'; dotnet test; set +e; echo '### workload install wasm-tools'; dotnet workload install wasm-tools --skip-sign-check 2>&1 | tail -3; echo '### dotnet publish'; dotnet publish Orders.Worker -c Release --nologo -o /tmp/pub 2>&1 | grep -v '^   /' | cut -c1-250 | tail -6; ls /tmp/pub/wwwroot/_framework 2>&1 | head -20
+11.0.100
+aarch64
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+NAME="Ubuntu"
+  Determining projects to restore...
+/s/sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  Restored /s/sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj (in 6.32 sec).
+/s/sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  Cloudflare.Workers.Sdk -> /s/sdk/Cloudflare.Workers.Sdk/bin/Release/netstandard2.0/Cloudflare.Workers.Sdk.dll
+  The package Cloudflare.Workers.Sdk.0.0.3-spike is missing a readme. Go to https://aka.ms/nuget/authoring-best-practices/readme to learn why package readmes are important.
+  Successfully created package '/s/sdk/Cloudflare.Workers.Sdk/../../feed/Cloudflare.Workers.Sdk.0.0.3-spike.nupkg'.
+### dotnet test
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/s/candidate-a/Orders.slnx]
+/s/candidate-a/Orders.Tests/Orders.Tests.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json. [/s/candidate-a/Orders.slnx]
+/s/candidate-a/Orders.Tests/Orders.Tests.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/s/candidate-a/Orders.Tests/OrderHandlerTests.cs(32,60): warning CA1416: This call site is reachable on all platforms. 'Hello.HostUpper(string)' is only supported on: 'browser'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [/s/candidate-a/Orders.Tests/Orders.Tests.csproj]
+Running tests from /s/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64)
+/s/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+5/x0/?0] (606ms)
+
+Test run summary: Passed!
+  total: 5
+  failed: 0
+  succeeded: 5
+  skipped: 0
+  duration: 695ms
+### workload install wasm-tools
+No workload update found.
+Workload installation failed. Rolling back installed packs...
+Workload installation failed: One or more errors occurred. (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.) (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index for source https://api.nuget.org/v3/index.json.)
+### dotnet publish
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : error NU1301:   The SSL connection could not be established, see inner exception.
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : error NU1301:   Authentication failed, see inner exception.
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : error NU1301:   The remote certificate is invalid because of errors in the certificate chain: UntrustedRoot
+/s/candidate-a/Orders.Worker/Orders.Worker.csproj : warning NU1900: Error occurred while getting package vulnerability data: Unable to load the service index for source https://api.nuget.org/v3/index.json.
+  Failed to restore /s/candidate-a/Orders.Worker/Orders.Worker.csproj (in 12.54 sec).
+ls: cannot access '/tmp/pub/wwwroot/_framework': No such file or directory
+docker exit 0; copy at <tmp>

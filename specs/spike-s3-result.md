@@ -4,14 +4,14 @@ Spec: `02-specification.md` §12.3, DEC-14. Code: `spikes/S3/` (kept). Inputs: S
 
 ## 1. Summary / status
 
-**S3 complete on macOS arm64; Linux not run (no .NET SDK image available locally); Windows post-POC; VS Code attach observed up to the "waiting for debugger" point, the attach itself needs the user (§5).**
+**S3 complete on macOS arm64 and Linux (Ubuntu 26.04 aarch64, `dotnet test` only); Windows post-POC. The VS Code debug task mechanics are now observed (live "waiting" line, attachable PID); only the VS Code UI part (picker, breakpoint binding, Test Explorer) needs the user (§5).** Fix round 1 (phase-gate review) is recorded in §14.
 
 - A wrapper MSBuild SDK `Cloudflare.Workers.Sdk` **can** sit on `Microsoft.NET.Sdk.WebAssembly`, but **not by merely importing it after pre-setting the RID**. Three extra pieces were needed, each found by a failing build (§4.1): import `Microsoft.NET.Sdk.StaticWebAssets` props/targets ourselves when the RID is the host's; override the values the WebAssembly props force (`SelfContained`, `PublishTrimmed`) and the SDK defaults that "when empty" cannot beat (`OutputType`, `AllowUnsafeBlocks`); and detect the nested-publish re-evaluation (`_WasmIsPublishing`, `WasmBuildingForNestedPublish`) because the WebAssembly SDK empties `_IsPublishing` for it.
-- **Candidate A (single Worker Exe, referenced by xUnit v3) works**: `dotnet test` passes from a clean state with no extra steps (5/5), `dotnet publish` produces S1-compatible output that serves `200` under `cf dev`.
+- **Candidate A (single Worker Exe, referenced by xUnit v3) works**: `dotnet test` passes from a clean state (5/5) with only these one-time, disclosed steps: `node scripts/pack-sdk.mjs` once (**POC-only: local feed; a published SDK on NuGet removes the pack step**), the template's `global.json` with the Microsoft.Testing.Platform runner, and a `.slnx` at the folder root, `dotnet publish` produces S1-compatible output that serves `200` under `cf dev`.
 - **`_IsPublishing=true` is set by `dotnet publish` but not by `dotnet msbuild -t:Publish`.** On the latter an unguarded project silently publishes for the host RID (no error). Fallback **A′ (`-p:CloudflarePublish=true`) is needed for `dotnet msbuild -t:Publish`**, and the SDK should refuse (CFW3001) when publishing without it. Verified: with A′ the output serves `200`.
-- `PublishRuntimeIdentifier` **is ignored when `RuntimeIdentifier` is set** (recalled fact confirmed).
+- `PublishRuntimeIdentifier` is ignored only when `RuntimeIdentifier` is a **global property** (`-p:` / `-r`). **Corrected in fix round 1:** with `RuntimeIdentifier` set in the **project body**, `dotnet publish` lets `PublishRuntimeIdentifier` win (§4.3). The wrapper therefore refuses any `RuntimeIdentifier` that disagrees with its mode (CFW3002/CFW3003).
 - **Candidate B (Core library + thin Worker) also works**, trivially, with the same wrapper SDK and the same publish matrix.
-- **Chosen: Candidate A as the template shape, B documented as the escape hatch** (§7). A relies on three couplings to SDK internals, so `spikes/S3/scripts/run-all.mjs` must be re-run on every .NET SDK update.
+- **Chosen: Candidate A as the template shape, B documented as the escape hatch** (§7). A relies on several couplings to SDK internals, so `spikes/S3/scripts/run-all.mjs` must be re-run on every .NET SDK update.
 
 ## 2. Environment
 
@@ -23,7 +23,7 @@ Spec: `02-specification.md` §12.3, DEC-14. Code: `spikes/S3/` (kept). Inputs: S
 | `cf` / Wrangler / workerd | `cf` 1.0.0-rc.5 (borrowed from `spikes/S1/node_modules`), same versions as S1 |
 | Node | 26.13.1 |
 | VS Code | 1.148.0; **C# extension `ms-dotnettools.csharp` 2.160.4 and C# Dev Kit 3.40.215 are installed** (the brief expected the C# extension to be missing) |
-| Docker | client + daemon run (29.9.3), but no `mcr.microsoft.com/dotnet/sdk` image is present locally, so Linux was not run (brief: only if cheap/already available) |
+| Docker | 29.9.3; `mcr.microsoft.com/dotnet/sdk:11.0` pulled in fix round 1 (Linux run, §6) |
 
 ## 3. What was built (`spikes/S3/`)
 
@@ -36,7 +36,9 @@ Spec: `02-specification.md` §12.3, DEC-14. Code: `spikes/S3/` (kept). Inputs: S
 | `probe-pubrid/` | Plain-SDK project used only to test `PublishRuntimeIdentifier` precedence |
 | `scripts/pack-sdk.mjs` | Packs the SDK into `feed/` |
 | `scripts/serve-probe.mjs` | Stages a publish output with **S1's `scripts/stage.mjs`** (run with the stage dir as cwd), copies S1's `worker/{host,index,prelude,webcil}.mjs` into `.stage/<name>/worker/`, serves it with `cf dev`, probes `GET /` |
-| `scripts/run-all.mjs` | Whole matrix from a clean state: clean `bin/obj/.stage/out/feed`, pack, `dotnet test` ×2, publish ×3 paths ×2 candidates, serve ×4. All 13 steps passed in the final run |
+| `scripts/stamp-run.mjs`, `scripts/linux-docker.mjs`, `results/` | Timestamped process runner (proves when a line is emitted); Linux run in the SDK image; tracked, sanitised logs of `run-all.mjs` and the Linux run |
+| `probe-bodyrid/` | Wrapper-SDK project with a RID in the body (CFW3002/3003 tests) |
+| `scripts/run-all.mjs` | Whole matrix from a clean state: clean `bin/obj/.stage/out/feed`, pack, `dotnet test` ×2, publish ×3 paths ×2 candidates, serve ×4. All 27 steps (matrix, guards, edge cases, debug-wait) passed in the final run; log in `results/run-all.log` |
 
 ### The wrapper SDK (as it ended up)
 
@@ -48,7 +50,7 @@ The user's project is two lines of body: `<Project Sdk="Cloudflare.Workers.Sdk">
 
 | # | Criterion (§12.3) | Status | Evidence |
 |---|---|---|---|
-| 1 | `dotnet test` works with no extra user steps on macOS (Linux where cheap; Windows post-POC) | **Done on macOS** (A: 5/5, B: 3/3). Linux **not run**. Caveat: in the POC the wrapper SDK comes from a local feed, so a fresh clone needs `node scripts/pack-sdk.mjs` once (§4.8) | §4.5, §4.8 |
+| 1 | `dotnet test` works with no extra user steps on macOS (Linux where cheap; Windows post-POC) | **Done on macOS** (A: 5/5, B: 3/3) **and Linux** (A: 5/5, §6). Caveat: in the POC the wrapper SDK comes from a local feed, so a fresh clone needs `node scripts/pack-sdk.mjs` once (§4.8) | §4.5, §4.8 |
 | 2 | Unit-test debugging works in VS Code (attach via `launch.json`) | **Partly: needs user observation.** The test host pauses and prints its PID; the VS Code attach itself was not driven | §5 |
 | 3 | Both publish paths produce S1-compatible output (or A′ for those that do not) | **Done**: `dotnet publish` ok; `dotnet msbuild -t:Publish` needs A′ (and fails loudly without it) | §4.3, §4.4, §4.7 |
 | 4 | A chosen candidate is documented | **Done**: A, with B as escape hatch | §7 |
@@ -94,7 +96,14 @@ $ dotnet publish -p:PublishRuntimeIdentifier=browser-wasm ...      # RuntimeIden
 {"RuntimeIdentifier":"browser-wasm","PublishRuntimeIdentifier":"browser-wasm","PublishDir":"bin/Release/net11.0/browser-wasm/publish/"}
 ```
 
-Limit of the test: `RuntimeIdentifier` was passed as a global property; set in a project body the SDK logic is the same (`PublishRuntimeIdentifier` is only consulted when `RuntimeIdentifier` is empty), but that variant was not run separately. Consequence: `PublishRuntimeIdentifier` cannot be the mechanism; DEC-14's "does not rely on it" is right.
+**Correction (fix round 1, observed):** the same plain-SDK probe with `RuntimeIdentifier` set **in the project body** (`-p:BodyRid=true` sets `RuntimeIdentifier=osx-arm64` and `PublishRuntimeIdentifier=browser-wasm` in `Probe.csproj`):
+
+```
+$ dotnet publish -p:BodyRid=true -c Release -getProperty:RuntimeIdentifier        -> browser-wasm
+$ dotnet build   -p:BodyRid=true -c Release -getProperty:RuntimeIdentifier        -> osx-arm64     (not publishing: PublishRuntimeIdentifier unused)
+```
+
+So "ignored when `RuntimeIdentifier` is set" holds only for a **global-property** RID (command line `-r`/`-p:`); a RID written in the project loses to `PublishRuntimeIdentifier` under `dotnet publish` (which sets `_IsPublishing`). The SDK applies it late (target time), so props-time decisions such as the wrapper's mode would not see it. It still cannot serve as the mechanism: it is not honoured by `dotnet msbuild -t:Publish` (no `_IsPublishing`), and it arrives too late for props-time imports. Both runs are in `results/run-all.log`.
 
 ### 4.4 Is `_IsPublishing=true` set on each publish path? Is A′ needed? (question 4)
 
@@ -163,32 +172,106 @@ Two ways were considered:
 
 **Fresh clone**: without `feed/` the first build fails: `error : Could not resolve SDK "Cloudflare.Workers.Sdk" ... Unable to find package Cloudflare.Workers.Sdk. No packages exist with this id in source(s): local-cloudflare-sdk, nuget.org` and a warning that the local source does not exist. The spike therefore needs `node scripts/pack-sdk.mjs` once. In the product the package comes from a real feed, so this is a POC-only step.
 
-## 5. VS Code unit-test debugging (needs user observation)
+### 4.9 SDK edge cases (fix round 1)
+
+All results are in `results/run-all.log` (run by `scripts/run-all.mjs`; the wrapper is version `0.0.3-spike`).
+
+| Case (candidate A unless noted) | Result |
+|---|---|
+| (a) `dotnet publish -r osx-arm64` | **Error `CFW3002`**: "A Cloudflare Worker is published for browser-wasm, but RuntimeIdentifier is 'osx-arm64' ... Remove it". Without the guard it failed in restore with `NU1102: Unable to find package Microsoft.NETCore.App.Runtime.Mono.osx-arm64 with version (= 11.0.0)`, so the guard runs `BeforeTargets="Restore;_CheckForInvalidConfigurationAndPlatform;PrepareForPublish"`. |
+| (c) project body `RuntimeIdentifier=osx-arm64`, `dotnet publish` | **`CFW3002`** (same message). `dotnet build` accepts it (host mode). |
+| (c) project body `RuntimeIdentifier=browser-wasm`, `dotnet build` | **`CFW3003`**: "RuntimeIdentifier is browser-wasm outside a publish. Do not set RuntimeIdentifier in the project". Before fix round 1 the wrapper keyed the StaticWebAssets *targets* import on `RuntimeIdentifier` while the *props* decision was made earlier, so a body RID could split the two; the decision is now stored in `_CloudflareImportedStaticWebAssets` and both sides use it. |
+| (b) `dotnet build -c Release` then `dotnet publish --no-build` | **Unsupported, fails**: `NETSDK1047: Assets file '.../obj/project.assets.json' doesn't have a target for 'net11.0/browser-wasm'`. |
+| (b) `dotnet publish --no-restore` after a host build | Same `NETSDK1047`. |
+| (b) plain `dotnet publish` after a host build | Works (restores for browser-wasm, overwriting the shared `project.assets.json`). |
+| (b) `dotnet build --no-restore` after a publish | `NETSDK1047` (`'net11.0/osx-arm64'`). |
+| (b) plain `dotnet test` after a publish | Works (re-restores for the host). |
+
+Conclusion: the single `obj/project.assets.json` is per-RID, so **`--no-build` and `--no-restore` across modes are unsupported**; the message is the SDK's own `NETSDK1047` (not wrapped in a CFW error). The template docs and CI recipes must use plain `dotnet publish` (restores itself), not `dotnet build` followed by `dotnet publish --no-build`.
+
+## 5. VS Code unit-test debugging
 
 Assets (template content, inside each candidate): `.vscode/launch.json`, `tasks.json`, `extensions.json` (candidate-a and candidate-b identical). The root `/.vscode/` ignore does not match them (`git check-ignore` exits 1).
 
-- `tasks.json` `test-wait-for-debugger`: `dotnet test --project Orders.Tests` with `TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1`, a background task that is "ready" when it prints `Waiting for debugger to attach`.
-- `launch.json` "Attach to unit tests (pick the Orders.Tests process)": `type: coreclr`, `request: attach`, `processId: ${command:pickProcess}`, `preLaunchTask: test-wait-for-debugger`.
+### 5.1 What the review found, and what was observed (fix round 1)
 
-Note on the mechanism: **`VSTEST_HOST_DEBUG=1` does not apply** to xUnit v3 / MTP. The MTP equivalent `TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1` works. (Native xUnit v3 also has `-waitForDebugger` and `-debug` when running the test exe directly.) Observed (with `dotnet test --project Orders.Tests --output Detailed --no-ansi`; the output appears when the run ends, the test host was killed after 12 s because no debugger attached):
+The first version of the task ran `dotnet test --project Orders.Tests` with `TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1` as a background task whose `endsPattern` was `Waiting for debugger to attach`. **That line never arrives live.** Run exactly as the task runs it, through `scripts/stamp-run.mjs` (timestamps every line, lists processes, kills after 12 s; output of the real run in `results/run-all.log`, step "contrast"):
 
 ```
-/…/Orders.Tests.dll (net11.0) Zero tests ran
-Exit code: 143
-  Standard output: Waiting for debugger to attach... Process Id: 75585, Name: Orders.Tests
+$ (cd candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests --env TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1 -- dotnet test --project Orders.Tests
+[+ 10079 ms] <ps while waiting>
+    1750 Ss   dotnet test --project Orders.Tests
+    1830 S    .../Orders.Tests --server dotnettestcli --dotnet-test-p...
+[+ 12005 ms] <killing after 12 s>
+[+ 12021 ms] <process exited: code=0 signal=null>
 ```
 
-**Not observed (no UI access): the actual attach, breakpoint hit, and Test Explorer behaviour.** Steps for the user (C# extension 2.160.4 is already installed; otherwise `code --install-extension ms-dotnettools.csharp`):
-1. `cd spikes/S3/candidate-a` (needs `node ../scripts/pack-sdk.mjs` once from `spikes/S3`), `code .`.
+No output line was emitted before the kill (`dotnet test` in MTP mode buffers the test host's output and prints the `Waiting for debugger to attach... Process Id: N` line only when the run ends, as seen earlier with exit code 143). A VS Code background task would never see "ready" and `preLaunchTask` would hang. The same holds with `--output Detailed --no-progress --no-ansi`.
+
+**Fix:** the task now runs the xUnit v3 test host directly: `dotnet run --project Orders.Tests -- -waitForDebugger` (xUnit v3's own flag; `dotnet run` builds first and is cross-platform). Live output, both candidates:
+
+```
+$ (cd candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests -- dotnet run --project Orders.Tests -- -waitForDebugger
+[+   795 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
+[+   795 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
+[+ 10086 ms] <ps while waiting>
+    97438 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
+    97441 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
+[+ 12004 ms] <killing after 12 s>
+[+ 12025 ms] <process exited: code=143 signal=null>
+```
+
+The line arrives at +795 ms, about 11 s before the kill, and the process is alive while waiting. `tasks.json` now uses `beginsPattern` = `xUnit.net v3 In-Process Runner` (line 1, exists) and `endsPattern` = `Waiting for debugger to be attached` (line 2). The problem matcher has no pattern of its own (`regexp: ^$`), so only the begin/end signalling matters. Note `dotnet run` has two processes (`dotnet run` and the test host); `${command:pickProcess}` lists both, the user picks `Orders.Tests`. The MTP route (`TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1` with `dotnet test`) still works for a terminal but is unsuitable for a VS Code background task.
+
+### 5.2 The attach target exists and is attachable (CLI evidence)
+
+While the test host waits, its PID exists (`ps` above). No managed CLI debugger (`netcoredbg`, `dotnet-dump`) is installed and none was installed. The C# extension ships `vsdbg`, whose licence restricts it to Microsoft products, so it was not driven from a script. As a cheap proof that the paused process can be attached to, macOS `lldb` was used:
+
+```
+$ lldb -p 86566 -b -o "process status" -o detach
+(lldb) process attach --pid 86566
+Process 86566 stopped
+* thread #1, queue = 'com.apple.main-thread', stop reason = signal SIGSTOP
+       frame #0: ... libsystem_kernel.dylib`__psynch_cvwait + 8
+Target 0: (Orders.Tests) stopped.
+```
+
+(The test host's main thread is blocked in a condition wait, the debugger-wait loop.) This is a native attach and proves only that the process is attachable on this machine, not managed breakpoints.
+
+### 5.3 Still needs user observation (VS Code UI only)
+
+Not observed (no UI access): the process picker listing, the managed attach by the C# extension (`vsdbg`), breakpoint binding in a source file of a referenced Exe project, and C# Dev Kit Test Explorer behaviour. The C# extension 2.160.4 and C# Dev Kit are already installed (`code --install-extension ms-dotnettools.csharp` otherwise). Steps:
+1. `cd spikes/S3 && node scripts/pack-sdk.mjs` once, then `cd candidate-a && code .`.
 2. Set a breakpoint in `Orders.Worker/OrderHandler.cs` (`Greet`).
-3. Run and Debug → "Attach to unit tests (pick the Orders.Tests process)" → F5. The task starts and the test host pauses; in the process picker choose `Orders.Tests`.
-4. Expected: the breakpoint hits in `OrderHandler.Greet`; stepping works across the Worker project (a project reference to the Exe). Report whether the picker lists the process, whether the breakpoint binds (source in the referenced Exe), and whether the C# Dev Kit Test Explorer lists/runs/debugs the xUnit v3 (MTP) tests.
+3. Run and Debug → "Attach to unit tests (pick the Orders.Tests process)" → F5. The task builds and starts the host; the picker opens; choose the `Orders.Tests` process (not `dotnet run`).
+4. Expected: the debugger attaches, the tests then run and the breakpoint hits in `OrderHandler.Greet`. Report: does `preLaunchTask` complete (the task must not hang), does the picker list the process, does the breakpoint bind, and does Test Explorer list/run/debug the xUnit v3 tests?
 5. Repeat in `candidate-b` (breakpoint in `Orders.Core/OrderHandler.cs`).
 
 ## 6. Linux / Windows
 
-- **Linux: not run.** Docker runs, but `mcr.microsoft.com/dotnet/sdk:11.0` is not present locally, and the brief allows it only if cheap. Command to run (untested): `docker run --rm -v "$PWD/spikes/S3":/s -w /s mcr.microsoft.com/dotnet/sdk:11.0 sh -c 'dotnet pack sdk/Cloudflare.Workers.Sdk -c Release && cd candidate-a && dotnet test'` (the mounted `bin`/`obj` from macOS must be deleted first). Expected risk: the host RID fallback `RuntimeInformation.RuntimeIdentifier` (Linux musl/glibc naming) and the apphost.
-- **Windows: post-POC** (as amended).
+**Linux (Ubuntu 26.04.1 LTS, aarch64, `mcr.microsoft.com/dotnet/sdk:11.0` = .NET SDK 11.0.100): `dotnet test` PASSED, `dotnet publish` NOT RUN (network).** `scripts/linux-docker.mjs` copies `spikes/S3` (without `bin`, `obj`, `.stage`, `out`, `feed`) to a temp dir, mounts it into the container, packs the SDK and runs candidate A. Full log: `results/linux-docker.log`.
+
+```
+$ dotnet pack sdk/Cloudflare.Workers.Sdk ...   Successfully created package '.../Cloudflare.Workers.Sdk.0.0.3-spike.nupkg'.
+### dotnet test
+/s/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+5/x0/?0] (606ms)
+Test run summary: Passed!  total: 5  failed: 0  succeeded: 5  skipped: 0
+```
+
+So the host-RID fallback (`RuntimeInformation.RuntimeIdentifier`, `linux-arm64`), the StaticWebAssets import and the test reference all work on Linux. Network handling: the first attempt failed because the container sits behind a TLS-intercepting proxy: `error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json ... The remote certificate is invalid because of errors in the certificate chain: UntrustedRoot`. The proxy's root certificate could not be fetched (reading the macOS keychain is blocked by Safety Net rule `secret.ext.keychain`; not worked around), so the host's NuGet package cache is mounted read-only as `NUGET_FALLBACK_PACKAGES` and the test restore succeeds offline (only `NU1900` vulnerability-check warnings remain).
+
+**Publish on Linux (not run):** it needs the `wasm-tools` workload and runtime packs from nuget.org:
+
+```
+### workload install wasm-tools
+Workload installation failed: ... (Failed to load NuGet source https://api.nuget.org/v3/index.json: Unable to load the service index ...)
+### dotnet publish
+error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.  ... UntrustedRoot
+```
+
+To close it: run `node scripts/linux-docker.mjs` on a network where the container can reach nuget.org (or inject the proxy root CA into the image); the script already installs the workload and publishes.
+
+**Windows:** post-POC (as amended).
 
 ## 7. Chosen candidate and why
 
@@ -196,7 +279,7 @@ Exit code: 143
 
 Why A: every exit criterion passed on A; the user gets one project, the test project references it directly, and `dotnet test`/`dotnet build`/`dotnet publish` all behave. A and B publish byte-equivalent output.
 
-Why not unconditional: A depends on SDK internals that changed behaviour under us four times in one spike (§4.1): StaticWebAssets import conditions, forced `SelfContained`, SDK defaults that "when empty" cannot override, and the nested-publish property protocol (`_WasmIsPublishing`, `WasmBuildingForNestedPublish`). Any .NET servicing release could shift one. Mitigations: `run-all.mjs` is the compatibility canary (run on every SDK bump and in CI), the CFW3001 guard turns the silent wrong-RID publish into an error, and B stays a one-line-per-file change away (move handlers to `Core`). B itself still uses the wrapper SDK for the Worker project but no longer needs the host-RID trick for tests (tests never reference the Worker); the host-RID mode then only matters for `dotnet build` of the whole solution.
+Why not unconditional: A depends on SDK internals that changed behaviour under us four times in one spike (§4.1): StaticWebAssets import conditions, forced `SelfContained`, SDK defaults that "when empty" cannot override, and the nested-publish property protocol (`_WasmIsPublishing`, `WasmBuildingForNestedPublish`). Any .NET servicing release could shift one. Mitigations: `run-all.mjs` is the compatibility canary (run on every SDK bump and in CI), the CFW3001 guard turns the silent wrong-RID publish into an error, and B stays a one-line-per-file change away (move handlers to `Core`). StaticWebAssets is keyed on `RuntimeIdentifier` in both the WebAssembly SDK's props and its targets. A project that sets `RuntimeIdentifier` in its body changes the value between those two evaluations (and, under `dotnet publish`, loses to `PublishRuntimeIdentifier`, §4.3), which would split the props and targets decisions. The wrapper therefore decides once in `Sdk.props` (`_CloudflareImportedStaticWebAssets`) and rejects any disagreeing RID with CFW3002/CFW3003 (§4.9, observed). B itself still uses the wrapper SDK for the Worker project but no longer needs the host-RID trick for tests (tests never reference the Worker); the host-RID mode then only matters for `dotnet build` of the whole solution.
 
 ## 8. DEC-14 final status
 
@@ -220,14 +303,16 @@ Why not unconditional: A depends on SDK internals that changed behaviour under u
 - **S1 host reused by copying S1's `worker/*.mjs` into a git-ignored stage dir and running S1's `stage.mjs` with that cwd**; nothing in `spikes/S1` or `spikes/shared` was edited. The `cf` binary and Wrangler are used through a symlink to `spikes/S1/node_modules`.
 - **The candidates' Worker uses `Hello.Greet`** (global namespace) because S1's `index.mjs` calls `exports.Hello.Greet`.
 - **`pack-sdk.mjs` no longer deletes the NuGet cache** (an earlier version did; removed because Safety Net blocks such deletion in shell form, so it must not be hidden in a script). Bump the version instead.
+- **Task command changed in fix round 1**: `dotnet test` (buffered) → `dotnet run ... -- -waitForDebugger` (live), §5.1.
+- **Wrapper version bumped to `0.0.3-spike`** during fix round 1 (guards added; NuGet caches by version).
 - **No deploy** was done (not needed); no Cloudflare resources were created.
 
 ## 11. Open issues
 
-1. **VS Code attach and Test Explorer** not driven (§5).
-2. **Linux** not run (§6); **Windows** post-POC.
+1. **VS Code UI part** (picker, managed attach, breakpoint binding, Test Explorer) not driven (§5.3); the task mechanics are observed.
+2. **Linux `dotnet publish`** not run (container cannot reach nuget.org behind the TLS proxy, §6); **Windows** post-POC.
 3. **VS Publish / FC-1** path not tested (belongs to 03); expected to need A′.
-4. The wrapper SDK's SDK-internal couplings (§7) need the canary run on each .NET servicing update; not yet in any CI.
+4. `--no-build`/`--no-restore` across modes are unsupported (NETSDK1047, §4.9); not wrapped in a CFW error. The wrapper SDK's SDK-internal couplings (§7) need the canary run on each .NET servicing update; not yet in any CI.
 5. `Microsoft.DotNet.HotReload.WebAssembly.Browser.dll` and `wwwroot` appear in host build output; harmless, not suppressed.
 6. Candidate B's Worker still uses the wrapper (host-RID mode). Whether B with the stock `Microsoft.NET.Sdk.WebAssembly` (no wrapper) is viable was not tried.
 7. `Debug` publish through the wrapper (`-c Debug`) was not tested; S1 showed Debug output is scan-unclean anyway.
@@ -240,10 +325,12 @@ Why not unconditional: A depends on SDK internals that changed behaviour under u
 3. **DEC-14, `PublishRuntimeIdentifier`.** "recalled (not verified)" → "verified: ignored when `RuntimeIdentifier` is set". Evidence: §4.3.
 4. **DEC-14 / new diagnostic.** Add diagnostic **CFW3001** (error): publishing without `browser-wasm` (`_IsPublishing` not set and `CloudflarePublish` not true). Without it `dotnet msbuild -t:Publish` silently emits a host-RID app. Evidence: §4.4. (Check the diagnostic numbering against the CFW registry; 3001 was chosen only for the spike.)
 5. **Template assets / US-DX-01.** `global.json` must contain `"test": { "runner": "Microsoft.Testing.Platform" }` (xUnit v3 on .NET 10+/11 SDK), plus `msbuild-sdks` for the SDK version; the test project needs only `xunit.v3` (no `Microsoft.NET.Test.Sdk`, no `xunit.runner.visualstudio`); the template includes a `.slnx`. Evidence: §4.6.
-6. **§12.3 / US-DX-02 debugging recipe.** Replace `VSTEST_HOST_DEBUG=1` with `TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1` for xUnit v3 (MTP), with the `launch.json`/`tasks.json` of `candidate-a/.vscode`. Evidence: §5.
+6. **§12.3 / US-DX-02 debugging recipe, and the template `.vscode/launch.json` asset row in `02-specification.md` (the row that says "`test (debug)` task that starts `dotnet test` with `VSTEST_HOST_DEBUG=1`"; line 1461 at the time of this edit, 1423 in the review; search for `VSTEST_HOST_DEBUG`).** Replace `dotnet test` + `VSTEST_HOST_DEBUG=1` with a background task running `dotnet run --project <Name>.Tests -- -waitForDebugger` (xUnit v3's flag; `endsPattern` `Waiting for debugger to be attached`), because (a) VSTest's variable does not apply to xUnit v3 / MTP and (b) `dotnet test` buffers the test host's output, so its "waiting" line is not live and a background `preLaunchTask` would hang. Use the `candidate-a/.vscode` files. Evidence: §5.1, §5.2.
 7. **Testing guidance (§ on `IHostBridge` / DX docs).** `[JSImport]` methods throw `PlatformNotSupportedException` on the host and trigger CA1416; keep handler logic in pure methods and put the bridge behind an interface; `[JSExport]` methods are plain methods. Evidence: §4.5.
 8. **§4.1 repo layout.** Add `spikes/S3/` and say the S3 canary `scripts/run-all.mjs` is the SDK-compatibility check to be run on every .NET SDK update (and become a CI job in the product). Evidence: §7.
-9. **NuGet SDK caching note for contributors:** after editing the SDK without a version bump, remove `~/.nuget/packages/cloudflare.workers.sdk/<version>` and run `dotnet build-server shutdown`. Evidence: §4.8.
+9. **Wrapper SDK guards.** Add diagnostics CFW3002 (publishing with a `RuntimeIdentifier` other than `browser-wasm`, e.g. `dotnet publish -r` or a RID in the project body) and CFW3003 (`RuntimeIdentifier=browser-wasm` outside a publish); document `--no-build`/`--no-restore` across build and publish as unsupported (NETSDK1047). Evidence: §4.9.
+10. **DEC-14 `PublishRuntimeIdentifier` wording (amends item 3).** "ignored when `RuntimeIdentifier` is set" is true only for a global-property RID; in the project body `PublishRuntimeIdentifier` wins under `dotnet publish`. Evidence: §4.3.
+11. **NuGet SDK caching note for contributors:** after editing the SDK without a version bump, remove `~/.nuget/packages/cloudflare.workers.sdk/<version>` and run `dotnet build-server shutdown`. Evidence: §4.8.
 
 ## 13. Inputs for S5 / S8 / S9
 
@@ -252,3 +339,16 @@ Why not unconditional: A depends on SDK internals that changed behaviour under u
 - **S9:** hello via the wrapper stages to 3.11 MB raw (no `System.Console`); any S9 variant project should use the wrapper and publish with `scripts/run-all.mjs`-style commands (`dotnet publish -o`), then `serve-probe.mjs`.
 - **Everyone:** for side-by-side publishes use `-o` or `PublishDir` per variant; `dotnet publish -o` and `-p:PublishDir=...` both produced a `wwwroot/_framework` root accepted by S1's stager. In host mode the build output is `bin/<cfg>/net11.0/osx-arm64/`; in publish mode `bin/Release/net11.0/publish/` (no RID folder).
 - **Changes wanted in `spikes/shared` / `spikes/S1`:** none required. Optional: make S1's `stage.mjs` take the `worker/` directory (and host file locations) as arguments, so other spikes do not need to copy `worker/*.mjs` into a stage dir.
+
+## 14. Fix round 1 (phase-gate review)
+
+| # | Finding | Status | Where |
+|---|---|---|---|
+| 1 | Debug task may hang (buffered line) | **Confirmed and fixed**: `dotnet test` emits nothing live; the task now runs `dotnet run ... -- -waitForDebugger`, line arrives at +795 ms, PID visible in `ps`, native attach by `lldb` proven; both candidates; asserted in `run-all.mjs` | §5.1, §5.2 |
+| 2 | Summary said "no extra steps" | Reworded with the POC-only steps | §1 |
+| 3 | Evidence not tracked; stale `.gitignore` comment | `results/run-all.log` (sanitised), `results/linux-docker.log`, `results/README.md` committed; `.gitignore` comment fixed | `spikes/S3/results/` |
+| 4a | `-r osx-arm64` not guarded | CFW3002, observed | §4.9 |
+| 4b | `--no-build`/`--no-restore` | Tested; unsupported (NETSDK1047), documented | §4.9 |
+| 4c | StaticWebAssets keyed on RID; body RID | Decision stored once; CFW3002/3003; body-RID test run; **earlier `PublishRuntimeIdentifier` claim corrected** | §4.3, §4.9, §7 |
+| 5 | Proposed change 6 missed the spec's `launch.json` row | Added | §12 item 6 |
+| 6 | Linux | `dotnet test` passed on Ubuntu 26.04 aarch64; publish blocked by the proxy (exact errors recorded) | §6 |
