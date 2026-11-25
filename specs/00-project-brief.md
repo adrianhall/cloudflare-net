@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.7 |
+| **Status** | Draft v0.8 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
 | **Related docs** | [01-requirements.md](01-requirements.md) (user stories, MoSCoW) · [02-specification.md](02-specification.md) (engineering spec, documentation plan, testing plan) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
@@ -84,7 +84,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 | D7 | **`Cloudflare.Workers.Testing`** | Test kit (NuGet, test-only) | Fakes, SQLite-backed D1 fake, DO and Workflow harnesses, workerd integration harness. |
 | D8 | **Samples** | Repo | "Orders" reference app (HTTP + D1 + Counter DO + OrderWorkflow), plus focused samples. |
 | D9 | **Documentation site** | docs-as-code | Quick start, Beginner, Intermediate, Advanced; API reference; diagnostics reference. |
-| D10 | **Spike results and code** | Markdown + code | P0 spikes **S1, S2, S3, S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint)** calibrate budgets and confirm decisions. Results are recorded in `specs/spike-sX-result.md`; spike code lives in `spikes/SX/` and is **kept as part of the codebase**, with a shared deploy harness in `spikes/shared/` (02 DEC-62). S4 is reserved for the post-POC Visual Studio spike (03). S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
+| D10 | **Spike results and code** | Markdown + code | P0 spikes **S1, S2, S3, S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint), S10 (concurrent async invocations)** calibrate budgets and confirm decisions. Results are recorded in `specs/spike-sX-result.md`; spike code lives in `spikes/SX/` and is **kept as part of the codebase**, with a shared deploy harness in `spikes/shared/` (02 DEC-62). S4 is reserved for the post-POC Visual Studio spike (03). S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
 
 ## 6. Target users
 
@@ -106,22 +106,22 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 - Every Must requirement has an automated test; every code snippet in the docs compiles in CI.
 - Semantic versioning; breaking changes only in major releases. Supported combination: .NET 11, `cf` 1.x (release candidate today; **verify against `cf` 1.0 GA**).
 
-### 7.2 Size, performance and platform budgets (provisional until Spike S1)
+### 7.2 Size, performance and platform budgets (final after S2; **Paid plan baseline**)
 
 | Metric | Hello-world HTTP Worker | Reference "Orders" sample (D1 + DO + Workflow) |
 | -------- | ------------------------- | ----------------------------------------------- |
-| Worker upload size (uncompressed, all modules) — **S1-measured: hello 3.17 MB raw / 1.14 MB gzip** | ≤ 6 MiB | ≤ 9 MiB |
+| Worker upload size (uncompressed, all modules) — **measured (JIT): hello 3.10 MiB, Orders 3.62 MiB; AOT (opt-in): 7.17 / 9.45 MiB** | ≤ 6 MiB (AOT ≤ 8.0) | ≤ 9 MiB for the JIT build (AOT ≤ 10.5) |
 | Brotli reference size (informational; Cloudflare has no compressed limit) | ≤ 2.2 MiB | ≤ 3.2 MiB |
-| `startup_time_ms` as reported on deploy / versions upload (hard gate; under Lazy = module parse + global scope only, not .NET init; local `cf workers check` is trend-only; to be tightened after S2) | ≤ 450 ms (hard fail 700 ms) | ≤ 600 ms (hard fail 800 ms) |
-| **Cold first request, Lazy** (CPU / wall, from Workers Logs invocation log on a fresh version; provisional, calibrated in S2) | ≤ 400 ms / ≤ 600 ms (fail 900 ms wall) | ≤ 550 ms / ≤ 800 ms (fail 1,200 ms wall) |
-| **Durable Object activation** (first RPC to a cold DO; each activation has its own isolate and its own 128 MB) CPU / wall | ≤ 450 ms / ≤ 650 ms (fail 1,000 ms wall) | same |
-| **Worker → DO chain, both cold** (wall) | ≤ 1,250 ms wall, CPU ≤ 850 ms (sum of the two sequential cold starts; fail 1,900 ms wall; provisional, S2) | same |
-| Memory high-water, warm (per isolate) | ≤ 64 MiB | ≤ 90 MiB |
+| `startup_time_ms` (hard gate; source: `cf workers versions get <id or latest> --worker <name>` or the `Worker Startup Time: N ms` line of `cf deploy`; under Lazy = module parse + global scope only, not .NET init; local `cf workers check` is trend-only) | warn 60 / fail 120 ms (AOT 110 / 200) | same |
+| **Cold first request, Lazy** (CPU / wall from the Workers Logs telemetry API on a fresh version; final: slowest-region p95 × 1.5, IAD binding; hello CPU provisional, one IAD batch) | ≤ 520 ms / ≤ 600 ms (fail 900 ms wall) | JIT ≤ 735 ms / ≤ 915 ms; AOT ≤ 665 ms / ≤ 835 ms (fail 1,200 ms wall) |
+| **Durable Object activation** (first RPC to a cold DO; Worker-observed wall includes ≈ 240 ms platform overhead) CPU / wall | ≤ 310 ms / ≤ 760 ms (fail 1,000 ms wall) | same |
+| **Worker → DO chain, both cold** | CPU ≤ 510 ms (sum of the Worker and DO invocations), wall ≤ 960 ms (fail 1,900 ms wall) | same |
+| Memory high-water (per isolate, **linear memory**, 20 % steps; S8: 1.4–3.3× live managed heap; Orders fits about 20 MB live data) | ≤ 64 MiB | ≤ 90 MiB |
 | Warm request overhead (CPU) p50 | ≤ 5 ms | ≤ 10 ms |
 
 Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)): 64 MiB uncompressed Worker size, **1 s global-scope startup**, **128 MB memory per isolate including WebAssembly linear memory**, 10 ms CPU per request on Free, 30 s default on Paid.
 
-**Plan implication (stated plainly):** workerd forbids async I/O, timers and random-value generation in global scope, and .NET runtime init needs a timer, so **Lazy (initialise on the first request, memoised per isolate) is the only POC mode**; S1 showed Eager is impossible with the stock loader. Init costs hundreds of milliseconds of CPU on the first request, which exceeds the Free plan's 10 ms, so .NET Workers require the **Workers Paid plan**. Isolates are short-lived and not sticky, and DO instances are assumed **not** to share an isolate, so every cold isolate — a stateless Worker, each DO activation, a hibernated DO waking — pays the start, and a Worker → DO chain can pay two. Cloudflare memory snapshots are **not available** for now, so cold start is a permanent design constraint: the answer is size, trimming and lean init. Docs and the template README say so.
+**Plan implication (stated plainly):** workerd forbids async I/O, timers and random-value generation in global scope, and .NET runtime init needs a timer, so **Lazy (initialise on the first request, memoised per isolate) is the only POC mode**; S1 showed Eager is impossible with the stock loader. Init costs hundreds of milliseconds of CPU on the first request, which exceeds the Free plan's 10 ms, so .NET Workers require the **Workers Paid plan**: S2 measured every cold request above 10 ms, by 3.4× (hello minimum) to ≈ 59× (589 ms, Orders in IAD), against the 30 s Paid default ([limits](https://developers.cloudflare.com/workers/platform/limits/)). Isolates are short-lived and not sticky, and DO instances usually, but not always, get their own isolate (S2: 2 of 90 shared), so every cold isolate — a stateless Worker, each DO activation, a hibernated DO waking — pays the start, and a Worker → DO chain can pay two. Cloudflare memory snapshots are **not available** for now, so cold start is a permanent design constraint: the answer is size, trimming and lean init. Docs and the template README say so.
 
 ### 7.3 Platform support
 
@@ -138,7 +138,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 
 | Phase | Name | Content | Exit |
 | ------- | ------ | --------- | ------ |
-| **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
+| **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9 (all complete) and S10 (concurrent async invocations on one isolate; in review)**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
 | **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
 | **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
 | **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableObject<TState>` | Counter DO sample, JS↔.NET RPC test. |
@@ -159,15 +159,16 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 | R4 | `cf` is a release candidate; Build Output spec undocumented; flags may change | High / medium | Delegate bundling to Wrangler through `cf`; re-verify at GA; keep `wrangler.jsonc` fallback (Could). |
 | R5 | *Moved to [03-vs-spec.md](03-vs-spec.md) §8 (ID kept): VS "Add" item commands cannot come from `dotnet new` item templates alone.* | — | — |
 | R6 | Test-project referencing a `browser-wasm` project is awkward | Medium / medium | S3: RID applied only at publish; library-core split in template. |
-| R7 | Free plan is not supported for .NET Workers (init is charged to request CPU under Lazy, the only mode; S1 showed Eager is impossible with the stock loader) | High / market | Paid is the supported baseline (DEC-16); document prominently; Paid-plan note in templates; no snapshot mitigation (DEC-43). |
+| R7 | Free plan is not supported for .NET Workers (init is charged to request CPU under Lazy, the only mode; S2: every cold request exceeds 10 ms) | High / market | Paid is the supported baseline (DEC-16); document prominently; Paid-plan note in templates; no snapshot mitigation (DEC-43). |
 | R8 | Interop overhead (~10× per call) hurts D1/DO heavy paths | Medium / medium | Batched, string/bytes-based protocol; one call per operation, not per cell. |
 | R9 | Workflow semantic mismatch with Durable Functions (name-keyed memoization vs history replay) | High / medium | Analyzers, explicit docs and mapping table. |
 | R10 | Security/supply chain for a build-time SDK that executes during build | Low / high | SBOM, reproducible builds, no network in generators; **post-POC:** signed packages for public feeds. |
 | R11 | Mono/Emscripten init uses APIs disallowed in global scope (async I/O, timers, random values) or a clock that reads 0 there; deploy fails with 10021 | Medium / high | **Retired for Lazy by S1:** init needs only `setTimeout(0)`, `Date.now`, `performance.now`; Lazy deploys with no 10021; Eager removed. |
 | R12 | **Cold start is first-order, including for stateless Workers** (isolates are short-lived and not sticky); each DO activation runs its own runtime and a Worker → DO chain can pay two cold starts | High / high | Budgets for Worker, DO activation and chain (§7.2); S2 measurement; size and lean init; no snapshots available. |
-| R13 | Wasm linear memory grows but never shrinks; the runtime allows growth up to 2 GB unless capped, so an isolate can exceed 128 MB (S1 saw 80–96 MB linear memory under churn) | Medium / high | S8 sizing (Mono GC limits, link flags available because the default build relinks); payload caps. |
+| R13 | Wasm linear memory grows but never shrinks (20 % steps; 1.4–3.3× the live heap), so an isolate can exceed 128 MB; a fatal GC abort leaves the .NET runtime dead for its isolate | Medium / high | S8 defaults (`nursery-size=2m`; about 20 MB live budget; DEC-67); dead-runtime detection and forced recycle (DEC-68, TR-20); payload caps. |
 | R14 | Node-compat misdetection: compat dates ≥ 2026-08-04 define `process.versions.node` and the loader takes Node paths | Medium / high | Template flags `no_nodejs_compat`/`no_nodejs_compat_v2`, compat date ≥ 2026-11-17, `process` masking fallback, build warning; proven in S1. |
-| R15 | System.Text.Json memory footprint is too high for 128 MB | Medium / medium | S9 comparison; `Utf8JsonReader/Writer` for internal frames. |
+| R15 | JSON CPU on the Mono interpreter (≈ 2.6 MB/s for STJ) rather than memory (S9) | Medium / medium | JS-side parsing for large payloads; `Utf8JsonReader/Writer` for internal frames; AOT opt-in (6–19×); Paid baseline (DEC-11, TR-21). |
+| R16 | **Concurrent async .NET calls on one isolate fail** (K−1 of K hang; S5, local) | High / high | S10; WT-ASYNC-PAR; TR-19. |
 
 ## 10. Success measures
 
@@ -187,9 +188,9 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 
 ## 12. Open items (carried into 02)
 
-Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering, DO isolate assumption, test tooling, `cf` details, Workers runtime flags, snapshots (none), IDE = VS Code + `dotnet new` (VS post-POC, 03), MEL adapter (in the POC), JSON memory (S9) and heap sizing (S8).
+Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering (S3), DO isolate sharing (measured: rare, not guaranteed), startup source and module defaults (S5), test tooling, `cf` details, Workers runtime flags, snapshots (none), IDE = VS Code + `dotnet new` (VS post-POC, 03), MEL adapter (in the POC), JSON memory (S9) and heap sizing (S8).
 
-Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); `cf` output details that need a real deploy (S5); whether Mono GC limits take effect on wasm (S8); final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
+Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); concurrent async calls on one isolate (S10, in review); the DO isolate-sharing rate; final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
 
 ## 13. Changes in v0.6
 
@@ -201,3 +202,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.6 | API identity: Functions-inspired, Cloudflare-named (`[CloudflareWorker]`, `[HttpRoute]`, `[QueueConsumer]`, `WorkerContext`, `WorkerRequest`/`WorkerResponse`, `WorkerApplication`, `DurableObject<TState>`; item template `cfworker-handler`); goal G2 and the Azure-migration success measure reworded; porting analyzer `CFW0018` added as a Should |
 | v0.6 fix round | Remaining "function" wording replaced by "handler"; P0 spike list corrected (S1, S2, S3, S5, S8, S9); **Windows legs are post-POC** (macOS verified, Linux where cheap); spike outputs rule (code in `spikes/SX/`, results in `specs/spike-sX-result.md`, shared harness in `spikes/shared/`) and the Access-on-deploy test-account rule (DEC-62, DEC-63) |
 | v0.7 | S1 results folded in (02 v0.7): loader patch set as a packaging step, timer pump, Lazy-only startup, `wasm-tools` as a template prerequisite, measured sizes (hello 3.17 MB raw / 1.14 MB gzip), measurement methodology; R7/R11 updated; P0 spike S1 complete |
+| v0.8 | S2, S3, S5, S8, S9 results folded in (02 v0.8): final cold budgets and startup gates (§7.2), Paid baseline with measured cold CPU, AOT opt-in (DEC-66), heap/GC defaults (DEC-67), dead-runtime recovery (DEC-68), project shape settled with CFW3001–3003, JSON paths, Build Output v1 (no `wrangler.config.ts`); R7/R13/R15 updated, R16 added; S10 added (in review) |

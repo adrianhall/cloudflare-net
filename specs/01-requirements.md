@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.7 |
+| **Status** | Draft v0.8 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
@@ -63,7 +63,7 @@ As **Sam/Jo**, I want a CLI template so that I can scaffold from a terminal, CI 
 As **Jo/Sam**, I want the generated project to work well in VS Code so that I do not need Visual Studio.
 
 - The template ships `.vscode/tasks.json` with tasks to **build, test, publish, `cf dev` and `cf deploy`** (plus a local D1 migrate task).
-- The template ships `.vscode/launch.json` for **attach/test debugging of desktop unit tests** (attach to the test host).
+- The template ships `.vscode/launch.json` for **attach/test debugging of desktop unit tests**: a background `test (debug)` task runs `dotnet run --project <Name>.Tests -- -waitForDebugger` (xUnit v3; `endsPattern` "Waiting for debugger to be attached") and the launch configuration attaches to it (02 §9.5; S3). The attach UI flow still needs user observation (OQ-28).
 - The template ships `.vscode/extensions.json` recommending `ms-dotnettools.csharp`; the C# Dev Kit is optional. **Licence caveat:** the C# Dev Kit is under Visual Studio Community licence terms; the open-source C# extension alone is sufficient (DEC-56).
 - Quick start has CLI and VS Code tabs; template tests (TT-VSCODE) assert the three files; `--no-vscode` omits them.
 - *(Original US-DX-09 mixed VS Code and Rider; the Rider part is now US-DX-18. The VS F5 launch profile, US-DX-08, is in 03.)*
@@ -144,7 +144,8 @@ As **Jo**, I want the templates to work in Rider so that I can use my preferred 
 
 As **Sam**, I want `<Project Sdk="Cloudflare.Workers.Sdk">` so that all required settings are applied automatically.
 
-- The SDK version is pinned in `global.json` `msbuild-sdks`.
+- The SDK version is pinned in `global.json` `msbuild-sdks`; the template `global.json` also sets `"test": { "runner": "Microsoft.Testing.Platform" }`, the test project needs only `xunit.v3`, and the template ships a `.slnx` (DEC-14).
+- Publishing without `browser-wasm`, with another RID, or setting `RuntimeIdentifier=browser-wasm` outside a publish is an error (`CFW3001`, `CFW3002`, `CFW3003`); `dotnet msbuild -t:Publish` needs `-p:CloudflarePublish=true`; `--no-build`/`--no-restore` across build and publish are unsupported (`NETSDK1047`).
 - A minimal csproj (SDK + `TargetFramework`) builds and publishes a working Worker.
 - Settings are overridable via documented `Cloudflare*` properties.
 
@@ -161,9 +162,9 @@ As **Dana**, I want `dotnet publish -c Release` to write a self-contained Worker
 
 As **Dana**, I want trimming, invariant globalization and feature switches set by default so that bundles are small without expert knowledge.
 
-- Defaults include full trimming, invariant globalization/timezone, no ICU, jiterpreter off, single thread, Mono runtime, AOT off.
+- Defaults include full trimming, invariant globalization/timezone, no ICU, jiterpreter off, single thread, Mono runtime, AOT off, `MONO_GC_PARAMS=nursery-size=2m` and the default initial heap (DEC-67).
 - Every default is documented with its size effect and how to override.
-- A hello-world build meets the budget in 02 §5 (S1-measured: 3.17 MB raw / 1.14 MB gzip against the 6.0 MiB / 2.2 MiB budgets).
+- A hello-world build meets the budget in 02 §5 (3.17 MB raw / 1.14 MB gzip, 3.10 MiB deployed, against the 6.0 MiB / 2.2 MiB budgets). The Orders ≤ 9.0 MiB budget applies to the JIT build (3.62 MiB measured).
 - `InvariantGlobalization=true` forces a native relink, so the **`wasm-tools` workload is a documented template prerequisite**; a missing workload is a build error (`CFW2003`). The prebuilt runtime is used only with ICU (`InvariantGlobalization=false`), which costs +2.3 MB raw / +0.88 MB gzip (02 DEC-48).
 
 ### US-SDK-04 — Size budget gate · **Must**
@@ -186,8 +187,8 @@ As **Mo**, I want a per-assembly size report so that I can see what a dependency
 As **Jo**, I want `-p:CloudflareAot=true` so that I can trade size for CPU speed knowingly.
 
 - Requires `wasm-tools` workload; clear error if missing.
-- Size report shows the delta; budget gate still applies.
-- Default stays off.
+- Size report shows the delta; budget gate still applies, with the AOT budgets (hello ≤ 8.0 MiB, Orders ≤ 10.5 MiB; measured 7.17 / 9.45 MiB) and startup gate 110 / 200 ms (02 §5.2, DEC-66).
+- Default stays off for the POC. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −18 % in IAD and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
 
 ### US-SDK-07 — Test projects can reference Worker code · **Must**
 
@@ -681,11 +682,12 @@ As **Mo**, I want runtime-generated WebAssembly turned off so that the Worker is
 
 As **Dana**, I want the .NET runtime to start lazily on the first request so that the Worker passes deploy validation and avoids global-scope violations.
 
-- **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and the memoised promise cannot cross requests. Partial-eager is an S2 item, not a POC feature.
-- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use the deploy/upload-reported `startup_time_ms` (module parse + global scope only; S1 observed 14–41 ms).
-- A separate cold-first-request budget applies (hello CPU ≤ 400 ms / wall ≤ 600 ms; Orders CPU ≤ 550 ms / wall ≤ 800 ms; provisional until S2), measured from platform-reported CPU/wall (Workers Logs/Observability/tail) and external wall time, **never from in-Worker clocks** (PT-COLD).
-- Docs state the plan implication: init is charged to the first request's CPU, so Paid is required (Free is not viable).
-- Isolates are assumed not shared between DO instances (DEC-41): each DO activation pays its own cold start (budget CPU ≤ 450 ms / wall ≤ 650 ms, provisional) and a Worker → DO chain with both cold has its own budget (the sum of the two sequential cold starts: CPU ≤ 850 ms, wall ≤ 1,250 ms, provisional); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
+- **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and the memoised promise cannot cross requests. Partial-eager was closed by S2 (instantiate is < 2 % of init).
+- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use `startup_time_ms` from `cf workers versions get <id or latest> --worker <name>` or the `Worker Startup Time: N ms` line of `cf deploy` (module parse + global scope only; p95 ≤ 35 ms JIT, 71 ms AOT; gate warn 60 / fail 120 ms JIT, 110 / 200 AOT).
+- A separate cold-first-request budget applies (final, S2: hello CPU ≤ 520 ms / wall ≤ 600 ms (hello CPU provisional, one IAD batch); Orders JIT CPU ≤ 735 ms / wall ≤ 915 ms; Orders AOT ≤ 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
+- Docs state the plan implication: init is charged to the first request's CPU; every cold request measured exceeds the Free plan's 10 ms (by 3.4× to ≈ 59×), so **Paid is the baseline** and Free is not viable ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
+- DO instances usually get their own isolate but may share one (S2: 2 of 90; S8: 12 of 12 separate), so **per-instance state must not live in C# statics** (DEC-41). Each DO activation pays its own cold start (budget CPU ≤ 310 ms / wall ≤ 760 ms, including ≈ 240 ms of platform overhead) and a Worker → DO chain with both cold has its own budget (CPU ≤ 510 ms, wall ≤ 960 ms); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
+- The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()`; overlapping async calls on one isolate are an open defect (TR-19, S10).
 
 ### US-RT-04 — Exception and error mapping · **Must**
 
@@ -706,7 +708,8 @@ As **Mo**, I want a small batched marshalling layer so that interop overhead sta
 
 As **Dana**, I want heap settings sized for a 128 MB isolate so that Workers do not hit memory errors.
 
-- Initial heap (if S8 shows it is effective) and GC limits set by the SDK and documented; maximum heap optional (link flags are available because the default build relinks).
+- Defaults (S8, DEC-67): `nursery-size=2m`, no soft limit, default initial heap (`CloudflareHeapInitialMB` ≤ 64), no max-heap cap; `GC.Collect()` is an app option. Documented: linear memory is 1.4–3.3× the live managed heap in 20 % steps, about 20 MB live managed data per isolate fits the Orders budget, and 128 MiB remains the budget.
+- A dead .NET runtime (fatal GC abort) is detected and the isolate recycled (DEC-68); a structured 500 is returned for the failing request (WT-DEAD-RUNTIME).
 - Memory high-water gate in CI.
 
 ### US-RT-07 — Memory snapshot for .NET · **Won't (this release)**
@@ -824,7 +827,7 @@ As **Sam**, I want one command to publish and deploy.
 As **Dana**, I want startup issues (error 10021) caught early so that deploys do not fail validation.
 
 - `cf workers check` runs in CI as a local profile/trend measurement; its JSON is stored as an artifact (warnings only).
-- The hard gate compares the deploy/upload-reported `startup_time_ms` with the project's `CloudflareStartupBudgetMs` (availability in `cf` output: verify against `cf` 1.0 GA).
+- The hard gate compares the deploy/upload-reported `startup_time_ms` with the project's `CloudflareStartupBudgetMs` (source: `cf workers versions get` or the `Worker Startup Time` line; S5, DEC-34; `cf workers check` does not report it).
 
 ---
 
@@ -990,6 +993,18 @@ Counts: before (v0.5) 68 Must / 29 Should / 8 Could / 7 Won't = 112; after (v0.6
 | US-RT-01 | Stock loader + assertion-guarded patch set (no user `instantiateWasm`); timer pump and WT-ASYNC-SEQ |
 | US-SDK-02, US-SDK-03 | Patch assertions (`CFW2011`); `wasm-tools` workload is a template prerequisite (`CFW2003`); measured hello size |
 | US-RT-06, US-DOC-01, US-DX-02 | Relink is the default build; Quick start and README prerequisites list `wasm-tools` |
+
+Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
+
+### Changes in v0.8 (S2, S3, S5, S8, S9 results folded in; no rating or count changes)
+
+| Story | Change |
+|-------|--------|
+| US-RT-03 | Final cold budgets (hello 520/600, Orders JIT 735/915, AOT 665/835, DO 310/760, chain 510/960); startup gate source and 60/120 (AOT 110/200); Paid baseline with the limits URL; DO isolate sharing and statics rule; pump per entry kind (DEC-65); concurrency open (TR-19) |
+| US-RT-06 | S8 defaults (DEC-67); memory calibration; dead-runtime recovery (DEC-68, WT-DEAD-RUNTIME) |
+| US-SDK-03, US-SDK-06 | Heap/GC defaults; AOT opt-in with its own size and startup budgets (DEC-66) |
+| US-SDK-07, US-DX-09 | Candidate A Settled; CFW3001–CFW3003; `-p:CloudflarePublish=true` for `-t:Publish`; MTP runner in `global.json`, `xunit.v3` only, `.slnx`; VS Code debug recipe is a background `-waitForDebugger` task |
+| US-DEP-07 | `startup_time_ms` source (`cf workers versions get`, `Worker Startup Time` line) |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
