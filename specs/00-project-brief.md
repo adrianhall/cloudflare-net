@@ -1,7 +1,7 @@
 # Project Brief — Cloudflare Workers for .NET
 
 | | |
-|---|---|
+| --- | --- |
 | **Status** | Draft v0.6 |
 | **Date** | 2026-11-25 |
 | **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
@@ -45,7 +45,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 ## 3. Goals
 
 | # | Goal |
-|---|------|
+| --- | ------ |
 | G1 | A C# developer can go from install to a deployed "hello" Worker in **under 10 minutes** (Quick start). |
 | G2 | **Inspired by Azure Functions**: a familiar shape (method attributes, a context object, a `Program.cs` builder, middleware, typed bindings) with Cloudflare names and semantics. |
 | G3 | Full support for **Workers (HTTP, cron, queue consumer)**, **Durable Objects (RPC, SQL/KV storage, alarms, WebSocket hibernation)** and **Workflows (steps, retries, sleep, events, client)**. |
@@ -74,7 +74,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 ## 5. Deliverables (the pieces)
 
 | # | Deliverable | Kind | Purpose |
-|---|-------------|------|---------|
+| --- | ------------- | ------ | --------- |
 | D1 | **`Cloudflare.Workers.Sdk`** | MSBuild project SDK (NuGet) | Layers on `Microsoft.NET.Sdk.WebAssembly`; size-first defaults; post-publish *Worker packaging* (JS shim, custom Workers loader, `.wasm` modules, config fragment); size-budget gate and report. |
 | D2 | **`Cloudflare.Workers`** | Runtime library | Attributes, handler model, HTTP types, `WorkerContext`, `Env`/bindings, Fetch client, D1 API, Durable Object base class and storage, Workflow base class and step API, logging, small JS-interop layer. |
 | D3 | **`Cloudflare.Workers.Generators`** and **`Cloudflare.Workers.Analyzers`** | Roslyn incremental generators and analyzers | Dispatch, router, typed DO stubs and Workflow clients, D1 row mappers, JSON contexts, manifest; diagnostics `CFW0001…` with code fixes. |
@@ -89,7 +89,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 ## 6. Target users
 
 | Persona | Needs |
-|---------|-------|
+| --------- | ------- |
 | **Priya — Azure Functions developer** | A familiar shape (attributes, `Program.cs`, retry policies) with Cloudflare names; a migration guide with a mapping table and a porting analyzer; Durable Functions concepts mapped. |
 | **Sam — .NET developer new to Cloudflare** | Template-driven start in VS Code (`dotnet new` one-liners); no JavaScript knowledge needed; clear bindings and deploy steps. Visual Studio wizards come with 03. |
 | **Jo — Cloudflare/JS developer adding .NET** | Interop with existing JS Workers via RPC/service bindings; transparent output; control of `cloudflare.config.ts`. |
@@ -109,7 +109,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 ### 7.2 Size, performance and platform budgets (provisional until Spike S1)
 
 | Metric | Hello-world HTTP Worker | Reference "Orders" sample (D1 + DO + Workflow) |
-|--------|-------------------------|-----------------------------------------------|
+| -------- | ------------------------- | ----------------------------------------------- |
 | Worker upload size (uncompressed, all modules) | ≤ 6 MiB | ≤ 9 MiB |
 | Brotli reference size (informational; Cloudflare has no compressed limit) | ≤ 2.2 MiB | ≤ 3.2 MiB |
 | `startup_time_ms` as reported on deploy / versions upload (hard gate; under Lazy = module parse + global scope only, not .NET init; local `cf workers check` is trend-only; to be tightened after S2) | ≤ 450 ms (hard fail 700 ms) | ≤ 600 ms (hard fail 800 ms) |
@@ -126,7 +126,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 ### 7.3 Platform support
 
 | Area | Support |
-|------|---------|
+| ------ | --------- |
 | .NET | .NET 11 SDK, Mono `browser-wasm`, single-threaded |
 | Dev OS | **macOS (arm64): POC, verified.** Linux (x64/arm64) where cheap. Windows: **post-POC** (kept in the plan, not deleted). |
 | IDE | **POC: VS Code with the open-source C# extension on macOS** (C# Dev Kit optional, see licence caveat in 02 DEC-56) and the `dotnet new` CLI; Windows/Linux via the CLI where cheap; Rider (Could). **Visual Studio 2026: post-POC, see [03-vs-spec.md](03-vs-spec.md).** |
@@ -136,7 +136,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 ## 8. Milestones and phasing
 
 | Phase | Name | Content | Exit |
-|-------|------|---------|------|
+| ------- | ------ | --------- | ------ |
 | **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
 | **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
 | **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
@@ -151,7 +151,7 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 ## 9. Key risks
 
 | # | Risk | Likelihood / impact | Mitigation |
-|---|------|---------------------|------------|
+| --- | ------ | --------------------- | ------------ |
 | R1 | Stock .NET loader/runtime uses runtime WebAssembly compilation (loader `streamingCompileWasm`, jiterpreter) which Workers forbid | High / blocking | Custom Workers host shim feeding a precompiled `WebAssembly.Module` via `instantiateWasm`; jiterpreter disabled. Spike S1 with exit criteria; fallback: patched loader fork. |
 | R2 | Emscripten output (`dotnet.native.js`) may use `eval`/`new Function` | Medium / blocking | S1 scans and, if needed, strips or patches at publish time. |
 | R3 | Startup > 1 s or memory > 128 MB | Medium / high | Lazy init default; size policy; AOT off; heap sizing (S8); S2 gates. No snapshot mitigation is available; startup is a permanent constraint. |
@@ -195,7 +195,7 @@ Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.
 Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 
 | Version | Change |
-|---------|--------|
+| --------- | -------- |
 | v0.5 | All Visual Studio / VSIX work moved to [03-vs-spec.md](03-vs-spec.md); POC developer experience is VS Code + `dotnet new` on macOS; S4 removed from P0; phase P5 covers templates, VS Code assets and the test kit |
 | v0.6 | API identity: Functions-inspired, Cloudflare-named (`[CloudflareWorker]`, `[HttpRoute]`, `[QueueConsumer]`, `WorkerContext`, `WorkerRequest`/`WorkerResponse`, `WorkerApplication`, `DurableObject<TState>`; item template `cfworker-handler`); goal G2 and the Azure-migration success measure reworded; porting analyzer `CFW0018` added as a Should |
 | v0.6 fix round | Remaining "function" wording replaced by "handler"; P0 spike list corrected (S1, S2, S3, S5, S8, S9); **Windows legs are post-POC** (macOS verified, Linux where cheap); spike outputs rule (code in `spikes/SX/`, results in `specs/spike-sX-result.md`, shared harness in `spikes/shared/`) and the Access-on-deploy test-account rule (DEC-62, DEC-63) |
