@@ -7,13 +7,13 @@ Spec: `02-specification.md` §12.1. Code: `spikes/S1/` (kept, not throwaway) and
 **S1 complete (chunks A, B and C done).** A .NET 11 `browser-wasm` hello world runs in workerd through a hand-written host shim, locally under `cf dev` and deployed behind a Cloudflare Access application; interop, Node-compat, Debug flavour, global-scope audit, Webcil vs `.bin`, size closure, globalization and the 100 k handle-release test were all run and are recorded below. All `cfnet-s1*` resources were torn down at the end (§12); only the shared service token `cfnet-spikes` remains.
 
 Headline results:
-- **The stock loader cannot be driven unmodified, but a small, assertion-guarded publish-time patch set is enough** (P1–P6, B1; no relink for `DYNAMIC_EXECUTION`, no user `instantiateWasm`). Deploy accepted, no codegen error, no 10021, Worker Startup Time 14–27 ms.
+- **The stock loader cannot be driven unmodified, but a small, assertion-guarded publish-time patch set is enough** (P1–P6, B1; no relink for `DYNAMIC_EXECUTION`, no user `instantiateWasm`). Deploy accepted, no codegen error, no 10021, Worker Startup Time 14–41 ms across the 23 deploys of variants that serve (single samples; the non-serving Eager variant reported 47 and 20 ms; see §4e/§4g for the spread).
 - **Host requirement discovered in chunk B: the host must keep the request context alive after the handler (`ctx.waitUntil(new Promise(r => setTimeout(r, 0)))` in a `finally`).** Mono schedules zero-delay timeouts that workerd cancels when the request ends; without the linger every async .NET continuation after the first request hangs ("Worker's code had hung"). Details §4a.
 - **Lazy stays the default; Eager is impossible with the stock loader** (init needs `setTimeout`, disallowed in global scope; the memoised promise also cannot cross requests). §4c.
 - **Deployed `performance.now()`/`Date.now()` do not advance during CPU work** (module scope reads 0): in-Worker timing is useless; S2/S8 must use Workers Logs / Observability CPU and wall time. §4c.
 - **Webcil gives no measurable startup gain over `.bin`** (DEC-17: keep `.bin`). §4e.
 - **Hello costs 3.17 MB raw / 1.14 MB gzip; `InvariantGlobalization=true` forces a native relink (wasm-tools) but saves 2.3 MB raw / 0.88 MB gzip against the prebuilt-ICU path.** §4f, §4g.
-- **Handle release works:** 100 000 requests (5 M JS proxies + 5 M managed callbacks) under workerd: memory plateaus, `FinalizationRegistry` callbacks fire (99.3–99.6 % of dropped objects finalised); explicit `Dispose` lowers the linear-memory plateau by 16 MB. 5 000 deployed requests: no failures, 5 isolates observed. §4h.
+- **Handle release works:** 100 000 requests (5 M JS proxies + 5 M managed callbacks) under workerd: memory plateaus, `FinalizationRegistry` callbacks fire (99.3–99.6 % of dropped objects finalised); the explicit-`Dispose` run plateaued one growth step lower (79.8 vs 95.8 MB; one run per arm, an observation only). 5 000 deployed requests: no failures, 5 isolates observed at sample points. §4h.
 
 ## 2. Environment
 
@@ -36,6 +36,7 @@ Headline results:
 - `spikes/S1/worker/host.mjs` (Lazy init, memoised promise) and `index.mjs` (`GET /`); `worker/dotnet/` is staged output (git-ignored).
 - `spikes/S1/scripts/stage.mjs` (rename `.dll`→`managed/*.bin`, generate `boot.generated.mjs`, patch loader) and `scripts/build.mjs` (`dotnet publish -c Release` → stage → `cfw-scan`).
 - `spikes/S1/cloudflare.config.ts`, `access.config.ts`, `spike.json`, `cfw-scan.allow.json`.
+- `spikes/S1/results/`: tracked measurement files (`probe-*`, `size-*`, `leak-*`, `bench-*`; `results/README.md` lists the commands that regenerate them). Build output stays in the ignored `out/`, `dotnet/out/`, `worker/dotnet/`.
 - Chunk B additions: `dotnet/Program.cs` interop (`Interop` class), `worker/{prelude,host,index}.mjs`, `scripts/{variants,probe}.mjs`, `scripts/build.mjs --variant <name>` (variants: `release`, `audit`, `nodecompat`, `nodecompat-patched`, `nodecompat-masked`, `debug`, `eager`, `partial`), `SPIKE_WORKER` support in the shared harness. Local probe: `node scripts/probe.mjs <variant> [--publish]` (writes `out/probe-<variant>.json`).
 - Commands: `npm run build`, `cf dev`, `npm run deploy`, `npm run teardown`, `npm run req`, `npm run scan`, `npm run scan:bundle`.
 
@@ -61,7 +62,7 @@ Other facts about the loader (observed): the SDK's bundler-friendly `dotnet.js` 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
 | 1 | `GET /` returns a string computed in C# | **Done** | local and deployed, below |
-| 2 | `cfw-scan` finds no forbidden constructs (or patch removes them) | **Done (with reviewed residue)** | unpatched output of the 4 JS files has 20 findings (after removing comment/false-positive matches); after patches P1–P6: 0 unreviewed, 9 reviewed-and-accepted sites (not reachable, reasons in `cfw-scan.allow.json`). Same result on the Wrangler bundle (`cf build` output). |
+| 2 | `cfw-scan` finds no forbidden constructs (or patch removes them) | **Done (with reviewed residue)** | unpatched output of the 4 JS files has 20 findings (after removing comment/false-positive matches); after patches P1–P6: 0 unreviewed findings, 11 reviewed-and-accepted sites (9 loader/runtime/glue sites plus the 2 audit-only `import()` lines in `prelude.mjs`; unreachable; reasons and pinned counts in `cfw-scan.allow.json`). Same count on the Wrangler bundle (`cf build` output). |
 | 3 | Deploy accepted, no codegen error, no 10021 | **Done** | `cf deploy` OK, `Worker Startup Time: 26 ms` |
 | 4 | JSExport async, JSImport round trips | **Done** (local, and deployed on `cfnet-s1` and `cfnet-s1-debug`); needs a request-context linger, see §4a | §4a |
 | 5 | Node compat off works (flags) or masking works, loader on shell path | **Done**: flags put the loader on the shell path; masking also works; Node compat left on takes the Node path and still initialises | §4b |
@@ -71,8 +72,53 @@ Other facts about the loader (observed): the SDK's bundler-friendly `dotnet.js` 
 
 ### cfw-scan on real Release output
 
-Command: `npm run build` (ends with `cfw-scan worker --allow-file cfw-scan.allow.json`) →
-`cfw-scan: 6 file(s) scanned, 0 finding(s), 9 accepted (reviewed)`; `npm run scan:bundle` → `1 file(s) scanned, 0 finding(s), 9 accepted (reviewed)`.
+Final tree, observed 2026-11-25. `npm run build` (clean publish, stage, strict scan; exit 0), last lines:
+
+```
+$ node ../shared/cli/cfw-scan.mjs worker --allow-file cfw-scan.allow.json
+ACCEPTED worker/dotnet/dotnet.js:5:16874  [dynamic-import-nonliteral]  Only reached when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers.
+ACCEPTED worker/dotnet/dotnet.js:5:29619  [dynamic-import-nonliteral]  Only reached when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers.
+ACCEPTED worker/dotnet/dotnet.js:5:29805  [dynamic-import-nonliteral]  Only reached when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers.
+ACCEPTED worker/dotnet/dotnet.js:5:30037  [dynamic-import-nonliteral]  Only reached when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers.
+ACCEPTED worker/dotnet/dotnet.native.js:459:26  [WebAssembly.instantiate]  Emscripten fallback (instantiateArrayBuffer); not reached because the runtime installs Module.instantiateWasm, which instantiates the precompiled Module.
+ACCEPTED worker/dotnet/dotnet.native.js:484:51  [instantiateStreaming]  Guarded by !ENVIRONMENT_IS_SHELL; workerd without Node compat is a shell.
+ACCEPTED worker/dotnet/dotnet.native.js:4599:20  [new-WebAssembly.Module]  convertJsFunctionToWasm (Emscripten addFunction fallback). Not reached by the S1 hello world; REVIEW in later spikes if addFunction is used.
+ACCEPTED worker/dotnet/dotnet.runtime.js:4:64299  [dynamic-import-nonliteral]  JSHost.ImportAsync (JS module import by URL); not used by S1; requires a URL anyway (spec 6.1).
+ACCEPTED worker/dotnet/dotnet.runtime.js:4:182674  [WebAssembly.instantiate]  Called with the precompiled WebAssembly.Module from wasmCompilePromise, not bytes.
+ACCEPTED worker/prelude.mjs:101:27  [dynamic-import-nonliteral]  __cfwImport, installed only when variant.audit is on (audit-only counter that forwards the loader/runtime non-literal import() calls); never installed in the release variant.
+ACCEPTED worker/prelude.mjs:103:12  [dynamic-import-nonliteral]  __cfwImport, installed only when variant.audit is on (audit-only counter that forwards the loader/runtime non-literal import() calls); never installed in the release variant.
+cfw-scan: 9 file(s) scanned, 0 finding(s), 11 accepted (reviewed)
+
+build OK (variant release)
+```
+
+`npm run scan:bundle` (`cf build` then `cfw-scan` on the Wrangler bundle; exit 0), last lines:
+
+```
+> scan:bundle
+> cf build && cfw-scan .cloudflare/output/v1 --allow-file cfw-scan.allow.json
+
+├  Build
+│  Delegating to Wrangler
+◆  Build complete
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:98:27  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:100:12  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:641:103  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:970:157  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:973:161  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:978:171  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:3299:96  [dynamic-import-nonliteral]  Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:6823:18  [WebAssembly.instantiate]  Same sites as dotnet.native.js/dotnet.runtime.js (Module argument or unreachable Emscripten fallback), inlined in the bundle.
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:7305:28  [WebAssembly.instantiate]  Same sites as dotnet.native.js/dotnet.runtime.js (Module argument or unreachable Emscripten fallback), inlined in the bundle.
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:7317:53  [instantiateStreaming]  Guarded by !ENVIRONMENT_IS_SHELL (see dotnet.native.js).
+ACCEPTED .cloudflare/output/v1/workers/default/bundle/index.js:10807:18  [new-WebAssembly.Module]  convertJsFunctionToWasm (see dotnet.native.js).
+cfw-scan: 1 file(s) scanned, 0 finding(s), 11 accepted (reviewed)
+```
+
+Notes on the scanner (review fixes):
+- **Allow-list entries are pinned by count.** Each entry in `cfw-scan.allow.json` carries `count`: the number of reviewed sites in that file; if the file is scanned and the number of matches differs, the scan fails with `allow-list-count`. Proof: a second non-literal `import()` appended to a temp copy of `dotnet.js` failed the scan (`allow entry [dynamic-import-nonliteral] "import(" pins 4 site(s) but 5 matched`, exit code 1); the temp copy was removed and the real tree scans clean.
+- **Comments are stripped by a tokenizer** (strings, template literals with nested `${}`, regex literals, `//` and block comments) instead of the old ` // ` line heuristic, which could hide real code after a string containing ` // `. If the tokenizer loses sync (unterminated string/regex/comment) the file produces a `scan-error` finding. 7 unit tests in `spikes/shared/test/cfw-scan.test.mjs` (`npm test` in `spikes/shared`) cover these cases, including `var s = "a // b"; eval(x);` (now a finding).
+- **Bug found while producing this evidence:** when run through the npm `bin` symlink (`npm run scan`, `npm run scan:bundle`) `cfw-scan` printed nothing and exited 0, because its "run main when executed directly" guard compared `argv[1]` (the symlink) with the real file path. Earlier evidence in this document was produced by running `node ../shared/cli/cfw-scan.mjs` directly, which was unaffected. Fixed with `realpathSync`; the outputs above are from the fixed bin.
 
 Un-patched findings in the real files (the answer to "what does the stock output contain"):
 
@@ -147,7 +193,7 @@ Compat date 2026-11-17 in all rows. (a) flags `no_nodejs_compat`+`no_nodejs_comp
 Findings:
 - Node compat on does not add polyfill bytes at this compat date (size delta ≈ 0; workerd provides the Node APIs natively).
 - The loader does take the Node branches when `process.versions.node` exists, but with `buffer` assets hello still initialises; the Node-only path is therefore not an outright failure for hello, but it is the unsupported/untested path, and it must not be combined with the P5/P6 patches (b′ fails). Wrangler's bundler needs P5/P6 only when Node compat is off (it cannot resolve the literal `import("process")`).
-- Startup Time single samples: (a) 14–26 ms across deploys, (b)/(c) 24–27 ms: within the (a) spread, so no conclusion.
+- Startup Time single samples: (a) 14–41 ms across all release deploys (26, 16, 14, 15, 17, 24, 16, 41, 31), (b)/(c) 24 and 27 ms: inside the (a) spread, so no conclusion.
 - Emscripten sees `ENVIRONMENT_IS_WORKER` = true in workerd (it tests `globalThis.WorkerGlobalScope`) while the .NET loader sees shell; both work.
 
 ## 4c. Global-scope audit (exit criterion 6, DEC-15)
@@ -176,7 +222,7 @@ So runtime init needs a timer (`setTimeout(0)`), the clock (`Date.now`, `perform
 - Deployed (`cfnet-s1-var`): **deploy accepted** (no validation error, no 10021), Startup Time 47 ms (first), 20 ms (second deploy). Module-scope error recorded by the shim: the same "Disallowed operation called within global scope…" thrown by `globalThis.setTimeout` from `create()`. Requests then fail with HTTP 500 `Error: This promise was created by a request that has since ended, so it can never settle. With the handle_cross_request_promise_resolution compatibility flag, a promise can only settle in the request that created it…`. Eager is therefore **not possible** with the stock loader: the init needs `setTimeout`, and the memoised promise cannot be shared across requests either.
 
 **Partial-eager** (variant `partial`): at module scope `new WebAssembly.Instance(dotnet.native.wasm Module, stub imports)` (57 function imports stubbed from `WebAssembly.Module.imports`):
-- Local and deployed: **allowed** (193 exports, no error); deploy accepted, Startup Time 24 ms (Lazy: 14–26 ms, so no measurable cost either way; the clock is frozen, so the instance cost itself reads 0).
+- Local and deployed: **allowed** (193 exports, no error); deploy accepted, Startup Time 24 ms (Lazy: 14–41 ms, so no measurable cost either way; the clock is frozen, so the instance cost itself reads 0).
 - **Not adoptable**: the instance needs the real imports, which the Emscripten glue builds only inside `create()`, which needs `setTimeout`. No further synchronous step exists in the stock loader, so the "furthest synchronous step" is the stub instance. Without a loader patch that moves the timer out of the module-scope path, partial-eager gives no benefit.
 
 Recommendation (DEC-15): **keep Lazy as the default; reject Eager; do not pursue partial-eager** unless S2 shows `WebAssembly.instantiate(module, imports)` dominating first-request cost (it would then need a loader patch to drive `create()` synchronously up to the point where it needs a timer).
@@ -185,7 +231,7 @@ Recommendation (DEC-15): **keep Lazy as the default; reject Eager; do not pursue
 
 Variant `debug`: `dotnet publish -c Debug`, runtime JS left unpatched (P3/P4 skipped) to see what the scan reports; P1/P2/P5/P6 still applied.
 - Files: `dotnet.runtime.js` is **byte-identical** to the Release one (cmp); `dotnet.native.js` and `dotnet.native.wasm` differ slightly (wasm 1,545,641 vs 1,565,473 bytes); Debug also ships `Microsoft.DotNet.HotReload.WebAssembly.Browser` (5 assemblies). There is no `cspPolicy` string anywhere in the runtime or loader JS, so there is nothing to set.
-- `cfw-scan` on the Debug stage (no allow file): 16 findings = the 9 reviewed Release sites + `new Function("proxy", …)` (debugger proxy, 2 hits: `new-Function` and `Function-call`) + 3 jiterpreter `new WebAssembly.Module` + the 2 audit-only `import()` lines in `prelude.mjs`. No `invoke-cs`/`invoke-js` `new Function` exists in this runtime pack (grep for `Function` in `dotnet.runtime.js`: only the debugger proxy), so the premise of DEC-50 about Debug-gated interop `new Function` does **not** hold for the 11.0.0 pack.
+- `cfw-scan` on the Debug stage (no allow file): 16 findings = the 11 sites the Release scan accepts (4 in `dotnet.js`, 3 in `dotnet.native.js`, 2 in `dotnet.runtime.js`, 2 audit-only `import()` lines in `prelude.mjs`, each pinned by count in `cfw-scan.allow.json`) **plus 5 runtime-JS sites that the Release stage patches away**: `new Function("proxy", …)` (debugger proxy; 2 hits, `new-Function` and `Function-call`) and the 3 jiterpreter `new WebAssembly.Module` sites. No `invoke-cs`/`invoke-js` `new Function` exists in this runtime pack (grep for `Function` in `dotnet.runtime.js`: only the debugger proxy), so the premise of DEC-50 about Debug-gated interop `new Function` does **not** hold for the 11.0.0 pack.
 - Local workerd: accepts it; hello and all eight interop checks pass (200). Deployed as `cfnet-s1-debug` behind its own Access app/policies: accepted (Startup Time 15 ms, upload 3319.79 / 1196.06 KiB = +157 / +62 KiB vs Release), unauthenticated 302 to Access, service token 200, hello and interop 200. Torn down by name afterwards: Worker, custom domain, Access app, both policies verified gone.
 - Conclusion: Debug works on workerd unpatched for the paths exercised because the debugger-proxy `new Function` is never called; that dead code would still fail `cfw-scan`, so deploys should keep using Release (+P3/P4).
 
@@ -207,7 +253,7 @@ Variants built from identical C# (MSBuild `-p:S1Webcil=true` vs default), staged
 
 ## 4f. Per-component size and BCL closure (exit criterion 7, DEC-33, §5.2)
 
-`node scripts/size-matrix.mjs` publishes each variant to `dotnet/out/<variant>` and measures every file (raw / gzip -9 / brotli); results in `out/size-<variant>.json`. All numbers are Release, trimmed (`TrimMode=full`), invariant globalization, Mono; the matrix was run before the leak-test C# was added, so absolute totals are ~7 KiB below the final deployed bundle.
+`node scripts/size-matrix.mjs` publishes each variant to `dotnet/out/<variant>` and measures every file (raw / gzip -9 / brotli); results in `results/size-<variant>.json` (tracked; build output stays in the ignored `out/` and `dotnet/out/`). All numbers are Release, trimmed (`TrimMode=full`), invariant globalization, Mono; the matrix was run before the leak-test C# was added, so absolute totals are ~7 KiB below the final deployed bundle.
 
 Hello baseline (publish `_framework`, 8 files):
 
@@ -251,7 +297,7 @@ Measured with `size-matrix.mjs` (publish output) and `bench.mjs` (staged Worker,
 | (c) "relink with ICU excluded" | there is **no separate property**: `InvariantGlobalization=true` is it (it passes `-DINVARIANT_GLOBALIZATION=1`; the linker drops ICU although the link line lists `libicu*.a`) | = (a) | | = (a) | | | = (a) |
 
 Findings:
-- `InvariantGlobalization=true` **requires** the relink (`WasmApp.Common.targets`: "WasmBuildNative is required because InvariantGlobalization=true"); the relink takes ~9 s here and needs the `wasm-tools` workload (also needed for any heap-link flag, DEC-48).
+- `InvariantGlobalization=true` **requires** the relink (`WasmApp.Common.targets`: "WasmBuildNative is required because InvariantGlobalization=true"); the relink took 8.7–11.8 s per publish in the `size-matrix.mjs` runs (incremental: native C objects and Emscripten caches already warm from the first build; the first-ever publish on this machine took ~24 s, see §6) and needs the `wasm-tools` workload (also needed for any heap-link flag, DEC-48).
 - ICU without a relink works (`WasmBuildNative=false`) but costs **+2287 KiB raw / +883 KiB gzip** in the upload (native wasm +1.59 MB, CoreLib +0.12 MB, ICU data +0.62 MB) and gives no measurable startup change (single-digit-ms differences, within noise).
 - `HybridGlobalization` had no effect on the shipped files or sizes in 11.0.0; hello works under it; culture-dependent behaviour was **not** exercised.
 - The prebuilt runtime's `dotnet.native.js` is a different (minified) glue than the relinked one (121,973 vs 187,613 B): stage patches P6/P8 had to accept both shapes (the P6 match-count assertion fired on the first ICU build).
@@ -278,34 +324,49 @@ Test (`Leak` class in `Program.cs`, host side in `worker/host.mjs`, driver `scri
 
 - **`FinalizationRegistry` callbacks fire in workerd** (host-side: 99.3 % of dropped JS objects finalised by the end of the implicit run, 99.6 % in the explicit run); the runtime's own handle release rides on the same mechanism.
 - **Memory plateaus**: linear memory stops growing after ~40 k requests (95.8 MB implicit, 79.8 MB explicit; the managed heap oscillates 5–25 MB with the GC, gen-2 collections 17 and 8); RSS flat at ~680 / ~650 MB (whole `cf dev` process tree incl. tooling) from 30 k requests on. No leak signature.
-- **Explicit `Dispose` lowers the linear-memory plateau by 16 MB (−17 %)** and the RSS by ~30 MB; it should be the recommended pattern for hot paths.
+- **Observation (one run per arm, not a measured saving):** the explicit-`Dispose` run settled at 79.8 MB linear memory and the implicit run at 95.8 MB. Linear memory grows in coarse steps (32 → 46.1 → 66.5 → 79.8 → 95.8 MB), so the 16 MB gap is a single growth step reached at a different time in each run; with n = 1 per arm it could be run-to-run variation. The RSS difference (~654 vs ~682 MB at the end) is likewise a single comparison. What the data does support is that both arms plateau and that explicit `Dispose` is at least no worse; it remains the sensible default for hot paths on first principles (it frees the JS-side handle immediately), not because of this measurement.
+- **Pass/fail rule (added in the review round, `scripts/leak-test.mjs`):** FAIL if linear memory exceeds a ceiling (default 112 MB) or rose across each of the last 4 samples. Applied to the saved samples: implicit run PASS (peak 95.8 MB, flat over the last 4 samples), explicit-`Dispose` run PASS (peak 79.8 MB), a synthetic 32→96 MB series FAILS (`results/leak-*.json` carry the verdict; `node scripts/leak-test.mjs --evaluate results/leak-local-dispose0.json`).
 - **Caveat for the 128 MB isolate limit:** under this load (50 live-ish proxies per request, sixteen concurrent) linear memory alone reaches 80–96 MB; JS heap comes on top. Tuning (`MONO_GC_PARAMS`, DEC-48) and per-isolate measurement are S8's job.
 
 **Deployed, `cfnet-s1`, 5 000 requests through the service token (8 concurrent, 24.2 s, 0 failures):** isolate ids observed at the sample points (module-scope `Math.random()` id; `/leak/stats` lands on an arbitrary isolate): `f8a7873e`, `0f00bdb5`, `7e631610`, `683184f1`, `627c3ca2` (5 distinct isolates; requests per isolate at sample time 128–1,590; 5,000 requests fanned out, not pinned to one isolate). Per isolate linear memory 32–38 MB, managed heap 4–10 MB; finalizers fired in the isolate that had run enough requests to trigger a V8 GC (`627c3ca2`: 45,243 of 79,450 dropped objects finalised). The other isolates had served too few requests for a GC. Isolates are therefore **not** long-lived pins: they fan out and each pays its own runtime init (consistent with DEC-41).
 
 ## 5. Measurements
 
-Deploy output: `Total Upload: 3119.96 KiB / gzip: 1116.34 KiB`; `Worker Startup Time: 26 ms` (cfnet-s1), `16 ms` (throwaway second deploy). `cf workers check` (local profile, not predictive): startup profile window 19.2 ms, active 12.7 ms. `cf build` bundle: 3,194,841 bytes raw, 1,142,926 gzip.
+Final tree (clean `npm run build`, 2026-11-25), Release, Lazy, `.bin`, invariant globalization, Leak/interop code included:
 
-Per file in `worker/dotnet/` (gzip -9, brotli default):
+| Item | Final tree | Chunk A first build (for reference) |
+|---|---|---|
+| `cf deploy` Total Upload (raw / gzip) | 3170.02 / 1137.50 KiB (`cf deploy --dry-run`); last real deploys of this tree 3170.00 / 1137.49 KiB | 3119.96 / 1116.34 KiB |
+| Worker Startup Time (real deploys) | 17, 24 ms; benchmark deploys 16, 41, 31 ms | 26 ms, 16 ms (throwaway second deploy) |
+| `cf build` bundle | `index.js` 498,244 B plus module files; `cf workers check`: 3,246,098 B raw / 1,164,371 gzip | 3,194,841 / 1,142,926 |
+| `cf workers check` (local profile, not predictive) | startup window 19.9 ms, active 13.6 ms | 19.2 ms, 12.7 ms |
+| Local first-request init (`/_diag initMs`, fresh isolate) | 48, 50, 50, 61, 61 ms (release runs in §4e/§4g) | 78 ms (first request wall, chunk A `cf dev`) |
+| Deployed first request, external wall time through Access | 215–316 ms (one sample per deploy, one laptop) | not measured |
+| Deployed warm repeat, external wall time | 108–132 ms | 84–126 ms |
+
+Per file in `worker/dotnet/` for the final tree (raw / gzip -9 / brotli default):
 
 | File | Raw | gzip | brotli |
 |---|---:|---:|---:|
-| `dotnet.native.wasm` (relinked, see §6) | 1,565,473 | 584,522 | 467,595 |
-| `managed/System.Private.CoreLib.bin` | 1,087,488 | 416,274 | 346,764 |
+| `dotnet.native.wasm` (relinked, see §6) | 1,566,158 | 584,900 | 467,845 |
+| `managed/System.Private.CoreLib.bin` | 1,108,480 | 425,939 | 354,984 |
 | `dotnet.runtime.js` (patched) | 197,616 | 56,828 | 47,565 |
-| `dotnet.native.js` | 187,573 | 46,661 | 39,107 |
-| `dotnet.js` (loader, patched) | 36,273 | 11,416 | 10,263 |
-| `managed/System.Runtime.InteropServices.JavaScript.bin` | 34,304 | 15,751 | 13,808 |
+| `dotnet.native.js` | 187,873 | 46,715 | 39,223 |
+| `dotnet.js` (loader, patched) | 36,331 | 11,448 | 10,295 |
+| `managed/System.Runtime.InteropServices.JavaScript.bin` | 38,400 | 17,226 | 15,056 |
+| `managed/HelloWorker.bin` (app incl. interop and leak code) | 20,480 | 8,604 | 7,525 |
 | `managed/System.Console.bin` | 14,336 | 6,778 | 5,995 |
-| `managed/HelloWorker.bin` | 6,656 | 3,104 | 2,703 |
 
-Only four assemblies ship (trimming removed the facades). Webcil is off.
+Four assemblies ship (trimming removed the facades). Webcil is off. Chunk A's table (before interop/leak code and before the diagnostic patches) differed only in `HelloWorker` (6,656 B), `System.Private.CoreLib` (1,087,488 B), `System.Runtime.InteropServices.JavaScript` (34,304 B) and the native/glue sizes (1,565,473 / 187,573 B); the §4f baseline (3,169,516 B) is from that earlier source.
+
+Every Worker Startup Time observed in S1 (single samples, ms): release 26, 16, 14, 15, 17, 24, 16, 41, 31; nodecompat 24; nodecompat-masked 27; partial 24, 24; debug 15; webcil 26, 38, 26; icu 21, 25, 28; hybrid 21, 22, 20; eager 47, 20 (non-serving). Range for the 23 serving deploys: 14–41 ms.
+
+Raw measurement files are tracked in `spikes/S1/results/` (see `results/README.md`).
 
 ## 6. Deviations from the spec and why
 
 - **Paths/names (user overrides):** `spikes/S1/`, kept; results in this file.
-- **`InvariantGlobalization=true` forces a native relink** (`WasmApp.Common.targets`: "WasmBuildNative is required because InvariantGlobalization=true"); `WasmBuildNative=false` errors. So `dotnet.native.wasm` is linked locally (wasm-tools, ~24 s), not the prebuilt runtime-pack binary. The link line still includes the ICU static libs; the resulting wasm is 1.57 MB. Consequence for DEC-48/US-SDK: the "prebuilt runtime, no wasm-tools" assumption does not hold when invariant globalization is on; whether to drop `InvariantGlobalization` (and ship ICU data) is to be decided with S2's size and startup data. **Open.**
+- **`InvariantGlobalization=true` forces a native relink** (`WasmApp.Common.targets`: "WasmBuildNative is required because InvariantGlobalization=true"); `WasmBuildNative=false` errors. So `dotnet.native.wasm` is linked locally (wasm-tools), not the prebuilt runtime-pack binary. Timing: the very first publish (cold: the four native C sources `pinvoke.c`, `driver.c`, `corebindings.c`, `runtime.c` compiled at ~13 s each plus link) took ~24 s wall; later publishes took 8.7–11.8 s (§4g), presumably with warm native-compile caches (not investigated). The link line still includes the ICU static libs; the resulting wasm is 1.57 MB. Consequence for DEC-48/US-SDK: the "prebuilt runtime, no wasm-tools" assumption does not hold when invariant globalization is on; whether to drop `InvariantGlobalization` (and ship ICU data) is to be decided with S2's size and startup data. **Open.**
 - **User `instantiateWasm` not needed** (see §3): the loader's own instantiate path accepts a precompiled Module once P2 is applied.
 - **Boot config from the SDK's generated `dotnet.js`** is reused by the stager (text extraction between `/*json-start*/` and `/*json-end*/`), instead of an SDK-emitted asset table; the later packaging task should emit this natively.
 - **Hostname:** custom domain, not workers.dev (README explains).
@@ -331,17 +392,21 @@ Proposed new decisions: the host-shim `waitUntil` timer pump (§1, §4a, proposa
 
 ## 8. Open issues
 
-0. **`spikes/.npmrc` (`install-strategy=linked`) is committed by the user** (`fa56b7a`), not by the agent, because CC Safety Net blocks agents from staging `.npmrc` files (rule `secret.basename.npmrc`). Without the linked strategy npm hoists Wrangler to `spikes/node_modules` and `cf` reports it as not installed; fallback if the file is ever absent: `npm install --install-strategy=linked` in `spikes/`.
-
-1. **`.env` API token cannot manage service tokens** (create returns 403 / code 1010; list returns an empty list). Missing permission: "Access: Service Tokens Write" (and read). The harness uses the developer's `cf auth login` OAuth profile for the token only. For CI the `.env` token needs that permission added; `.env.example` lists "Access: Edit" only.
-2. **A brand-new custom hostname is negatively cached by the local resolver and by 1.1.1.1 for minutes** (curl exit 6 / HTTP 0 in the deploy smoke test although the Worker is live). The smoke test waits up to ~2 minutes per check, so `deploy` can take several minutes before it reports. Pinning to any other Cloudflare IP does not work (error 1034).
-3. Invariant globalization forces a relink: now measured (§4g); open decision is template default (invariant+`wasm-tools` recommended).
-4. `convertJsFunctionToWasm` residue in the Emscripten glue (see §4).
-5. Teardown was proven on a throwaway deploy (`cfnet-s1tmp`: Worker, custom domain, Access app, both policies verified gone by name; the shared token `cfnet-spikes` kept). `cfnet-s1` was torn down at the end of S1 (§12).
-6. Resources remaining after S1: only the service token `cfnet-spikes` (one token; a duplicate created during harness debugging was deleted by id). No Worker, custom domain, Access app or policy remains (§12).
-7. (chunk B) **Request linger is a hard requirement** for async interop (§4a); its minimal safe value was only tested at 0 ms and 15 ms, locally and deployed at 0 ms. Whether it holds under concurrent requests on one isolate is untested (S9/S2).
-8. (chunk B) The deployed `performance.now()`/`Date.now()` do not advance during CPU work, so in-Worker startup timing is unavailable; the cold numbers above are external wall times through Access, from one laptop, one sample each.
-9. (chunk B) Extra Workers created and removed: `cfnet-s1-var` (nodecompat, nodecompat-masked, partial, eager versions) and `cfnet-s1-debug`; both torn down and verified gone by name. `cfnet-s1` was re-deployed from a clean Release build (Startup Time 15 ms, upload 3163.29 / 1134.63 KiB) and serves 200 through the service token.
+1. **`spikes/.npmrc` (`install-strategy=linked`) is committed by the user** (`fa56b7a`), not by the agent, because CC Safety Net blocks agents from staging `.npmrc` files (rule `secret.basename.npmrc`). Without the linked strategy npm hoists Wrangler to `spikes/node_modules` and `cf` reports it as not installed; fallback if the file is ever absent: `npm install --install-strategy=linked` in `spikes/`.
+2. **`.env` API token cannot manage service tokens** (create returns 403 / code 1010; list returns an empty list). Missing permission: "Access: Service Tokens Write" (and read). The harness uses the developer's `cf auth login` OAuth profile for the token only. For CI the `.env` token needs that permission added; `.env.example` lists "Access: Edit" only.
+3. **A brand-new custom hostname is negatively cached by the local resolver and by 1.1.1.1 for minutes** (curl exit 6 / HTTP 0 in the deploy smoke test although the Worker is live). The smoke test waits up to ~2 minutes per check, so `deploy` can take several minutes before it reports. Workaround in the harness (`spike.mjs`, `curlReq`): when 1.1.1.1 has no answer it borrows the address of **another Workers custom domain in the same account**, listed through the API, and pins it with `curl --resolve`. Observed: this works (HTTP 200 for `cfnet-s1-var` via `cfnet-s1`'s address, chunks A and C), whereas pinning to an **unrelated** Cloudflare address (`cloudflare.com`) fails with error 1034. So the earlier statement "pinning to any other IP does not work" applied only to unrelated addresses; the code and this text now agree. After the review rewrite (sibling list from the API instead of hard-coded S1 names) this fallback has **not** been re-exercised live, because nothing is deployed any more; only its logic was reviewed.
+4. Invariant globalization forces a relink: measured (§4g); the open decision is the template default (invariant + `wasm-tools` recommended).
+5. `convertJsFunctionToWasm` residue in the Emscripten glue (see §4): unreached by S1, to be re-checked wherever `addFunction` can be hit.
+6. Teardown was proven on a throwaway deploy (`cfnet-s1tmp`: Worker, custom domain, Access app, both policies verified gone by name; the shared token `cfnet-spikes` kept). `cfnet-s1` was torn down at the end of S1 (§12).
+7. Resources remaining after S1: only the service token `cfnet-spikes` (one token; a duplicate created during harness debugging was deleted by id). No Worker, custom domain, Access app or policy remains (§12; independently re-verified with the paginated read-only `spike verify`).
+8. **Request linger is a hard requirement for async interop and was only tested for the `fetch` handler** (§4a, proposal 4). Its minimal safe value was tested at 0 ms and 15 ms locally and at 0 ms deployed. Untested: concurrent requests on one isolate (S2/S9), and the `alarm`/`queue`/`scheduled`/DO/Workflow entry points (S2/S5).
+9. The deployed `performance.now()`/`Date.now()` do not advance during CPU work, so in-Worker startup timing is unavailable; the cold numbers in this document are external wall times through Access, from one laptop, one sample each.
+10. Extra Workers created and removed during S1: `cfnet-s1tmp` (chunk A teardown proof), `cfnet-s1-var` (chunk B: nodecompat, nodecompat-masked, partial, eager versions; chunk C: webcil/icu/hybrid benchmarks) and `cfnet-s1-debug`; all torn down and verified gone by name.
+11. Single-sample / small-sample numbers: Startup Time (3 deploys per variant, 14–41 ms spread) and local init (4 isolates) cannot resolve differences below ~10 ms; the Webcil and ICU conclusions are "no measurable difference", not "identical". Culture-dependent behaviour under ICU/Hybrid was not exercised (only hello).
+12. The 100 k leak test measured linear memory and RSS locally; the JS heap itself is not observable from inside workerd (no `performance.memory`), so RSS of the whole `cf dev` process tree was the proxy. One run per arm (implicit and explicit `Dispose`): the 16 MB difference between the arms is one coarse growth step and is an observation, not a measured saving (§4h).
+13. **The deployed leak run used purely synchronous churn at low per-isolate volume.** Each `GET /leak/churn` ran its 50-iteration loop synchronously in one request, 5 000 requests were spread over several isolates (128–1,590 requests per isolate at sample time), and the samples come from arbitrary isolates, so it cannot show a plateau or leak in a single long-lived isolate. Only the local 100 k run does; it also never mixed the churn with async interop. Its verdict rule for the deployed case is just "no failed requests".
+14. Webcil was tested with 4 assemblies; the deploy-validation cost of many CompiledWasm wrappers (DEC-17's original concern) is not covered.
+15. `leak-test.mjs` now has a pass/fail rule (linear memory above a ceiling, default 112 MB, or still rising across the last 4 samples, fails); it was applied to the saved local samples after the fact (both arms PASS; a synthetic growing series FAILS), not at run time, because the 100 k runs were not repeated for this review.
 
 ## 9. Answers: what the spike shows us (§12.1 items 1–8)
 
@@ -352,14 +417,14 @@ Proposed new decisions: the host-shim `waitUntil` timer pump (§1, §4a, proposa
 5. **Global-scope audit, Eager/partial-eager?** Init needs `setTimeout(0)`, `Date.now` (~41×) and `performance.now` (~8×) and nothing else (no random, no fetch, no dynamic import). The clock reads 0 at module scope; deployed in-Worker timers do not advance during compute. Eager fails (setTimeout disallowed in global scope; the memoised promise cannot cross requests; the deploy itself is accepted). A stub `WebAssembly.Instance` is allowed at module scope but cannot be adopted by the runtime (no measurable benefit). Lazy is the answer.
 6. **Webcil vs `.bin`?** Equal size, deploy time, Startup Time and local init within noise; Webcil costs an unwrap step. Keep `.bin` (§4e).
 7. **Per-component size and BCL closure?** Hello is 3.17 MB raw / 1.14 MB gzip (native wasm 1.57 MB, CoreLib 1.11 MB, runtime JS 0.43 MB). `HttpStatusCode` +8.3 KiB raw; `Uri` +117 KB; `System.Text.Json` source-gen +409 KB (the heavy one); `System.Collections` types +15 KB; `Linq` +65 KB; `System.Console` (ships only because `Program.cs` uses it) −27 KB if dropped. ICU adds 2.3 MB raw; invariant needs the relink.
-8. **Handle release in workerd?** Yes. `FinalizationRegistry` callbacks fire; 100 k requests (5 M proxies, 5 M callbacks) plateau at ~96 MB linear memory (80 MB with explicit `Dispose`); 5 k deployed requests across 5 isolates with no failures (§4h). A separate async-interop finding (the timer pump, §4a) is the more important runtime constraint.
+8. **Handle release in workerd?** Yes. `FinalizationRegistry` callbacks fire; 100 k requests (5 M proxies, 5 M callbacks) plateau at ~96 MB linear memory (~80 MB in the explicit-`Dispose` run; one run per arm); 5 k deployed requests across 5 isolates with no failures (§4h). A separate async-interop finding (the timer pump, §4a) is the more important runtime constraint.
 
 ## 10. Proposed spec changes (for `02-specification.md`; not applied: specs 00–03 are under another change)
 
 1. **§6.1 sketch and DEC-03: no user `instantiateWasm`; the loader patch set becomes a packaging step.** Current: `host.mjs` supplies `instantiateWasm` doing `new WebAssembly.Instance(nativeModule, imports)`; rule 2 mentions "a small build-time transform with checksum assertion". Proposed: the host passes the imported `WebAssembly.Module` as the `dotnetwasm` asset (`buffer`), and the packaging task applies patches **P1–P6 + B1** (§3 table; P7–P9 are diagnostics/audit only) to the runtime pack's `dotnet.js`/`dotnet.runtime.js`/`dotnet.native.js`, each asserting its exact match count; a failed assertion is a **CFW diagnostic** (build error naming the patch and file), not a silent skip. Evidence: patch assertions fired when the prebuilt (non-relinked) `dotnet.native.js` had a different, minified shape (P6/P8 regexes had to accept both), proving drift will happen on runtime upgrades.
 2. **DEC-50: the premise was wrong.** Current: "the runtime JS uses `new Function` only in Debug-gated invoke paths, which fall back via `cspPolicy`; Debug configuration still works thanks to that fallback". Proposed: in 11.0.0 the runtime JS has a single `new Function` (the debugger proxy), no Debug-gated interop `new Function`, no `cspPolicy` option, and Debug/Release `dotnet.runtime.js` are byte-identical. Release is still the deploy flavour, because dead debugger-proxy and jiterpreter codegen sites (3×`new WebAssembly.Module`) must be patched (P3/P4) for a clean `cfw-scan`. Evidence: §4d.
 3. **DEC-48 and the relink.** Current: prebuilt runtime, `wasm-tools` only if heap flags are set. Proposed: `InvariantGlobalization=true` (the size-optimal default) forces `WasmBuildNative` and therefore the `wasm-tools` workload; list `wasm-tools` as a template prerequisite (diagnostic when missing); the prebuilt path exists only with ICU (`InvariantGlobalization=false`, `WasmBuildNative=false`): +2.3 MB raw / +0.88 MB gzip, shipped as one `icudt_*.dat` renamed `.bin`. Evidence: §4g.
-4. **§6.1 host-shim requirement: the `waitUntil` timer pump.** Current: nothing. Proposed: every generated `fetch`/`alarm`/`queue`/`scheduled` entry must, in a `finally` block after the handler, call `ctx.waitUntil(new Promise(r => setTimeout(r, 0)))` (or a DO equivalent) so Mono's zero-delay background-exec/timer timeouts fire before the request context ends. Without it the second and later requests that need a .NET continuation hang ("Worker's code had hung and would never generate a response"). Add test **WT-ASYNC-SEQ**: ≥ 5 sequential async interop requests on one isolate. Evidence: §4a (reproduced and fixed, local and deployed; a `waitUntil` started before the handler does not work; a runtime patch of the `Sa` guard was unnecessary).
+4. **§6.1 host-shim requirement: the `waitUntil` timer pump.** Current: nothing. Proposed: the generated `fetch` entry must, in a `finally` block after the handler, call `ctx.waitUntil(new Promise(r => setTimeout(r, 0)))` so Mono's zero-delay background-exec/timer timeouts fire before the request context ends. Without it the second and later requests that need a .NET continuation hang ("Worker's code had hung and would never generate a response"). **Scope of the evidence: only the `fetch` handler was tested** (local and deployed). For `alarm`, `queue`, `scheduled` and DO/Workflow entries the same behaviour is **expected but unverified; verify in S2/S5** before making the requirement unconditional there. Add test **WT-ASYNC-SEQ**: ≥ 5 sequential async interop requests on one isolate, for each entry kind as it is implemented. Evidence: §4a (reproduced and fixed, local and deployed; a `waitUntil` started before the handler does not work; a runtime patch of the `Sa` guard was unnecessary).
 5. **NFR / measurement methodology (S2, S8, DEC-34/DEC-37):** deployed `performance.now()` and `Date.now()` do not advance during CPU work and read 0 at module scope; in-Worker timing (`initMs`, `handlerMs`) reads 0. Proposed: PT-COLD, PT-START, S2 and S8 must use Workers Logs / Observability CPU and wall time, deploy-reported `startup_time_ms`, and external wall time, never in-Worker clocks. Evidence: §4c.
 6. **DEC-15: Eager is rejected, not "allowed if S1/S2 prove".** Current: Eager opt-in allowed if init avoids `setTimeout` etc. Proposed: the runtime init necessarily calls `setTimeout(0)` (loader `create()`), which workerd forbids in global scope; the memoised promise also cannot cross requests (`handle_cross_request_promise_resolution`). Remove `CloudflareStartup=Eager` for the POC; keep Lazy; record partial-eager (stub `WebAssembly.Instance` at module scope is allowed but not adoptable) as an S2 item with a loader-patch precondition. Evidence: §4c.
 7. **Deployment note (§ on `cf deploy`/templates and ET-* tests): custom domain + Access in the same script.** Proposed text: a Worker on a custom domain without its own Access application falls under the account's default deny and answers error 1050; deploy scripts must reconcile the Access application and policies first (`cf-access-policy apply`), then `cf deploy`; use a custom domain `<worker>.<domain>` with `workersDev: false`, not workers.dev; automated verification uses an Access service token. A brand-new hostname is negatively cached for minutes by resolvers (curl exit 6 / HTTP 0). Evidence: `spikes/shared/README.md`.
@@ -369,15 +434,15 @@ Proposed new decisions: the host-shim `waitUntil` timer pump (§1, §4a, proposa
 11. **DEC-17:** replace "Provisional; S1" with Settled: Webcil stays off, `.bin` Data (equal size/time, extra unwrap step). §4e.
 12. **DEC-33 and §5.2:** `HttpStatusCode` measured at 8.3 KiB raw / 3.3 KiB gzip (< 30 KiB): confirm DEC-33. Replace the §5.2 size estimates with the measured table: hello 3.17 MB raw / 1.14 MB gzip (native wasm 1.57 MB, CoreLib 1.11 MB, runtime JS 0.43 MB); `Uri` +117 KB, `System.Text.Json` source-gen +409 KB, `Linq` +65 KB, `System.Collections` +15 KB. Evidence: §4f.
 13. **`System.Console` and the template `Program.cs`:** `System.Console` ships only when referenced (27 KB raw saved without it); the template and the logging bridge must not reference it. §4f.
-14. **TR-2 / handle policy (§6.3, §7):** `FinalizationRegistry` works and memory plateaus at 100 k requests; document explicit `Dispose` as the recommended pattern for hot-path proxies (−16 MB linear-memory plateau). §4h.
-15. **DEC-41 support:** the 5 k deployed run observed 5 distinct isolates with few requests each; keep the "cold start is first-order" assumption. §4h.
+14. **TR-2 / handle policy (§6.3, §7):** `FinalizationRegistry` works and memory plateaus at 100 k requests; document explicit `Dispose` as the recommended pattern for hot-path proxies on first principles; the measured plateaus (79.8 MB with, 95.8 MB without, one run per arm, coarse 16 MB growth steps) are an observation, not evidence of a saving. §4h.
+15. **DEC-41 support (thin evidence):** the 5 k deployed run saw 5 distinct isolate ids, but only at the 6 sample points (`/leak/stats` lands on an arbitrary isolate; ids are module-scope `Math.random()` values), so it shows fan-out, not isolate lifetime or reuse rates. It does not contradict DEC-41, and it should not be cited as a measurement of it; S2 owns the real isolate/cold-start statistics. §4h.
 
 ## 11. Inputs for S2 / S3 / S5 / S8 / S9
 
 Reuse from S1 and `spikes/shared` (commands run from the spike directory; `cd spikes && npm install` once; `.npmrc` sets the linked install strategy):
 
-- **All spikes:** copy `spikes/S1/{spike.json,cloudflare.config.ts,access.config.ts}` and change the worker name to `cfnet-<spike>`; deploy with `npx spike deploy`, request with `npx spike req [--path /x] [--noauth]`, tear down with `npx spike teardown` (verifies by name). Variants: `SPIKE_WORKER=cfnet-<spike>-<variant> npx spike deploy|teardown`. `curl -H @spikes/.secrets/access-headers.txt https://cfnet-<spike>.<domain>/` and `hyperfine` work with the same header file. The service token `cfnet-spikes` exists and is reused (`--rotate-token` re-creates it).
-- **S2 (startup / cold start):** use `scripts/stage.mjs` + `worker/host.mjs` + `worker/index.mjs` as the host; Lazy is settled. Measure with Workers Logs/Observability CPU+wall and deploy `startup_time_ms` (in-Worker clocks read 0). `node scripts/bench.mjs <variant> --local N --deploys M` gives `cf deploy` timing, Startup Time, local init. Open for S2: partial-eager with a loader patch, ICU vs invariant startup, AOT. First-request cold wall (through Access) ~215–316 ms in S1, one sample each, from one laptop.
+- **All spikes:** copy `spikes/S1/{spike.json,cloudflare.config.ts,access.config.ts}` and change the worker name to `cfnet-<spike>`; deploy with `npx spike deploy`, request with `npx spike req [--path /x] [--noauth]`, tear down with `npx spike teardown`, and check read-only at any time with `npx spike verify` (complete paginated listings; exit 1 if anything still exists). Variants: `SPIKE_WORKER=cfnet-<spike>-<variant> npx spike deploy|teardown`. `curl -H @spikes/.secrets/access-headers.txt https://cfnet-<spike>.<domain>/` and `hyperfine` work with the same header file. The service token `cfnet-spikes` exists and is reused (`--rotate-token` re-creates it).
+- **S2 (startup / cold start):** use `scripts/stage.mjs` + `worker/host.mjs` + `worker/index.mjs` as the host; Lazy is settled. Measure with Workers Logs/Observability CPU+wall and deploy `startup_time_ms` (in-Worker clocks read 0). `node scripts/bench.mjs <variant> --local N --deploys M` gives `cf deploy` timing, Startup Time, local init (written to `results/bench-<variant>.json`). Open for S2: partial-eager with a loader patch, ICU vs invariant startup, AOT. First-request cold wall (through Access) ~215–316 ms in S1, one sample each, from one laptop.
 - **S3 (project shape):** the csproj switches (`S1Invariant`, `S1Webcil`, `S1Extra`, `S1NoConsole`) and the `dotnet publish -o`/`BaseIntermediateOutputPath` pattern in `scripts/size-matrix.mjs` show how to publish variants side by side; the wrapper SDK must reproduce the properties in `HelloWorker.csproj` and the `dotnet/obj*`/`out/**` default-glob exclusions.
 - **S5 (`cf` project / delegated build):** `cloudflare.config.ts` with `no_nodejs_compat*`, `workersDev:false`, `domains`; Wrangler's default module rules handled `.bin` Data, `.wasm` CompiledWasm unchanged under `cf dev`/`cf deploy`; `cf` cannot find a hoisted Wrangler (use the linked install strategy).
 - **S8 (memory/heap):** `scripts/leak-test.mjs --target local|deployed --requests N --dispose 0|1` and the `/leak/stats` route sample linear memory, managed heap and finalizer counts; 100 k requests plateau at 80–96 MB linear memory, so the 128 MB limit needs `MONO_GC_PARAMS` work (DEC-48). `EmccInitialHeapSize` needs the relink path (`wasm-tools`).
@@ -401,7 +466,29 @@ verify: custom domain cfnet-s1.cfapps.uk: gone
 verify: shared service token cfnet-spikes: kept by design (local secret file present)
 ```
 
+(That teardown ran with the first version of the verification, which read single pages. Review fix: the verification now lists Workers, Access apps, Access policies and Workers custom domains completely, following pages, and is available read-only as `spike verify`. Re-run against the account with nothing deployed:)
+
+```
+== verify (read-only) cfnet-s1
+verify: worker cfnet-s1: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s1: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s1-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s1.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+== verify (read-only) cfnet-s1-var
+verify: worker cfnet-s1-var: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s1-var: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s1-var-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s1-var.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+== verify (read-only) cfnet-s1-debug
+verify: worker cfnet-s1-debug: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s1-debug: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s1-debug-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s1-debug.cfapps.uk: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)
+```
+
+The pagination walk is proven by unit tests with a stubbed API (3 pages; no `result_info`; an endpoint that ignores paging; a failing page aborts the listing instead of reporting "gone"); the live listings here are empty (0 items, 1 page each), so this run shows that the new verification works against the real API, not that it handled a multi-page listing in production.
+
 Independent account listing afterwards: Workers `[]`, Access apps `[]`, Access policies `[]`, Workers custom domains `[]`; service tokens: `cfnet-spikes` only. The throwaway `cfnet-s1-var` (chunk C benchmarks; Worker, custom domain, Access app and both policies) was torn down and verified gone the same way earlier in this chunk; `cfnet-s1-debug`/`cfnet-s1-var` from chunk B likewise.
-10. (chunk C) Single-sample / small-sample numbers: Startup Time (3 deploys per variant, 14–41 ms spread) and local init (4 isolates) cannot resolve differences below ~10 ms; the Webcil and ICU conclusions are "no measurable difference", not "identical". Culture-dependent behaviour under ICU/Hybrid was not exercised (only hello).
-11. (chunk C) The 100 k leak test measured linear memory and RSS locally; the JS heap itself is not observable from inside workerd (no `performance.memory`), so RSS of the whole `cf dev` process tree was the proxy. Deployed run: 5 k requests, one sample per 1 k, isolate set seen only at sample points.
-12. (chunk C) Webcil was tested with 4 assemblies; the deploy-validation cost of many CompiledWasm wrappers (DEC-17's original concern) is not covered.

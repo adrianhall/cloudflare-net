@@ -1,0 +1,85 @@
+{
+  "variant": "hybrid",
+  "build": "cfw-scan: 9 file(s) scanned, 11 finding(s), 0 accepted (reviewed) | build OK (variant hybrid; cfw-scan exit 1, informational for this variant)",
+  "scanFindingLines": 11,
+  "upload": "5456.96 KiB / gzip: 2020.95 KiB",
+  "ready": true,
+  "root": {
+    "status": 200,
+    "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500\n"
+  },
+  "/_diag": {
+    "status": 200,
+    "variant": "hybrid",
+    "requestNumber": 2,
+    "firstRequest": false,
+    "initMs": 50,
+    "handlerMs": 0,
+    "moduleEnv": {
+      "at": "module-end",
+      "variant": "hybrid",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": null,
+      "masked": false
+    },
+    "requestEnv": {
+      "at": "request",
+      "variant": "hybrid",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": {
+        "web": false,
+        "worker": true,
+        "node": false,
+        "shell": false
+      },
+      "masked": false
+    },
+    "timing": {
+      "initMs": 50,
+      "initPhaseStart": null,
+      "partialInstanceMs": null,
+      "partialError": null,
+      "eagerError": null
+    },
+    "modulePerfNowAtLoad": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    }
+  },
+  "/audit": {
+    "status": 200,
+    "variant": "hybrid",
+    "counts": {},
+    "errors": {},
+    "moduleScope": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    },
+    "calls": []
+  },
+  "devLogTail": [
+    "⎔ Starting local server...",
+    "[wrangler:info] Ready on http://localhost:8787",
+    "[wrangler:info] GET / 200 OK (62ms)",
+    "[wrangler:info] GET /_diag 200 OK (1ms)",
+    "[wrangler:info] GET /audit 200 OK (1ms)"
+  ]
+}

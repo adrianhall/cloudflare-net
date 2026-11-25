@@ -20,7 +20,7 @@ export const RULES = [
   { id: "instantiateStreaming", re: /instantiateStreaming/g, desc: "WebAssembly.instantiateStreaming" },
   { id: "WebAssembly.instantiate", re: /WebAssembly\s*\.\s*instantiate\s*\(/g, desc: "WebAssembly.instantiate(...) (bytes if first arg is a buffer; a Module is fine)" },
   { id: "new-WebAssembly.Module", re: /new\s+WebAssembly\s*\.\s*Module\s*\(/g, desc: "new WebAssembly.Module(bytes)" },
-  { id: "dynamic-import-nonliteral", re: /(?<![\w$.])import\s*\(\s*(?:\/\*[^*]*(?:\*(?!\/)[^*]*)*\*\/\s*)*(?!["'`\/])/g, desc: "dynamic import() with non-literal specifier" },
+  { id: "dynamic-import-nonliteral", re: /(?<![\w$.])import\s*\(\s*(?!["'`\s])/g, desc: "dynamic import() with non-literal specifier (comments are blanked before matching)" },
   { id: "setTimeout-string", re: /set(?:Timeout|Interval)\s*\(\s*["'`]/g, desc: "setTimeout/setInterval with a string (eval)" },
 ];
 
@@ -36,14 +36,91 @@ function* walk(p) {
   } else yield p;
 }
 
-/** Heuristic: the match sits in a `//` or leading-`*` comment (emscripten glue is unminified; minified code has no such lines). */
-function inLineComment(text, idx, lineStart) {
-  const before = text.slice(lineStart, idx);
-  return /^\s*(\/\/|\*|\/\*)/.test(before) || / \/\/ /.test(before);
+const REGEX_PREFIX_WORDS = new Set(["return", "typeof", "case", "in", "of", "delete", "void", "throw", "new", "else", "do", "instanceof", "yield", "await"]);
+
+/**
+ * Blanks out comments (replaced by spaces, newlines kept, so offsets and line numbers are unchanged) using a small
+ * tokenizer that understands single/double-quoted strings, template literals with nested `${}`, regex literals
+ * (decided from the previous significant token) and `//`, `/* *\/` comments. Strings are left intact because the
+ * import() rule needs to see literal specifiers.
+ * @returns {{text: string, error: string | null}} error is set when the file ends inside a string, template, regex
+ *   or block comment (the scanner lost sync; the caller reports that as a finding rather than guessing).
+ */
+export function stripComments(src) {
+  const out = src.split("");
+  const n = src.length;
+  const ctx = []; // template/expression context stack: "tpl" | {expr: braceDepth}
+  let state = "code"; // code | sq | dq | tpl | line | block | regex
+  let inClass = false;
+  let i = 0;
+  const blank = (from, to) => {
+    for (let k = from; k < to; k++) if (out[k] !== "\n" && out[k] !== "\r") out[k] = " ";
+  };
+  const prevSignificant = () => {
+    let k = i - 1;
+    while (k >= 0 && /\s/.test(src[k]) ) k--;
+    return k;
+  };
+  const regexAllowed = () => {
+    const k = prevSignificant();
+    if (k < 0) return true;
+    const c = src[k];
+    if (/[(,=:\[!&|?{};+\-*%<>~^]/.test(c)) return true;
+    if (/[A-Za-z_$]/.test(c)) {
+      let j = k;
+      while (j >= 0 && /[\w$]/.test(src[j])) j--;
+      return REGEX_PREFIX_WORDS.has(src.slice(j + 1, k + 1));
+    }
+    return false; // `)`, `]`, `}`, digits: division
+  };
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    if (state === "code") {
+      if (c === "/" && d === "/") { const s = i; while (i < n && src[i] !== "\n") i++; blank(s, i); continue; }
+      if (c === "/" && d === "*") {
+        const e = src.indexOf("*/", i + 2);
+        if (e < 0) { blank(i, n); return { text: out.join(""), error: "unterminated block comment" }; }
+        blank(i, e + 2); i = e + 2; continue;
+      }
+      if (c === "'") { state = "sq"; i++; continue; }
+      if (c === '"') { state = "dq"; i++; continue; }
+      if (c === "`") { ctx.push("tpl"); state = "tpl"; i++; continue; }
+      if (c === "/" && regexAllowed()) { state = "regex"; inClass = false; i++; continue; }
+      if (c === "{" && ctx.length && typeof ctx.at(-1) === "object") ctx.at(-1).expr++;
+      if (c === "}" && ctx.length && typeof ctx.at(-1) === "object") {
+        if (ctx.at(-1).expr === 0) { ctx.pop(); state = "tpl"; i++; continue; }
+        ctx.at(-1).expr--;
+      }
+      i++; continue;
+    }
+    if (state === "sq" || state === "dq") {
+      if (c === "\\") { i += 2; continue; }
+      if (c === (state === "sq" ? "'" : '"')) state = "code";
+      else if (c === "\n") return { text: out.join(""), error: "unterminated string literal" };
+      i++; continue;
+    }
+    if (state === "tpl") {
+      if (c === "\\") { i += 2; continue; }
+      if (c === "`") { ctx.pop(); state = ctx.length && typeof ctx.at(-1) === "object" ? "code" : "code"; i++; continue; }
+      if (c === "$" && d === "{") { ctx.push({ expr: 0 }); state = "code"; i += 2; continue; }
+      i++; continue;
+    }
+    if (state === "regex") {
+      if (c === "\\") { i += 2; continue; }
+      if (c === "[") inClass = true;
+      else if (c === "]") inClass = false;
+      else if (c === "/" && !inClass) state = "code";
+      else if (c === "\n") return { text: out.join(""), error: "unterminated regex literal" };
+      i++; continue;
+    }
+  }
+  const error = state === "code" && ctx.length === 0 ? null : `file ended inside ${state === "code" ? "a template expression" : state}`;
+  return { text: out.join(""), error };
 }
 
 /** Scan a JS source string; returns findings with 1-based line/col. */
-export function scanSource(text) {
+export function scanSource(original) {
+  const { text, error } = stripComments(original);
   const lineStarts = [0];
   for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) === 10) lineStarts.push(i + 1);
   const locate = (idx) => {
@@ -59,11 +136,11 @@ export function scanSource(text) {
     rule.re.lastIndex = 0;
     for (const m of text.matchAll(rule.re)) {
       const { line, col } = locate(m.index);
-      if (inLineComment(text, m.index, lineStarts[line - 1])) continue;
-      const snippet = text.slice(Math.max(0, m.index - 40), m.index + 80).replace(/\s+/g, " ");
+      const snippet = original.slice(Math.max(0, m.index - 40), m.index + 80).replace(/\s+/g, " ");
       out.push({ rule: rule.id, desc: rule.desc, line, col, snippet });
     }
   }
+  if (error) out.push({ rule: "scan-error", desc: error, line: 1, col: 1, snippet: `scanner lost sync: ${error}` });
   return out.sort((a, b) => a.line - b.line || a.col - b.col);
 }
 
@@ -82,21 +159,40 @@ function main(argv) {
     console.error("usage: cfw-scan <dir-or-file>... [--json] [--allow rule,rule]");
     return 2;
   }
+  for (const a of allowEntries) {
+    if (!Number.isInteger(a.count) || a.count < 1) {
+      console.error(`cfw-scan: allow entry for ${a.file} [${a.rule}] needs an integer "count" >= 1 (pinned number of reviewed sites)`);
+      return 2;
+    }
+  }
   const findings = [];
   const accepted = [];
+  const scannedFiles = [];
+  const matchedPerEntry = new Map(allowEntries.map((a) => [a, 0]));
   let files = 0;
   for (const root of paths) {
     for (const f of walk(root)) {
       if (!SCAN_EXT.has(extname(f))) continue;
       files++;
+      scannedFiles.push(relative(process.cwd(), f));
       const text = readFileSync(f, "utf8");
       for (const x of scanSource(text)) {
         if (allow.has(x.rule)) continue;
         const rel = relative(process.cwd(), f);
         const hit = allowEntries.find((a) => a.rule === x.rule && rel.endsWith(a.file) && x.snippet.includes(a.contains));
-        if (hit) accepted.push({ file: rel, ...x, reason: hit.reason });
+        if (hit) {
+          matchedPerEntry.set(hit, matchedPerEntry.get(hit) + 1);
+          accepted.push({ file: rel, ...x, reason: hit.reason });
+        }
         else findings.push({ file: rel, ...x });
       }
+    }
+  }
+  // Pinned counts: an entry whose file was scanned must match exactly `count` sites. A second site of the same kind
+  // (or a vanished one) is a finding, so the allow list cannot silently cover new code.
+  for (const [a, n] of matchedPerEntry) {
+    if (scannedFiles.some((f) => f.endsWith(a.file)) && n !== a.count) {
+      findings.push({ file: a.file, line: 0, col: 0, rule: "allow-list-count", snippet: `allow entry [${a.rule}] "${a.contains}" pins ${a.count} site(s) but ${n} matched` });
     }
   }
   if (json) console.log(JSON.stringify({ files, findings, accepted }, null, 2));
@@ -109,4 +205,6 @@ function main(argv) {
 }
 
 import { fileURLToPath } from "node:url";
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main(process.argv.slice(2)));
+import { realpathSync } from "node:fs";
+// Run main() when executed directly, including through the npm bin symlink (argv[1] is the symlink, import.meta.url the real file).
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) process.exit(main(process.argv.slice(2)));

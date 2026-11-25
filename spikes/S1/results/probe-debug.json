@@ -1,0 +1,117 @@
+{
+  "variant": "debug",
+  "build": "cfw-scan: 8 file(s) scanned, 16 finding(s), 0 accepted (reviewed) | build OK (variant debug; cfw-scan exit 1, informational for this variant)",
+  "scanFindingLines": 16,
+  "upload": "3319.54 KiB / gzip: 1196.02 KiB",
+  "ready": true,
+  "root": {
+    "status": 200,
+    "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500\n"
+  },
+  "/_diag": {
+    "status": 200,
+    "variant": "debug",
+    "requestNumber": 2,
+    "firstRequest": false,
+    "initMs": 50,
+    "handlerMs": 0,
+    "moduleEnv": {
+      "at": "module-end",
+      "variant": "debug",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": null,
+      "masked": false
+    },
+    "requestEnv": {
+      "at": "request",
+      "variant": "debug",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": {
+        "web": false,
+        "worker": true,
+        "node": false,
+        "shell": false
+      },
+      "masked": false
+    },
+    "timing": {
+      "initMs": 50,
+      "initPhaseStart": null,
+      "partialInstanceMs": null,
+      "partialError": null,
+      "eagerError": null
+    },
+    "modulePerfNowAtLoad": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    }
+  },
+  "/audit": {
+    "status": 200,
+    "variant": "debug",
+    "counts": {},
+    "errors": {},
+    "moduleScope": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    },
+    "calls": []
+  },
+  "interop": {
+    "/interop/async-export?name=A&ms=20": {
+      "status": 200,
+      "body": "async hello A after 20 ms (managed thread 1)\n"
+    },
+    "/interop/sync-import?text=hi": {
+      "status": 200,
+      "body": "C# got 'HI' from JS\n"
+    },
+    "/interop/async-import?ms=20": {
+      "status": 200,
+      "body": "C# awaited JS promise (20 ms) -> payload-from-js\n"
+    },
+    "/interop/fetch": {
+      "status": 200,
+      "body": "C# received 205 chars; first line: fl=774f12\n"
+    },
+    "/interop/bytes": {
+      "status": 200,
+      "body": "input   11 bytes: [104,101,108,108,111,32,98,121,116,101,115]\nxor 0x2a (C# byte[] out): [66,79,70,70,69,10,72,83,94,79,89] type=Uint8Array\nxor again == input: true\njs checksum of 11 bytes = 1115; segment filled by JS = [0,0,64,65,66,67,0,0]\n"
+    },
+    "/interop/async-import?ms=5": {
+      "status": 200,
+      "body": "C# awaited JS promise (5 ms) -> payload-from-js\n"
+    }
+  },
+  "devLogTail": [
+    "⎔ Starting local server...",
+    "[wrangler:info] Ready on http://localhost:8787",
+    "[wrangler:info] GET / 200 OK (61ms)",
+    "[wrangler:info] GET /_diag 200 OK (1ms)",
+    "[wrangler:info] GET /audit 200 OK (0ms)",
+    "[wrangler:info] GET /interop/async-export 200 OK (33ms)",
+    "[wrangler:info] GET /interop/sync-import 200 OK (1ms)",
+    "[wrangler:info] GET /interop/async-import 200 OK (25ms)",
+    "[wrangler:info] GET /interop/fetch 200 OK (180ms)",
+    "[wrangler:info] GET /interop/bytes 200 OK (5ms)",
+    "[wrangler:info] GET /interop/async-import 200 OK (8ms)"
+  ]
+}

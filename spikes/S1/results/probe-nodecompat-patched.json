@@ -1,0 +1,33 @@
+{
+  "variant": "nodecompat-patched",
+  "build": "cfw-scan: 8 file(s) scanned, 6 finding(s), 0 accepted (reviewed) | build OK (variant nodecompat-patched; cfw-scan exit 1, informational for this variant)",
+  "scanFindingLines": 6,
+  "upload": "3162.93 KiB / gzip: 1134.57 KiB",
+  "ready": true,
+  "root": {
+    "status": 500,
+    "body": "Error: The Node.js process.exit(1) API was called. Canceling the request.\n    at async Object.fetch (file://<repo>/spikes/node_modules/.store/miniflare@5.20261123.1-beta-ue30RguciOBiFleF_tK1Yg/node_modules/miniflare/dist/src/workers/core/entry.worker.js:5506:22)"
+  },
+  "/_diag": {
+    "status": 500,
+    "body": "ERROR Error: This promise was created by a request that has since ended, so it can never settle. With the handle_cross_request_promise_resolution compatibility flag, a promise can only settle in the request that created it, and settling it after that request ends is dropped.\n    at async Object.fetch (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11439:27)\n    at async jsonError (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11525:12)\n    at async drainBody (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11498:12)\n"
+  },
+  "/audit": {
+    "status": 500,
+    "body": "ERROR Error: This promise was created by a request that has since ended, so it can never settle. With the handle_cross_request_promise_resolution compatibility flag, a promise can only settle in the request that created it, and settling it after that request ends is dropped.\n    at async Object.fetch (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11439:27)\n    at async jsonError (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11525:12)\n    at async drainBody (file://<repo>/spikes/S1/.wrangler/tmp/dev-RTvWV8/index.js:11498:12)\n"
+  },
+  "devLogTail": [
+    "      at co (file://<repo>/spikes/S1/worker/dotnet/dotnet.js:5:28355)",
+    "      at null.<anonymous> (file://<repo>/spikes/S1/worker/dotnet/dotnet.js:5:34550)",
+    "      at Object.create (file://<repo>/spikes/S1/worker/dotnet/dotnet.js:5:34563)",
+    "      at start (file://<repo>/spikes/S1/worker/host.mjs:49:80)",
+    "      at ensureRuntime (file://<repo>/spikes/S1/worker/host.mjs:39:30)",
+    "      at Object.fetch (file://<repo>/spikes/S1/worker/index.mjs:22:33)",
+    "      at fetchDispatcher (file://<repo>/spikes/S1/.wrangler/tmp/bundle-aJf6H9/middleware-loader.entry.ts:54:17)",
+    "✘ [ERROR] Uncaught Error: The Node.js process.exit(1) API was called. Canceling the request. ",
+    "[wrangler:info] GET / 500 Internal Server Error (10ms)",
+    "[wrangler:info] GET /_diag 500 Internal Server Error (2ms)",
+    "[wrangler:info] GET /audit 500 Internal Server Error (1ms)",
+    "🪵  Logs were written to \"~/Library/Preferences/.wrangler/logs/wrangler-2026-11-25_16-28-40_471.log\""
+  ]
+}

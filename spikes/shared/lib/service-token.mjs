@@ -41,6 +41,12 @@ function cfOAuth(args) {
   return r.stdout;
 }
 
+/** Lists service tokens by name through the OAuth profile (the .env token cannot see them). Never returns secrets. */
+export function listServiceTokenNames() {
+  const out = cfOAuth(["list"]);
+  return JSON.parse(out.slice(out.indexOf("["))).map((t) => ({ id: t.id, name: t.name }));
+}
+
 /** Writes the secrets files from a `cf service-tokens create` JSON payload. Exported for tests/one-offs. */
 export function storeCreatedToken(stdout) {
   const t = JSON.parse(stdout);

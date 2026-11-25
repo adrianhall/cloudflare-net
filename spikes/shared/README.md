@@ -15,7 +15,7 @@ Workers are served on `https://cfnet-<spike>.<CLOUDFLARE_DOMAIN>` (a Workers cus
 
 Why not `workers.dev`: the account does have a workers.dev subdomain, but an Access self-hosted application for a workers.dev name needs the Workers-specific "Cloudflare Access" toggle and cannot be managed as an ordinary Access application by `cf-access-policy`; a hostname in our own zone is a plain self-hosted app and fully declarative.
 
-Note: a brand-new hostname is often negatively cached by the local resolver for minutes (curl exit 6 although `dig` works). The harness resolves through 1.1.1.1 and pins the address with `curl --resolve`.
+Note: a brand-new hostname is often negatively cached by the local resolver for minutes (curl exit 6 although `dig` works). The harness resolves through 1.1.1.1 and pins the address with `curl --resolve`; if 1.1.1.1 has no answer yet it borrows the address of another Workers custom domain in the account (listed via the API). That works because zone-proxied hostnames are routed by SNI/Host; pinning to an unrelated Cloudflare address (e.g. cloudflare.com's) fails with error 1034.
 
 ## Commands (run from a spike dir, e.g. `spikes/S1`; `npm i` once in `spikes/`)
 
@@ -24,8 +24,9 @@ Note: a brand-new hostname is often negatively cached by the local resolver for 
 | `npx spike deploy [dir] [--rotate-token] [--skip-smoke]` | ensure service token `cfnet-spikes` -> `cf-access-policy apply` -> `cf deploy` -> smoke checks |
 | `npx spike teardown [dir]` | `cf workers delete <worker> --force` -> `cf-access-policy remove` -> verifies by name that the Worker, custom domain, Access app and policies are gone. The shared service token stays. |
 | `npx spike req [dir] [--noauth] [--path /x] [-X POST] [-i]` | request with `CF-Access-Client-Id/Secret` (via curl `-H @file`) |
+| `npx spike verify [dir]` | read-only: lists Workers, Access apps, Access policies and Workers custom domains completely (following pages) and reports whether this spike's resources exist; exit 1 if any does. `teardown` ends with the same check. |
 | `npx spike url [dir]` | prints the spike's URL |
-| `cfw-scan <dir...> [--allow-file f.json]` | scans built JS for runtime-codegen constructs (`eval`, `new Function`, `WebAssembly.compile/Module/instantiate(bytes)`, `compileStreaming`, non-literal `import()`...), prints `file:line:col`; reviewed findings are listed in an allow file with a reason |
+| `cfw-scan <dir...> [--allow-file f.json]` | scans built JS for runtime-codegen constructs (`eval`, `new Function`, `WebAssembly.compile/Module/instantiate(bytes)`, `compileStreaming`, non-literal `import()`...), prints `file:line:col`; reviewed findings are listed in an allow file with a reason **and a pinned `count`** (a second site of the same kind, or a vanished one, fails the scan); comments are blanked by a tokenizer, and a file the tokenizer cannot follow is reported as `scan-error` |
 
 For hyperfine / curl directly:
 
@@ -33,6 +34,10 @@ For hyperfine / curl directly:
 curl -H @spikes/.secrets/access-headers.txt https://cfnet-s1.<domain>/
 hyperfine --warmup 3 "curl -s -o /dev/null -H @spikes/.secrets/access-headers.txt https://cfnet-s1.<domain>/"
 ```
+
+## Tests
+
+`cd spikes/shared && npm test` runs the unit tests for `cfw-scan` (comment/string/regex/template handling) and the paginated listing helper (stubbed API; no credentials needed).
 
 ## Side-by-side variants (`SPIKE_WORKER`)
 

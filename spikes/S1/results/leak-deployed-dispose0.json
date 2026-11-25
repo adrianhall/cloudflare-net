@@ -1,0 +1,113 @@
+{
+  "label": "deployed-dispose0",
+  "target": "deployed",
+  "total": 5000,
+  "failed": 0,
+  "concurrency": 8,
+  "n": 50,
+  "dispose": "0",
+  "seconds": 24.2,
+  "isolatesSeen": [
+    "f8a7873e",
+    "0f00bdb5",
+    "7e631610",
+    "683184f1",
+    "627c3ca2"
+  ],
+  "verdict": {
+    "pass": true,
+    "note": "deployed: samples come from different isolates; verdict = no failed requests",
+    "reasons": []
+  },
+  "samples": [
+    {
+      "done": 0,
+      "tag": "start",
+      "isolateId": "f8a7873e",
+      "reqsInIsolate": 1,
+      "linearMB": 32,
+      "managedHeapMB": 4.01,
+      "gc0": 0,
+      "gc2": 0,
+      "hostCreated": 0,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    },
+    {
+      "done": 1000,
+      "tag": "",
+      "isolateId": "0f00bdb5",
+      "reqsInIsolate": 267,
+      "linearMB": 32,
+      "managedHeapMB": 4.75,
+      "gc0": 0,
+      "gc2": 0,
+      "hostCreated": 13300,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    },
+    {
+      "done": 2000,
+      "tag": "",
+      "isolateId": "7e631610",
+      "reqsInIsolate": 128,
+      "linearMB": 32,
+      "managedHeapMB": 4.41,
+      "gc0": 0,
+      "gc2": 0,
+      "hostCreated": 6350,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    },
+    {
+      "done": 3000,
+      "tag": "",
+      "isolateId": "7e631610",
+      "reqsInIsolate": 190,
+      "linearMB": 32,
+      "managedHeapMB": 4.75,
+      "gc0": 0,
+      "gc2": 0,
+      "hostCreated": 9400,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    },
+    {
+      "done": 4000,
+      "tag": "",
+      "isolateId": "683184f1",
+      "reqsInIsolate": 231,
+      "linearMB": 32,
+      "managedHeapMB": 4.75,
+      "gc0": 0,
+      "gc2": 0,
+      "hostCreated": 11500,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    },
+    {
+      "done": 5000,
+      "tag": "end",
+      "isolateId": "627c3ca2",
+      "reqsInIsolate": 1590,
+      "linearMB": 38.4375,
+      "managedHeapMB": 10.17,
+      "gc0": 2,
+      "gc2": 0,
+      "hostCreated": 79450,
+      "hostFinalized": 45243,
+      "workerdRssMB": null
+    },
+    {
+      "done": 5000,
+      "tag": "after forced GC",
+      "isolateId": "683184f1",
+      "linearMB": 32,
+      "managedHeapMB": 5.16,
+      "gc2": 2,
+      "hostCreated": 14450,
+      "hostFinalized": 0,
+      "workerdRssMB": null
+    }
+  ]
+}

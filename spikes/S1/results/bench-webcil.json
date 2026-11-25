@@ -1,0 +1,52 @@
+{
+  "variant": "webcil",
+  "local": [
+    {
+      "firstRequestMs": 84,
+      "status": 200,
+      "initMs": 50
+    },
+    {
+      "firstRequestMs": 74,
+      "status": 200,
+      "initMs": 60
+    },
+    {
+      "firstRequestMs": 63,
+      "status": 200,
+      "initMs": 48
+    },
+    {
+      "firstRequestMs": 76,
+      "status": 200,
+      "initMs": 63
+    }
+  ],
+  "deploys": [
+    {
+      "exit": 0,
+      "deploySeconds": 16.6,
+      "startupMs": 26,
+      "upload": "3169.83 KiB / gzip: 1137.61 KiB",
+      "uploadedSeconds": 8.13,
+      "triggersSeconds": 5.18
+    },
+    {
+      "exit": 0,
+      "deploySeconds": 15.8,
+      "startupMs": 38,
+      "upload": "3169.83 KiB / gzip: 1137.61 KiB",
+      "uploadedSeconds": 8.91,
+      "triggersSeconds": 4.23
+    },
+    {
+      "exit": 0,
+      "deploySeconds": 17.2,
+      "startupMs": 26,
+      "upload": "3169.83 KiB / gzip: 1137.61 KiB",
+      "uploadedSeconds": 10.14,
+      "triggersSeconds": 4.3
+    }
+  ],
+  "deployedHello": "HTTP 200 Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500"
+}

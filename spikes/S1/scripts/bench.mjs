@@ -5,7 +5,8 @@
 //     and the wall time of the first request;
 //   * deployed: runs `cf deploy` M times, recording its wall duration, "Worker Startup Time" and upload size,
 //     then one authenticated request to confirm the Worker serves hello.
-// Writes out/bench-<variant>.json.
+// Writes results/bench-<variant>.json.
+import { writeResult } from "./results.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -52,6 +53,5 @@ for (let i = 0; i < deploys; i++) {
 }
 const req = spawnSync("node", ["../shared/cli/spike.mjs", "req", "."], { encoding: "utf8" });
 result.deployedHello = req.stdout.trim().split("\n").slice(0, 2).join(" ").slice(0, 120);
-mkdirSync("out", { recursive: true });
-writeFileSync(`out/bench-${variant}.json`, JSON.stringify(result, null, 2));
+writeResult(`bench-${variant}.json`, result);
 console.log(JSON.stringify(result));

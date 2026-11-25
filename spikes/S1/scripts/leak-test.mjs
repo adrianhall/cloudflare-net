@@ -1,15 +1,41 @@
 // Handle-release leak test driver (S1 chunk C, exit criterion 8). Drives /leak/churn and samples /leak/stats.
 //   node scripts/leak-test.mjs --target local|deployed [--requests 100000] [--concurrency 16] [--sample 10000]
-//                              [--n 50] [--dispose 0|1] [--label name]
+//                              [--n 50] [--dispose 0|1] [--label name] [--ceiling-mb 112] [--plateau-window 4]
+//   node scripts/leak-test.mjs --evaluate results/leak-<label>.json     (re-apply the pass/fail rule to saved samples)
+// Verdict (exit code 1 on FAIL): linear memory must not exceed --ceiling-mb (default 112, i.e. 128 MB limit minus
+// headroom for the JS heap) and must not still be growing at the end: it fails if linear memory rose across each of
+// the last --plateau-window samples (default 4). Linear memory grows in coarse steps, so a plateau is "no rise
+// across the window", not "constant".
 // local:    expects `cf dev` on http://localhost:8787; also samples the workerd process RSS (JS-heap proxy) via ps.
 // deployed: https://<worker>.<CLOUDFLARE_DOMAIN> with the service token headers from spikes/.secrets (not printed);
 //           records the set of isolate ids seen (isolate recycling / fan-out).
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { writeResult } from "./results.mjs";
 import { spikeHostname, spikeWorkerName, loadRepoEnv } from "../../shared/lib/spike.mjs";
 import { readTokenFile } from "../../shared/lib/service-token.mjs";
 
 const arg = (k, d) => (process.argv.includes(`--${k}`) ? process.argv[process.argv.indexOf(`--${k}`) + 1] : d);
+/** Pass/fail rule over the periodic samples (excludes the "after forced GC" sample). */
+export function evaluate(samples, { ceilingMb = 112, plateauWindow = 4 } = {}) {
+  const series = samples.filter((x) => x.tag !== "after forced GC" && Number.isFinite(x.linearMB) && x.isolateId === samples[0].isolateId);
+  const reasons = [];
+  const peak = Math.max(...series.map((x) => x.linearMB));
+  if (peak > ceilingMb) reasons.push(`linear memory peaked at ${peak} MB, above the ${ceilingMb} MB ceiling`);
+  const tail = series.slice(-plateauWindow);
+  if (tail.length === plateauWindow && tail.every((x, i) => i === 0 || x.linearMB > tail[i - 1].linearMB)) {
+    reasons.push(`linear memory still growing across the last ${plateauWindow} samples (${tail.map((x) => x.linearMB).join(" -> ")} MB)`);
+  }
+  return { pass: reasons.length === 0, peakLinearMB: peak, ceilingMb, plateauWindow, samplesUsed: series.length, reasons };
+}
+
+if (process.argv.includes("--evaluate")) {
+  const saved = JSON.parse(readFileSync(process.argv[process.argv.indexOf("--evaluate") + 1], "utf8"));
+  const v = evaluate(saved.samples, { ceilingMb: Number(arg("ceiling-mb", 112)), plateauWindow: Number(arg("plateau-window", 4)) });
+  console.log(JSON.stringify({ label: saved.label, ...v }));
+  process.exit(v.pass ? 0 : 1);
+}
+
 const target = arg("target", "local");
 const total = Number(arg("requests", 100000));
 const conc = Number(arg("concurrency", 16));
@@ -80,7 +106,11 @@ await snap(total, "end");
 const gc = await stats("/leak/gc");
 samples.push({ done: total, tag: "after forced GC", isolateId: gc.isolateId, linearMB: gc.linearMemoryBytes / 1048576, managedHeapMB: Number((gc.managed.gcCount0 >= 0 ? gc.managed.managedHeapBytes / 1048576 : 0).toFixed(2)), gc2: gc.managed.gcCount2, hostCreated: gc.host.created, hostFinalized: gc.host.finalized, workerdRssMB: workerdRssMb() });
 console.log(JSON.stringify(samples.at(-1)));
-const result = { label, target, total, failed, concurrency: conc, n, dispose, seconds: Number(((Date.now() - started) / 1000).toFixed(1)), isolatesSeen: [...isolates], samples };
-mkdirSync("out", { recursive: true });
-writeFileSync(`out/leak-${label}.json`, JSON.stringify(result, null, 2));
+const verdictOpts = { ceilingMb: Number(arg("ceiling-mb", 112)), plateauWindow: Number(arg("plateau-window", 4)) };
+// Deployed runs fan out over several isolates, so a single-isolate growth rule does not apply to them: only failures count.
+const verdict = target === "local" ? evaluate(samples, verdictOpts) : { pass: failed === 0, note: "deployed: samples come from different isolates; verdict = no failed requests", reasons: failed ? [`${failed} failed requests`] : [] };
+const result = { label, target, total, failed, concurrency: conc, n, dispose, seconds: Number(((Date.now() - started) / 1000).toFixed(1)), isolatesSeen: [...isolates], verdict, samples };
+writeResult(`leak-${label}.json`, result);
 console.log(`done: ${total} requests, ${failed} failed, ${result.seconds}s, isolates seen: ${result.isolatesSeen.join(",")}`);
+console.log(`verdict: ${verdict.pass ? "PASS" : "FAIL"} ${JSON.stringify(verdict)}`);
+process.exitCode = verdict.pass ? 0 : 1;

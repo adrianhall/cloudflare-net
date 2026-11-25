@@ -1,6 +1,7 @@
 // Chunk C size/relink matrix: publishes each MSBuild variant to dotnet/out/<name> (separate obj dir), then records
 // per-file raw/gzip/brotli sizes of the publish output, whether the native runtime was relinked, and build time.
-// Usage: node scripts/size-matrix.mjs [variant...]     (default: all). Results: out/size-<variant>.json
+// Usage: node scripts/size-matrix.mjs [variant...]     (default: all). Results: results/size-<variant>.json
+import { writeResult } from "./results.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { gzipSync, brotliCompressSync } from "node:zlib";
@@ -45,7 +46,6 @@ export function measure(frameworkDir) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const names = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MATRIX);
-  mkdirSync("out", { recursive: true });
   for (const name of names) {
     const props = MATRIX[name];
     if (!props) throw new Error(`unknown variant ${name}`);
@@ -55,7 +55,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const log = r.stdout + r.stderr;
     const res = { variant: name, props, exit: r.status, buildSeconds: Number(((Date.now() - t0) / 1000).toFixed(1)), relinked: /Linking with emcc/.test(log), errors: log.split("\n").filter((l) => /error/i.test(l) && !/warn/.test(l)).slice(0, 5) };
     if (r.status === 0) Object.assign(res, measure(join(out, "wwwroot/_framework")));
-    writeFileSync(`out/size-${name}.json`, JSON.stringify(res, null, 2));
+    writeResult(`size-${name}.json`, res);
     console.log(`${name}: exit ${res.exit}, ${res.buildSeconds}s, relinked=${res.relinked}, total raw ${res.total?.raw} gzip ${res.total?.gzip}`);
   }
 }

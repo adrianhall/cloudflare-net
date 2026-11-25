@@ -1,0 +1,444 @@
+{
+  "variant": "audit",
+  "build": "cfw-scan: 8 file(s) scanned, 0 finding(s), 6 accepted (reviewed) | build OK (variant audit)",
+  "scanFindingLines": 0,
+  "upload": "3162.92 KiB / gzip: 1134.57 KiB",
+  "ready": true,
+  "root": {
+    "status": 200,
+    "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500\n"
+  },
+  "/_diag": {
+    "status": 200,
+    "variant": "audit",
+    "requestNumber": 2,
+    "firstRequest": false,
+    "initMs": 56,
+    "handlerMs": 0,
+    "moduleEnv": {
+      "at": "module-end",
+      "variant": "audit",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": null,
+      "masked": false
+    },
+    "requestEnv": {
+      "at": "request",
+      "variant": "audit",
+      "processType": "undefined",
+      "processVersionsNode": null,
+      "windowType": "undefined",
+      "importScriptsType": "undefined",
+      "loader": {
+        "node": false,
+        "web": false,
+        "shell": true
+      },
+      "emscripten": {
+        "web": false,
+        "worker": true,
+        "node": false,
+        "shell": false
+      },
+      "masked": false
+    },
+    "timing": {
+      "initMs": 56,
+      "initPhaseStart": null,
+      "partialInstanceMs": null,
+      "partialError": null,
+      "eagerError": null
+    },
+    "modulePerfNowAtLoad": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    }
+  },
+  "/audit": {
+    "status": 200,
+    "variant": "audit",
+    "counts": {
+      "new Date()@module": 1,
+      "performance.now@request": 4,
+      "performance.now@init": 8,
+      "setTimeout@init": 1,
+      "Date.now@init": 41,
+      "setTimeout@request": 2
+    },
+    "errors": {},
+    "moduleScope": {
+      "dateNow": 0,
+      "perfNow": 0,
+      "at": "prelude"
+    },
+    "calls": [
+      {
+        "seq": 0,
+        "fn": "new Date()",
+        "phase": "module",
+        "t": 0
+      },
+      {
+        "seq": 1,
+        "fn": "performance.now",
+        "phase": "request",
+        "t": 1795624115068
+      },
+      {
+        "seq": 2,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115068
+      },
+      {
+        "seq": 3,
+        "fn": "setTimeout",
+        "phase": "init",
+        "t": 1795624115069,
+        "ms": 0,
+        "stack": "at index.js:952:11 < at async index.js:1122:16 < at async Object.create (index.js:1121:48)",
+        "fired": "init@1795624115076"
+      },
+      {
+        "seq": 4,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 5,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 6,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 7,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 8,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 9,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 10,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 11,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 12,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 13,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 14,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 15,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115071
+      },
+      {
+        "seq": 16,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 17,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 18,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 19,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 20,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 21,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 22,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 23,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 24,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 25,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 26,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 27,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 28,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 29,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 30,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 31,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 32,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 33,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 34,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115072
+      },
+      {
+        "seq": 35,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 36,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 37,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 38,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 39,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 40,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115073
+      },
+      {
+        "seq": 41,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115087
+      },
+      {
+        "seq": 42,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115087
+      },
+      {
+        "seq": 43,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115094
+      },
+      {
+        "seq": 44,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115111
+      },
+      {
+        "seq": 45,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115111
+      },
+      {
+        "seq": 46,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115112
+      },
+      {
+        "seq": 47,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115112
+      },
+      {
+        "seq": 48,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115112
+      },
+      {
+        "seq": 49,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115112
+      },
+      {
+        "seq": 50,
+        "fn": "Date.now",
+        "phase": "init",
+        "t": 1795624115112
+      },
+      {
+        "seq": 51,
+        "fn": "performance.now",
+        "phase": "init",
+        "t": 1795624115124
+      },
+      {
+        "seq": 52,
+        "fn": "setTimeout",
+        "phase": "request",
+        "t": 1795624115132,
+        "ms": 0,
+        "stack": "at index.js:11490:46 < at new Promise (<anonymous>) < at Object.fetch (index.js:11490:21)",
+        "fired": "request@1795624115133"
+      },
+      {
+        "seq": 53,
+        "fn": "performance.now",
+        "phase": "request",
+        "t": 1795624115139
+      },
+      {
+        "seq": 54,
+        "fn": "performance.now",
+        "phase": "request",
+        "t": 1795624115139
+      },
+      {
+        "seq": 55,
+        "fn": "setTimeout",
+        "phase": "request",
+        "t": 1795624115139,
+        "ms": 0,
+        "stack": "at index.js:11490:46 < at new Promise (<anonymous>) < at Object.fetch (index.js:11490:21)",
+        "fired": "request@1795624115139"
+      },
+      {
+        "seq": 56,
+        "fn": "performance.now",
+        "phase": "request",
+        "t": 1795624115141
+      }
+    ]
+  },
+  "devLogTail": [
+    "⎔ Starting local server...",
+    "[wrangler:info] Ready on http://localhost:8787",
+    "[wrangler:info] GET / 200 OK (67ms)",
+    "[wrangler:info] GET /_diag 200 OK (1ms)",
+    "[wrangler:info] GET /audit 200 OK (1ms)"
+  ]
+}

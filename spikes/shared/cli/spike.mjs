@@ -2,7 +2,8 @@
 // spike: deploy / teardown / req / url harness shared by all spikes (S1, S2, S3, S5, S8, S9).
 //
 //   spike deploy   [spikeDir] [--rotate-token] [--skip-smoke]     (SPIKE_WORKER=cfnet-<spike>-<variant> deploys a side-by-side variant)
-//   spike teardown [spikeDir]
+//   spike teardown [spikeDir]                                      (Worker, then Access; then verify by exact name)
+//   spike verify   [spikeDir]                                      read-only: complete (paginated) listings, nothing deleted
 //   spike req      [spikeDir] [--noauth] [-X METHOD] [--path /x] [-i]   authenticated request, prints status+headers+body
 //   spike url      [spikeDir]                                            prints https://<worker>.<CLOUDFLARE_DOMAIN>
 //
@@ -14,8 +15,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { Resolver } from "node:dns/promises";
 import { ENV_FILE, loadRepoEnv, spikeHostname, spikeWorkerName } from "../lib/spike.mjs";
-import { accountId, cfApi } from "../lib/cloudflare.mjs";
-import { HEADERS_FILE, ensureServiceToken, readTokenFile } from "../lib/service-token.mjs";
+import { accountId, cfApi, cfApiList } from "../lib/cloudflare.mjs";
+import { HEADERS_FILE, ensureServiceToken, listServiceTokenNames, readTokenFile } from "../lib/service-token.mjs";
 
 loadRepoEnv();
 
@@ -56,11 +57,13 @@ async function curlReq(host, { auth, path = "/", method = "GET", headers = false
   resolver.setServers(["1.1.1.1"]);
   let ips = await resolver.resolve4(host).catch(() => []);
   if (!ips.length) {
-    // 1.1.1.1 still negatively caches the brand-new name. Proxied hostnames in one zone share Cloudflare anycast
-    // addresses and are routed by SNI/Host, so borrow the address of any sibling spike hostname that resolves.
-    const domain = host.slice(host.indexOf(".") + 1);
-    for (const sibling of ["cfnet-s1", "cfnet-s1-var", "cfnet-s1-debug"]) {
-      ips = await resolver.resolve4(`${sibling}.${domain}`).catch(() => []);
+    // 1.1.1.1 still negatively caches the brand-new name. Observed: pinning to the address of another hostname in the
+    // SAME zone works (HTTP 200 for cfnet-s1-var via cfnet-s1's address) because zone-proxied custom domains are
+    // routed by SNI/Host; pinning to an unrelated Cloudflare address (cloudflare.com) does NOT (error 1034). So borrow
+    // the address of any other Workers custom domain in this account that resolves, listed via the API.
+    const domains = await cfApiList(`/accounts/${accountId()}/workers/domains`).then((r) => r.items.map((d) => d.hostname)).catch(() => []);
+    for (const sibling of domains.filter((h) => h !== host)) {
+      ips = await resolver.resolve4(sibling).catch(() => []);
       if (ips.length) break;
     }
   }
@@ -111,25 +114,42 @@ async function deploy() {
   if (authed.status !== 200) fail("service-token request did not return 200");
 }
 
+/** Read-only: reports (from complete, paginated listings) whether the Worker, custom domain, Access app and policies exist. */
+async function verifyGone(worker, host) {
+  const acc = accountId();
+  const scripts = await cfApiList(`/accounts/${acc}/workers/scripts`);
+  const apps = await cfApiList(`/accounts/${acc}/access/apps`);
+  const pols = await cfApiList(`/accounts/${acc}/access/policies`);
+  const doms = await cfApiList(`/accounts/${acc}/workers/domains`);
+  const w = scripts.items.filter((s) => s.id === worker || s.name === worker);
+  const a = apps.items.filter((x) => x.name === worker);
+  const p = pols.items.filter((x) => x.name === `${worker}-admin` || x.name === `${worker}-service`);
+  const d = doms.items.filter((x) => x.hostname === host);
+  const listed = (l) => `${l.items.length} listed over ${l.pages} page(s)`;
+  console.log(`verify: worker ${worker}: ${w.length ? "STILL EXISTS" : "gone"} (workers ${listed(scripts)})`);
+  console.log(`verify: access app ${worker}: ${a.length ? "STILL EXISTS" : "gone"} (apps ${listed(apps)})`);
+  console.log(`verify: access policies ${worker}-admin/-service: ${p.length ? "STILL EXIST " + p.map((x) => x.name) : "gone"} (policies ${listed(pols)})`);
+  console.log(`verify: custom domain ${host}: ${d.length ? "STILL ATTACHED" : "gone"} (domains ${listed(doms)})`);
+  const tokens = listServiceTokenNames().filter((t) => t.name === "cfnet-spikes");
+  console.log(`verify: shared service token cfnet-spikes: ${tokens.length === 1 ? "present, kept by design" : `UNEXPECTED count ${tokens.length}`} (local secret file ${readTokenFile() ? "present" : "missing"})`);
+  return { gone: !(w.length || a.length || p.length || d.length), tokenOk: tokens.length === 1 };
+}
+
+async function verify() {
+  const { worker, host } = spikeInfo();
+  console.log(`== verify (read-only) ${worker}`);
+  const r = await verifyGone(worker, host);
+  if (!r.gone) fail("resources still exist");
+}
+
 async function teardown() {
   const { worker, host } = spikeInfo();
   console.log(`== teardown ${worker}`);
   // Worker first (stops serving), then Access. `cf workers delete` is by exact name.
   run("cf", ["workers", "delete", worker, "--force"], { allowFail: true });
   run(accessPolicyBin, ["remove", "-c", "access.config.ts", "--env-file", ENV_FILE, "--yes"]);
-  // Verify by name.
-  const acc = accountId();
-  const w = await cfApi("GET", `/accounts/${acc}/workers/scripts/${worker}`, { allow404: true }).catch((e) => (String(e).includes("404") ? null : Promise.reject(e)));
-  const apps = (await cfApi("GET", `/accounts/${acc}/access/apps`)).filter((a) => a.name === worker);
-  const pols = (await cfApi("GET", `/accounts/${acc}/access/policies`)).filter((p) => p.name === `${worker}-admin` || p.name === `${worker}-service`);
-  const doms = (await cfApi("GET", `/accounts/${acc}/workers/domains?hostname=${host}`)).filter((d) => d.hostname === host);
-  const tok = Boolean(readTokenFile());
-  console.log(`verify: worker ${worker}: ${w ? "STILL EXISTS" : "gone"}`);
-  console.log(`verify: access app ${worker}: ${apps.length ? "STILL EXISTS" : "gone"}`);
-  console.log(`verify: access policies ${worker}-*: ${pols.length ? "STILL EXIST " + pols.map((p) => p.name) : "gone"}`);
-  console.log(`verify: custom domain ${host}: ${doms.length ? "STILL ATTACHED" : "gone"}`);
-  console.log(`verify: shared service token cfnet-spikes: kept by design (local secret file ${tok ? "present" : "missing"})`);
-  if (w || apps.length || pols.length || doms.length) fail("teardown incomplete");
+  const r = await verifyGone(worker, host);
+  if (!r.gone) fail("teardown incomplete");
 }
 
 async function req() {
@@ -146,6 +166,6 @@ async function req() {
   console.log(r.text);
 }
 
-const commands = { deploy, teardown, req, url: async () => console.log(`https://${spikeInfo().host}`) };
-if (!commands[cmd]) fail("usage: spike <deploy|teardown|req|url> [spikeDir]");
+const commands = { deploy, teardown, verify, req, url: async () => console.log(`https://${spikeInfo().host}`) };
+if (!commands[cmd]) fail("usage: spike <deploy|teardown|verify|req|url> [spikeDir]");
 await commands[cmd]();

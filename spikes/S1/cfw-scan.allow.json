@@ -3,66 +3,77 @@
     "file": "dotnet/dotnet.js",
     "rule": "dynamic-import-nonliteral",
     "contains": "import(",
+    "count": 4,
     "reason": "Only reached when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers."
   },
   {
     "file": "dotnet/dotnet.native.js",
     "rule": "WebAssembly.instantiate",
     "contains": "WebAssembly.instantiate(binary",
+    "count": 1,
     "reason": "Emscripten fallback (instantiateArrayBuffer); not reached because the runtime installs Module.instantiateWasm, which instantiates the precompiled Module."
   },
   {
     "file": "dotnet/dotnet.native.js",
     "rule": "instantiateStreaming",
     "contains": "instantiateStreaming",
+    "count": 1,
     "reason": "Guarded by !ENVIRONMENT_IS_SHELL; workerd without Node compat is a shell."
   },
   {
     "file": "dotnet/dotnet.native.js",
     "rule": "new-WebAssembly.Module",
     "contains": "new WebAssembly.Module(bytes)",
+    "count": 1,
     "reason": "convertJsFunctionToWasm (Emscripten addFunction fallback). Not reached by the S1 hello world; REVIEW in later spikes if addFunction is used."
   },
   {
     "file": "dotnet/dotnet.runtime.js",
     "rule": "dynamic-import-nonliteral",
     "contains": "import(",
+    "count": 1,
     "reason": "JSHost.ImportAsync (JS module import by URL); not used by S1; requires a URL anyway (spec 6.1)."
   },
   {
     "file": "dotnet/dotnet.runtime.js",
     "rule": "WebAssembly.instantiate",
     "contains": "WebAssembly.instantiate(",
+    "count": 1,
     "reason": "Called with the precompiled WebAssembly.Module from wasmCompilePromise, not bytes."
   },
   {
     "file": "bundle/index.js",
     "rule": "dynamic-import-nonliteral",
     "contains": "import(",
+    "count": 7,
     "reason": "Same sites as dotnet.js/dotnet.runtime.js, now inlined in the Wrangler bundle (see above)."
   },
   {
     "file": "bundle/index.js",
     "rule": "WebAssembly.instantiate",
     "contains": "WebAssembly.instantiate(",
+    "count": 2,
     "reason": "Same sites as dotnet.native.js/dotnet.runtime.js (Module argument or unreachable Emscripten fallback), inlined in the bundle."
   },
   {
     "file": "bundle/index.js",
     "rule": "instantiateStreaming",
     "contains": "instantiateStreaming",
+    "count": 1,
     "reason": "Guarded by !ENVIRONMENT_IS_SHELL (see dotnet.native.js)."
   },
   {
     "file": "bundle/index.js",
     "rule": "new-WebAssembly.Module",
     "contains": "new WebAssembly.Module(bytes)",
+    "count": 1,
     "reason": "convertJsFunctionToWasm (see dotnet.native.js)."
   },
   {
     "file": "worker/prelude.mjs",
     "rule": "dynamic-import-nonliteral",
     "contains": "import(",
+    "count": 2,
     "reason": "__cfwImport, installed only when variant.audit is on (audit-only counter that forwards the loader/runtime non-literal import() calls); never installed in the release variant."
   }
 ]

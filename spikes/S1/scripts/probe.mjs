@@ -1,6 +1,7 @@
 // Local probe for one variant: build (stage + variant files), `cf deploy --dry-run` (upload size), run `cf dev`,
-// fetch /, /_diag, /audit and the interop routes, stop, print a JSON summary (also written to out/probe-<variant>.json).
+// fetch /, /_diag, /audit and the interop routes, stop, print a JSON summary (also written to results/probe-<variant>.json).
 // Usage: node scripts/probe.mjs <variant> [--publish]      (--publish re-runs dotnet publish; needed after C# changes / for debug)
+import { writeResult } from "./results.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
@@ -48,6 +49,5 @@ try {
   await sleep(500);
   result.devLogTail = log.replace(/\u001b\[[0-9;]*m/g, "").split("\n").filter(Boolean).slice(-12);
 }
-mkdirSync("out", { recursive: true });
-writeFileSync(`out/probe-${variant}.json`, JSON.stringify(result, null, 2));
+writeResult(`probe-${variant}.json`, result);
 console.log(JSON.stringify(result, null, 2));

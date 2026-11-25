@@ -103,7 +103,8 @@ export default {
       // Mono schedules zero-delay timeouts (background exec / timer ticks) that are often still pending when the
       // handler returns. workerd cancels timers still pending when the request ends, which strands the runtime's
       // "already scheduled" flags and hangs every later async continuation. Keep the request context alive a few
-      // ms after the handler so those timeouts fire (see scripts/stage.mjs P10 for the companion runtime patch).
+      // ms after the handler so those timeouts fire. No runtime patch is needed: a patch of the runtime's own
+      // pending-timeout guard was tried and removed (specs/spike-s1-result.md §4a).
       ctx.waitUntil(new Promise((resolve) => setTimeout(resolve, 0)));
     }
   },
