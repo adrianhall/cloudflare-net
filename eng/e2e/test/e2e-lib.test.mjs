@@ -1,0 +1,110 @@
+// Unit tests of the harness pieces that need no credentials: names, manifest, listing, access config, statistics, startup gate.
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, test } from "node:test";
+import { renderAccessConfig } from "../lib/access.mjs";
+import { cfApiList } from "../lib/cloudflare.mjs";
+import { parseDeployOutput, startupGate } from "../lib/deploy.mjs";
+import { percentile, summarize } from "../lib/measure.mjs";
+import { OWNED_NAME, RunManifest, namesFor, newRunId, workerNameFor } from "../lib/run.mjs";
+
+const host = (/** @type {string} */ w) => `${w}.example.test`;
+
+describe("run identity", () => {
+  test("ids are 8 characters of [a-z0-9] and sortable by time", () => {
+    const a = newRunId(Date.UTC(2026, 10, 26, 12, 0, 0), () => 0);
+    const b = newRunId(Date.UTC(2026, 10, 26, 12, 0, 1), () => 0.99);
+    assert.match(a, /^[a-z0-9]{8}$/);
+    assert.match(b, /^[a-z0-9]{8}$/);
+    assert.ok(a < b);
+  });
+
+  test("names derive from the run id and always match the owned pattern", () => {
+    const n = namesFor("a1b2c3d4", host);
+    assert.equal(n.worker, "cfw-e2e-a1b2c3d4-hello");
+    assert.equal(n.host, "cfw-e2e-a1b2c3d4-hello.example.test");
+    assert.equal(n.accessApp, n.worker);
+    assert.deepEqual(n.accessPolicies, ["cfw-e2e-a1b2c3d4-hello-service"]);
+    assert.ok(OWNED_NAME.test(n.worker));
+    assert.ok(OWNED_NAME.test(workerNameFor(newRunId())));
+  });
+
+  test("the owned pattern refuses spike resources and other people's names", () => {
+    for (const bad of ["cfnet-s1", "cfnet-spikes", "cfw-e2e-hello", "cfw-e2e-short-hello", "my-cfw-e2e-a1b2c3d4-hello", "cfw-e2e-A1B2C3D4-hello", "hello-worker"]) assert.equal(OWNED_NAME.test(bad), false, bad);
+  });
+});
+
+describe("run manifest", () => {
+  test("records intent before and state after acting, survives a reload, and lists live resources", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cfw-runs-"));
+    try {
+      const m = RunManifest.create("a1b2c3d4", dir, namesFor("a1b2c3d4", host));
+      m.record("access-app", m.names.accessApp, "planned");
+      m.record("worker", m.names.worker, "planned");
+      m.record("worker", m.names.worker, "created");
+      m.note("deploy", { version: "v1" });
+      const again = RunManifest.load("a1b2c3d4", dir, m.names);
+      assert.equal(again.resources.length, 2);
+      assert.equal(again.resources.find((r) => r.type === "worker")?.state, "created");
+      assert.equal(again.live.length, 2);
+      again.record("worker", again.names.worker, "deleted");
+      assert.equal(again.live.length, 1);
+      assert.deepEqual(RunManifest.list(dir), ["a1b2c3d4"]);
+      assert.ok(!readFileSync(m.file, "utf8").toLowerCase().includes("secret"));
+      assert.throws(() => RunManifest.load("zzzzzzzz", dir), /no run manifest/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("listing", () => {
+  const pages = (/** @type {number[][]} */ data, withInfo = true) => async (/** @type {string} */ path) => {
+    const page = Number(/page=(\d+)/.exec(path)?.[1]);
+    return { result: data[page - 1] ?? [], ...(withInfo ? { result_info: { total_pages: data.length } } : {}) };
+  };
+
+  test("follows every page and reports the page count", async () => {
+    const r = await cfApiList("/x", { perPage: 2, fetchPage: pages([[1, 2], [3, 4], [5]]) });
+    assert.deepEqual(r.items, [1, 2, 3, 4, 5]);
+    assert.equal(r.pages, 3);
+  });
+
+  test("without result_info it stops at the first short page, and on a repeated page", async () => {
+    assert.equal((await cfApiList("/x", { perPage: 2, fetchPage: pages([[1, 2], [3]], false) })).items.length, 3);
+    const same = async () => ({ result: [1, 2] });
+    assert.equal((await cfApiList("/x", { perPage: 2, fetchPage: same })).items.length, 2);
+  });
+
+  test("a failing page is an error, never a partial list", async () => {
+    await assert.rejects(cfApiList("/x", { perPage: 1, fetchPage: async (p) => { if (p.includes("page=2")) throw new Error("boom"); return { result: [1], result_info: { total_pages: 3 } }; } }), /boom/);
+  });
+});
+
+describe("access config and statistics", () => {
+  test("the access config references the token id, the host and the policy, and never a secret", () => {
+    const text = renderAccessConfig(namesFor("a1b2c3d4", host), "token-id-1");
+    assert.match(text, /token_id: "token-id-1"/);
+    assert.match(text, /decision: "non_identity"/);
+    assert.match(text, /cfw-e2e-a1b2c3d4-hello\.example\.test/);
+    assert.doesNotMatch(text, /client_secret|CF-Access-Client/i);
+  });
+
+  test("percentiles and summaries", () => {
+    assert.equal(percentile([1, 2, 3, 4, 5], 50), 3);
+    assert.equal(percentile([10, 20], 95), 19.5);
+    assert.ok(Number.isNaN(percentile([], 50)));
+    assert.deepEqual(summarize([1, 2, 3, 4]), { n: 4, min: 1, p50: 2.5, p95: 3.85, max: 4, mean: 2.5 });
+  });
+
+  test("the startup gate is warn at 60 and fail at 120 (JIT)", () => {
+    assert.deepEqual([startupGate(20), startupGate(60), startupGate(61), startupGate(120), startupGate(121), startupGate(null)], ["pass", "pass", "warn", "warn", "fail", "unknown"]);
+  });
+
+  test("cf deploy output is parsed", () => {
+    const p = parseDeployOutput("Total Upload: 2779.7 KiB / gzip: 1049.1 KiB\nWorker Startup Time: 23 ms\nCurrent Version ID: abc-123\n");
+    assert.deepEqual(p, { versionId: "abc-123", startupTimeMs: 23, uploadRawKiB: 2779.7, uploadGzipKiB: 1049.1 });
+  });
+});

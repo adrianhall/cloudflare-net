@@ -14,3 +14,25 @@
 - Verified: `node eng/ci.mjs` GREEN in 2.6 min on a warm machine (CI-0..CI-3). Publishing the fresh fixture twice gives identical bytes (DeterminismTests). Hello upload 2,779 KiB (2.71 MiB) uncompressed, 1,049 KiB gzip against the 6.0 MiB budget; host JS (host, entries, imports, worker.mjs) 26.4 KiB.
 - No deploys, no Access changes. No `cf dev`/`workerd`/`node` left running (checked with `ps`).
 - Not done in this chunk: negative controls that need a modified host (no-pump hang, no-lock failure), deployed PT-COLD/Access, Wrangler-bundle scan after `cf build` (template step, P5), `tsc --noEmit` of the host (TypeScript not installed).
+
+## 2026-11-26 — P1 deploy leg (eng/e2e), run `0gytp680`
+
+- Ported `spikes/shared` to `eng/e2e/` (run-based: run manifest, Access-first deploy with `cf-access-policy`, read-only use of the shared `cfnet-spikes` token, teardown + `verifyGone` by exact name from paginated listings, orphan reaper dry-run). Unit tests: 11 (`npm test --prefix eng/e2e`).
+- Sample changes it needed: `cloudflare.config.ts` reads `CFW_WORKER_NAME`/`CFW_WORKER_HOST` (custom domain, `workersDev: false`, invocation logs at sampling 1), `/hello` and `/delay` answer `x-isolate` and `x-isolate-request` headers. Scan allow list for 11.0.0 gained the four reviewed sites of the Wrangler bundle (`bundle/worker.js`: 5 + 2 + 1 + 1), pinned by count.
+- **First attempt** (run `0gytfa7z`): the smoke check failed because the pinned-address `lookup` ignored Node's `all: true` form; I stopped the leg by PID and tore the run down with `e2e teardown 0gytfa7z` (this also exercised the CLI teardown path); verified gone by name. Fixed in `lib/http.mjs`.
+- **Run `0gytp680`** (`node eng/e2e/cli/e2e.mjs hello`, exit 0, results in `eng/e2e/results/p1-hello-0gytp680.json`):
+  - Wrangler-bundle scan (`cf build`, then `cfw-scan .cloudflare/output`): 0 unreviewed findings, 9 accepted. `npm run predeploy`: stamp ok.
+  - Deploy: `Worker Startup Time` 23 ms (`cf workers versions get latest` agrees); gate warn 60 / fail 120: pass. Upload 2,828.79 KiB (gzip 1,041.73 KiB) as reported by `cf deploy`.
+  - Smoke: unauthenticated HTTP 403 from our Access app; with the token `/hello/Ada` 200 (272 ms), `/delay/50` 200, fetch route 200 (`upstream 200: fl=… h=cloudflare.com`).
+  - **PT-COLD hello**, 10 valid cold first requests (fresh version each, `x-isolate-request: 1`, 0 excluded, colo AMS only), platform numbers from Workers Logs: CPU p50 106.5 / p95 194.2 / max 223 ms (budget 520); wall p50 108 / p95 195.2 / max 224 ms (budget 600); external p50 271.5 / p95 352 ms; warm CPU p50 3 ms. **One vantage (this Mac, AMS); the spec's ≥ 2 regions was not possible**, so the IAD-binding region is not covered. The earlier S2 hello numbers were AMS 53/76 and IAD 221/344: this host build is ≈ 2× S2's AMS CPU (the bundle is larger and includes the host/lock code); still inside the budget.
+  - **Deployed WT-ASYNC-PAR smoke**: K = 8 and 16, 50 simultaneous bursts of `/delay/50` each: 1,200 requests, 0 failures, 0 start-order violations. **Honest limit:** 0 of 100 bursts were fully co-located (the platform spread each burst over 5-6 isolates of 7), so the deployed run mostly exercised stateless fan-out, not the per-isolate lock; lock behaviour under overlap is covered locally.
+  - Teardown (in the `finally`) and verification:
+    ```
+    cf workers delete cfw-e2e-0gytp680-hello: exit 0
+    cf-access-policy remove: ok
+    verify: worker cfw-e2e-0gytp680-hello: gone (workers 0 listed over 1 page(s))
+    verify: access app cfw-e2e-0gytp680-hello: gone (apps 0 listed over 1 page(s))
+    verify: access policies cfw-e2e-0gytp680-hello-service: gone (policies 0 listed over 1 page(s))
+    verify: custom domain cfw-e2e-0gytp680-hello.cfapps.uk: gone (domains 0 listed over 1 page(s))
+    ```
+    Only the shared service token `cfnet-spikes` remains (kept by design).

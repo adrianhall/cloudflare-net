@@ -1,0 +1,13 @@
+{
+  "name": "cfw-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Deploy harness for the Cloudflare test account (spec §14.9, DEC-63): Access-on-deploy, run manifests, teardown with verification, PT-COLD and the deployed burst smoke.",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "@adrianhall/cloudflare-toolkit": "^2.8.0",
+    "cf": "1.0.0-rc.5"
+  }
+}

@@ -1,7 +1,11 @@
 import { defineConfig } from "cf/config";
 import { generated } from "./cloudflare.dotnet.ts";
 
-const NAME = "hello-worker";
+// The worker name and the custom domain can be set from the environment (CFW_WORKER_NAME, CFW_WORKER_HOST): the repository's deploy
+// harness (eng/e2e) deploys this sample under a per-run name on a custom domain behind Cloudflare Access. Without them this is the plain
+// template shape.
+const NAME = process.env.CFW_WORKER_NAME ?? "hello-worker";
+const HOST = process.env.CFW_WORKER_HOST;
 
 export default defineConfig({
   worker: {
@@ -13,6 +17,7 @@ export default defineConfig({
     env: { ...generated.env(NAME) },
     exports: { ...generated.exports(NAME) },
     triggers: [...generated.triggers(NAME)],
-    observability: { enabled: true },
+    ...(HOST ? { domains: [HOST], workersDev: false, previewUrls: false } : {}),
+    observability: { enabled: true, logs: { enabled: true, invocationLogs: true, headSamplingRate: 1 } },
   },
 });

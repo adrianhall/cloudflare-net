@@ -11,11 +11,17 @@ public class HelloHandlers
     // the order in which the host lock was granted; the workerd tests read it from the x-start-order header.
     private static int s_started;
 
+    // Per-isolate identity for the deployed tests: a fresh isolate starts a fresh .NET runtime, so the first request has s_requests == 1
+    // and the isolate id changes. Both are created inside a request, never at module scope.
+    private static readonly string s_isolate = Guid.NewGuid().ToString("N")[..8];
+    private static int s_requests;
+
     /// <summary>GET /hello/{name}: a synchronous handler.</summary>
     [CloudflareWorker("Hello")]
     public WorkerResponse Hello([HttpRoute("GET", "hello/{name}")] WorkerRequest req, string name)
     {
         var res = req.CreateResponse(HttpStatusCode.OK);
+        Identify(res);
         res.WriteString($"Hello, {name}!");
         return res;
     }
@@ -28,6 +34,7 @@ public class HelloHandlers
         await Task.Delay(ms);
         var res = req.CreateResponse(HttpStatusCode.OK);
         res.Headers.Set("x-start-order", order.ToString());
+        Identify(res);
         res.WriteString($"delayed {ms} ms");
         return res;
     }
@@ -50,5 +57,11 @@ public class HelloHandlers
         res.Headers.Set("x-start-order", order.ToString());
         res.WriteString("upstream " + upstream.Status + ": " + await upstream.ReadAsStringAsync());
         return res;
+    }
+
+    private static void Identify(WorkerResponse res)
+    {
+        res.Headers.Set("x-isolate", s_isolate);
+        res.Headers.Set("x-isolate-request", (++s_requests).ToString());
     }
 }
