@@ -669,7 +669,7 @@ As **Mo**, I want a custom host shim so that .NET starts in workerd without runt
 - `.wasm` loaded only via bundled modules.
 - Verified by a scan test (`cfw-scan`, strict allow-list pinned by match count) and a workerd run.
 - The loader is the stock loader plus the assertion-guarded patch set (02 DEC-03, DEC-64); the host does not supply its own `instantiateWasm`.
-- **Concurrent async calls (S10, DEC-69, provisional):** the host takes a per-isolate FIFO lock around every async managed call in every entry kind (DO classes included), lingers until Mono is idle, and returns 503 with `X-CFW-Reason` (`lock-timeout`, `runtime-suspect`) on timeout; WT-ASYNC-PAR covers it.
+- **Concurrent async calls (S10, DEC-69, provisional):** the host takes a per-isolate FIFO lock around every async managed call in every entry kind (DO classes included), with a holder heartbeat and orphan rule, lingers until Mono is idle, and returns 503 with `X-CFW-Reason` (`lock-timeout`, `runtime-suspect`) on timeout; WT-ASYNC-PAR covers it.
 - The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (S2/S5 verdicts: required for `fetch`, `queue`, `scheduled` (local only); not needed for DO RPC/`fetch`/`alarm()`; Workflow only under `cf dev`).
 
 ### US-RT-02 — Disable jiterpreter and other runtime codegen · **Must**
@@ -683,7 +683,7 @@ As **Mo**, I want runtime-generated WebAssembly turned off so that the Worker is
 
 As **Dana**, I want the .NET runtime to start lazily on the first request so that the Worker passes deploy validation and avoids global-scope violations.
 
-- **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and the memoised promise cannot cross requests. Partial-eager was closed by S2 (instantiate is < 2 % of init).
+- **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and a promise created by a request that has ended can never settle (a promise created by another live request is fine, so concurrent first requests share the init promise; 02 DEC-15). Partial-eager was closed by S2 (instantiate is < 2 % of init).
 - Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use `startup_time_ms` from `cf workers versions get <id or latest> --worker <name>` or the `Worker Startup Time: N ms` line of `cf deploy` (module parse + global scope only; p95 ≤ 35 ms JIT, 71 ms AOT; gate warn 60 / fail 120 ms JIT, 110 / 200 AOT).
 - A separate cold-first-request budget applies (final, S2: hello CPU ≤ 520 ms / wall ≤ 600 ms (hello CPU provisional, one IAD batch); Orders JIT CPU ≤ 735 ms / wall ≤ 915 ms; Orders AOT ≤ 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
 - Docs state the plan implication: init is charged to the first request's CPU; every cold request measured exceeds the Free plan's 10 ms (by 3.4× to ≈ 59×), so **Paid is the baseline** and Free is not viable ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
