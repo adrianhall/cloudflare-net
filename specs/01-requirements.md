@@ -188,7 +188,7 @@ As **Jo**, I want `-p:CloudflareAot=true` so that I can trade size for CPU speed
 
 - Requires `wasm-tools` workload; clear error if missing.
 - Size report shows the delta; budget gate still applies, with the AOT budgets (hello ≤ 8.0 MiB, Orders ≤ 10.5 MiB; measured 7.17 / 9.45 MiB) and startup gate 110 / 200 ms (02 §5.2, DEC-66).
-- Default stays off for the POC. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −9 to −18 % in IAD (AOT budgets provisional: one IAD batch) and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
+- Default stays off for the POC (confirmed by the user, 2026-11-26). `dotnet new cfworker --aot` sets `CloudflareAot=true` and the template README names it. An informational, suppressible hint (`CFW2012`, never a warning or error) tells STJ source-generation projects with AOT off that AOT may cut JSON CPU. A docs page (02 §13.5.1) gives the interpreter-versus-AOT trade-off table (measured numbers with sources, provisional values marked), when to turn AOT on or off, and a symptom → action table; `size-report.json` and the startup log state `aot`. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −9 to −18 % in IAD (AOT budgets provisional: one IAD batch) and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
 
 ### US-SDK-07 — Test projects can reference Worker code · **Must**
 
@@ -1017,6 +1017,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-RT-03 | Overlapping async calls: per-isolate call lock for all entry kinds (DEC-69, provisional); serialisation limitation and scale-by-isolates (DEC-70) |
 | US-RT-01 | Host shim: lock, heartbeat, idle-aware linger and 503 `X-CFW-Reason` codes; WT-ASYNC-PAR |
 | US-DX-09, US-SDK-07 | **S3 VS Code UI observed (2026-11-26):** `launch.json` attaches by `processName`; template test classes declare a namespace; F5 alternatives in docs; OQ-28 VS Code half resolved |
+| US-SDK-06, US-DX-02 | **AOT decision confirmed; trade-offs documented:** `--aot` template option, `CFW2012` hint, trade-offs docs page, `aot` in the size report and startup log |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
