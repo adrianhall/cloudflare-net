@@ -1,3 +1,4 @@
+using System.Text;
 using Cloudflare.Workers.D1;
 using Cloudflare.Workers.Testing;
 using Cloudflare.Workers.Tests.TestWorker;
@@ -273,5 +274,97 @@ public class D1Tests
         var order = await db.Prepare("SELECT id, customer, amount_cents, note, created_at FROM orders").FirstAsync<Order>();
         Assert.Equal(10_000, order!.Note!.Length);
         Assert.Equal(D1TransportMode.Columns, app.Db.LastMode);
+    }
+
+    [Fact]
+    public async Task Changes_counts_rows_changed_by_INSERT_RETURNING_and_stays_zero_for_a_SELECT_after_a_write()
+    {
+        using var app = TestApp.Create();
+        var db = app.Database;
+        var results = await db.BatchAsync(
+        [
+            db.Prepare("INSERT INTO orders(customer, amount_cents) VALUES ('a', 1) RETURNING id"),
+            db.Prepare("SELECT 1 AS one"),
+            db.Prepare("INSERT INTO orders(customer, amount_cents) VALUES ('b', 2), ('c', 3) RETURNING id, customer"),
+            db.Prepare("UPDATE orders SET amount_cents = amount_cents + 1 WHERE amount_cents < 3 RETURNING id"),
+            db.Prepare("SELECT id FROM orders"),
+            db.Prepare("DELETE FROM orders WHERE id = 3"),
+        ]);
+        Assert.Equal([1, 0, 2, 2, 0, 1], results.Select(r => r.Meta.Changes));
+        Assert.Equal([1, 0, 2, 2, 0, 1], results.Select(r => r.Meta.RowsWritten));
+        Assert.Equal(3, results[2].Meta.LastRowId);
+        var single = await db.Prepare("INSERT INTO orders(customer, amount_cents) VALUES ('d', 4) RETURNING id").RunAsync();
+        Assert.Equal(1, single.Changes);
+        Assert.True(single.Meta.ChangedDb);
+    }
+
+    [Fact]
+    public async Task A_32_bit_read_outside_the_int_range_is_a_D1Exception_naming_the_column()
+    {
+        using var app = TestApp.Create();
+        var db = app.Database;
+        var scalar = await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT 3000000000").FirstValueAsync<int>());
+        Assert.Contains("32-bit", scalar.Message);
+        await db.ExecAsync("CREATE TABLE t(id INTEGER, qty INTEGER, level INTEGER, previous INTEGER, mood TEXT, alt TEXT, price REAL, discount REAL)");
+        await db.Prepare("INSERT INTO t VALUES (1, 3000000000, 0, NULL, 'Low', NULL, 1.5, NULL)").RunAsync();
+        var mapped = await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT * FROM t").FirstAsync<Ticket>());
+        Assert.Contains("'qty'", mapped.Message);
+        await db.Prepare("UPDATE t SET qty = -2147483648").RunAsync();
+        Assert.Equal(int.MinValue, (await db.Prepare("SELECT * FROM t").FirstAsync<Ticket>())!.Qty);
+        await db.Prepare("UPDATE t SET qty = 2147483648").RunAsync();
+        await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT * FROM t").FirstAsync<Ticket>());
+        await db.Prepare("UPDATE t SET qty = 2147483647, level = 3000000000").RunAsync();
+        var nullableOverflow = await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT 3000000000 AS previous").FirstValueAsync<int?>());
+        Assert.Contains("32-bit", nullableOverflow.Message);
+    }
+
+    [Fact]
+    public async Task Enums_map_as_integers_or_as_member_names_and_nullable_enums_and_decimals_keep_null()
+    {
+        using var app = TestApp.Create();
+        var db = app.Database;
+        await db.ExecAsync("CREATE TABLE t(id INTEGER, qty INTEGER, level INTEGER, previous INTEGER, mood TEXT, alt TEXT, price REAL, discount REAL)");
+        await db.BatchAsync(
+        [
+            db.Prepare("INSERT INTO t VALUES (1, 5, 2, NULL, 'High', NULL, 12.5, NULL)"),
+            db.Prepare("INSERT INTO t VALUES (2, 6, 0, 1, 'Urgent', 'Low', 0.25, 3.75)"),
+        ]);
+        var all = (await db.Prepare("SELECT * FROM t ORDER BY id").AllAsync<Ticket>()).Results;
+        Assert.Equal(new Ticket(1, 5, Level.Urgent, null, Level.High, null, 12.5m, null), all[0]);
+        Assert.Equal(new Ticket(2, 6, Level.Low, Level.High, Level.Urgent, Level.Low, 0.25m, 3.75m), all[1]);
+        await db.Prepare("UPDATE t SET mood = 'Nonsense' WHERE id = 2").RunAsync();
+        var bad = await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT * FROM t WHERE id = 2").FirstAsync<Ticket>());
+        Assert.Contains("'mood'", bad.Message);
+        Assert.Contains("Nonsense", bad.Message);
+        Assert.Contains("Level", bad.Message);
+        await db.Prepare("UPDATE t SET mood = NULL WHERE id = 2").RunAsync();
+        await Assert.ThrowsAsync<D1Exception>(async () => await db.Prepare("SELECT * FROM t WHERE id = 2").FirstAsync<Ticket>()); // NULL into a non-nullable enum
+    }
+
+    [Fact]
+    public void A_statement_is_at_most_100_KB_of_UTF8_and_the_limit_counts_bytes()
+    {
+        using var app = TestApp.Create();
+        var db = app.Database;
+        var padding = D1Database.MaxStatementBytes - Encoding.UTF8.GetByteCount("SELECT 1 /**/");
+        db.Prepare("SELECT 1 /*" + new string('x', padding) + "*/"); // exactly 100,000 bytes
+        var tooLong = Assert.Throws<ArgumentException>(() => db.Prepare("SELECT 1 /*" + new string('x', padding + 1) + "*/"));
+        Assert.Contains("100000", tooLong.Message);
+        var multiByte = new string('€', 33_400); // 33,400 characters, 100,200 bytes
+        Assert.True(multiByte.Length < D1Database.MaxStatementBytes);
+        Assert.Throws<ArgumentException>(() => db.Prepare("SELECT '" + multiByte + "'"));
+    }
+
+    [Fact]
+    public async Task A_few_rows_of_non_ASCII_text_cross_the_8_KB_threshold_by_UTF8_bytes()
+    {
+        using var app = TestApp.Create();
+        var db = app.Database;
+        var text = new string('€', 2600); // 2,600 UTF-16 units but 7,800 UTF-8 bytes per row
+        await db.Prepare("INSERT INTO orders(customer, amount_cents, note) VALUES ('x', 1, ?1), ('y', 2, ?1)").Bind(text).RunAsync();
+        var rows = await db.Prepare("SELECT id, customer, amount_cents, note, created_at FROM orders").AllAsync<Order>();
+        Assert.Equal(2, rows.Results.Count);
+        Assert.Equal(D1TransportMode.Columns, app.Db.LastMode);
+        Assert.Equal(text, rows.Results[0].Note);
     }
 }

@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.CodeAnalysis;
 using Xunit;
 
@@ -176,25 +177,59 @@ public class ProgramGeneratorTests
         foreach (var banned in new[] { "Activator", "GetService", "System.Reflection", "Expression" }) Assert.DoesNotContain(banned, text);
     }
 
-    private static string[] ErrorsOf(string body) => GeneratorHarness.GeneratorErrorIds(GeneratorHarness.Run($$"""
+    private static string ErrorTextOf(string body) => GeneratorHarness.DescribeErrors(Run(body));
+
+    private static string[] ErrorsOf(string body) => GeneratorHarness.GeneratorErrorIds(Run(body));
+
+    private static GeneratorHarness.Result Run(string body) => GeneratorHarness.Run($$"""
         using Cloudflare.Workers;
         using Cloudflare.Workers.Logging;
         namespace Demo;
         public interface IA { }
-        public sealed class A(B b) : IA { }
-        public sealed class B(A a) { }
+        public interface IB { }
+        public sealed class A(IB b) : IA { }
+        public sealed class B(IA a) : IB { }
         public sealed class C(IA a) { }
         public sealed class Scoped { }
         public sealed class Single(Scoped scoped) { }
+        public interface IOne { }
+        public interface ITwo { }
+        public sealed class One(ITwo two) : IOne { }
+        public sealed class Two(IOne one) : ITwo { }
         public class H(C c) { [CloudflareWorker("X")] public WorkerResponse X([HttpRoute("GET", "x")] WorkerRequest r) => r.CreateResponse(); }
         public static class P { public static void Main(string[] args) { var builder = WorkerApplication.CreateBuilder(args); {{body}} } }
-        """));
+        """);
 
     [Fact]
     public void CFW0010_for_a_missing_dependency() => Assert.Contains("CFW0010", ErrorsOf("builder.Services.AddSingleton<C>();"));
 
+    [Theory]
+    [InlineData("AddSingleton")]
+    [InlineData("AddScoped")]
+    [InlineData("AddTransient")]
+    public void CFW0010_for_a_cycle_of_one_lifetime_names_the_cycle(string add)
+    {
+        var text = ErrorTextOf($"builder.Services.{add}<IA, A>(); builder.Services.{add}<IB, B>(); builder.Services.{add}<C>();");
+        Assert.Contains("CFW0010", ErrorsOf($"builder.Services.{add}<IA, A>(); builder.Services.{add}<IB, B>(); builder.Services.{add}<C>();"));
+        Assert.Contains("Cyclic dependency: Demo.IA -> Demo.IB -> Demo.IA.", text);
+    }
+
     [Fact]
-    public void CFW0010_for_a_cycle() => Assert.Contains("CFW0010", ErrorsOf("builder.Services.AddSingleton<IA, A>(); builder.Services.AddSingleton<B>(); builder.Services.AddSingleton<C>();"));
+    public void CFW0010_for_a_cycle_through_a_singleton_a_scoped_and_a_singleton_again()
+    {
+        const string Registrations = "builder.Services.AddSingleton<IOne, One>(); builder.Services.AddScoped<ITwo, Two>();";
+        Assert.Contains("CFW0010", ErrorsOf(Registrations));
+        Assert.Contains("Cyclic dependency: Demo.IOne -> Demo.ITwo -> Demo.IOne.", ErrorTextOf(Registrations));
+    }
+
+    [Fact]
+    public void A_cycle_is_reported_once_however_many_services_start_it_and_a_diamond_is_not_a_cycle()
+    {
+        var text = ErrorTextOf("builder.Services.AddSingleton<IA, A>(); builder.Services.AddSingleton<IB, B>();");
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "Cyclic dependency: "));
+        // C depends on IA once; A and B do not close a loop here: only IA is registered, so the error is the missing IB, not a cycle.
+        Assert.DoesNotContain("Cyclic dependency", ErrorTextOf("builder.Services.AddSingleton<IA, A>(); builder.Services.AddSingleton<C>();"));
+    }
 
     [Fact]
     public void CFW0010_for_a_singleton_that_needs_a_scoped_service() =>
@@ -259,6 +294,64 @@ public class D1RowGeneratorTests
         GeneratorHarness.MatchSnapshot("Rows.line", GeneratorHarness.Generated(result, "D1Row.Demo_Line.g.cs"));
         var problems = GeneratorHarness.CompileProblems(result);
         Assert.True(problems.Length == 0, string.Join("\n", problems));
+    }
+
+    private const string Nullables = """
+        using System;
+        using Cloudflare.Workers.D1;
+
+        namespace Demo;
+
+        public enum Status { New, Paid, OnHold }
+
+        [D1Row]
+        public sealed partial record Ticket(
+            long Id,
+            Status State,
+            Status? Previous,
+            [property: Column("kind", AsText = true)] Status Kind,
+            [property: Column(AsText = true)] Status? Fallback,
+            decimal Price,
+            decimal? Discount);
+
+        [D1Row]
+        public partial class Settable
+        {
+            public Status? Level { get; set; }
+            public decimal? Rate { get; set; }
+        }
+        """;
+
+    [Fact]
+    public void Nullable_enums_and_decimals_cast_the_nullable_value_and_text_enums_use_a_generated_switch()
+    {
+        var result = GeneratorHarness.Run(Nullables);
+        Assert.True(GeneratorHarness.GeneratorErrorIds(result).Length == 0, GeneratorHarness.DescribeErrors(result));
+        var text = GeneratorHarness.Generated(result, "D1Row.Demo_Ticket.g.cs");
+        GeneratorHarness.MatchSnapshot("Rows.ticket", text);
+        Assert.Contains("(global::Demo.Status)reader.GetInt32(\"state\")", text);
+        Assert.Contains("(global::Demo.Status?)reader.GetInt32OrNull(\"previous\")", text);
+        Assert.Contains("ParseEnum_Demo_Status(reader.GetString(\"kind\"), \"kind\")", text);
+        Assert.Contains("ParseEnum_Demo_StatusOrNull(reader.GetStringOrNull(\"fallback\"), \"fallback\")", text);
+        Assert.Contains("(decimal)reader.GetDouble(\"price\")", text);
+        Assert.Contains("(decimal?)reader.GetDoubleOrNull(\"discount\")", text);
+        Assert.Contains("\"OnHold\" => global::Demo.Status.OnHold", text);
+        Assert.DoesNotContain("Enum.Parse", text);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(text, "private static global::Demo.Status ParseEnum_Demo_Status\\("));
+        var setters = GeneratorHarness.Generated(result, "D1Row.Demo_Settable.g.cs");
+        Assert.Contains("Level = (global::Demo.Status?)reader.GetInt32OrNull(\"level\")", setters);
+        Assert.Contains("Rate = (decimal?)reader.GetDoubleOrNull(\"rate\")", setters);
+        var problems = GeneratorHarness.CompileProblems(result);
+        Assert.True(problems.Length == 0, string.Join("\n", problems));
+    }
+
+    [Fact]
+    public void Both_decimal_properties_report_CFW0017_as_information_and_do_not_fail_the_build()
+    {
+        var result = GeneratorHarness.Run(Nullables);
+        var infos = GeneratorHarness.DiagnosticIds(result, Microsoft.CodeAnalysis.DiagnosticSeverity.Info);
+        Assert.Equal(3, infos.Count(i => i == "CFW0017")); // Price, Discount, Rate
+        Assert.Empty(GeneratorHarness.GeneratorErrorIds(result));
     }
 
     [Fact]

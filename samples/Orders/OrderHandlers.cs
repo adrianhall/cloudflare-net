@@ -88,6 +88,42 @@ public class OrderHandlers(OrderService orders, Env env, ILogger<OrderHandlers> 
         return res;
     }
 
+    /// <summary>GET /diagnostics/large: reads a 40-row result (the typed-column path of the host) with a nullable integer column, a blob column with nulls, a column mixing integers and reals, and integers beyond int32.</summary>
+    [CloudflareWorker("LargeDiagnostics")]
+    public async Task<LargeSummary> Large([HttpRoute("GET", "diagnostics/large")] WorkerRequest req, WorkerContext context)
+    {
+        var raw = await env.Db.Prepare(
+            """
+            WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 40)
+            SELECT i,
+                   CASE WHEN i % 3 = 0 THEN NULL ELSE i END AS maybe,
+                   CASE WHEN i % 2 = 0 THEN i + 0.25 ELSE i END AS mixed,
+                   CASE WHEN i % 4 = 0 THEN NULL ELSE x'0102ff' END AS blob,
+                   i * 3000000000 AS big
+            FROM n
+            """).RawAsync(columnNames: true, context.CancellationToken);
+        int nullMaybe = 0, blobs = 0, nullBlobs = 0, integers = 0, reals = 0;
+        long sumMaybe = 0, bigMax = 0;
+        string firstBlob = string.Empty;
+        foreach (var row in raw.Rows)
+        {
+            if (row[1].Kind == D1ValueKind.Null) nullMaybe++;
+            else sumMaybe += row[1].AsInt64();
+            if (row[2].Kind == D1ValueKind.Integer) integers++;
+            else reals++;
+            if (row[3].Kind == D1ValueKind.Null) nullBlobs++;
+            else
+            {
+                blobs++;
+                if (firstBlob.Length == 0) firstBlob = Convert.ToHexString(row[3].AsBytes());
+            }
+
+            bigMax = Math.Max(bigMax, row[4].AsInt64());
+        }
+
+        return new LargeSummary(raw.Rows.Count, nullMaybe, sumMaybe, blobs, firstBlob, nullBlobs, integers, reals, bigMax);
+    }
+
     /// <summary>GET /diagnostics/secret: proves the Worker can read its <c>[Secret]</c> without ever returning or logging the value (the log shows the redacted marker).</summary>
     [CloudflareWorker("SecretDiagnostics")]
     public SecretInfo SecretDiagnostics([HttpRoute("GET", "diagnostics/secret")] WorkerRequest req)

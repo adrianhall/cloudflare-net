@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Cloudflare.Workers.Generators;
 
-internal sealed record RowColumn(string Property, string Column, string Reader, string Cast, bool Nullable);
+internal sealed record RowColumn(string Property, string Column, string Reader, string Cast, string Suffix, bool Nullable);
 
 internal sealed record RowSpec(
     string Keyword,
@@ -18,13 +18,14 @@ internal sealed record RowSpec(
     string? Namespace,
     bool UsesConstructor,
     EquatableArray<RowColumn> Columns,
-    EquatableArray<DiagnosticSpec> Diagnostics);
+    EquatableArray<DiagnosticSpec> Diagnostics,
+    EquatableArray<string> Helpers);
 
 /// <summary>
 /// Generates <c>IRowMapper&lt;T&gt;</c> for <c>[D1Row]</c> types (spec §7.4): reads columns through <c>D1RowReader</c>, no reflection. A record or class with
 /// a constructor whose parameters match its properties is built through the constructor; otherwise through its settable properties.
-/// Supported types: long, int, double, string, bool, byte[], DateTimeOffset, Guid, nullable variants, enums (as integers); decimal maps from REAL with the
-/// info diagnostic CFW0017.
+/// Supported types: long, int, double, string, bool, byte[], DateTimeOffset, Guid, nullable variants, enums (as integers, or as member names with
+/// <c>[Column(AsText = true)]</c>, parsed by a generated switch); decimal maps from REAL with the info diagnostic CFW0017.
 /// </summary>
 [Generator]
 internal sealed class D1RowGenerator : IIncrementalGenerator
@@ -66,6 +67,7 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
             .FirstOrDefault(c => c.Parameters.All(p => properties.Any(pr => string.Equals(pr.Name, p.Name, StringComparison.OrdinalIgnoreCase))));
 
         var columns = new List<RowColumn>();
+        var helpers = new SortedDictionary<string, string>(StringComparer.Ordinal);
         IEnumerable<(IPropertySymbol Property, IParameterSymbol? Parameter)> members = ctor is not null
             ? ctor.Parameters.Select(p => (properties.First(pr => string.Equals(pr.Name, p.Name, StringComparison.OrdinalIgnoreCase)), (IParameterSymbol?)p))
             : properties.Where(p => p.SetMethod is not null).Select(p => (p, (IParameterSymbol?)null));
@@ -80,6 +82,7 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
             var suffix = nullable ? "OrNull" : string.Empty;
             string? reader = null;
             var cast = string.Empty;
+            var castSuffix = string.Empty;
             switch (display)
             {
                 case "long": reader = "GetInt64"; break;
@@ -92,14 +95,27 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
                 case "System.Guid": reader = "GetGuid"; break;
                 case "decimal":
                     reader = "GetDouble";
-                    cast = "(decimal)";
+                    cast = nullable ? "(decimal?)" : "(decimal)";
                     diagnostics.Add(new DiagnosticSpec(Descriptors.DecimalColumn.Id, $"Property '{property.Name}' is decimal; D1 has no decimal type, so it is read from a REAL column (a double). Prefer integer cents ('long {property.Name}Cents').", LocationInfo.From(property.Locations.FirstOrDefault())));
                     break;
                 default:
                     if (inner.TypeKind == TypeKind.Enum)
                     {
-                        reader = "GetInt32";
-                        cast = "(" + inner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat) + ")";
+                        var enumType = inner.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                        if (AsText(property) || (parameter is not null && AsText(parameter)))
+                        {
+                            // Stored as the member name: a generated switch (no Enum.Parse, so no reflection); an unknown name is a D1Exception naming the column.
+                            var name = "ParseEnum_" + HandlerGenerator.Mangle(enumType);
+                            reader = "GetString";
+                            cast = nullable ? name + "OrNull(" : name + "(";
+                            castSuffix = ", " + HandlerGenerator.Lit(column) + ")";
+                            if (!helpers.ContainsKey(name)) helpers[name] = EnumParser(name, enumType, ((INamedTypeSymbol)inner).GetMembers().OfType<IFieldSymbol>().Where(f => f.HasConstantValue).Select(f => f.Name).ToList());
+                        }
+                        else
+                        {
+                            reader = "GetInt32";
+                            cast = "(" + enumType + (nullable ? "?" : string.Empty) + ")";
+                        }
                     }
 
                     break;
@@ -111,8 +127,7 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
                 continue;
             }
 
-            if (cast.Length > 0 && nullable) cast = string.Empty; // casts of nullable enum/decimal are applied by the emitter below
-            columns.Add(new RowColumn(property.Name, column, reader + suffix, cast, nullable));
+            columns.Add(new RowColumn(property.Name, column, reader + suffix, cast, castSuffix, nullable));
         }
 
         if (ctor is null && !type.InstanceConstructors.Any(c => c.Parameters.Length == 0 && c.DeclaredAccessibility == Accessibility.Public))
@@ -127,14 +142,42 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
             type.ContainingNamespace.IsGlobalNamespace ? null : type.ContainingNamespace.ToDisplayString(),
             ctor is not null,
             new EquatableArray<RowColumn>(columns.ToArray()),
-            new EquatableArray<DiagnosticSpec>(diagnostics.ToArray()));
+            new EquatableArray<DiagnosticSpec>(diagnostics.ToArray()),
+            new EquatableArray<string>(helpers.Values.ToArray()));
+    }
+
+    private static bool AsText(ISymbol symbol)
+    {
+        foreach (var a in symbol.GetAttributes())
+        {
+            if (a.AttributeClass?.ToDisplayString() != "Cloudflare.Workers.D1.ColumnAttribute") continue;
+            foreach (var named in a.NamedArguments)
+            {
+                if (named.Key == "AsText" && named.Value.Value is true) return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static string EnumParser(string name, string enumType, List<string> members)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine($"    private static {enumType} {name}(string? value, string column) => value switch");
+        sb.AppendLine("    {");
+        foreach (var m in members) sb.AppendLine($"        {HandlerGenerator.Lit(m)} => {enumType}.{m},");
+        sb.AppendLine($"        _ => throw new global::Cloudflare.Workers.D1.D1Exception(\"Column '\" + column + \"' holds '\" + value + \"', which is not a member of {enumType.Replace("global::", string.Empty)}.\", -1),");
+        sb.AppendLine("    };");
+        sb.AppendLine();
+        sb.AppendLine($"    private static {enumType}? {name}OrNull(string? value, string column) => value is null ? null : {name}(value, column);");
+        return sb.ToString();
     }
 
     private static string? ColumnName(ISymbol symbol)
     {
         foreach (var a in symbol.GetAttributes())
         {
-            if (a.AttributeClass?.ToDisplayString() == "Cloudflare.Workers.D1.ColumnAttribute" && a.ConstructorArguments.Length > 0) return a.ConstructorArguments[0].Value as string;
+            if (a.AttributeClass?.ToDisplayString() == "Cloudflare.Workers.D1.ColumnAttribute" && a.ConstructorArguments.Length > 0 && a.ConstructorArguments[0].Value is string name) return name;
         }
 
         return null;
@@ -158,7 +201,7 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
         sb.AppendLine($"partial {row.Keyword} {row.Name} : global::Cloudflare.Workers.D1.IRowMapper<{row.FullName}>");
         sb.AppendLine("{");
         sb.AppendLine($"    public static {row.FullName} Map(ref global::Cloudflare.Workers.D1.D1RowReader reader) =>");
-        string Read(RowColumn c) => $"{c.Cast}reader.{c.Reader}({HandlerGenerator.Lit(c.Column)})";
+        string Read(RowColumn c) => $"{c.Cast}reader.{c.Reader}({HandlerGenerator.Lit(c.Column)}){c.Suffix}";
         if (row.UsesConstructor)
         {
             sb.AppendLine($"        new {row.FullName}({string.Join(", ", row.Columns.Select(Read))});");
@@ -169,6 +212,12 @@ internal sealed class D1RowGenerator : IIncrementalGenerator
             sb.AppendLine("        {");
             foreach (var c in row.Columns) sb.AppendLine($"            {c.Property} = {Read(c)},");
             sb.AppendLine("        };");
+        }
+
+        foreach (var helper in row.Helpers)
+        {
+            sb.AppendLine();
+            sb.Append(helper);
         }
 
         sb.AppendLine("}");

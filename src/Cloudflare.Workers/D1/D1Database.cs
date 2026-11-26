@@ -6,6 +6,9 @@ namespace Cloudflare.Workers.D1;
 /// <summary>A D1 database binding. Create it through the generated <c>Env</c> (<c>[D1Database("app-db")]</c>).</summary>
 public readonly struct D1Database
 {
+    /// <summary>The longest statement D1 accepts, in bytes of UTF-8 (100 KB).</summary>
+    public const int MaxStatementBytes = 100_000;
+
     private readonly int _envHandle;
     private readonly string? _binding;
 
@@ -26,9 +29,12 @@ public readonly struct D1Database
     /// <summary>Prepares a statement. No I/O happens until it is run.</summary>
     /// <param name="sql">The SQL text with <c>?</c> or <c>?NNN</c> parameters.</param>
     /// <returns>The statement.</returns>
+    /// <exception cref="ArgumentException">The SQL is empty or longer than 100 KB (100,000 bytes of UTF-8), D1's limit for one statement.</exception>
     public D1Statement Prepare(string sql)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sql);
+        var bytes = System.Text.Encoding.UTF8.GetByteCount(sql);
+        if (bytes > MaxStatementBytes) throw new ArgumentException($"A D1 statement is at most {MaxStatementBytes} bytes (100 KB); this one has {bytes}. Bind values instead of inlining them, or split the statement.", nameof(sql));
         return new D1Statement(this, sql, []);
     }
 

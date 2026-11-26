@@ -90,6 +90,11 @@
     "body": "not readable as long; as text: 9007199254740993"
   },
   {
+    "name": "large result with blobs, nulls and mixed numbers",
+    "status": 200,
+    "body": "{\u0022rows\u0022:40,\u0022nullMaybe\u0022:13,\u0022sumMaybe\u0022:547,\u0022blobs\u0022:30,\u0022firstBlobHex\u0022:\u00220102FF\u0022,\u0022nullBlobs\u0022:10,\u0022integerKinds\u0022:20,\u0022realKinds\u0022:20,\u0022bigMax\u0022:120000000000}"
+  },
+  {
     "name": "wrong method",
     "status": 405,
     "body": "{\u0022type\u0022:\u0022about:blank\u0022,\u0022title\u0022:\u0022Method Not Allowed\u0022,\u0022status\u0022:405}"

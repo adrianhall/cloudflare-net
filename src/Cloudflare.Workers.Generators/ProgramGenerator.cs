@@ -211,6 +211,44 @@ internal sealed class ProgramGenerator : IIncrementalGenerator
         internal int Index(string service) => _scopedSlots.TryGetValue(service, out var i) ? i : _scopedSlots[service] = _scopedSlots.Count;
     }
 
+    /// <summary>
+    /// Finds the dependency cycles of the registration graph, whatever the lifetimes (a singleton or scoped service is constructed through its own method, so a cycle
+    /// through them would recurse at run time). Depth-first with an in-progress set; each cycle is reported once, starting at its first service in ordinal order,
+    /// and ends with that service again.
+    /// </summary>
+    internal static List<List<string>> FindCycles(Dictionary<string, ServiceRegistration> services)
+    {
+        var cycles = new List<List<string>>();
+        var done = new HashSet<string>(StringComparer.Ordinal);
+        var reported = new HashSet<string>(StringComparer.Ordinal);
+        var path = new List<string>();
+
+        void Visit(string service)
+        {
+            var at = path.IndexOf(service);
+            if (at >= 0)
+            {
+                var cycle = path.GetRange(at, path.Count - at);
+                var first = cycle.IndexOf(cycle.OrderBy(c => c, StringComparer.Ordinal).First());
+                var rotated = cycle.Skip(first).Concat(cycle.Take(first)).ToList();
+                if (reported.Add(string.Join("|", rotated))) cycles.Add(rotated.Append(rotated[0]).ToList());
+                return;
+            }
+
+            if (!done.Add(service)) return;
+            path.Add(service);
+            foreach (var parameter in services[service].Parameters)
+            {
+                if (services.ContainsKey(parameter.Type)) Visit(parameter.Type);
+            }
+
+            path.RemoveAt(path.Count - 1);
+        }
+
+        foreach (var service in services.Keys.OrderBy(k => k, StringComparer.Ordinal)) Visit(service);
+        return cycles;
+    }
+
     private static void Emit(SourceProductionContext context, ImmutableArray<ServiceRegistration> registrations, ImmutableArray<HandlerClass> handlers, ImmutableArray<string> envs)
     {
         var errors = new List<(string Message, LocationInfo? Location)>();
@@ -237,6 +275,8 @@ internal sealed class ProgramGenerator : IIncrementalGenerator
 
             services[r.Service] = r;
         }
+
+        foreach (var cycle in FindCycles(services)) errors.Add(($"Cyclic dependency: {string.Join(" -> ", cycle.Select(t => t.Replace("global::", string.Empty)))}.", services[cycle[0]].Location));
 
         var slots = new Dictionary<string, int>(StringComparer.Ordinal);
         var local = new List<string>();

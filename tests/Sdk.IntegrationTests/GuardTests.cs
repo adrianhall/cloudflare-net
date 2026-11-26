@@ -60,6 +60,35 @@ public class GuardTests
     }
 
     [Fact]
+    public void A_Worker_project_with_a_ProjectReference_to_the_test_kit_is_CFW2005()
+    {
+        using var project = FixtureProject.Create("guard8", projectBody: $"<ItemGroup><ProjectReference Include=\"{TestingProject}\" /></ItemGroup>");
+        var result = project.Dotnet("build", "--nologo");
+        Assert.False(result.Succeeded);
+        Assert.Contains("error CFW2005", result.Output);
+    }
+
+    [Fact]
+    public void A_Worker_project_that_reaches_the_test_kit_through_another_project_is_CFW2005()
+    {
+        using var project = FixtureProject.Create("guard9", projectBody: "<ItemGroup><ProjectReference Include=\"Lib/Lib.csproj\" /></ItemGroup>");
+        Directory.CreateDirectory(project.Path_("Lib"));
+        File.WriteAllText(project.Path_("Lib", "Lib.csproj"), $"""
+            <Project Sdk="Microsoft.NET.Sdk">
+              <PropertyGroup><TargetFramework>net11.0</TargetFramework></PropertyGroup>
+              <ItemGroup><ProjectReference Include="{TestingProject}" /></ItemGroup>
+            </Project>
+            """);
+        File.WriteAllText(project.Path_("Lib", "Class1.cs"), "namespace Lib; public class Class1 { }");
+        var result = project.Dotnet("build", "--nologo");
+        Assert.False(result.Succeeded);
+        Assert.Contains("error CFW2005", result.Output);
+        Assert.Contains("through another project or package", result.Output);
+    }
+
+    private static string TestingProject => Path.Combine(Repo.Root, "src", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Testing.csproj");
+
+    [Fact]
     public void A_missing_wasm_tools_workload_is_CFW2003()
     {
         using var project = FixtureProject.Create("guard6");

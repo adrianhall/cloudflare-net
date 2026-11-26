@@ -48,6 +48,16 @@
            Text="A Cloudflare Worker project must not reference Cloudflare.Workers.Testing: the test kit is for test projects (it uses Microsoft.Data.Sqlite, which is not in the dependency ledger and must never reach a Worker bundle). Reference it from the test project instead." />
   </Target>
 
+  <!-- The same rule for a reference that arrives through another project or package: the resolved compile references of the Worker must not contain the test kit. -->
+  <Target Name="_CloudflareGuardTestingTransitive" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_CfwTestingResolved Include="@(ReferencePath)" Condition="'%(Filename)' == 'Cloudflare.Workers.Testing'" />
+      <_CfwTestingResolved Include="@(ReferenceDependencyPaths)" Condition="'%(Filename)' == 'Cloudflare.Workers.Testing'" />
+    </ItemGroup>
+    <Error Code="CFW2005" Condition="'@(_CfwTestingResolved)' != ''"
+           Text="A Cloudflare Worker project must not reference Cloudflare.Workers.Testing, not even through another project or package (found %(_CfwTestingResolved.Identity)): the test kit is for test projects (it uses Microsoft.Data.Sqlite, which is not in the dependency ledger and must never reach a Worker bundle)." />
+  </Target>
+
   <Target Name="_CloudflareGuardPublish" BeforeTargets="PrepareForPublish" Condition="'$(CloudflarePublish)' != 'true'">
     <Error Code="CFW3001" Text="Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool." />
   </Target>

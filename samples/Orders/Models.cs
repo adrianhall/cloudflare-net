@@ -18,6 +18,9 @@ public sealed record BulkResult(int Created);
 /// <summary>What the secret diagnostics route reveals about the token: its length and a checksum, never the value.</summary>
 public sealed record SecretInfo(int Length, long Checksum);
 
+/// <summary>What the large-result diagnostics route saw in a 40-row result with blobs, nulls and mixed numbers.</summary>
+public sealed record LargeSummary(int Rows, int NullMaybe, long SumMaybe, int Blobs, string FirstBlobHex, int NullBlobs, int IntegerKinds, int RealKinds, long BigMax);
+
 /// <summary>The problem body of a rejected request.</summary>
 public sealed record Problem(string Title, int Status, string? Detail = null);
 
@@ -31,6 +34,7 @@ public sealed record Problem(string Title, int Status, string? Detail = null);
 [JsonSerializable(typeof(BulkResult))]
 [JsonSerializable(typeof(Problem))]
 [JsonSerializable(typeof(SecretInfo))]
+[JsonSerializable(typeof(LargeSummary))]
 public partial class OrdersJson : JsonSerializerContext
 {
 }

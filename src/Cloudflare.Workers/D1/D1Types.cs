@@ -7,12 +7,15 @@ public sealed class D1RowAttribute : Attribute
 }
 
 /// <summary>Names the result column of a mapped property. Without it the column is the snake_case of the property name (<c>AmountCents</c> maps to <c>amount_cents</c>).</summary>
-/// <param name="name">The column name.</param>
+/// <param name="name">The column name, or <see langword="null"/> to keep the snake_case default (for example to set <see cref="AsText"/> only).</param>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter, AllowMultiple = false)]
-public sealed class ColumnAttribute(string name) : Attribute
+public sealed class ColumnAttribute(string? name = null) : Attribute
 {
-    /// <summary>Gets the column name.</summary>
-    public string Name { get; } = name;
+    /// <summary>Gets the column name, or <see langword="null"/> for the default.</summary>
+    public string? Name { get; } = name;
+
+    /// <summary>Gets or sets a value indicating whether an enum property is stored as its member name (text) instead of its integer value (the default).</summary>
+    public bool AsText { get; init; }
 }
 
 /// <summary>Maps a result row to <typeparamref name="TSelf"/>. Implemented by the generator for <c>[D1Row]</c> types; reflection-free.</summary>

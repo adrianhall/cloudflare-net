@@ -276,10 +276,9 @@ function shapeResults(d1Results) {
   });
   const totalRows = shaped.reduce((n, r) => n + r.rows.length, 0);
   if (totalRows <= LARGE_ROWS) {
-    const json = JSON.stringify({ results: shaped });
-    if (json.length <= LARGE_BYTES) {
-      return { kind: "d1", schema: encoder.encode(`json\t${shaped.length}`), body: encoder.encode(json), columns: [] };
-    }
+    // The threshold counts UTF-8 bytes (what crosses the boundary), not UTF-16 code units: few rows of non-ASCII text can pass 8 KB.
+    const body = encoder.encode(JSON.stringify({ results: shaped }));
+    if (body.length <= LARGE_BYTES) return { kind: "d1", schema: encoder.encode(`json\t${shaped.length}`), body, columns: [] };
   }
   /** @type {any[]} */
   const columns = [];
@@ -460,6 +459,9 @@ async function bindingStart(envHandle, kind, binding, request) {
     return bindingResult({ error: field(/** @type {any} */ (e)?.message ?? e) });
   }
 }
+
+/** Exported for the host's unit tests. */
+export const d1Internals = { cell, columnKind, shapeResults, LARGE_ROWS, LARGE_BYTES };
 
 export const hostImports = {
   bindingStart,

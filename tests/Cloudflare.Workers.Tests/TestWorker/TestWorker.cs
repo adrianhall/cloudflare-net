@@ -26,6 +26,19 @@ public partial class Env
 [D1Row]
 public sealed partial record Order(long Id, string Customer, long AmountCents, string? Note, DateTimeOffset CreatedAt);
 
+public enum Level { Low, High, Urgent }
+
+[D1Row]
+public sealed partial record Ticket(
+    long Id,
+    int Qty,
+    Level Level,
+    Level? Previous,
+    [property: Column("mood", AsText = true)] Level Mood,
+    [property: Column(AsText = true)] Level? Alt,
+    decimal Price,
+    decimal? Discount);
+
 public sealed record NewOrder(string Customer, long AmountCents, string? Note);
 
 public sealed record Health(string Status, int Orders);

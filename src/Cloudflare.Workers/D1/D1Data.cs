@@ -120,12 +120,17 @@ public ref struct D1RowReader
     /// <summary>Reads a 32-bit integer column.</summary>
     /// <param name="column">The column name.</param>
     /// <returns>The value.</returns>
-    public int GetInt32(string column) => checked((int)GetInt64(column));
+    /// <exception cref="D1Exception">The column is NULL, not an integer, or outside the range of <see cref="int"/>.</exception>
+    public int GetInt32(string column) => ToInt32(GetInt64(column), column);
 
     /// <summary>Reads a 32-bit integer column that may be NULL.</summary>
     /// <param name="column">The column name.</param>
     /// <returns>The value or <see langword="null"/>.</returns>
-    public int? GetInt32OrNull(string column) => GetInt64OrNull(column) is { } v ? checked((int)v) : null;
+    /// <exception cref="D1Exception">The column is not an integer, or outside the range of <see cref="int"/>.</exception>
+    public int? GetInt32OrNull(string column) => GetInt64OrNull(column) is { } v ? ToInt32(v, column) : null;
+
+    private static int ToInt32(long value, string column) =>
+        value is >= int.MinValue and <= int.MaxValue ? (int)value : throw new D1Exception($"Column '{column}' holds {value}, which does not fit in a 32-bit integer.");
 
     /// <summary>Reads a floating-point column.</summary>
     /// <param name="column">The column name.</param>

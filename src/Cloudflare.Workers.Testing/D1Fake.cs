@@ -177,6 +177,7 @@ public sealed class D1Fake : IDisposable
             index++;
         }
 
+        var totalChangesBefore = TotalChanges(tx);
         var columns = new List<string>();
         var rows = new List<object?[]>();
         using (var reader = command.ExecuteReader())
@@ -198,8 +199,9 @@ public sealed class D1Fake : IDisposable
             meta.CommandText = "SELECT changes(), last_insert_rowid()";
             using var mr = meta.ExecuteReader();
             mr.Read();
-            // changes() reports the most recent write: only count it for statements that did not return rows.
-            changes = columns.Count == 0 ? mr.GetInt64(0) : 0;
+            // changes() reports the most recent write, also after a SELECT: use it only when this statement wrote (total_changes() moved), which also holds for
+            // INSERT/UPDATE/DELETE … RETURNING (they return rows and still change them).
+            changes = TotalChanges(tx) > totalChangesBefore ? mr.GetInt64(0) : 0;
             lastRowId = mr.GetInt64(1);
         }
 
@@ -213,6 +215,14 @@ public sealed class D1Fake : IDisposable
 
         var metaJson = $"{{\"duration\":0,\"changes\":{changes},\"last_row_id\":{lastRowId},\"changed_db\":{(changes > 0 ? "true" : "false")},\"size_after\":{size},\"rows_read\":{rows.Count},\"rows_written\":{changes},\"served_by_region\":null,\"served_by_primary\":true}}";
         return (columns.ToArray(), rows, metaJson);
+    }
+
+    private long TotalChanges(SqliteTransaction tx)
+    {
+        using var command = _connection.CreateCommand();
+        command.Transaction = tx;
+        command.CommandText = "SELECT total_changes()";
+        return Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
     /// <summary>
@@ -346,7 +356,8 @@ public sealed class D1Fake : IDisposable
     private static byte[] ToJson(List<(string[] Columns, List<object?[]> Rows, string Meta)> results)
     {
         var buffer = new ArrayBufferWriter<byte>();
-        using (var w = new Utf8JsonWriter(buffer))
+        // JavaScript's JSON.stringify leaves non-ASCII text as it is; the same escaping makes the byte count (and so the 8 KB threshold) match the host's.
+        using (var w = new Utf8JsonWriter(buffer, new JsonWriterOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             w.WriteStartObject();
             w.WriteStartArray("results");
