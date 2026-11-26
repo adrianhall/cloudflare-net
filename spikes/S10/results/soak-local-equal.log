@@ -1,0 +1,86 @@
+equal local: 100/1500 bursts, ok 100, requests 1600/1600, failures 0, isolates 1
+equal local: 200/1500 bursts, ok 200, requests 3200/3200, failures 0, isolates 1
+equal local: 300/1500 bursts, ok 300, requests 4800/4800, failures 0, isolates 1
+equal local: 400/1500 bursts, ok 400, requests 6400/6400, failures 0, isolates 1
+equal local: 500/1500 bursts, ok 500, requests 8000/8000, failures 0, isolates 1
+equal local: 600/1500 bursts, ok 600, requests 9600/9600, failures 0, isolates 1
+equal local: 700/1500 bursts, ok 700, requests 11200/11200, failures 0, isolates 1
+equal local: 800/1500 bursts, ok 800, requests 12800/12800, failures 0, isolates 1
+equal local: 900/1500 bursts, ok 900, requests 14400/14400, failures 0, isolates 1
+burst 968: 16 failed, incident false (0.0 s)
+equal local: 1000/1500 bursts, ok 999, requests 15984/16000, failures 1, isolates 2
+equal local: 1100/1500 bursts, ok 1099, requests 17584/17600, failures 1, isolates 2
+equal local: 1200/1500 bursts, ok 1199, requests 19184/19200, failures 1, isolates 2
+equal local: 1300/1500 bursts, ok 1299, requests 20784/20800, failures 1, isolates 2
+equal local: 1400/1500 bursts, ok 1399, requests 22384/22400, failures 1, isolates 2
+equal local: 1500/1500 bursts, ok 1499, requests 23984/24000, failures 1, isolates 2
+{
+ "label": "local equal K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T10:05:56.464Z",
+ "endedAt": "2026-11-26T10:49:01.154Z",
+ "minutes": 43.1,
+ "bursts": 1500,
+ "okBursts": 1499,
+ "requests": 24000,
+ "requestsOk": 23984,
+ "restartsAfterIncident": 1,
+ "groupSizeHistogram": {
+  "16": 1499
+ },
+ "maxGroup": 16,
+ "burstsWithGroupGE8": 1499,
+ "isolatesSeen": 2,
+ "lockStatsSummedOverIsolatesSeen": {
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 15,
+  "incidents": 0
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 23981,
+   "<200": 3,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 188,
+  "exactLocal": {
+   "n": 8496,
+   "p50": 104,
+   "p95": 105,
+   "max": 122,
+   "hist": [
+    0,
+    0,
+    8496,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "failures": 1,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [
+  "2026-11-26 10:16:21 +0000 Assertions PID 23988(Google Chrome) Created NoDisplaySleepAssertion \"Blink Wake Lock\" 00:00:00 id:0x0x500009103 [System: PrevIdle PrevDisp PrevSleep DeclUser IntPrevDisp kCPU",
+  "2026-11-26 10:16:23 +0000 Assertions PID 23988(Google Chrome) Released NoDisplaySleepAssertion \"Blink Wake Lock\" 00:00:01 id:0x0x500009103 [System: PrevIdle PrevDisp PrevSleep DeclUser IntPrevDisp kCP"
+ ],
+ "incidentsFile": null
+}

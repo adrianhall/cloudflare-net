@@ -20,6 +20,8 @@ export default defineConfig({
       TRACE: bindings.text(process.env.S10_TRACE ?? "0"),
       // S10_RECYCLE=1: a suspect runtime ends its isolate after the response (S8 JS-allocation trick); off locally (no memory limit to hit).
       RECYCLE: bindings.text(process.env.S10_RECYCLE ?? "0"),
+      // S10_SCHEDFB=0: record a refused Mono timeout and rethrow (diagnosis); default 1: fall back to a fake entry that a live context fires (C2 fix)
+      SCHEDFB: bindings.text(process.env.S10_SCHEDFB ?? "1"),
       HOST: bindings.durableObject({ worker: NAME, exportName: "Host" }),
     },
     exports: { Host: exports.durableObject({ storage: "sqlite" }) },

@@ -1,0 +1,67 @@
+mixed deployed: 100/500 bursts, ok 100, requests 1600/1600, failures 0, isolates 8
+mixed deployed: 200/500 bursts, ok 200, requests 3200/3200, failures 0, isolates 9
+mixed deployed: 300/500 bursts, ok 300, requests 4800/4800, failures 0, isolates 9
+mixed deployed: 400/500 bursts, ok 400, requests 6400/6400, failures 0, isolates 9
+mixed deployed: 500/500 bursts, ok 500, requests 8000/8000, failures 0, isolates 9
+{
+ "label": "deployed mixed K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T11:12:03.867Z",
+ "endedAt": "2026-11-26T11:16:34.354Z",
+ "minutes": 4.5,
+ "bursts": 500,
+ "okBursts": 500,
+ "requests": 8000,
+ "requestsOk": 8000,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 1097,
+  "2": 423,
+  "3": 122,
+  "4": 190,
+  "5": 263,
+  "6": 249,
+  "7": 143,
+  "8": 71,
+  "9": 42,
+  "10": 13,
+  "11": 3,
+  "12": 1
+ },
+ "maxGroup": 12,
+ "burstsWithGroupGE8": 130,
+ "isolatesSeen": 9,
+ "lockStatsSummedOverIsolatesSeen": {
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 6,
+  "incidents": 0
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 4000,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": null
+}

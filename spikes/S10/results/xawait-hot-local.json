@@ -1,0 +1,45 @@
+{
+ "when": "2026-11-26T09:51:20.719Z",
+ "local": true,
+ "ms": 150,
+ "rows": [
+  {
+   "kind": "foreign",
+   "target": "worker",
+   "k": 4,
+   "reps": 400,
+   "firstReps30": {
+    "ok": 120,
+    "total": 120
+   },
+   "lastReps100": {
+    "ok": 400,
+    "total": 400
+   },
+   "requests": 1600,
+   "ok": 1600,
+   "creatorOk": 400,
+   "waiterOk": 1200,
+   "failed": 0
+  },
+  {
+   "kind": "local",
+   "target": "worker",
+   "k": 4,
+   "reps": 400,
+   "firstReps30": {
+    "ok": 30,
+    "total": 120
+   },
+   "lastReps100": {
+    "ok": 100,
+    "total": 400
+   },
+   "requests": 1600,
+   "ok": 400,
+   "creatorOk": 400,
+   "waiterOk": 0,
+   "failed": 1200
+  }
+ ]
+}

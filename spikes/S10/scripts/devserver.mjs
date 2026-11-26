@@ -4,9 +4,11 @@ import { rmSync } from "node:fs";
 
 const sleep = (t) => new Promise((r) => setTimeout(r, t));
 
-export async function startDev({ mode, trace = "0", port, state = `.cloudflare/state-${port}` }) {
-  rmSync(".cloudflare/state", { recursive: true, force: true });
+export async function startDev({ mode, trace = "0", port, cwd = process.cwd() }) {
+  // `cwd`: run `cf dev` from another copy of the spike (e.g. out/deploy-c2) so that a long local run in spikes/S10 keeps its own build directory.
+  rmSync(`${cwd}/.cloudflare/state`, { recursive: true, force: true });
   const dev = spawn("npx", ["cf", "dev", "--", "--port", String(port)], {
+    cwd,
     env: { ...process.env, S10_MODE: mode, S10_TRACE: trace },
     detached: true,
     stdio: "ignore",

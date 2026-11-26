@@ -1,0 +1,369 @@
+{
+ "when": "2026-11-26T10:04:15.565Z",
+ "control": "b",
+ "worker": "cfnet-s10-c2",
+ "rows": [
+  {
+   "control": "b",
+   "rep": 0,
+   "tag": "c2b0-wy2x",
+   "eventAtMs": 24237,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "f5065c81",
+    "status": 200
+   },
+   "hitIsolate": "f5065c81",
+   "isolatesGoodBefore": 8,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "26009694": {
+     "probes": 103,
+     "ok": 103,
+     "fail": 0,
+     "states": {
+      "ok": 103
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "43894575": {
+     "probes": 4,
+     "ok": 4,
+     "fail": 0,
+     "states": {
+      "ok": 4
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "2f95003a": {
+     "probes": 26,
+     "ok": 26,
+     "fail": 0,
+     "states": {
+      "ok": 26
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "f9eb16f6": {
+     "probes": 11,
+     "ok": 11,
+     "fail": 0,
+     "states": {
+      "ok": 11
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "6e948656": {
+     "probes": 5,
+     "ok": 5,
+     "fail": 0,
+     "states": {
+      "ok": 5
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "c59223b7": {
+     "probes": 19,
+     "ok": 19,
+     "fail": 0,
+     "states": {
+      "ok": 19
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "94154d5a": {
+     "probes": 27,
+     "ok": 27,
+     "fail": 0,
+     "states": {
+      "ok": 27
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "871bd1f8": {
+     "probes": 131,
+     "ok": 131,
+     "fail": 0,
+     "states": {
+      "ok": 131
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "6a18261b": {
+     "probes": 2,
+     "ok": 2,
+     "fail": 0,
+     "states": {
+      "ok": 2
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    }
+   },
+   "failedProbes": [],
+   "probeCount": 492
+  },
+  {
+   "control": "b",
+   "rep": 1,
+   "tag": "c2b1-qhur",
+   "eventAtMs": 25455,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "26009694",
+    "status": 200
+   },
+   "hitIsolate": "26009694",
+   "isolatesGoodBefore": 6,
+   "probesAfter": 328,
+   "failedAfter": 1,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 1,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "(no headers)": {
+     "probes": 1,
+     "ok": 0,
+     "fail": 1,
+     "states": {
+      "-": 1
+     },
+     "cold": 0,
+     "firstFailMs": 117,
+     "goodBefore": false
+    },
+    "94154d5a": {
+     "probes": 29,
+     "ok": 29,
+     "fail": 0,
+     "states": {
+      "ok": 29
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "74f351e5": {
+     "probes": 105,
+     "ok": 105,
+     "fail": 0,
+     "states": {
+      "ok": 105
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "871bd1f8": {
+     "probes": 141,
+     "ok": 141,
+     "fail": 0,
+     "states": {
+      "ok": 141
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "374d7ddf": {
+     "probes": 22,
+     "ok": 22,
+     "fail": 0,
+     "states": {
+      "ok": 22
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "c59223b7": {
+     "probes": 18,
+     "ok": 18,
+     "fail": 0,
+     "states": {
+      "ok": 18
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "2f95003a": {
+     "probes": 12,
+     "ok": 12,
+     "fail": 0,
+     "states": {
+      "ok": 12
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    }
+   },
+   "failedProbes": [
+    {
+     "rid": "c2b1-qhur-p165",
+     "sentAtMs": 25572,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 167
+    }
+   ],
+   "probeCount": 492
+  },
+  {
+   "control": "b",
+   "rep": 2,
+   "tag": "c2b2-5szg",
+   "eventAtMs": 24335,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "c59223b7",
+    "status": 200
+   },
+   "hitIsolate": "c59223b7",
+   "isolatesGoodBefore": 9,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "30b2ea57": {
+     "probes": 24,
+     "ok": 24,
+     "fail": 0,
+     "states": {
+      "ok": 24
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "871bd1f8": {
+     "probes": 69,
+     "ok": 69,
+     "fail": 0,
+     "states": {
+      "ok": 69
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "74f351e5": {
+     "probes": 97,
+     "ok": 97,
+     "fail": 0,
+     "states": {
+      "ok": 97
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "05f25a99": {
+     "probes": 24,
+     "ok": 24,
+     "fail": 0,
+     "states": {
+      "ok": 24
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "8b982693": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "2f95003a": {
+     "probes": 20,
+     "ok": 20,
+     "fail": 0,
+     "states": {
+      "ok": 20
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "374d7ddf": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "94154d5a": {
+     "probes": 23,
+     "ok": 23,
+     "fail": 0,
+     "states": {
+      "ok": 23
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "1b3ca41a": {
+     "probes": 29,
+     "ok": 29,
+     "fail": 0,
+     "states": {
+      "ok": 29
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    }
+   },
+   "failedProbes": [],
+   "probeCount": 492
+  }
+ ]
+}

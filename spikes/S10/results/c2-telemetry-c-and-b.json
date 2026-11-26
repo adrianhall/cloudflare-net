@@ -1,0 +1,213 @@
+{
+ "service": "<worker>",
+ "windowMinutes": 100,
+ "failedProbes": 4,
+ "withPlatformEvent": 4,
+ "unmatchedFailed": [],
+ "nonOkEvents": [
+  {
+   "rid": "c2b1-qhur-p165",
+   "path": "/both",
+   "outcome": "exceededMemory",
+   "status": 503,
+   "eventType": "fetch",
+   "cpuTimeMs": 0,
+   "wallTimeMs": 64,
+   "level": "error",
+   "exception": null,
+   "timestamp": "2026-11-26T10:02:16.214Z",
+   "logLine": null,
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": true,
+   "probe": {
+    "control": "b",
+    "rep": 1,
+    "clientStatus": 503,
+    "clientText": "error code: 1102"
+   }
+  },
+  {
+   "rid": "c2c2-osb6-stuck",
+   "path": "/stuck",
+   "outcome": "canceled",
+   "status": null,
+   "eventType": "fetch",
+   "cpuTimeMs": 15,
+   "wallTimeMs": 2192,
+   "level": "info",
+   "exception": null,
+   "timestamp": "2026-11-26T09:51:23.779Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c2-osb6-stuck",
+    "isolate": "72264d45",
+    "state": "ok",
+    "path": "/stuck",
+    "n": 98
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": false,
+   "probe": null
+  },
+  {
+   "rid": "c2c2-osb6-p167",
+   "path": "/both",
+   "outcome": "exceededMemory",
+   "status": 503,
+   "eventType": "fetch",
+   "cpuTimeMs": 22,
+   "wallTimeMs": 1475,
+   "level": "error",
+   "exception": null,
+   "timestamp": "2026-11-26T09:51:23.775Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c2-osb6-p167",
+    "isolate": "72264d45",
+    "state": "ok",
+    "path": "/both",
+    "n": 99
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": true,
+   "probe": {
+    "control": "c",
+    "rep": 2,
+    "clientStatus": 503,
+    "clientText": "error code: 1102"
+   }
+  },
+  {
+   "rid": "c2c2-osb6-p169",
+   "path": "/both",
+   "outcome": "exceededMemory",
+   "status": 503,
+   "eventType": "fetch",
+   "cpuTimeMs": 198,
+   "wallTimeMs": 1226,
+   "level": "error",
+   "exception": null,
+   "timestamp": "2026-11-26T09:51:23.593Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c2-osb6-p169",
+    "isolate": "72264d45",
+    "state": "ok",
+    "path": "/both",
+    "n": 100
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": true,
+   "probe": {
+    "control": "c",
+    "rep": 2,
+    "clientStatus": 503,
+    "clientText": "error code: 1102"
+   }
+  },
+  {
+   "rid": "c2c1-mae3-stuck",
+   "path": "/stuck",
+   "outcome": "canceled",
+   "status": null,
+   "eventType": "fetch",
+   "cpuTimeMs": 17,
+   "wallTimeMs": 2134,
+   "level": "info",
+   "exception": null,
+   "timestamp": "2026-11-26T09:50:03.219Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c1-mae3-stuck",
+    "isolate": "9fbf60e5",
+    "state": "ok",
+    "path": "/stuck",
+    "n": 45
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": false,
+   "probe": null
+  },
+  {
+   "rid": "c2c1-mae3-p173",
+   "path": "/both",
+   "outcome": "exceededMemory",
+   "status": 503,
+   "eventType": "fetch",
+   "cpuTimeMs": 130,
+   "wallTimeMs": 141,
+   "level": "error",
+   "exception": null,
+   "timestamp": "2026-11-26T09:50:03.095Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c1-mae3-p173",
+    "isolate": "9fbf60e5",
+    "state": "ok",
+    "path": "/both",
+    "n": 46
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": true,
+   "probe": {
+    "control": "c",
+    "rep": 1,
+    "clientStatus": 503,
+    "clientText": "error code: 1102"
+   }
+  },
+  {
+   "rid": "c2c0-st9n-stuck",
+   "path": "/stuck",
+   "outcome": "canceled",
+   "status": null,
+   "eventType": "fetch",
+   "cpuTimeMs": 6,
+   "wallTimeMs": 2006,
+   "level": "info",
+   "exception": null,
+   "timestamp": "2026-11-26T09:48:41.508Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c0-st9n-stuck",
+    "isolate": "561af939",
+    "state": "ok",
+    "path": "/stuck",
+    "n": 77
+   },
+   "platformMessage": "The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+   "matchedFailedProbe": false,
+   "probe": null
+  },
+  {
+   "rid": "c2c0-st9n-n2",
+   "path": "/async",
+   "outcome": "exceededMemory",
+   "status": 503,
+   "eventType": "fetch",
+   "cpuTimeMs": 128,
+   "wallTimeMs": 961,
+   "level": "error",
+   "exception": null,
+   "timestamp": "2026-11-26T09:48:41.504Z",
+   "logLine": {
+    "cold": false,
+    "s10": "req",
+    "rid": "c2c0-st9n-n2",
+    "isolate": "561af939",
+    "state": "ok",
+    "path": "/async",
+    "n": 78
+   },
+   "platformMessage": "Worker exceeded memory limit.",
+   "matchedFailedProbe": false,
+   "probe": null
+  }
+ ]
+}

@@ -19,7 +19,7 @@ const local = args.includes("--local");
 let dev;
 let base = arg("url");
 if (local) {
-  dev = await startDev({ mode: "pump", trace: "0", port: Number(arg("port", 8810)) });
+  dev = await startDev({ mode: "pump", trace: "0", port: Number(arg("port", 8810)), cwd: arg("cwd", process.cwd()) });
   base = dev.base;
 }
 const c = await makeClient(base);
@@ -27,6 +27,7 @@ const rows = [];
 for (const kind of ["foreign", "local"]) {
   let ok = 0, total = 0, creatorOk = 0, waiterOk = 0, waiters = 0;
   const target = arg("target", local ? "worker" : "worker");
+  const early = { ok: 0, total: 0 }, late = { ok: 0, total: 0 }; // first 30 vs last 100 reps: promises allocated in cold vs hot (optimised) code (workerd #8228)
   let expectedWaiters = 0;
   for (let n = 0; n < reps; n++) {
     const b = `${kind}-${Math.random().toString(36).slice(2, 8)}`;
@@ -35,6 +36,8 @@ for (const kind of ["foreign", "local"]) {
     const byIso = new Map();
     for (const r of res) {
       total++;
+      const bucket = n < 30 ? early : n >= reps - 100 ? late : null;
+      if (bucket) { bucket.total++; if (r.status === 200) bucket.ok++; }
       if (r.status === 200) {
         ok++;
         if (r.json.role === "creator") creatorOk++; else waiterOk++;
@@ -43,7 +46,7 @@ for (const kind of ["foreign", "local"]) {
     }
     expectedWaiters += [...byIso.values()].reduce((a, m) => a + (m - 1), 0);
   }
-  const row = { kind, target, k, reps, requests: total, ok, creatorOk, waiterOk, failed: total - ok, ...(local || target === "do" ? {} : { expectedWaitersProvenByArrivals: expectedWaiters }) };
+  const row = { kind, target, k, reps, firstReps30: early, lastReps100: late, requests: total, ok, creatorOk, waiterOk, failed: total - ok, ...(local || target === "do" ? {} : { expectedWaitersProvenByArrivals: expectedWaiters }) };
   rows.push(row);
   console.log(`${kind} (${target}): K=${k} x ${reps}: ${ok}/${total} ok (creators ${creatorOk}, waiters ${waiterOk}); failed ${total - ok}${row.expectedWaitersProvenByArrivals != null ? `; waiters expected on proven co-location ${expectedWaiters}` : ""}`);
 }

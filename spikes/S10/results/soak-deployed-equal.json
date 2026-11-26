@@ -1,0 +1,58 @@
+{
+ "label": "deployed equal K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T09:57:24.172Z",
+ "endedAt": "2026-11-26T10:14:31.727Z",
+ "minutes": 17.1,
+ "bursts": 1500,
+ "okBursts": 1500,
+ "requests": 24000,
+ "requestsOk": 24000,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 6709,
+  "2": 1766,
+  "3": 341,
+  "4": 994,
+  "5": 1128,
+  "6": 417,
+  "7": 78,
+  "8": 9
+ },
+ "maxGroup": 8,
+ "burstsWithGroupGE8": 9,
+ "isolatesSeen": 14,
+ "lockStatsSummedOverIsolatesSeen": {
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 7,
+  "incidents": 0
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 30328,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": [],
+ "slowBursts": [],
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": null
+}

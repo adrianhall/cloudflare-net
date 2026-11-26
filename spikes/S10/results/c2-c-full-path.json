@@ -1,0 +1,522 @@
+{
+ "when": "2026-11-26T09:52:02.005Z",
+ "control": "c",
+ "worker": "cfnet-s10-c2",
+ "rows": [
+  {
+   "control": "c",
+   "rep": 0,
+   "tag": "c2c0-st9n",
+   "eventAtMs": 24083,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "561af939",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 200,
+      "isolate": "0ae529db",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     },
+     {
+      "status": 503,
+      "isolate": null,
+      "state": null,
+      "text": "error code: 1102"
+     }
+    ]
+   },
+   "hitIsolate": "561af939",
+   "isolatesGoodBefore": 9,
+   "probesAfter": 327,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "8a3b8e23": {
+     "probes": 111,
+     "ok": 111,
+     "fail": 0,
+     "states": {
+      "ok": 111
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "e98aa5f4": {
+     "probes": 75,
+     "ok": 75,
+     "fail": 0,
+     "states": {
+      "ok": 75
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "936c0ae2": {
+     "probes": 12,
+     "ok": 12,
+     "fail": 0,
+     "states": {
+      "ok": 12
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "2201caf4": {
+     "probes": 2,
+     "ok": 2,
+     "fail": 0,
+     "states": {
+      "ok": 2
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "9a157357": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "9fbf60e5": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "3443c871": {
+     "probes": 20,
+     "ok": 20,
+     "fail": 0,
+     "states": {
+      "ok": 20
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "44f17bbe": {
+     "probes": 20,
+     "ok": 20,
+     "fail": 0,
+     "states": {
+      "ok": 20
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "0ae529db": {
+     "probes": 22,
+     "ok": 22,
+     "fail": 0,
+     "states": {
+      "ok": 22
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "72264d45": {
+     "probes": 23,
+     "ok": 23,
+     "fail": 0,
+     "states": {
+      "ok": 23
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    }
+   },
+   "failedProbes": [],
+   "probeCount": 491
+  },
+  {
+   "control": "c",
+   "rep": 1,
+   "tag": "c2c1-mae3",
+   "eventAtMs": 24239,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "9fbf60e5",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 200,
+      "isolate": "3443c871",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     },
+     {
+      "status": 200,
+      "isolate": "9a157357",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     }
+    ]
+   },
+   "hitIsolate": "9fbf60e5",
+   "isolatesGoodBefore": 11,
+   "probesAfter": 327,
+   "failedAfter": 1,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 1,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "44f17bbe": {
+     "probes": 18,
+     "ok": 18,
+     "fail": 0,
+     "states": {
+      "ok": 18
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "72264d45": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "8a3b8e23": {
+     "probes": 97,
+     "ok": 97,
+     "fail": 0,
+     "states": {
+      "ok": 97
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "3443c871": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "8c5899e5": {
+     "probes": 77,
+     "ok": 77,
+     "fail": 0,
+     "states": {
+      "ok": 77
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "0ae529db": {
+     "probes": 31,
+     "ok": 31,
+     "fail": 0,
+     "states": {
+      "ok": 31
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "936c0ae2": {
+     "probes": 22,
+     "ok": 22,
+     "fail": 0,
+     "states": {
+      "ok": 22
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "(no headers)": {
+     "probes": 1,
+     "ok": 0,
+     "fail": 1,
+     "states": {
+      "-": 1
+     },
+     "cold": 0,
+     "firstFailMs": 2007,
+     "goodBefore": false
+    },
+    "5fbd71d4": {
+     "probes": 14,
+     "ok": 14,
+     "fail": 0,
+     "states": {
+      "ok": 14
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "9a157357": {
+     "probes": 6,
+     "ok": 6,
+     "fail": 0,
+     "states": {
+      "ok": 6
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "2201caf4": {
+     "probes": 2,
+     "ok": 2,
+     "fail": 0,
+     "states": {
+      "ok": 2
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "d2312545": {
+     "probes": 17,
+     "ok": 17,
+     "fail": 0,
+     "states": {
+      "ok": 17
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    }
+   },
+   "failedProbes": [
+    {
+     "rid": "c2c1-mae3-p173",
+     "sentAtMs": 26246,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 249
+    }
+   ],
+   "probeCount": 491
+  },
+  {
+   "control": "c",
+   "rep": 2,
+   "tag": "c2c2-osb6",
+   "eventAtMs": 23916,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "72264d45",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 200,
+      "isolate": "936c0ae2",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     },
+     {
+      "status": 200,
+      "isolate": "3443c871",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     }
+    ]
+   },
+   "hitIsolate": "72264d45",
+   "isolatesGoodBefore": 10,
+   "probesAfter": 328,
+   "failedAfter": 2,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 2,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "perIsolateAfter": {
+    "8c5899e5": {
+     "probes": 92,
+     "ok": 92,
+     "fail": 0,
+     "states": {
+      "ok": 92
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "8a3b8e23": {
+     "probes": 93,
+     "ok": 93,
+     "fail": 0,
+     "states": {
+      "ok": 93
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "13d20798": {
+     "probes": 15,
+     "ok": 15,
+     "fail": 0,
+     "states": {
+      "ok": 15
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "936c0ae2": {
+     "probes": 21,
+     "ok": 21,
+     "fail": 0,
+     "states": {
+      "ok": 21
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "3443c871": {
+     "probes": 22,
+     "ok": 22,
+     "fail": 0,
+     "states": {
+      "ok": 22
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "(no headers)": {
+     "probes": 2,
+     "ok": 0,
+     "fail": 2,
+     "states": {
+      "-": 2
+     },
+     "cold": 0,
+     "firstFailMs": 1257,
+     "goodBefore": false
+    },
+    "0ae529db": {
+     "probes": 18,
+     "ok": 18,
+     "fail": 0,
+     "states": {
+      "ok": 18
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "d2312545": {
+     "probes": 28,
+     "ok": 28,
+     "fail": 0,
+     "states": {
+      "ok": 28
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    },
+    "f40792cb": {
+     "probes": 24,
+     "ok": 24,
+     "fail": 0,
+     "states": {
+      "ok": 24
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": false
+    },
+    "5fbd71d4": {
+     "probes": 13,
+     "ok": 13,
+     "fail": 0,
+     "states": {
+      "ok": 13
+     },
+     "cold": 0,
+     "firstFailMs": null,
+     "goodBefore": true
+    }
+   },
+   "failedProbes": [
+    {
+     "rid": "c2c2-osb6-p167",
+     "sentAtMs": 25173,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 1584
+    },
+    {
+     "rid": "c2c2-osb6-p169",
+     "sentAtMs": 25418,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 1339
+    }
+   ],
+   "probeCount": 492
+  }
+ ]
+}

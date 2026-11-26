@@ -1,0 +1,22 @@
+# pmset sleep/wake events inside the round-3 run windows (UTC). Strict filter: lines whose event type is Sleep, Wake, DarkWake or Clamshell. Generated 2026-11-26 11:36:04 UTC.
+# Windows: local soaks 09:44-10:49, deployed soaks 09:46-10:20 and 11:12-11:40, C2 controls and stuck runs 09:50-11:10, patched local soaks 11:12-11:34.
+# The last Sleep/Wake/DarkWake lines of the machine before the run windows are shown, then every line inside 09:40-11:45; there is none inside.
+2026-11-26 08:14:51 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:80%) 59 secs   
+2026-11-26 08:14:53 +0000 Wake Requests       	[process=mDNSResponder request=Maintenance deltaSecs=5339 wakeAt=2026-11-26 09:43:52 info="DHCP lease renewal"] [*process=dasd request=SleepService delta
+2026-11-26 08:15:50 +0000 Wake                	Wake from Deep Idle [CDNVA] : due to MTP.DOCK.CHANNELS.AP0.IRQ RTP.keyboard/UserActivity Assertion Using AC (Charge:80%)           
+--- inside 2026-11-26 09:40-11:45:
+(none)
+--- external interruption: processes of the local dev server of the equal soak
+(no dev server listening now)
+
+--- external interruption of the local equal soak (round 3, C1) ---
+Reported by the user: another agent ran `pkill -f "workerd serve"` once, early in its run (it now kills only its own process group).
+What the run shows (soak-local-equal.json / .log):
+  - burst 968 started 2026-11-26T10:33:46.487Z; ALL 16 requests failed within 9 to 33 ms with HTTP status 0 and no body (connection refused/reset: the server was gone), duration 0.0 s;
+    no isolate answered, so no incident or lock counter exists for that burst (the isolate was killed).
+  - the soak harness restarted `cf dev` once (restartsAfterIncident = 1; isolatesSeen = 2). `ps` read at 10:42 UTC showed the live workerd processes (listener on the soak's port 8810)
+    with start time 10:33, while the soak driver process had been running since 10:05.
+  - no other failed burst in 1500; before burst 968 the first isolate had served 968 bursts; the second isolate served bursts 969 to 1499.
+Treatment: burst 968 is EXCLUDED explicitly (neither a pass nor a stuck holder). The equal-load local soak is therefore 1499 counted bursts of the 1500, and was topped up by
+500 further local equal bursts on the patched build (soakp-local-equal.json), so the local equal total is 1999 counted bursts.
+The local mixed soak (09:44-10:06) finished before the interruption; the deployed soaks, the C2 controls and the stuck-holder runs ran against deployed Workers and are not affected.

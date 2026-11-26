@@ -1,9 +1,19 @@
 // S10 Worker: stateless `fetch` and a Durable Object (`Host`, RPC + fetch) that both call the same .NET host.
 import { DurableObject } from "cloudflare:workers";
-import { isolate, run, trace, setPollMs, setKickMs, hostConfig, lockState, setLockConfig, CfwError } from "./host.mjs";
+import { isolate, run, trace, setPollMs, setKickMs, hostConfig, lockState, setLockConfig, CfwError, lockSummary, incidents, runtimeState, forceRecycle } from "./host.mjs";
 
+// Identity of the isolate that produced a response (round 3, C2 attribution): module-scope id, requests handled so far, cold flag, runtime state, age.
+let handled = 0;
+let firstHandled = false;
+const s10Headers = () => ({
+  "X-S10-Isolate": isolate.id,
+  "X-S10-N": String(handled),
+  "X-S10-Cold": firstHandled ? "0" : "1",
+  "X-S10-State": runtimeState(),
+  "X-S10-Age": String(Date.now() - isolate.startedAt),
+});
 const json = (obj, status = 200, headers = {}) =>
-  new Response(JSON.stringify(obj) + "\n", { status, headers: { "content-type": "application/json", ...headers } });
+  new Response(JSON.stringify(obj) + "\n", { status, headers: { "content-type": "application/json", ...s10Headers(), ...headers } });
 
 let seq = 0;
 // Per-isolate arrival counter per burst id (`?b=`), counted synchronously on arrival: a response reporting arrived == K proves all K landed on this isolate.
@@ -34,6 +44,7 @@ async function invoke(env, ctxLike, kind, ms, prefix, b, extra = {}) {
     cfg: extra.cfg,
     info,
     recycle: env.RECYCLE === "1",
+    schedFallback: env.SCHEDFB !== "0",
     zombie: extra.zombie,
     call: (exports) => {
       if (kind === "async") return exports.Interop.GreetAsync(id, ms);
@@ -42,7 +53,7 @@ async function invoke(env, ctxLike, kind, ms, prefix, b, extra = {}) {
       return exports.Hello.Greet(id);
     },
   });
-  return { ok: true, req: id, kind, isolate: isolate.id, mode: env.MODE, result: String(result).slice(0, 48), serverMs: Date.now() - t0, arrived: b ? arrivals.get(b) : undefined, ...info };
+  return { ok: true, req: id, kind, isolate: isolate.id, mode: env.MODE, result: String(result).slice(0, 48), serverMs: Date.now() - t0, arrived: b ? arrivals.get(b) : undefined, ...info, ...(extra.ls ? { ls: lockSummary() } : {}) };
 }
 
 function info(env) {
@@ -117,7 +128,12 @@ async function handle(request, env, ctxLike, prefix) {
   const q = url.searchParams;
   if (q.has("poll")) setPollMs(Number(q.get("poll")));
   if (q.has("kick")) setKickMs(Number(q.get("kick")));
-  const extra = { signal: request.signal, cfg: lockCfgFrom(q), zombie: q.get("zombie") === "1" };
+  const extra = { signal: request.signal, cfg: lockCfgFrom(q), zombie: q.get("zombie") === "1", ls: q.get("ls") === "1" };
+  handled++;
+  const cold = !firstHandled;
+  firstHandled = true;
+  // Correlation for Workers Logs (round 3, C2): one log line per request that carries a `rid`, written when the handler starts.
+  if (q.has("rid")) console.log(JSON.stringify({ s10: "req", rid: q.get("rid"), isolate: isolate.id, n: handled, cold, state: runtimeState(), path: url.pathname }));
   const b = q.get("b");
   const ms = Number(q.get("ms") ?? 100);
   try {
@@ -133,6 +149,8 @@ async function handle(request, env, ctxLike, prefix) {
         }
         return json(out);
       }
+      case "/summary":
+        return json({ isolate: isolate.id, summary: lockSummary() });
       case "/config": {
         // Per-isolate test switches: what hostDelay does after a Task.Delay (io=timer|fetch), the fetch URL, lock timeouts.
         if (q.has("io")) hostConfig.delayIo = q.get("io");
@@ -145,8 +163,34 @@ async function handle(request, env, ctxLike, prefix) {
         return json(await invoke(env, ctxLike, "async", ms, prefix, b, extra));
       case "/fetch":
         return json(await invoke(env, ctxLike, "fetch", ms, prefix, b, extra));
-      case "/stuck":
-        return json(await invoke(env, ctxLike, "stuck", ms, prefix, b, extra));
+      case "/stuck": {
+        if (q.get("stream") !== "1") return json(await invoke(env, ctxLike, "stuck", ms, prefix, b, extra));
+        // Streaming variant: the headers (with the isolate id) leave at once, the body only when the call ends (it never does): the client sees WHICH isolate holds
+        // the stuck call even though the call never completes.
+        const { readable, writable } = new TransformStream();
+        const w = writable.getWriter();
+        const enc = new TextEncoder();
+        ctxLike.waitUntil(
+          (async () => {
+            try {
+              await w.write(enc.encode(JSON.stringify(await invoke(env, ctxLike, "stuck", ms, prefix, b, extra)) + "\n"));
+            } catch (e) {
+              await w.write(enc.encode(JSON.stringify({ ok: false, error: String(e?.message ?? e).slice(0, 200) }) + "\n")).catch(() => {});
+            } finally {
+              await w.close().catch(() => {});
+            }
+          })(),
+        );
+        return new Response(readable, { headers: { "content-type": "application/json", ...s10Headers(), "X-S10-Stuck": "1" } });
+      }
+      case "/recycle": {
+        // C2 control (b): the S8 recycle without any stuck holder.
+        const out = json({ ok: true, recycling: true, isolate: isolate.id });
+        forceRecycle(ctxLike);
+        return out;
+      }
+      case "/incidents":
+        return json({ isolate: isolate.id, mode: env.MODE, summary: lockSummary(), incidents });
       case "/sync":
         return json(await invoke(env, ctxLike, "sync", 0, prefix, b, extra));
       case "/both": {

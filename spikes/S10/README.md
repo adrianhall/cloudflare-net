@@ -23,7 +23,7 @@ Result and analysis: `specs/spike-s10-result.md`. Raw evidence: `results/` (see 
 | `mutex` | one async managed call per isolate; waiters woken by resolving a promise (**fails**: cross-request wake-up) |
 | `mutexpoll` | as `mutex`, waiters poll with `setTimeout(1)` in their own request (passes locally, **wedges deployed**) |
 | `mutexlinger` | `mutexpoll` + idle-aware pump (linger until no Mono background job is pending). Works in the first round's tests; its lock is released by the holder's own request, so a cancelled holder would leave it held (observed on an intermediate `mutexfifo` build with the same release design; not re-run on `mutexlinger`): superseded by `mutexfifo` |
-| **`mutexfifo`** | the hardened lock (review fix rounds 1-2): FIFO tickets, holder heartbeat, live-holder-safe orphan drain, lock/hold timeouts (503 + `X-CFW-Reason`), runtime-suspect fail-fast and isolate recycle, rescue of cancelled Mono timeouts, linger with pruning |
+| **`mutexfifo`** | the hardened lock (review fix rounds 1-3): scheduler fallback (a refused Mono timeout becomes a fake entry fired from a live context; `SCHEDFB=0` records and rethrows), FIFO tickets, holder heartbeat, live-holder-safe orphan drain, lock/hold timeouts (503 + `X-CFW-Reason`), runtime-suspect fail-fast and isolate recycle, rescue of cancelled Mono timeouts, linger with pruning |
 | `keepalive` | each in-flight request holds a poll timer, Mono untouched (**fails** with unequal delays) |
 | `ctx` | Mono's timer/background slots re-implemented and driven from every in-flight request (mostly works, residual lost wake-ups) |
 | `gate` | DO only: `blockConcurrencyWhile` around each call (**fails**) |
@@ -48,6 +48,10 @@ node scripts/abort.mjs ... --scenarios init-abort        # abort of request 1 du
 node scripts/rootcause-keepalive-fail.mjs                # trace of a failing equal-delay keepalive run
 node scripts/observe.mjs --url ... --poison              # long observation of a poisoned deployed Worker
 node scripts/diag-abort.mjs --url ...                    # deployed abort diagnostic with the isolate's trace (needs TRACE=1)
+node scripts/soak.mjs --local|--url ... --shape mixed|equal --bursts 1500   # round-3 C1 soak (K=16): lock stats, hold times, group sizes, incidents, pmset window
+node scripts/c2.mjs --url ... --control a|b|c            # round-3 C2 controls (a: RECYCLE=0, b: forced recycle, c: full path); then c2-analyze.mjs and c2-telemetry.mjs
+node scripts/cold-check.mjs --url ...                    # cold-start probes after forced recycles
+python3 scripts/patch-sched-fallback.py <dir>            # the C2 fix as a patch (already applied to worker/)
 node scripts/stuck-deployed.mjs --url ... --attempts 10  # C2 reproduction: stuck holder on the deployed stateless Worker (deploy `mutexfifo` with S10_RECYCLE=1 first; see below)
 scripts/run-local-all.sh, run-local-rest.sh, run-local-wedge.sh, run-deployed-all.sh, run-fix-local.sh, run-fix-local2.sh, run-fix-deployed.sh, run-stress.sh, run-fix2-deployed.sh   # the batches that produced results/ (see the result doc, deviations)
 scripts/deploy-mode.sh <mode>                            # SPIKE_WORKER=cfnet-s10-<mode> via the shared harness, from a throwaway copy in out/
@@ -61,7 +65,7 @@ Local ports: 8810 (this spike only). The scripts only ever kill the process grou
 
 ```sh
 cd spikes/S10 && node scripts/build.mjs
-S10_RECYCLE=1 scripts/deploy-mode.sh mutexfifo            # harness deploy: Access app + policies first, then the Worker (RECYCLE on)
+S10_RECYCLE=1 scripts/deploy-mode.sh mutexfifo            # (S10_OBS=1 also enables Workers Logs in the deployed copy; S10_SCHEDFB=0 diagnoses instead of falling back) harness deploy: Access app + policies first, then the Worker (RECYCLE on)
 U="$(cd out/deploy-mutexfifo && SPIKE_WORKER=cfnet-s10-mutexfifo npx spike url)"
 node scripts/stuck-deployed.mjs --url "$U" --attempts 10 --out out/stuck.json
 (cd out/deploy-mutexfifo && SPIKE_WORKER=cfnet-s10-mutexfifo npx spike teardown)   # verifies by name

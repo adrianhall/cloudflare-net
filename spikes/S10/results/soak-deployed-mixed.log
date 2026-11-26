@@ -1,0 +1,76 @@
+mixed deployed: 100/1500 bursts, ok 100, requests 1600/1600, failures 0, isolates 10
+mixed deployed: 200/1500 bursts, ok 200, requests 3200/3200, failures 0, isolates 10
+mixed deployed: 300/1500 bursts, ok 300, requests 4800/4800, failures 0, isolates 10
+mixed deployed: 400/1500 bursts, ok 400, requests 6400/6400, failures 0, isolates 10
+mixed deployed: 500/1500 bursts, ok 500, requests 8000/8000, failures 0, isolates 11
+mixed deployed: 600/1500 bursts, ok 600, requests 9600/9600, failures 0, isolates 12
+mixed deployed: 700/1500 bursts, ok 700, requests 11200/11200, failures 0, isolates 13
+mixed deployed: 800/1500 bursts, ok 800, requests 12800/12800, failures 0, isolates 13
+mixed deployed: 900/1500 bursts, ok 900, requests 14400/14400, failures 0, isolates 15
+mixed deployed: 1000/1500 bursts, ok 1000, requests 16000/16000, failures 0, isolates 15
+mixed deployed: 1100/1500 bursts, ok 1100, requests 17600/17600, failures 0, isolates 18
+mixed deployed: 1200/1500 bursts, ok 1200, requests 19200/19200, failures 0, isolates 18
+mixed deployed: 1300/1500 bursts, ok 1300, requests 20800/20800, failures 0, isolates 18
+mixed deployed: 1400/1500 bursts, ok 1400, requests 22400/22400, failures 0, isolates 18
+mixed deployed: 1500/1500 bursts, ok 1500, requests 24000/24000, failures 0, isolates 19
+{
+ "label": "deployed mixed K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T09:45:47.862Z",
+ "endedAt": "2026-11-26T09:57:22.027Z",
+ "minutes": 11.6,
+ "bursts": 1500,
+ "okBursts": 1500,
+ "requests": 24000,
+ "requestsOk": 24000,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 6016,
+  "2": 2061,
+  "3": 486,
+  "4": 892,
+  "5": 975,
+  "6": 498,
+  "7": 119,
+  "8": 16,
+  "12": 1
+ },
+ "maxGroup": 12,
+ "burstsWithGroupGE8": 17,
+ "isolatesSeen": 19,
+ "lockStatsSummedOverIsolatesSeen": {
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 6,
+  "incidents": 0
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 12000,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [
+  "2026-11-26 09:47:00 +0000 Assertions PID 23988(Google Chrome) Released NoDisplaySleepAssertion \"Blink Wake Lock\" 00:06:29 id:0x0x500008ff5 [System: PrevIdle PrevDisp PrevSleep DeclUser IntPrevDisp kCP"
+ ],
+ "incidentsFile": null
+}

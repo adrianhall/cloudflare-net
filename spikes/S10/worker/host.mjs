@@ -82,9 +82,15 @@ const hostImports = {
 let runtimePromise;
 
 /** Returns the memoised .NET runtime API and the exports of the app assembly (Lazy, DEC-15). */
+let schedFallback = true;
+let fakeHandles = 0;
+export function setSchedFallback(on) {
+  schedFallback = on !== false;
+}
 export function ensureRuntime(mode, traceOn) {
   return (runtimePromise ??= start(mode, traceOn).catch((err) => {
     runtimePromise = undefined;
+    isolate.startError = String(err?.message ?? err).slice(0, 200);
     throw err;
   }));
 }
@@ -148,6 +154,7 @@ function installSchedulerHook(Module, mode) {
     if (e) {
       lastMonoActivity = performance.now();
       monoEntries.delete(h);
+      if (e.fake) return;
       log("clear", { kind: e.kind, by: current, ownerOfCleared: e.owner, cross: e.owner !== current });
     }
     if (ctxMode && typeof h === "number" && h >= 1_000_000_000) {
@@ -163,14 +170,29 @@ function installSchedulerHook(Module, mode) {
       const owner = current;
       log("sched", { kind, ms, by: owner });
       lastMonoActivity = performance.now();
-      const handle = origSet(() => {
+      rec("m-sched", { kind, ms, owner });
+      let handle;
+      let fake = false;
+      const onFire = () => {
         lastMonoActivity = performance.now();
+        rec("m-fire", { kind, owner });
         const snap = trace.on && kind === "timer" ? awaitingSnapshot() : null; // measured now, with the firing entry still counted
         monoEntries.delete(handle);
         log("fire", { kind, owner, runs: owner, ...(snap ? { awaiting: snap } : {}) });
         withCurrent(owner, func);
-      }, ms);
-      monoEntries.set(handle, { kind, owner, func, due: performance.now() + ms });
+      };
+      try {
+        handle = origSet(onFire, ms);
+      } catch (err) {
+        // A timeout armed from a continuation that belongs to no request (performance.now() = 0 there): workerd refuses it. Mono thinks it scheduled one.
+        rec("m-sched-error", { kind, ms, owner, nowIs: performance.now(), err: String(err?.message ?? err).slice(0, 200) });
+        incident("sched-error", { kind, err: String(err?.message ?? err).slice(0, 200) });
+        lockState.stats.schedErrors = (lockState.stats.schedErrors ?? 0) + 1;
+        if (!schedFallback) throw err;
+        handle = `S10fake${++fakeHandles}`;
+        fake = true;
+      }
+      monoEntries.set(handle, { kind, owner, func, due: performance.now() + ms, fake, run: onFire });
       return handle;
     };
     return;
@@ -293,6 +315,60 @@ function registerAwaiting(id, signal) {
   signal?.addEventListener("abort", () => log("abort-signal", { req: id, afterMs: Math.round(performance.now() - awaiting.get(id)?.t0) }), { once: true });
 }
 
+// ---- flight recorder (always on): lock/Mono/heartbeat/poll timeline for incident analysis (round 3, C1) ----
+// A ring of the last RING events: acquire, release (with the hold time), Mono timer sched/fire/clear (kind, due, owner), heartbeat gaps and waiter-poll gaps
+// longer than GAP_MS, orphan/rescue/suspect/timeouts. An INCIDENT (suspect, lock-timeout, hold time above SLOW_HOLD_MS, orphan) freezes a copy of the ring
+// together with the Mono entries, the lock state and the heartbeat / poll timestamps, so a stuck holder can be analysed after the fact (`/incidents`).
+const RING = 4000;
+const GAP_MS = 30;
+const SLOW_HOLD_MS = 3000;
+const ring = [];
+function rec(ev, data) {
+  if (ring.length >= RING) ring.shift();
+  ring.push({ t: Math.round(performance.now() * 10) / 10, ev, ...data });
+}
+export const incidents = [];
+function incident(kind, extra = {}) {
+  if (incidents.length >= 6) return;
+  const now = performance.now();
+  incidents.push({
+    kind,
+    atWall: new Date().toISOString(),
+    atPerfNow: Math.round(now),
+    ...extra,
+    held: lockState.held && { id: lockState.held.id, heldForMs: Math.round(now - lockState.held.since), silentForMs: Math.round(now - lockState.held.seen), orphan: lockState.held.orphan },
+    queue: lockState.queue.map((t) => ({ id: t.id, n: t.n, waitedMs: Math.round(now - t.t0), sincePollMs: Math.round(now - t.lastPoll), silentMs: Math.round(t.silentMs) })),
+    monoEntries: [...monoEntries].map(([h, e]) => ({ handle: String(h), kind: e.kind, owner: e.owner, dueInMs: Math.round(e.due - now) })),
+    lastMonoActivityAgoMs: Math.round(now - lastMonoActivity),
+    stats: { ...lockState.stats },
+    ring: ring.slice(-1200),
+  });
+}
+// hold-time distribution (acquire -> release): exact samples (reservoir of the last 50 000) and a histogram that survives in per-response summaries
+const holdSamples = [];
+const HOLD_BUCKETS = [50, 100, 150, 200, 300, 500, 1000, 3000, Infinity];
+const holdHist = HOLD_BUCKETS.map(() => 0);
+function recordHold(ms) {
+  if (holdSamples.length >= 50000) holdSamples.shift();
+  holdSamples.push(ms);
+  holdHist[HOLD_BUCKETS.findIndex((b) => ms < b)]++;
+}
+const pct = (arr, p) => {
+  if (!arr.length) return null;
+  const v = [...arr].sort((a, b) => a - b);
+  return Math.round(v[Math.min(v.length - 1, Math.floor((p / 100) * v.length))] * 10) / 10;
+};
+/** Compact lock summary: counters, suspect flag, hold-time distribution. Attached to responses on `?ls=1` and to /info. */
+export function lockSummary() {
+  return {
+    suspect: lockState.suspect ? lockState.suspect.reason : null,
+    stats: { ...lockState.stats },
+    incidents: incidents.length,
+    hold: { n: holdSamples.length, p50: pct(holdSamples, 50), p95: pct(holdSamples, 95), max: holdSamples.length ? Math.max(...holdSamples.slice(-50000)) : null, hist: holdHist.slice() },
+    managed: { active: isolate.active, maxActive: isolate.maxActive, reentries: isolate.reentries },
+  };
+}
+
 // ---- lock configuration and state (mutexfifo) ----
 // lockTimeoutMs: a waiter gives up (503 lock-timeout). holdTimeoutMs: a holder longer than this makes the runtime suspect (503 runtime-suspect, recycle).
 // staleMs: a waiting ticket that stopped polling is dropped. holderStaleMs: a holder whose heartbeat stopped is an orphan (its request was cancelled).
@@ -323,12 +399,14 @@ const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 function rescueOverdue() {
   const now = performance.now();
   for (const [h, e] of monoEntries) {
-    if (now - e.due < lockCfg.overdueMs) continue;
+    if (now - e.due < (e.fake ? 0 : lockCfg.overdueMs)) continue; // a fake entry (the real timeout was refused) is run at once from a live context
     monoEntries.delete(h);
     lockState.stats.rescues++;
+    rec("rescue", { kind: e.kind, owner: e.owner, lateMs: Math.round(now - e.due) });
     log("rescue", { kind: e.kind, ownerEnded: e.owner, lateMs: Math.round(now - e.due) });
     try {
-      withCurrent("rescue", e.func);
+      if (e.fake) e.run();
+      else withCurrent("rescue", e.func);
     } catch (err) {
       log("fire-error", { kind: e.kind, err: String(err).slice(0, 200) });
     }
@@ -347,6 +425,8 @@ async function lingerUntilIdle() {
 function markSuspect(reason) {
   if (lockState.suspect) return;
   lockState.suspect = { reason, at: Date.now() };
+  rec("suspect", { reason });
+  incident("suspect", { reason });
   lockState.held = null;
   lockState.queue.length = 0;
   log("suspect", { reason });
@@ -394,11 +474,14 @@ async function acquire(id, signal) {
       const h = lockState.held;
       const lag = now - ticket.lastPoll; // how late THIS waiter's own poll is: a CPU stall delays every timer in the isolate, the holder's heartbeat included
       ticket.lastPoll = now;
+      if (lag > GAP_MS) rec("poll-gap", { id, lagMs: Math.round(lag) });
       if (h && lockCfg.orphanMode === "legacy") {
         // Round-1/2 rule, kept for the stall test: 250 ms of heartbeat silence marks an orphan, never cleared.
         if (!h.orphan && now - h.seen > lockCfg.holderStaleMs) {
           h.orphan = true;
           lockState.stats.orphans++;
+          rec("orphan", { holder: h.id, rule: "legacy" });
+          incident("orphan", { holder: h.id, rule: "legacy" });
           log("orphan", { holder: h.id, silentMs: Math.round(now - h.seen), rule: "legacy" });
         }
       } else if (h) {
@@ -412,6 +495,7 @@ async function acquire(id, signal) {
           if (h.orphan) {
             h.orphan = false;
             lockState.stats.orphanCleared++;
+            rec("orphan-cleared", { holder: h.id });
             log("orphan-cleared", { holder: h.id });
           }
         } else if (lag < lockCfg.onTimeMs) {
@@ -420,6 +504,8 @@ async function acquire(id, signal) {
         if (!h.orphan && ticket.silentMs >= lockCfg.holderStaleMs) {
           h.orphan = true;
           lockState.stats.orphans++;
+          rec("orphan", { holder: h.id, rule: "ontime", silentMs: Math.round(ticket.silentMs) });
+          incident("orphan", { holder: h.id, rule: "ontime", silentMs: Math.round(ticket.silentMs) });
           log("orphan", { holder: h.id, silentMs: Math.round(ticket.silentMs), rule: "ontime" });
         }
       }
@@ -427,6 +513,7 @@ async function acquire(id, signal) {
         // Mono has finished (or nothing of it is pending): the orphan's work is done as far as the host can tell. Limitation: an orphan that is waiting on
         // a JS promise (an in-flight fetch) shows no Mono entries and is released early.
         lockState.stats.orphanReleases++;
+        rec("orphan-release", { holder: h.id, heldForMs: Math.round(now - h.since) });
         log("orphan-release", { holder: h.id });
         lockState.held = null;
         continue;
@@ -434,6 +521,7 @@ async function acquire(id, signal) {
       if (lockState.held && now - lockState.held.since > lockCfg.holdTimeoutMs) {
         lockState.stats.holdTimeouts++;
         const holder = lockState.held.id;
+        rec("hold-timeout", { holder });
         markSuspect(`holder ${holder} held the lock longer than ${lockCfg.holdTimeoutMs} ms`);
         continue;
       }
@@ -441,11 +529,14 @@ async function acquire(id, signal) {
         lockState.queue.shift();
         ticket.order = ++lockState.acq;
         lockState.held = { id, since: now, seen: now, orphan: false, done: false };
+        rec("acquire", { id, ticket: ticket.n, waitMs: Math.round(now - ticket.t0) });
         return ticket;
       }
       if (now - ticket.t0 > lockCfg.lockTimeoutMs) {
         removeTicket(ticket);
         lockState.stats.lockTimeouts++;
+        rec("lock-timeout", { id, waitedMs: Math.round(now - ticket.t0) });
+        incident("lock-timeout", { id });
         throw new CfwError(503, "lock-timeout", `waited longer than ${lockCfg.lockTimeoutMs} ms for the .NET runtime lock`);
       }
       await sleep1();
@@ -457,8 +548,12 @@ async function acquire(id, signal) {
 
 function releaseLock(id) {
   if (lockState.held?.id === id) {
+    const holdMs = performance.now() - lockState.held.since;
     lockState.held.done = true;
     lockState.held = null;
+    recordHold(holdMs);
+    rec("release", { id, holdMs: Math.round(holdMs) });
+    if (holdMs > SLOW_HOLD_MS) incident("slow-hold", { id, holdMs: Math.round(holdMs) });
   }
 }
 
@@ -471,7 +566,9 @@ function startHeartbeat(holder) {
   const beat = () => {
     if (holder.done || lockState.held !== holder) return;
     const now = performance.now();
+    if (now - holder.seen > GAP_MS) rec("hb-gap", { holder: holder.id, gapMs: Math.round(now - holder.seen) });
     holder.seen = now;
+    rescueOverdue();
     if (now - holder.since > lockCfg.holdTimeoutMs) return;
     setTimeout(beat, 5);
   };
@@ -523,7 +620,8 @@ async function lingerUntilIdleV1() {
  * `ctxLike` is the ExecutionContext (Worker) or DurableObjectState (DO); `isAsync` says whether the call awaits managed timers;
  * `signal` is `request.signal` when there is one; `cfg` overrides the lock timeouts; `info` receives the ticket numbers (FIFO evidence).
  */
-export async function run({ mode, traceOn, ctxLike, id, isAsync, call, signal, cfg, info, recycle, zombie }) {
+export async function run({ mode, traceOn, ctxLike, id, isAsync, call, signal, cfg, info, recycle, zombie, schedFallback: fb }) {
+  setSchedFallback(fb);
   const rt = await ensureRuntime(mode, traceOn);
   isolate.requests++;
   if (isAsync) isolate.asyncCalls++;
@@ -628,4 +726,17 @@ export function setPollMs(ms) {
 }
 export function setKickMs(ms) {
   kickMs = ms;
+}
+
+/** Runtime state of this isolate for response headers: ok | suspect (lock holder never completed) | dead (runtime start failed). */
+export function runtimeState() {
+  return lockState.suspect ? "suspect" : isolate.startError ? "dead" : "ok";
+}
+/** C2 control (b): run the S8 recycle (JS-memory allocation after the response) WITHOUT any stuck holder. */
+export function forceRecycle(ctxLike) {
+  // Let the response (with the isolate id in its headers) leave first: the allocation below is synchronous and ends the isolate.
+  ctxLike.waitUntil((async () => {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    await recycleIsolate();
+  })());
 }

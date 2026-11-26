@@ -1,0 +1,5757 @@
+{
+ "when": "2026-11-26T10:17:07.239Z",
+ "rows": [
+  {
+   "attempt": 0,
+   "rid": "sd-ohsref",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 500,
+     "ms": 2114,
+     "reason": "error code: 1101"
+    },
+    {
+     "status": 503,
+     "ms": 264,
+     "reason": "error code: 1102"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 1,
+   "rid": "sd-3r8rta",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 500,
+     "ms": 2106,
+     "reason": "error code: 1101"
+    },
+    {
+     "status": 503,
+     "ms": 272,
+     "reason": "error code: 1102"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 2,
+   "rid": "sd-lk4wxh",
+   "stuckStatus": 503,
+   "stuckBody": "error code: 1102",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 314,
+     "arrived": 1
+    },
+    {
+     "status": 503,
+     "ms": 210,
+     "reason": "error code: 1102"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 3,
+   "rid": "sd-gbon0o",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 165,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 229,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 4,
+   "rid": "sd-uys4wn",
+   "stuckStatus": 503,
+   "stuckBody": "error code: 1102",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 243,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 267,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 5,
+   "rid": "sd-zp0s3b",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 1036,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 1057,
+     "arrived": 3
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 6,
+   "rid": "sd-r0nftp",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 154,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 148,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 7,
+   "rid": "sd-r0to08",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 159,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 152,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 8,
+   "rid": "sd-gfksmu",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 147,
+     "arrived": 1
+    },
+    {
+     "status": 500,
+     "ms": 2972,
+     "reason": "error code: 1101"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 9,
+   "rid": "sd-bi7wjv",
+   "stuckStatus": 503,
+   "stuckBody": "error code: 1102",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 152,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 241,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 10,
+   "rid": "sd-ffhnvy",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 166,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 157,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 11,
+   "rid": "sd-c53ruq",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 1036,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 151,
+     "arrived": 1
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 3,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 12,
+   "rid": "sd-a8w1lb",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 150,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 155,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 13,
+   "rid": "sd-7x0xad",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 154,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 410,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 14,
+   "rid": "sd-nrs8d6",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 164,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 164,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 15,
+   "rid": "sd-z0wxtk",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 157,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 153,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 16,
+   "rid": "sd-ppz520",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 146,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 148,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 17,
+   "rid": "sd-3zyhg8",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 1044,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 153,
+     "arrived": 1
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 2,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102",
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 18,
+   "rid": "sd-v3rqb0",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 151,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 294,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 19,
+   "rid": "sd-w1v6ge",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 500,
+     "ms": 2355,
+     "reason": "error code: 1101"
+    },
+    {
+     "status": 503,
+     "ms": 2127,
+     "reason": "lock-timeout"
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 20,
+   "rid": "sd-2rydag",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 147,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 159,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 21,
+   "rid": "sd-jo78pw",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 153,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 1024,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    }
+   ]
+  },
+  {
+   "attempt": 22,
+   "rid": "sd-ugihqa",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 154,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 146,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 23,
+   "rid": "sd-bwenf6",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 163,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 1029,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 24,
+   "rid": "sd-h7avga",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 145,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 158,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 25,
+   "rid": "sd-90wavq",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 1210,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 147,
+     "arrived": 1
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 26,
+   "rid": "sd-m416bd",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 151,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 147,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 27,
+   "rid": "sd-d63o7j",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 159,
+     "arrived": 1
+    },
+    {
+     "status": 500,
+     "ms": 2979,
+     "reason": "error code: 1101"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 28,
+   "rid": "sd-wgbckr",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 158,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 150,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 29,
+   "rid": "sd-jibwm9",
+   "stuckStatus": 0,
+   "stuckBody": "",
+   "normal": [
+    {
+     "status": 200,
+     "ms": 247,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 260,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 2,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  }
+ ],
+ "incidents": [
+  {
+   "label": "attempt 0",
+   "rid": "sd-ohsref",
+   "isolate": "0379ab5d",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 1,
+     "lockTimeouts": 0,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 1,
+    "hold": {
+     "n": 26,
+     "p50": 21,
+     "p95": 52,
+     "max": 52,
+     "hist": [
+      22,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 1,
+     "maxActive": 2,
+     "reentries": 9
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:10:20.636Z",
+     "atPerfNow": 1795687820636,
+     "holder": "w34",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w34",
+      "heldForMs": 1561,
+      "silentForMs": 631,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w35",
+       "n": 19,
+       "waitedMs": 250,
+       "sincePollMs": 0,
+       "silentMs": 250
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 1690,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795687774996,
+       "ev": "acquire",
+       "id": "w3",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687774996,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w3"
+      },
+      {
+       "t": 1795687775016,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "release",
+       "id": "w3",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687775063,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 2,
+       "waitMs": 22
+      },
+      {
+       "t": 1795687775063,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775083,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778274,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687778274,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795687778294,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687778295,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 4,
+       "waitMs": 17
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778315,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687783455,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 5,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687783455,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795687783475,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793778,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687793778,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795687793798,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793800,
+       "ev": "acquire",
+       "id": "w14",
+       "ticket": 7,
+       "waitMs": 12
+      },
+      {
+       "t": 1795687793800,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w14"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793820,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w14"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "release",
+       "id": "w14",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793821,
+       "ev": "acquire",
+       "id": "w16",
+       "ticket": 8,
+       "waitMs": 19
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w16"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793841,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w16"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "release",
+       "id": "w16",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794887,
+       "ev": "acquire",
+       "id": "w17",
+       "ticket": 9,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687794887,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794937,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794937,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794938,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "release",
+       "id": "w17",
+       "holdMs": 52
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687795943,
+       "ev": "acquire",
+       "id": "w19",
+       "ticket": 10,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687795943,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w19"
+      },
+      {
+       "t": 1795687795963,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w19"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "release",
+       "id": "w19",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798224,
+       "ev": "acquire",
+       "id": "w21",
+       "ticket": 11,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687798224,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w21"
+      },
+      {
+       "t": 1795687798244,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w21"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "release",
+       "id": "w21",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687798246,
+       "ev": "acquire",
+       "id": "w23",
+       "ticket": 12,
+       "waitMs": 15
+      },
+      {
+       "t": 1795687798246,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798266,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798266,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798267,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "release",
+       "id": "w23",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803470,
+       "ev": "acquire",
+       "id": "w25",
+       "ticket": 13,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687803470,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803490,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803490,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803491,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "release",
+       "id": "w25",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803494,
+       "ev": "acquire",
+       "id": "w27",
+       "ticket": 14,
+       "waitMs": 22
+      },
+      {
+       "t": 1795687803494,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803514,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803514,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803515,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "release",
+       "id": "w27",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687808712,
+       "ev": "acquire",
+       "id": "w29",
+       "ticket": 15,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687808712,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w29"
+      },
+      {
+       "t": 1795687808732,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w29"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "release",
+       "id": "w29",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818905,
+       "ev": "acquire",
+       "id": "w31",
+       "ticket": 16,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687818905,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w31"
+      },
+      {
+       "t": 1795687818925,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w31"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "release",
+       "id": "w31",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687818925,
+       "ev": "acquire",
+       "id": "w33",
+       "ticket": 17,
+       "waitMs": 18
+      },
+      {
+       "t": 1795687818925,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w33"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818945,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w33"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "release",
+       "id": "w33",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687819075,
+       "ev": "acquire",
+       "id": "w34",
+       "ticket": 18,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687820636,
+       "ev": "orphan",
+       "holder": "w34",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "attempt 0",
+   "rid": "sd-ohsref",
+   "isolate": "6dede383",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 1,
+     "lockTimeouts": 0,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 1,
+    "hold": {
+     "n": 14,
+     "p50": 21,
+     "p95": 51,
+     "max": 51,
+     "hist": [
+      12,
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 2,
+     "maxActive": 2,
+     "reentries": 4
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:10:23.298Z",
+     "atPerfNow": 1795687823298,
+     "holder": "w22",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w22",
+      "heldForMs": 1176,
+      "silentForMs": 236,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w23",
+       "n": 13,
+       "waitedMs": 855,
+       "sincePollMs": 0,
+       "silentMs": 250
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 28867,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795687654967,
+       "ev": "acquire",
+       "id": "w2",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687654967,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w2"
+      },
+      {
+       "t": 1795687654987,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w2"
+      },
+      {
+       "t": 1795687654988,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687654988,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687654988,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687654988,
+       "ev": "release",
+       "id": "w2",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687654988,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687679472,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 2,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687679472,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795687679492,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795687679493,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687679493,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687679493,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687679493,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687679493,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687696980,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687696980,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795687697000,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795687697001,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687697001,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687697001,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687697001,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687697001,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687699370,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 4,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687699370,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795687699390,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795687699391,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687699391,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687699391,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687699391,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687699391,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687726866,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 5,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687726866,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795687726886,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795687726887,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687726887,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687726887,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687726887,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687726887,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687745454,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687745454,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795687745474,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795687745474,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w12"
+      },
+      {
+       "t": 1795687745475,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795687745476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687745476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687745476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687745476,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687745476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687746623,
+       "ev": "acquire",
+       "id": "w14",
+       "ticket": 7,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687746623,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w14"
+      },
+      {
+       "t": 1795687746643,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w14"
+      },
+      {
+       "t": 1795687746644,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687746644,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687746644,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687746644,
+       "ev": "release",
+       "id": "w14",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687746644,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687767554,
+       "ev": "acquire",
+       "id": "w16",
+       "ticket": 8,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687767554,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w16"
+      },
+      {
+       "t": 1795687767574,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w16"
+      },
+      {
+       "t": 1795687767575,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687767575,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687767575,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687767575,
+       "ev": "release",
+       "id": "w16",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687767575,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687774963,
+       "ev": "acquire",
+       "id": "w18",
+       "ticket": 9,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687774963,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w18"
+      },
+      {
+       "t": 1795687774983,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w18"
+      },
+      {
+       "t": 1795687774984,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687774984,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687774984,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687774984,
+       "ev": "release",
+       "id": "w18",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687774984,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793793,
+       "ev": "acquire",
+       "id": "w20",
+       "ticket": 10,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687793793,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w20"
+      },
+      {
+       "t": 1795687793813,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w20"
+      },
+      {
+       "t": 1795687793814,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793814,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793814,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793814,
+       "ev": "release",
+       "id": "w20",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793814,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794380,
+       "ev": "acquire",
+       "id": "w21",
+       "ticket": 11,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687794380,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w21"
+      },
+      {
+       "t": 1795687794430,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w21"
+      },
+      {
+       "t": 1795687794431,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794431,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794431,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794431,
+       "ev": "release",
+       "id": "w21",
+       "holdMs": 51
+      },
+      {
+       "t": 1795687794431,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687822122,
+       "ev": "acquire",
+       "id": "w22",
+       "ticket": 12,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687823298,
+       "ev": "orphan",
+       "holder": "w22",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "attempt 1",
+   "rid": "sd-3r8rta",
+   "isolate": "0379ab5d",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 1,
+     "lockTimeouts": 0,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 1,
+    "hold": {
+     "n": 26,
+     "p50": 21,
+     "p95": 52,
+     "max": 52,
+     "hist": [
+      22,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 2,
+     "maxActive": 2,
+     "reentries": 10
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:10:20.636Z",
+     "atPerfNow": 1795687820636,
+     "holder": "w34",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w34",
+      "heldForMs": 1561,
+      "silentForMs": 631,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w35",
+       "n": 19,
+       "waitedMs": 250,
+       "sincePollMs": 0,
+       "silentMs": 250
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 1690,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795687774996,
+       "ev": "acquire",
+       "id": "w3",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687774996,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w3"
+      },
+      {
+       "t": 1795687775016,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "release",
+       "id": "w3",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687775063,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 2,
+       "waitMs": 22
+      },
+      {
+       "t": 1795687775063,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795687775017,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775083,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687775084,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687775084,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778274,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687778274,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795687778294,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687778295,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 4,
+       "waitMs": 17
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795687778295,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778315,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687778316,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687778316,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687783455,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 5,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687783455,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795687783475,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687783476,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687783476,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793778,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687793778,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795687793798,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793800,
+       "ev": "acquire",
+       "id": "w14",
+       "ticket": 7,
+       "waitMs": 12
+      },
+      {
+       "t": 1795687793800,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w14"
+      },
+      {
+       "t": 1795687793799,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793820,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w14"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "release",
+       "id": "w14",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793821,
+       "ev": "acquire",
+       "id": "w16",
+       "ticket": 8,
+       "waitMs": 19
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w16"
+      },
+      {
+       "t": 1795687793821,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793841,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w16"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687793842,
+       "ev": "release",
+       "id": "w16",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687793842,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794887,
+       "ev": "acquire",
+       "id": "w17",
+       "ticket": 9,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687794887,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794937,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794937,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794938,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w17"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687794939,
+       "ev": "release",
+       "id": "w17",
+       "holdMs": 52
+      },
+      {
+       "t": 1795687794939,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687795943,
+       "ev": "acquire",
+       "id": "w19",
+       "ticket": 10,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687795943,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w19"
+      },
+      {
+       "t": 1795687795963,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w19"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687795964,
+       "ev": "release",
+       "id": "w19",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687795964,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798224,
+       "ev": "acquire",
+       "id": "w21",
+       "ticket": 11,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687798224,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w21"
+      },
+      {
+       "t": 1795687798244,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w21"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "release",
+       "id": "w21",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687798246,
+       "ev": "acquire",
+       "id": "w23",
+       "ticket": 12,
+       "waitMs": 15
+      },
+      {
+       "t": 1795687798246,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798245,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798266,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798266,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798267,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w23"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687798268,
+       "ev": "release",
+       "id": "w23",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687798268,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803470,
+       "ev": "acquire",
+       "id": "w25",
+       "ticket": 13,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687803470,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803490,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803490,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803491,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w25"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803492,
+       "ev": "release",
+       "id": "w25",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687803492,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803494,
+       "ev": "acquire",
+       "id": "w27",
+       "ticket": 14,
+       "waitMs": 22
+      },
+      {
+       "t": 1795687803494,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803514,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803514,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803515,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w27"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687803516,
+       "ev": "release",
+       "id": "w27",
+       "holdMs": 22
+      },
+      {
+       "t": 1795687803516,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687808712,
+       "ev": "acquire",
+       "id": "w29",
+       "ticket": 15,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687808712,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w29"
+      },
+      {
+       "t": 1795687808732,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w29"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687808733,
+       "ev": "release",
+       "id": "w29",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687808733,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818905,
+       "ev": "acquire",
+       "id": "w31",
+       "ticket": 16,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687818905,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w31"
+      },
+      {
+       "t": 1795687818925,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w31"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "release",
+       "id": "w31",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687818925,
+       "ev": "acquire",
+       "id": "w33",
+       "ticket": 17,
+       "waitMs": 18
+      },
+      {
+       "t": 1795687818925,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w33"
+      },
+      {
+       "t": 1795687818926,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818945,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w33"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687818946,
+       "ev": "release",
+       "id": "w33",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687818946,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687819075,
+       "ev": "acquire",
+       "id": "w34",
+       "ticket": 18,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687820636,
+       "ev": "orphan",
+       "holder": "w34",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "attempt 8",
+   "rid": "sd-gfksmu",
+   "isolate": "695da3f2",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 1,
+     "lockTimeouts": 0,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 1,
+    "hold": {
+     "n": 17,
+     "p50": 21,
+     "p95": 52,
+     "max": 52,
+     "hist": [
+      14,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 2,
+     "maxActive": 2,
+     "reentries": 1
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:13:55.623Z",
+     "atPerfNow": 1795688035623,
+     "holder": "w32",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w32",
+      "heldForMs": 1162,
+      "silentForMs": 247,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w33",
+       "n": 19,
+       "waitedMs": 863,
+       "sincePollMs": 0,
+       "silentMs": 250
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 1795688035623,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795687986395,
+       "ev": "acquire",
+       "id": "w1",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687986395,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w1"
+      },
+      {
+       "t": 1795687986445,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w1"
+      },
+      {
+       "t": 1795687986445,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w1"
+      },
+      {
+       "t": 1795687986446,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w1"
+      },
+      {
+       "t": 1795687986447,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986447,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986447,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986447,
+       "ev": "release",
+       "id": "w1",
+       "holdMs": 52
+      },
+      {
+       "t": 1795687986490,
+       "ev": "acquire",
+       "id": "w2",
+       "ticket": 2,
+       "waitMs": 54
+      },
+      {
+       "t": 1795687986490,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w2"
+      },
+      {
+       "t": 1795687986447,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986540,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w2"
+      },
+      {
+       "t": 1795687986541,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986541,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986541,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986541,
+       "ev": "release",
+       "id": "w2",
+       "holdMs": 51
+      },
+      {
+       "t": 1795687986541,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986657,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687986657,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795687986677,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795687986678,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986678,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986678,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986678,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687986683,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 4,
+       "waitMs": 20
+      },
+      {
+       "t": 1795687986683,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795687986678,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986703,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795687986704,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986704,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687986704,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687986704,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687986704,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687988904,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 5,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687988904,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795687988924,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795687988925,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687988925,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687988925,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687988925,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687988925,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687992210,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687992210,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795687992230,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795687992231,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687992231,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687992231,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687992231,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687992231,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687997497,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 7,
+       "waitMs": 0
+      },
+      {
+       "t": 1795687997497,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795687997517,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795687997518,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687997518,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687997518,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687997518,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687997518,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687997519,
+       "ev": "acquire",
+       "id": "w14",
+       "ticket": 8,
+       "waitMs": 11
+      },
+      {
+       "t": 1795687997519,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w14"
+      },
+      {
+       "t": 1795687997539,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w14"
+      },
+      {
+       "t": 1795687997540,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687997540,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795687997540,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795687997540,
+       "ev": "release",
+       "id": "w14",
+       "holdMs": 21
+      },
+      {
+       "t": 1795687997540,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688007804,
+       "ev": "acquire",
+       "id": "w16",
+       "ticket": 9,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688007804,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w16"
+      },
+      {
+       "t": 1795688007824,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w16"
+      },
+      {
+       "t": 1795688007825,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688007825,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688007825,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688007825,
+       "ev": "release",
+       "id": "w16",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688007825,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688007827,
+       "ev": "acquire",
+       "id": "w18",
+       "ticket": 10,
+       "waitMs": 19
+      },
+      {
+       "t": 1795688007827,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w18"
+      },
+      {
+       "t": 1795688007847,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w18"
+      },
+      {
+       "t": 1795688007848,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688007848,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688007848,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688007848,
+       "ev": "release",
+       "id": "w18",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688007848,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688009389,
+       "ev": "acquire",
+       "id": "w20",
+       "ticket": 11,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688009389,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w20"
+      },
+      {
+       "t": 1795688009409,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w20"
+      },
+      {
+       "t": 1795688009410,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688009410,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688009410,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688009410,
+       "ev": "release",
+       "id": "w20",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688009410,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688011545,
+       "ev": "acquire",
+       "id": "w22",
+       "ticket": 12,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688011545,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w22"
+      },
+      {
+       "t": 1795688011565,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w22"
+      },
+      {
+       "t": 1795688011566,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688011566,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688011566,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688011566,
+       "ev": "release",
+       "id": "w22",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688011566,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688014694,
+       "ev": "acquire",
+       "id": "w24",
+       "ticket": 13,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688014694,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w24"
+      },
+      {
+       "t": 1795688014714,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w24"
+      },
+      {
+       "t": 1795688014714,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w24"
+      },
+      {
+       "t": 1795688014715,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w24"
+      },
+      {
+       "t": 1795688014716,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688014716,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688014716,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688014716,
+       "ev": "release",
+       "id": "w24",
+       "holdMs": 22
+      },
+      {
+       "t": 1795688014716,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688021947,
+       "ev": "acquire",
+       "id": "w26",
+       "ticket": 14,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688021947,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w26"
+      },
+      {
+       "t": 1795688021967,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w26"
+      },
+      {
+       "t": 1795688021968,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688021968,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688021968,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688021968,
+       "ev": "release",
+       "id": "w26",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688021968,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688021969,
+       "ev": "acquire",
+       "id": "w28",
+       "ticket": 15,
+       "waitMs": 20
+      },
+      {
+       "t": 1795688021969,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w28"
+      },
+      {
+       "t": 1795688021989,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w28"
+      },
+      {
+       "t": 1795688021990,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688021990,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688021990,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688021990,
+       "ev": "release",
+       "id": "w28",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688021990,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688032234,
+       "ev": "acquire",
+       "id": "w30",
+       "ticket": 16,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688032234,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w30"
+      },
+      {
+       "t": 1795688032254,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w30"
+      },
+      {
+       "t": 1795688032255,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688032255,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688032255,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688032255,
+       "ev": "release",
+       "id": "w30",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688032255,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688032698,
+       "ev": "acquire",
+       "id": "w31",
+       "ticket": 17,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688032698,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w31"
+      },
+      {
+       "t": 1795688032748,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w31"
+      },
+      {
+       "t": 1795688032749,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688032749,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688032749,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688032749,
+       "ev": "release",
+       "id": "w31",
+       "holdMs": 51
+      },
+      {
+       "t": 1795688032749,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688034461,
+       "ev": "acquire",
+       "id": "w32",
+       "ticket": 18,
+       "waitMs": 0
+      },
+      {
+       "t": 0,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688035623,
+       "ev": "orphan",
+       "holder": "w32",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "attempt 19",
+   "rid": "sd-w1v6ge",
+   "isolate": "a86884c9",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 2,
+     "lockTimeouts": 1,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 2,
+    "hold": {
+     "n": 6,
+     "p50": 21,
+     "p95": 22,
+     "max": 22,
+     "hist": [
+      6,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 2,
+     "maxActive": 2,
+     "reentries": 1
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:14:55.474Z",
+     "atPerfNow": 1795688095474,
+     "holder": "w13",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w13",
+      "heldForMs": 1566,
+      "silentForMs": 631,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w14",
+       "n": 8,
+       "waitedMs": 250,
+       "sincePollMs": 0,
+       "silentMs": 250
+      },
+      {
+       "id": "w15",
+       "n": 9,
+       "waitedMs": 236,
+       "sincePollMs": 0,
+       "silentMs": 236
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 1795688095474,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 2,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795688074857,
+       "ev": "acquire",
+       "id": "w3",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688074857,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w3"
+      },
+      {
+       "t": 1795688074877,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "release",
+       "id": "w3",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688074926,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 2,
+       "waitMs": 23
+      },
+      {
+       "t": 1795688074926,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074946,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074946,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074947,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 22
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688078138,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688078138,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795688078158,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083324,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 4,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688083324,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795688083344,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083347,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 5,
+       "waitMs": 5
+      },
+      {
+       "t": 1795688083347,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795688083367,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093588,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688093588,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795688093608,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093908,
+       "ev": "acquire",
+       "id": "w13",
+       "ticket": 7,
+       "waitMs": 0
+      },
+      {
+       "t": 0,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688095474,
+       "ev": "orphan",
+       "holder": "w13",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    },
+    {
+     "kind": "lock-timeout",
+     "atWall": "2026-11-26T10:14:57.239Z",
+     "atPerfNow": 1795688097239,
+     "id": "w15",
+     "held": {
+      "id": "w14",
+      "heldForMs": 1765,
+      "silentForMs": -5,
+      "orphan": false
+     },
+     "queue": [],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 1715,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 2,
+      "lockTimeouts": 1,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 1
+     },
+     "ring": [
+      {
+       "t": 1795688074857,
+       "ev": "acquire",
+       "id": "w3",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688074857,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w3"
+      },
+      {
+       "t": 1795688074877,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "release",
+       "id": "w3",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688074926,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 2,
+       "waitMs": 23
+      },
+      {
+       "t": 1795688074926,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074878,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074946,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074946,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074947,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w4"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688074948,
+       "ev": "release",
+       "id": "w4",
+       "holdMs": 22
+      },
+      {
+       "t": 1795688074948,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688078138,
+       "ev": "acquire",
+       "id": "w6",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688078138,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w6"
+      },
+      {
+       "t": 1795688078158,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w6"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688078159,
+       "ev": "release",
+       "id": "w6",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688078159,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083324,
+       "ev": "acquire",
+       "id": "w8",
+       "ticket": 4,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688083324,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w8"
+      },
+      {
+       "t": 1795688083344,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w8"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083345,
+       "ev": "release",
+       "id": "w8",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688083345,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083347,
+       "ev": "acquire",
+       "id": "w10",
+       "ticket": 5,
+       "waitMs": 5
+      },
+      {
+       "t": 1795688083347,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w10"
+      },
+      {
+       "t": 1795688083367,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w10"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688083368,
+       "ev": "release",
+       "id": "w10",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688083368,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093588,
+       "ev": "acquire",
+       "id": "w12",
+       "ticket": 6,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688093588,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w12"
+      },
+      {
+       "t": 1795688093608,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w12"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688093609,
+       "ev": "release",
+       "id": "w12",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688093609,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688093908,
+       "ev": "acquire",
+       "id": "w13",
+       "ticket": 7,
+       "waitMs": 0
+      },
+      {
+       "t": 0,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688095474,
+       "ev": "orphan",
+       "holder": "w13",
+       "rule": "ontime",
+       "silentMs": 250
+      },
+      {
+       "t": 1795688095474,
+       "ev": "orphan-release",
+       "holder": "w13",
+       "heldForMs": 1566
+      },
+      {
+       "t": 1795688095474,
+       "ev": "acquire",
+       "id": "w14",
+       "ticket": 8,
+       "waitMs": 250
+      },
+      {
+       "t": 1795688095474,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w14"
+      },
+      {
+       "t": 1795688095524,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w14"
+      },
+      {
+       "t": 1795688097239,
+       "ev": "lock-timeout",
+       "id": "w15",
+       "waitedMs": 2001
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "attempt 19",
+   "rid": "sd-w1v6ge",
+   "isolate": "2235a94e",
+   "summary": {
+    "suspect": null,
+    "stats": {
+     "orphanCleared": 0,
+     "maxQueue": 1,
+     "lockTimeouts": 0,
+     "holdTimeouts": 0,
+     "abortedWaiters": 0,
+     "staleDropped": 0,
+     "rescues": 0,
+     "suspectRejects": 0,
+     "orphans": 1,
+     "orphanReleases": 1
+    },
+    "incidents": 1,
+    "hold": {
+     "n": 6,
+     "p50": 51,
+     "p95": 52,
+     "max": 52,
+     "hist": [
+      3,
+      3,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "managed": {
+     "active": 1,
+     "maxActive": 2,
+     "reentries": 4
+    }
+   },
+   "incidents": [
+    {
+     "kind": "orphan",
+     "atWall": "2026-11-26T10:14:30.413Z",
+     "atPerfNow": 1795688070413,
+     "holder": "w4",
+     "rule": "ontime",
+     "silentMs": 250,
+     "held": {
+      "id": "w4",
+      "heldForMs": 1184,
+      "silentForMs": 244,
+      "orphan": true
+     },
+     "queue": [
+      {
+       "id": "w5",
+       "n": 4,
+       "waitedMs": 882,
+       "sincePollMs": 0,
+       "silentMs": 250
+      }
+     ],
+     "monoEntries": [],
+     "lastMonoActivityAgoMs": 3849,
+     "stats": {
+      "orphanCleared": 0,
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0,
+      "orphans": 1,
+      "orphanReleases": 0
+     },
+     "ring": [
+      {
+       "t": 1795688053706,
+       "ev": "acquire",
+       "id": "w2",
+       "ticket": 1,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688053706,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 20,
+       "owner": "w2"
+      },
+      {
+       "t": 1795688053726,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w2"
+      },
+      {
+       "t": 1795688053727,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688053727,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688053727,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688053727,
+       "ev": "release",
+       "id": "w2",
+       "holdMs": 21
+      },
+      {
+       "t": 1795688053727,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688066512,
+       "ev": "acquire",
+       "id": "w3",
+       "ticket": 2,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688066512,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 50,
+       "owner": "w3"
+      },
+      {
+       "t": 1795688066562,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795688066562,
+       "ev": "m-sched",
+       "kind": "timer",
+       "ms": 1,
+       "owner": "w3"
+      },
+      {
+       "t": 1795688066563,
+       "ev": "m-fire",
+       "kind": "timer",
+       "owner": "w3"
+      },
+      {
+       "t": 1795688066564,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688066564,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688066564,
+       "ev": "m-sched",
+       "kind": "bg",
+       "ms": 0,
+       "owner": "-"
+      },
+      {
+       "t": 1795688066564,
+       "ev": "release",
+       "id": "w3",
+       "holdMs": 52
+      },
+      {
+       "t": 1795688066564,
+       "ev": "m-fire",
+       "kind": "bg",
+       "owner": "-"
+      },
+      {
+       "t": 1795688069229,
+       "ev": "acquire",
+       "id": "w4",
+       "ticket": 3,
+       "waitMs": 0
+      },
+      {
+       "t": 1795688070413,
+       "ev": "orphan",
+       "holder": "w4",
+       "rule": "ontime",
+       "silentMs": 250
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
