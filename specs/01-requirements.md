@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.9 |
+| **Status** | Draft v0.10 |
 | **Date** | 2026-11-26 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
@@ -156,7 +156,7 @@ As **Dana**, I want `dotnet publish -c Release` to write a self-contained Worker
 - Output has the JS entry shim, loader, `.wasm` modules, assemblies and generated config fragment at a documented path.
 - The layout is deterministic (same inputs → same bytes).
 - No runtime code generation is needed to start the Worker.
-- The loader patch set (P1–P6 + B1) is applied by the packaging step, each patch asserting its exact match count; a failed assertion is build error `CFW2011` naming the patch and file (02 DEC-64).
+- The loader patch set (P1–P6, P5b + B1) is applied by the packaging step, each patch asserting its exact match count **for the tested runtime version**, followed by post-conditions; a failed assertion is build error `CFW2011` naming the patch and file (02 DEC-64). The SDK checks the runtime-pack version against a tested-version list (`CFW2008`): an untested `major.minor` is an error unless `CloudflareAllowUntestedRuntime=true`, and an untested servicing release is a warning when its counts equal the tested baseline. A CI canary runs the patch harness and a functional smoke test on every servicing release or preview.
 
 ### US-SDK-03 — Size-first defaults · **Must**
 
@@ -669,7 +669,7 @@ As **Mo**, I want a custom host shim so that .NET starts in workerd without runt
 - `.wasm` loaded only via bundled modules.
 - Verified by a scan test (`cfw-scan`, strict allow-list pinned by match count) and a workerd run.
 - The loader is the stock loader plus the assertion-guarded patch set (02 DEC-03, DEC-64); the host does not supply its own `instantiateWasm`.
-- **Concurrent async calls (S10, DEC-69, provisional):** the host takes a per-isolate FIFO lock around every async managed call in every entry kind (DO classes included), with a holder heartbeat and orphan rule, lingers until Mono is idle, and returns 503 with `X-CFW-Reason` (`lock-timeout`, `runtime-suspect`) on timeout; WT-ASYNC-PAR covers it.
+- **Concurrent async calls (S10, DEC-69, Settled for Worker `fetch` and Durable Objects; other entry kinds untested, OQ-31):** the host takes a per-isolate FIFO lock around every async managed call in every entry kind (DO classes included), with a holder heartbeat and orphan rule, lingers until Mono is idle, carries the scheduler fallback and a build stamp checked at deploy, and returns 503 with `X-CFW-Reason` (`lock-timeout`, `runtime-suspect`) on timeout; WT-ASYNC-PAR covers it.
 - The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (S2/S5 verdicts: required for `fetch`, `queue`, `scheduled` (local only); not needed for DO RPC/`fetch`/`alarm()`; Workflow only under `cf dev`).
 
 ### US-RT-02 — Disable jiterpreter and other runtime codegen · **Must**
@@ -688,7 +688,7 @@ As **Dana**, I want the .NET runtime to start lazily on the first request so tha
 - A separate cold-first-request budget applies (final, S2: hello CPU ≤ 520 ms / wall ≤ 600 ms (hello CPU provisional, one IAD batch); Orders JIT CPU ≤ 735 ms / wall ≤ 915 ms; Orders AOT ≤ 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
 - Docs state the plan implication: init is charged to the first request's CPU; every cold request measured exceeds the Free plan's 10 ms (by 3.4× to ≈ 59×), so **Paid is the baseline** and Free is not viable ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
 - DO instances usually get their own isolate but may share one (S2: 2 of 90; S8: 12 of 12 separate), so **per-instance state must not live in C# statics** (DEC-41). Each DO activation pays its own cold start (budget CPU ≤ 310 ms / wall ≤ 760 ms, including ≈ 240 ms of platform overhead) and a Worker → DO chain with both cold has its own budget (CPU ≤ 510 ms, wall ≤ 960 ms); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
-- The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()` in the sequential case. **Overlapping async managed calls are serialised per isolate by a FIFO call lock in every entry kind, DO classes included** (DEC-69, provisional on two open conditions; WT-ASYNC-PAR); lock timeouts return 503 with `X-CFW-Reason`.
+- The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()` in the sequential case. **Overlapping async managed calls are serialised per isolate by a FIFO call lock in every entry kind, DO classes included** (DEC-69, Settled for `fetch` and DO; WT-ASYNC-PAR); lock timeouts return 503 with `X-CFW-Reason`.
 - **Documented limitation (DEC-70):** async .NET work is serialised per isolate (latency ≈ K × call time, throughput ≈ 1 / call latency); scale relies on more isolates, not concurrency within one; sync calls are unaffected.
 
 ### US-RT-04 — Exception and error mapping · **Must**
@@ -1018,6 +1018,15 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-RT-01 | Host shim: lock, heartbeat, idle-aware linger and 503 `X-CFW-Reason` codes; WT-ASYNC-PAR |
 | US-DX-09, US-SDK-07 | **S3 VS Code UI observed (2026-11-26):** `launch.json` attaches by `processName`; template test classes declare a namespace; F5 alternatives in docs; OQ-28 VS Code half resolved |
 | US-SDK-06, US-DX-02 | **AOT decision confirmed; trade-offs documented:** `--aot` template option, `CFW2012` hint, trade-offs docs page, `aot` in the size report and startup log |
+
+Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
+
+### Changes in v0.10 (S10 round 3 and S11 folded in; no rating or count changes)
+
+| Story | Change |
+|-------|--------|
+| US-RT-01 | Loader patch: exact counts per tested runtime version, post-conditions, P5b, assertions A1–A9; tested-version list (`CFW2008`) with `CloudflareAllowUntestedRuntime`; CI canary; scheduler fallback and build stamp (DEC-64, DEC-69) |
+| US-RT-03 | DEC-69 Settled for Worker `fetch` and DO (provisional wording removed); other entry kinds per OQ-31 |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
