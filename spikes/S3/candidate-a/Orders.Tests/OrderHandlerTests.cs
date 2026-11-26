@@ -31,6 +31,8 @@ public class OrderHandlerTests
     public void JSImport_method_throws_on_the_host()
     {
         // Documents what breaks when a test touches the JS bridge: there is no JS host under CoreCLR.
+#pragma warning disable CA1416 // deliberate: this call proves the JS bridge throws on the host
         Assert.Throws<PlatformNotSupportedException>(() => Hello.HostUpper("x"));
+#pragma warning restore CA1416
     }
 }
