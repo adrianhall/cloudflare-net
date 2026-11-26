@@ -1,0 +1,409 @@
+{
+ "when": "2026-11-26T00:55:24.696Z",
+ "mode": "mutexfifo",
+ "local": false,
+ "rows": [
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 32,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 210,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 420,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 441,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 31,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 321,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 211,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 414,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 446,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 34,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 238,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 414,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 438,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 3,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 33,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 359,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 449,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 234,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 480,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 4,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 32,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 208,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 312,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 413,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 444,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "init-abort",
+   "rep": 5,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 32,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 415,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 210,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 449,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "e243eb00"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}

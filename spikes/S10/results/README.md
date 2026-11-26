@@ -17,7 +17,11 @@ Small, sanitised evidence for `specs/spike-s10-result.md` (the custom domain is 
 | `trace-keepalive-equal-ok.txt` | keepalive, 3 equal calls, a fully OK run: cross-request settle works |
 | `trace-keepalive-uneven.txt`, `trace-pump-mixed-wedge.txt`, `trace-ctx-clock-zero.txt`, `trace-ctx-lost-wakeup.txt` | other root-cause traces |
 | `deployed-pump-poisoned-isolates.txt`, `deployed-post-matrix-health.txt`, `deployed-fifo-lock-stats.txt` | single-sample deployed health checks; lock stats (orphans, rescues) over 6 isolates / 3574 requests |
+| `stall-local.json` | live-holder test (round 2): CPU stall during the holder's `hostDelay`, then a JS timer or a real `fetch`; old orphan rule (7 / 10 re-entries) vs the live-holder-safe rule (0) |
+| `do-share-local.json`, `initabort-local-*.json`, `trace-keepalive-equal-fail.txt`, `sleep-evidence.txt` | round 2: two DO instances in one isolate; init-abort (local); a traced failing equal-delay keepalive run; the `pmset` evidence that the final-build K=16 "hang" was a machine sleep |
+| `stress2-{mixed,equal}.*` | round-2 stress of the final build: 400 mixed + 200 equal K=16 bursts, 0 failures |
+| `*3-deployed*`, `abort3-*`, `initabort3-*`, `stuck3-*` | round-2 deployed runs with the live-holder-safe rule: abort scenarios (Worker and DO), init-abort, stuck-holder, regression matrix |
 | `fifo-v1-intermediate/` | the first hardened build (lock released from the promise callback): its failing deployed abort runs, the abort diagnostics with the isolate's lock state, the contaminated concurrent run, its local matrix and stress. Superseded; kept as evidence for §4.7 and §5.5. |
-| `teardown-<name>.log`, `teardown-<name>-r2.log` | `spike teardown` output with the by-name verification (round 1 and round 2) |
+| `teardown-<name>.log`, `-r2.log`, `-r3.log` | `spike teardown` output with the by-name verification (rounds 1, 2 and 3) |
 
 Counting rules: a burst is K requests issued together. Local runs start a fresh `cf dev` per cell. Deployed stateless-Worker bursts spread over isolates; a response's `arrived` field (requests of that burst that reached that isolate) identifies overlap groups, so those cells report "overlap groups" instead of whole bursts. Failed responses carry no isolate id, so failures that no success explains are reported as `unexplained fails`. Durable Object cells are always one isolate.

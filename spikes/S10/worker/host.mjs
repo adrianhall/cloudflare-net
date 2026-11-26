@@ -31,6 +31,11 @@ export const isolate = {
   requests: 0,
   asyncCalls: 0,
   failedCalls: 0,
+  // Managed async calls in flight at the JS export boundary (started, promise not yet settled). `reentries` counts calls that STARTED while another
+  // one was active: the re-entrancy check (S10 has no managed code of its own, so it is counted where the host calls into .NET).
+  active: 0,
+  maxActive: 0,
+  reentries: 0,
 };
 
 // ---- trace (root-cause evidence) ----
@@ -60,10 +65,15 @@ const shared = []; // { due, fn }
 const jsTimer = (fn, ms) => (ctxMode ? void shared.push({ due: performance.now() + ms, fn }) : void setTimeout(fn, ms));
 // `delayIo`: what `hostDelay` (called by C# *after* `await Task.Delay`, i.e. from a managed continuation) does: a timer (default) or a real fetch
 // (lock-scope test: is I/O issued from a continuation that runs in another request's context a problem?).
-export const hostConfig = { delayIo: "timer", fetchUrl: "https://cloudflare.com/cdn-cgi/trace" };
+export const hostConfig = { delayIo: "timer", fetchUrl: "https://cloudflare.com/cdn-cgi/trace", stallMs: 0 };
+/** Test hook: block the isolate's event loop for `ms` (a CPU stall), as a long synchronous computation would. */
+function busyWait(ms) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { /* spin */ }
+}
 const hostImports = {
   hostUpper: (s) => s.toUpperCase(),
-  hostDelay: (ms) => (hostConfig.delayIo === "fetch" ? fetch(hostConfig.fetchUrl).then((r) => r.text()).then(() => undefined) : new Promise((resolve) => jsTimer(resolve, ms))),
+  hostDelay: (ms) => (hostConfig.stallMs && busyWait(hostConfig.stallMs), hostConfig.delayIo === "fetch" ? fetch(hostConfig.fetchUrl).then((r) => r.text()).then(() => undefined) : new Promise((resolve) => jsTimer(resolve, ms))),
   // ms < 0: a JS promise that never settles (the stuck-holder simulation: C# `CallAsyncImport(-1)` never completes).
   hostDelayValue: (ms, value) => (ms < 0 ? new Promise(() => {}) : new Promise((resolve) => jsTimer(() => resolve(value), ms))),
   hostFetchText: async (url) => (await fetch(url)).text(),
@@ -155,8 +165,9 @@ function installSchedulerHook(Module, mode) {
       lastMonoActivity = performance.now();
       const handle = origSet(() => {
         lastMonoActivity = performance.now();
+        const snap = trace.on && kind === "timer" ? awaitingSnapshot() : null; // measured now, with the firing entry still counted
         monoEntries.delete(handle);
-        log("fire", { kind, owner, runs: owner, ...(trace.on && kind === "timer" ? { awaiting: awaitingSnapshot() } : {}) });
+        log("fire", { kind, owner, runs: owner, ...(snap ? { awaiting: snap } : {}) });
         withCurrent(owner, func);
       }, ms);
       monoEntries.set(handle, { kind, owner, func, due: performance.now() + ms });
@@ -257,19 +268,28 @@ async function driven(id, promise, fire) {
 }
 
 // ---- request state for the root-cause trace (TRACE=1) ----
-// What workerd can see of a request that awaits a managed task: timers it owns, pending I/O, waitUntil entries. Registered when the managed call
-// starts and removed when it settles. Entries of requests that workerd cancelled are NOT removed (their `finally` never runs): that leak is the
-// evidence, `awaitingSnapshot()` lists them at every native timer fire together with `request.signal.aborted`.
-const awaiting = new Map(); // id -> { t0, signal, ownMonoTimers, pendingIo, waitUntilEntries }
+// What is MEASURED here: for every request that awaits a managed task, the number of Mono timeouts it owns (`ownMonoTimers`, counted live from the host's
+// own record of every timeout Mono armed, with the context that armed it), re-read at every native timer fire, at registration and at +8 ms after the
+// owner's registration; `request.signal.aborted`; and the age. What is NOT measured: pending I/O and `waitUntil` entries (the test routes issue none by
+// construction: the handler calls no fetch and registers `waitUntil` only in its `finally`), and the moment workerd cancels a request (the JS side is
+// never told; the entries of cancelled requests are not removed, which is how they show up as "still awaiting").
+const awaiting = new Map(); // id -> { t0, signal, ownAtRegistration }
+function liveOwnTimers(id) {
+  let n = 0;
+  for (const e of monoEntries.values()) if (e.owner === id) n++;
+  return n;
+}
 function awaitingSnapshot() {
-  return [...awaiting].map(([id, a]) => ({ req: id, ageMs: Math.round(performance.now() - a.t0), signalAborted: a.signal?.aborted ?? null, ownMonoTimers: a.ownMonoTimers, pendingIo: a.pendingIo, waitUntil: a.waitUntilEntries }));
+  return [...awaiting].map(([id, a]) => ({ req: id, ageMs: Math.round(performance.now() - a.t0), signalAborted: a.signal?.aborted ?? null, ownMonoTimersLive: liveOwnTimers(id), ownMonoTimersAtRegistration: a.ownAtRegistration }));
 }
 function registerAwaiting(id, signal) {
   if (!trace.on) return;
-  let own = 0;
-  for (const e of monoEntries.values()) if (e.owner === id) own++;
-  awaiting.set(id, { t0: performance.now(), signal, ownMonoTimers: own, pendingIo: 0, waitUntilEntries: 0 });
-  log("await", { req: id, ownMonoTimers: own, pendingIo: 0, waitUntilEntries: 0 });
+  const own = liveOwnTimers(id);
+  awaiting.set(id, { t0: performance.now(), signal, ownAtRegistration: own });
+  log("await", { req: id, ownMonoTimersLive: own });
+  // The owner of a native timer (it has a pending timer anyway, so this adds nothing to it) records a snapshot 8 ms later: after the 4-8 ms at which the
+  // other requests were cancelled in the failing runs.
+  if (own > 0) setTimeout(() => log("state+8ms", { by: id, awaiting: awaitingSnapshot() }), 8);
   signal?.addEventListener("abort", () => log("abort-signal", { req: id, afterMs: Math.round(performance.now() - awaiting.get(id)?.t0) }), { once: true });
 }
 
@@ -277,11 +297,12 @@ function registerAwaiting(id, signal) {
 // lockTimeoutMs: a waiter gives up (503 lock-timeout). holdTimeoutMs: a holder longer than this makes the runtime suspect (503 runtime-suspect, recycle).
 // staleMs: a waiting ticket that stopped polling is dropped. holderStaleMs: a holder whose heartbeat stopped is an orphan (its request was cancelled).
 // drainGraceMs: an orphan's lock is released once Mono has been idle this long. overdueMs: a Mono timeout this late is run by hand (it was cancelled).
-const lockCfg = { lockTimeoutMs: 30000, holdTimeoutMs: 30000, staleMs: 2000, holderStaleMs: 250, drainGraceMs: 60, overdueMs: 250 };
+const lockCfg = { lockTimeoutMs: 30000, holdTimeoutMs: 30000, staleMs: 2000, holderStaleMs: 250, drainGraceMs: 60, overdueMs: 250, onTimeMs: 50, orphanMode: "ontime" };
 export function setLockConfig(o) {
   for (const k of Object.keys(lockCfg)) if (Number.isFinite(o?.[k])) lockCfg[k] = o[k];
+  if (o?.orphanMode === "legacy" || o?.orphanMode === "ontime") lockCfg.orphanMode = o.orphanMode;
 }
-export const lockState = { held: null, queue: [], seq: 0, acq: 0, suspect: null, recycled: false, stats: { maxQueue: 0, lockTimeouts: 0, holdTimeouts: 0, abortedWaiters: 0, staleDropped: 0, rescues: 0, suspectRejects: 0, orphans: 0, orphanReleases: 0 } };
+export const lockState = { held: null, queue: [], seq: 0, acq: 0, suspect: null, recycled: false, stats: { orphanCleared: 0, maxQueue: 0, lockTimeouts: 0, holdTimeouts: 0, abortedWaiters: 0, staleDropped: 0, rescues: 0, suspectRejects: 0, orphans: 0, orphanReleases: 0 } };
 let lastMonoActivity = 0;
 
 /** A failure the host maps to an HTTP status and an `X-CFW-Reason` header. */
@@ -342,7 +363,7 @@ function removeTicket(t) {
  * `staleMs`; `signal` abort drops it at once. The lock is tied to the managed call's promise, not to the request that made it.
  */
 async function acquire(id, signal) {
-  const ticket = { id, n: ++lockState.seq, t0: performance.now(), seen: performance.now(), gone: false, dropped: false, order: 0 };
+  const ticket = { id, n: ++lockState.seq, t0: performance.now(), seen: performance.now(), lastPoll: performance.now(), hbHolder: null, hbSeen: 0, silentMs: 0, gone: false, dropped: false, order: 0 };
   lockState.queue.push(ticket);
   lockState.stats.maxQueue = Math.max(lockState.stats.maxQueue, lockState.queue.length);
   const onAbort = () => {
@@ -371,12 +392,36 @@ async function acquire(id, signal) {
         lockState.queue.push(ticket);
       }
       const h = lockState.held;
-      if (h && !h.orphan && now - h.seen > lockCfg.holderStaleMs) {
-        // The holder's heartbeat stopped: its request context is gone, so the promise of its managed call can never settle (a promise created by a
-        // request that has ended cannot be settled by anyone else) and release-on-settle will not run. Treat the call as orphaned.
-        h.orphan = true;
-        lockState.stats.orphans++;
-        log("orphan", { holder: h.id, silentMs: Math.round(now - h.seen) });
+      const lag = now - ticket.lastPoll; // how late THIS waiter's own poll is: a CPU stall delays every timer in the isolate, the holder's heartbeat included
+      ticket.lastPoll = now;
+      if (h && lockCfg.orphanMode === "legacy") {
+        // Round-1/2 rule, kept for the stall test: 250 ms of heartbeat silence marks an orphan, never cleared.
+        if (!h.orphan && now - h.seen > lockCfg.holderStaleMs) {
+          h.orphan = true;
+          lockState.stats.orphans++;
+          log("orphan", { holder: h.id, silentMs: Math.round(now - h.seen), rule: "legacy" });
+        }
+      } else if (h) {
+        // A holder is an orphan only if its heartbeat stayed silent for `holderStaleMs` while this waiter's OWN polls were on time (lag < onTimeMs). A silence that
+        // coincides with late polls is a stall of the whole isolate (long CPU burst, the holder is alive and will beat again), not a dead request, and adds
+        // nothing. A heartbeat that resumes clears the mark. There is no end-of-request signal to use instead: request.signal never fired (S10 §5.1).
+        if (ticket.hbHolder !== h || ticket.hbSeen !== h.seen) {
+          ticket.hbHolder = h;
+          ticket.hbSeen = h.seen;
+          ticket.silentMs = 0;
+          if (h.orphan) {
+            h.orphan = false;
+            lockState.stats.orphanCleared++;
+            log("orphan-cleared", { holder: h.id });
+          }
+        } else if (lag < lockCfg.onTimeMs) {
+          ticket.silentMs += lag;
+        }
+        if (!h.orphan && ticket.silentMs >= lockCfg.holderStaleMs) {
+          h.orphan = true;
+          lockState.stats.orphans++;
+          log("orphan", { holder: h.id, silentMs: Math.round(ticket.silentMs), rule: "ontime" });
+        }
       }
       if (h && h.orphan && monoEntries.size === 0 && now - lastMonoActivity > lockCfg.drainGraceMs) {
         // Mono has finished (or nothing of it is pending): the orphan's work is done as far as the host can tell. Limitation: an orphan that is waiting on
@@ -483,7 +528,23 @@ export async function run({ mode, traceOn, ctxLike, id, isAsync, call, signal, c
   isolate.requests++;
   if (isAsync) isolate.asyncCalls++;
   if (cfg) setLockConfig(cfg);
-  const invoke = () => withCurrent(id, () => call(rt.exports));
+  const invoke0 = () => withCurrent(id, () => call(rt.exports));
+  // Re-entrancy counter at the managed boundary (async calls only): a call that starts while another is still active is a re-entry.
+  const invoke = () => {
+    if (!isAsync) return invoke0();
+    if (isolate.active > 0) isolate.reentries++;
+    isolate.active++;
+    isolate.maxActive = Math.max(isolate.maxActive, isolate.active);
+    let p;
+    try {
+      p = invoke0();
+    } catch (e) {
+      isolate.active--;
+      throw e;
+    }
+    Promise.resolve(p).then(() => void isolate.active--, () => void isolate.active--);
+    return p;
+  };
   const fifo = mode === "mutexfifo" || mode === "mutexfifo-all"; // -all: sync calls take the lock too (A/B test of the mixed-load stuck-holder events)
   let needRecycle = false;
   try {

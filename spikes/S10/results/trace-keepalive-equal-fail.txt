@@ -1,0 +1,27 @@
+# keepalive, K=3 EQUAL async (200 ms): a run with a failing request
+# attempt 11 of up to 12 (10 earlier attempts were fully OK). Compare with trace-keepalive-equal-ok.txt.
+
+## responses
+200 207 ms {"ok":true,"req":"w2","kind":"async","isolate":"26fd8be4","mode":"keepalive","result":"async hello w2 after 20
+200 207 ms {"ok":true,"req":"w3","kind":"async","isolate":"26fd8be4","mode":"keepalive","result":"async hello w3 after 20
+0 6002 ms TimeoutError: The operation was aborted due to timeout
+
+## trace events
+{"n":1,"t":1795654802867,"ev":"call","req":"w2","isAsync":true}
+{"n":2,"t":1795654802867,"ev":"sched","kind":"timer","ms":200,"by":"w2"}
+{"n":3,"t":1795654802867,"ev":"call","req":"w3","isAsync":true}
+{"n":4,"t":1795654802868,"ev":"call","req":"w4","isAsync":true}
+{"n":5,"t":1795654803067,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[]}
+{"n":6,"t":1795654803067,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":7,"t":1795654803067,"ev":"sched","kind":"timer","ms":1,"by":"w2"}
+{"n":8,"t":1795654803068,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":9,"t":1795654803068,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":10,"t":1795654803068,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":11,"t":1795654803069,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[]}
+{"n":12,"t":1795654803070,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":13,"t":1795654803070,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":14,"t":1795654803070,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":15,"t":1795654803071,"ev":"settle","req":"w2","ok":true}
+{"n":16,"t":1795654803071,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":17,"t":1795654803071,"ev":"settle","req":"w3","ok":true}
+{"n":18,"t":1795654803072,"ev":"sched","kind":"bg","ms":0,"by":"-"}

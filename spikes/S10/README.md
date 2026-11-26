@@ -23,7 +23,7 @@ Result and analysis: `specs/spike-s10-result.md`. Raw evidence: `results/` (see 
 | `mutex` | one async managed call per isolate; waiters woken by resolving a promise (**fails**: cross-request wake-up) |
 | `mutexpoll` | as `mutex`, waiters poll with `setTimeout(1)` in their own request (passes locally, **wedges deployed**) |
 | `mutexlinger` | `mutexpoll` + idle-aware pump (linger until no Mono background job is pending). Works in the first round's tests; its lock is released by the holder's own request, so a cancelled holder would leave it held (observed on an intermediate `mutexfifo` build with the same release design; not re-run on `mutexlinger`): superseded by `mutexfifo` |
-| **`mutexfifo`** | the hardened lock (review fix round 1): FIFO tickets, holder heartbeat, orphan drain, lock/hold timeouts (503 + `X-CFW-Reason`), runtime-suspect fail-fast and isolate recycle, rescue of cancelled Mono timeouts, linger with pruning |
+| **`mutexfifo`** | the hardened lock (review fix rounds 1-2): FIFO tickets, holder heartbeat, live-holder-safe orphan drain, lock/hold timeouts (503 + `X-CFW-Reason`), runtime-suspect fail-fast and isolate recycle, rescue of cancelled Mono timeouts, linger with pruning |
 | `keepalive` | each in-flight request holds a poll timer, Mono untouched (**fails** with unequal delays) |
 | `ctx` | Mono's timer/background slots re-implemented and driven from every in-flight request (mostly works, residual lost wake-ups) |
 | `gate` | DO only: `blockConcurrencyWhile` around each call (**fails**) |
@@ -42,9 +42,13 @@ node scripts/summarize.mjs local|deployed                # tables + sanitised JS
 node scripts/abort.mjs --local|--url ... --mode <mode>   # overlap-only, client-abort, stuck-holder scenarios
 node scripts/xawait.mjs --local|--url ...                # why requests are cancelled: foreign vs local promise
 node scripts/zombie.mjs                                  # orphan-drain test (a holder whose request context vanished)
+node scripts/stall.mjs                                   # live-holder test: CPU stall + JS timer/fetch, re-entry counter, old vs new orphan rule
+node scripts/do-share.mjs                                # two DO instances in one isolate (local)
+node scripts/abort.mjs ... --scenarios init-abort        # abort of request 1 during cold init
+node scripts/rootcause-keepalive-fail.mjs                # trace of a failing equal-delay keepalive run
 node scripts/observe.mjs --url ... --poison              # long observation of a poisoned deployed Worker
 node scripts/diag-abort.mjs --url ...                    # deployed abort diagnostic with the isolate's trace (needs TRACE=1)
-scripts/run-local-all.sh, run-local-rest.sh, run-local-wedge.sh, run-deployed-all.sh, run-fix-local.sh, run-fix-local2.sh, run-fix-deployed.sh   # the batches that produced results/ (see the result doc, deviations)
+scripts/run-local-all.sh, run-local-rest.sh, run-local-wedge.sh, run-deployed-all.sh, run-fix-local.sh, run-fix-local2.sh, run-fix-deployed.sh, run-stress.sh, run-fix2-deployed.sh   # the batches that produced results/ (see the result doc, deviations)
 scripts/deploy-mode.sh <mode>                            # SPIKE_WORKER=cfnet-s10-<mode> via the shared harness, from a throwaway copy in out/
 node scripts/matrix.mjs --url "$(cd out/deploy-<mode> && SPIKE_WORKER=cfnet-s10-<mode> npx spike url)" --mode <mode>
 (cd out/deploy-<mode> && SPIKE_WORKER=cfnet-s10-<mode> npx spike teardown)       # verifies by name; saved as results/teardown-<mode>.log

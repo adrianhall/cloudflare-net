@@ -10,6 +10,7 @@
 //   holder-abort      K=4 500 ms calls, the first (holder) disconnects at 150 ms
 //   waiters-abort     K=4 500 ms calls, the three others disconnect at 150 ms
 //   all-abort         K=4 500 ms calls, all disconnect at 150 ms
+//   init-abort        COLD isolate (no warm-up): request 1 starts the runtime init and disconnects at 30 ms; requests 2-4 (100 ms calls) arrive 5 ms later and await the shared init promise
 //   stuck-holder      (lock modes) a call that never completes (C# CallAsyncImport(-1)), then normal calls with short lock/hold timeouts; deployed DO runs RECYCLE=1
 // After each scenario: probes (`/both`: a sync call, then an async call raced against a 3 s timer) at +0, 1, 3 and 6 s.
 import { writeFileSync } from "node:fs";
@@ -56,7 +57,7 @@ for (const target of targets) {
       const { c, doName } = await fresh(`${target}-${sc}-${rep}`);
       const b = `ab-${runId}-${target}-${sc}-${rep}`;
       const g = (route, q, o) => c.get(P(target, doName, route, `${q}&b=${b}`), o);
-      await g("async", "ms=20"); // warm
+      if (sc !== "init-abort") await g("async", "ms=20"); // warm (not for init-abort: that scenario needs the cold start)
       let burst = [];
       const t0 = performance.now();
       if (sc === "overlap-only") burst = await Promise.all(Array.from({ length: 4 }, () => g("async", "ms=200", { timeoutSec: 10 })));
@@ -68,7 +69,11 @@ for (const target of targets) {
         burst = await Promise.all([a, bb]);
       } else if (sc === "holder-abort") burst = await Promise.all([g("async", "ms=500", { abortAfterMs: 150 }), ...Array.from({ length: 3 }, () => g("async", "ms=500", { timeoutSec: 15 }))]);
       else if (sc === "waiters-abort") burst = await Promise.all([g("async", "ms=500", { timeoutSec: 15 }), ...Array.from({ length: 3 }, () => g("async", "ms=500", { abortAfterMs: 150 }))]);
-      else if (sc === "all-abort") burst = await Promise.all(Array.from({ length: 4 }, () => g("async", "ms=500", { abortAfterMs: 150 })));
+      else if (sc === "init-abort") {
+        const first = g("async", "ms=100", { abortAfterMs: 30 });
+        await sleep(5);
+        burst = await Promise.all([first, ...Array.from({ length: 3 }, () => g("async", "ms=100", { timeoutSec: 15 }))]);
+      } else if (sc === "all-abort") burst = await Promise.all(Array.from({ length: 4 }, () => g("async", "ms=500", { abortAfterMs: 150 })));
       else if (sc === "stuck-holder") {
         // Short timeouts for the test; the stuck call is abandoned by the client after 1 s. Normal calls follow at +0.5 s and +4 s.
         const q = "lt=2000&ht=2000&stale=1000";

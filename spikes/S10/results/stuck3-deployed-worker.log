@@ -1,0 +1,10 @@
+attempt 0: stuck 0; normal 500(error code: 1101), 503(lock-timeout); co-located true; probes 0/6 6/6 6/6 6/6 6/6
+attempt 1: stuck 0; normal 200, 500(error code: 1101); co-located false
+attempt 2: stuck 0; normal 500(error code: 1101), 200; co-located false
+attempt 3: stuck 0; normal 503(error code: 1102), 200; co-located false
+attempt 4: stuck 503; normal 200, 200; co-located false
+attempt 5: stuck 0; normal 200, 200; co-located false
+attempt 6: stuck 503; normal 200, 200; co-located false
+attempt 7: stuck 0; normal 200, 200; co-located false
+attempt 8: stuck 0; normal 200, 200; co-located true; probes 6/6 4/6 6/6 6/6 6/6
+attempt 9: stuck 0; normal 200, 200; co-located false

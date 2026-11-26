@@ -1,0 +1,8 @@
+mutexfifo worker equal K=4: bursts ok 0/0 (of 50); requests ok 0/0; recovered 50/50; async p50/p95 null/null ms; isolates 8; FIFO violations 0/42; overlap groups 42 (86/86 ok, max 3, sizes {"1":113,"2":40,"3":2}), unexplained fails 1
+mutexfifo worker equal K=16: bursts ok 0/0 (of 50); requests ok 0/0; recovered 50/50; async p50/p95 null/null ms; isolates 10; FIFO violations 0/111; overlap groups 111 (530/530 ok, max 7, sizes {"1":270,"2":11,"3":2,"4":22,"5":44,"6":30,"7":2}), unexplained fails 0
+mutexfifo worker mixed K=4: bursts ok 0/0 (of 50); requests ok 0/0; recovered 50/50; async p50/p95 null/null ms; isolates 9; FIFO violations 0/5; overlap groups 28 (57/57 ok, max 3, sizes {"1":143,"2":27,"3":1}), unexplained fails 0
+mutexfifo worker mixed K=16: bursts ok 0/0 (of 50); requests ok 0/0; recovered 50/50; async p50/p95 null/null ms; isolates 10; FIFO violations 0/79; overlap groups 105 (498/498 ok, max 7, sizes {"1":302,"2":5,"3":7,"4":34,"5":27,"6":28,"7":4}), unexplained fails 0
+mutexfifo do-rpc equal K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 419/543 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc equal K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 1044.5/1751 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc mixed K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 306.5/355.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc mixed K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 607.5/940.15 ms; isolates 1; FIFO violations 0/50

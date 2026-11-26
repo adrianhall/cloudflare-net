@@ -1,0 +1,7 @@
+# Evidence that the stress failure (stress-fifo-final-failure.json: 3 requests, ms 1022170/1022030/1022044) was a macOS sleep, not a .NET hang.
+# Source: pmset -g log (read-only). The trace buffer filled (4000 events) at 1795651112 s = 2026-11-25 23:58:32 UTC, about 40 bursts before the failing burst (burst index 98 of 1.1-1.5 s each), so the failing burst ran at about 23:59:2x UTC.
+# pmset: 'Entering Sleep state' at 2026-11-25 23:59:26 UTC, 1023 s long. The failed requests' client durations are 1022170, 1022030 and 1022044 ms: the 1023 s of the sleep, after which the clients' 8 s timers (curl -m 8) fired.
+2026-11-25 22:21:43 +0000 Sleep               	Entering Sleep state due to 'Sleep Service Back to Sleep':TCPKeepAlive=active Using AC (Charge:80%) 912 secs  
+2026-11-25 22:36:55 +0000 DarkWake            	DarkWake from Deep Idle [CDNPB] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/Maintenance Using AC (Charge:80%) 4951 secs 
+2026-11-25 23:59:26 +0000 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:80%) 1023 secs 
+2026-11-26 00:16:29 +0000 DarkWake            	DarkWake from Deep Idle [CDNPB] : due to NUB.SPMI0Sw3IRQ nub-spmi0.0x02 rtc/Maintenance Using AC (Charge:80%)           

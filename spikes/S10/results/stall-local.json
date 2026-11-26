@@ -1,0 +1,65 @@
+{
+ "when": "2026-11-26T00:40:48.748Z",
+ "rows": [
+  {
+   "io": "timer",
+   "orphanMode": "legacy",
+   "stallMs": 500,
+   "k": 3,
+   "bursts": 5,
+   "failures": 0,
+   "requests": 15,
+   "maxActive": 2,
+   "reentries": 7,
+   "orphans": 7,
+   "orphanReleases": 7,
+   "orphanCleared": 0,
+   "pass": false
+  },
+  {
+   "io": "timer",
+   "orphanMode": "ontime",
+   "stallMs": 500,
+   "k": 3,
+   "bursts": 5,
+   "failures": 0,
+   "requests": 15,
+   "maxActive": 1,
+   "reentries": 0,
+   "orphans": 0,
+   "orphanReleases": 0,
+   "orphanCleared": 0,
+   "pass": true
+  },
+  {
+   "io": "fetch",
+   "orphanMode": "legacy",
+   "stallMs": 500,
+   "k": 3,
+   "bursts": 5,
+   "failures": 0,
+   "requests": 15,
+   "maxActive": 3,
+   "reentries": 10,
+   "orphans": 10,
+   "orphanReleases": 10,
+   "orphanCleared": 0,
+   "pass": false
+  },
+  {
+   "io": "fetch",
+   "orphanMode": "ontime",
+   "stallMs": 500,
+   "k": 3,
+   "bursts": 5,
+   "failures": 0,
+   "requests": 15,
+   "maxActive": 1,
+   "reentries": 0,
+   "orphans": 0,
+   "orphanReleases": 0,
+   "orphanCleared": 0,
+   "pass": true
+  }
+ ]
+}

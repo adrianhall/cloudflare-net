@@ -1,0 +1,1168 @@
+{
+ "when": "2026-11-26T00:54:15.477Z",
+ "mode": "mutexfifo",
+ "local": false,
+ "rows": [
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 694,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 316,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 506,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 872,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 887,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "1d34d744"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "1d34d744"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "1d34d744"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "1d34d744"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 513,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 701,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 322,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 887,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 900,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82953943"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82953943"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82953943"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82953943"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 517,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 706,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 891,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 316,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 913,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80691f22"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80691f22"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80691f22"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80691f22"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    }
+   ],
+   "wallMs": 177,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4afe959e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4afe959e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4afe959e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4afe959e"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 180,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f7fa6df8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f7fa6df8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f7fa6df8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f7fa6df8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    }
+   ],
+   "wallMs": 170,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "faf3bb13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "faf3bb13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "faf3bb13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "faf3bb13"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 689,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1100,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1714,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 1745,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cd6e9f82"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cd6e9f82"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cd6e9f82"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cd6e9f82"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1189,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 590,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2038,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2060,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f3c82aca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f3c82aca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f3c82aca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f3c82aca"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1079,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1564,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2070,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2098,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "784e1ae3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "784e1ae3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "784e1ae3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "784e1ae3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 185,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e224aab3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e224aab3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e224aab3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e224aab3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    }
+   ],
+   "wallMs": 179,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82fd66c5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82fd66c5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82fd66c5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "82fd66c5"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 159,
+     "err": ""
+    }
+   ],
+   "wallMs": 181,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b0f92b30"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b0f92b30"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b0f92b30"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b0f92b30"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "init-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 32,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 836,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 758,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 916,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 936,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "858dd4b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "858dd4b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "858dd4b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "858dd4b3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "init-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 33,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 665,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 569,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 755,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 783,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "85e8dc19"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "85e8dc19"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "85e8dc19"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "85e8dc19"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "init-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 31,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 816,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 626,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 725,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 841,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6236fde8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6236fde8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6236fde8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6236fde8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1011,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1789,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1789,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 273,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5608,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "24b9ce76"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "24b9ce76"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "24b9ce76"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "24b9ce76"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1012,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1673,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1673,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 282,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5484,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f8079c3b"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f8079c3b"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f8079c3b"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f8079c3b"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1007,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1837,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1837,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 674,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 6040,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b97fef2f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b97fef2f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b97fef2f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b97fef2f"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}

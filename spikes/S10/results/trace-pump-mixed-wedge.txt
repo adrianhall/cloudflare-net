@@ -2,48 +2,68 @@
 # mode=pump, local cf dev, TRACE=1. t = performance.now() ms (epoch based); req w<n> = request id; "-" = no request context (Mono code run from a promise continuation).
 
 ## responses
-200 210 ms {"ok":true,"req":"w2","kind":"async","isolate":"92d9e3e6","mode":"pump","result":"async hello w2 after 200 ms 
-200 6 ms {"ok":true,"req":"w3","kind":"sync","isolate":"92d9e3e6","mode":"pump","result":"Hello, w3, from .NET 11.0.0 (
-500 9 ms Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and woul
-200 7 ms {"ok":true,"req":"w5","kind":"sync","isolate":"92d9e3e6","mode":"pump","result":"Hello, w5, from .NET 11.0.0 (
-## probe after 0 ms: sync 200, async 500
-## probe after 1000 ms: sync 200, async 500
-## probe after 3000 ms: sync 200, async 500
+200 212 ms {"ok":true,"req":"w2","kind":"async","isolate":"9e82187f","mode":"pump","result":"async hello w2 after 200 ms 
+200 6 ms {"ok":true,"req":"w3","kind":"sync","isolate":"9e82187f","mode":"pump","result":"Hello, w3, from .NET 11.0.0 (
+500 8 ms Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and woul
+200 6 ms {"ok":true,"req":"w4","kind":"sync","isolate":"9e82187f","mode":"pump","result":"Hello, w4, from .NET 11.0.0 (
+## probe after 0 ms: sync 200, async 200
+## probe after 1000 ms: sync 200, async 200
+## probe after 3000 ms: sync 200, async 200
 
 ## trace events
-{"n":1,"t":1795645244908,"ev":"call","req":"w2","isAsync":true}
-{"n":2,"t":1795645244908,"ev":"sched","kind":"timer","ms":200,"by":"w2"}
-{"n":3,"t":1795645244908,"ev":"await","req":"w2","ownMonoTimers":1,"pendingIo":0,"waitUntilEntries":0}
-{"n":4,"t":1795645244909,"ev":"call","req":"w3","isAsync":false}
-{"n":5,"t":1795645244911,"ev":"settle","req":"w3","ok":true}
-{"n":6,"t":1795645244912,"ev":"call","req":"w4","isAsync":true}
-{"n":7,"t":1795645244912,"ev":"await","req":"w4","ownMonoTimers":0,"pendingIo":0,"waitUntilEntries":0}
-{"n":8,"t":1795645244912,"ev":"call","req":"w5","isAsync":false}
-{"n":9,"t":1795645244912,"ev":"settle","req":"w5","ok":true}
-{"n":10,"t":1795645245111,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[{"req":"w2","ageMs":203,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0},{"req":"w4","ageMs":199,"signalAborted":false,"ownMonoTimers":0,"pendingIo":0,"waitUntil":0}]}
-{"n":11,"t":1795645245111,"ev":"sched","kind":"timer","ms":1,"by":"w2"}
-{"n":12,"t":1795645245114,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[{"req":"w2","ageMs":206,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0},{"req":"w4","ageMs":202,"signalAborted":false,"ownMonoTimers":0,"pendingIo":0,"waitUntil":0}]}
-{"n":13,"t":1795645245114,"ev":"sched","kind":"bg","ms":0,"by":"-"}
-{"n":14,"t":1795645245115,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
-{"n":15,"t":1795645245115,"ev":"sched","kind":"bg","ms":0,"by":"-"}
-{"n":16,"t":1795645245115,"ev":"settle","req":"w2","ok":true}
-{"n":17,"t":1795645245116,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
-{"n":18,"t":1795645245116,"ev":"sched","kind":"bg","ms":0,"by":"-"}
-{"n":19,"t":1795645245120,"ev":"call","req":"w6","isAsync":false}
-{"n":20,"t":1795645245120,"ev":"settle","req":"w6","ok":true}
-{"n":21,"t":1795645245123,"ev":"call","req":"w7","isAsync":true}
-{"n":22,"t":1795645245123,"ev":"sched","kind":"timer","ms":20,"by":"w7"}
-{"n":23,"t":1795645245123,"ev":"await","req":"w7","ownMonoTimers":1,"pendingIo":0,"waitUntilEntries":0}
-{"n":24,"t":1795645245146,"ev":"fire","kind":"timer","owner":"w7","runs":"w7","awaiting":[{"req":"w4","ageMs":234,"signalAborted":false,"ownMonoTimers":0,"pendingIo":0,"waitUntil":0},{"req":"w7","ageMs":23,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0}]}
-{"n":25,"t":1795645246158,"ev":"call","req":"w8","isAsync":false}
-{"n":26,"t":1795645246158,"ev":"settle","req":"w8","ok":true}
-{"n":27,"t":1795645246165,"ev":"call","req":"w9","isAsync":true}
-{"n":28,"t":1795645246165,"ev":"sched","kind":"timer","ms":20,"by":"w9"}
-{"n":29,"t":1795645246165,"ev":"await","req":"w9","ownMonoTimers":1,"pendingIo":0,"waitUntilEntries":0}
-{"n":30,"t":1795645246188,"ev":"fire","kind":"timer","owner":"w9","runs":"w9","awaiting":[{"req":"w4","ageMs":1276,"signalAborted":false,"ownMonoTimers":0,"pendingIo":0,"waitUntil":0},{"req":"w7","ageMs":1065,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0},{"req":"w9","ageMs":23,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0}]}
-{"n":31,"t":1795645249204,"ev":"call","req":"w10","isAsync":false}
-{"n":32,"t":1795645249204,"ev":"settle","req":"w10","ok":true}
-{"n":33,"t":1795645249211,"ev":"call","req":"w11","isAsync":true}
-{"n":34,"t":1795645249211,"ev":"sched","kind":"timer","ms":20,"by":"w11"}
-{"n":35,"t":1795645249211,"ev":"await","req":"w11","ownMonoTimers":1,"pendingIo":0,"waitUntilEntries":0}
-{"n":36,"t":1795645249234,"ev":"fire","kind":"timer","owner":"w11","runs":"w11","awaiting":[{"req":"w4","ageMs":4322,"signalAborted":false,"ownMonoTimers":0,"pendingIo":0,"waitUntil":0},{"req":"w7","ageMs":4111,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0},{"req":"w9","ageMs":3069,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0},{"req":"w11","ageMs":23,"signalAborted":false,"ownMonoTimers":1,"pendingIo":0,"waitUntil":0}]}
+{"n":1,"t":1795653660353,"ev":"call","req":"w2","isAsync":true}
+{"n":2,"t":1795653660353,"ev":"sched","kind":"timer","ms":200,"by":"w2"}
+{"n":3,"t":1795653660353,"ev":"await","req":"w2","ownMonoTimersLive":1}
+{"n":4,"t":1795653660354,"ev":"call","req":"w3","isAsync":false}
+{"n":5,"t":1795653660356,"ev":"settle","req":"w3","ok":true}
+{"n":6,"t":1795653660357,"ev":"call","req":"w4","isAsync":false}
+{"n":7,"t":1795653660357,"ev":"settle","req":"w4","ok":true}
+{"n":8,"t":1795653660357,"ev":"call","req":"w5","isAsync":true}
+{"n":9,"t":1795653660357,"ev":"await","req":"w5","ownMonoTimersLive":0}
+{"n":10,"t":1795653660363,"ev":"state+8ms","by":"w2","awaiting":[{"req":"w2","ageMs":10,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1},{"req":"w5","ageMs":6,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0}]}
+{"n":11,"t":1795653660556,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[{"req":"w2","ageMs":203,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1},{"req":"w5","ageMs":199,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0}]}
+{"n":12,"t":1795653660556,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":13,"t":1795653660557,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":14,"t":1795653660557,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":15,"t":1795653660557,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":16,"t":1795653660559,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":17,"t":1795653660559,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":18,"t":1795653660559,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":19,"t":1795653660560,"ev":"settle","req":"w2","ok":true}
+{"n":20,"t":1795653660562,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":21,"t":1795653660567,"ev":"call","req":"w6","isAsync":false}
+{"n":22,"t":1795653660567,"ev":"settle","req":"w6","ok":true}
+{"n":23,"t":1795653660569,"ev":"call","req":"w7","isAsync":true}
+{"n":24,"t":1795653660570,"ev":"sched","kind":"timer","ms":20,"by":"w7"}
+{"n":25,"t":1795653660570,"ev":"await","req":"w7","ownMonoTimersLive":1}
+{"n":26,"t":1795653660581,"ev":"state+8ms","by":"w7","awaiting":[{"req":"w5","ageMs":224,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w7","ageMs":11,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":27,"t":1795653660593,"ev":"fire","kind":"timer","owner":"w7","runs":"w7","awaiting":[{"req":"w5","ageMs":236,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w7","ageMs":23,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":28,"t":1795653660596,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":29,"t":1795653660596,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":30,"t":1795653660596,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":31,"t":1795653660596,"ev":"settle","req":"w7","ok":true}
+{"n":32,"t":1795653660596,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":33,"t":1795653661604,"ev":"call","req":"w8","isAsync":false}
+{"n":34,"t":1795653661604,"ev":"settle","req":"w8","ok":true}
+{"n":35,"t":1795653661610,"ev":"call","req":"w9","isAsync":true}
+{"n":36,"t":1795653661610,"ev":"sched","kind":"timer","ms":20,"by":"w9"}
+{"n":37,"t":1795653661610,"ev":"await","req":"w9","ownMonoTimersLive":1}
+{"n":38,"t":1795653661620,"ev":"state+8ms","by":"w9","awaiting":[{"req":"w5","ageMs":1263,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w9","ageMs":10,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":39,"t":1795653661633,"ev":"fire","kind":"timer","owner":"w9","runs":"w9","awaiting":[{"req":"w5","ageMs":1276,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w9","ageMs":23,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":40,"t":1795653661636,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":41,"t":1795653661636,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":42,"t":1795653661636,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":43,"t":1795653661637,"ev":"settle","req":"w9","ok":true}
+{"n":44,"t":1795653661638,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":45,"t":1795653664645,"ev":"call","req":"w10","isAsync":false}
+{"n":46,"t":1795653664645,"ev":"settle","req":"w10","ok":true}
+{"n":47,"t":1795653664650,"ev":"call","req":"w11","isAsync":true}
+{"n":48,"t":1795653664650,"ev":"sched","kind":"timer","ms":20,"by":"w11"}
+{"n":49,"t":1795653664650,"ev":"await","req":"w11","ownMonoTimersLive":1}
+{"n":50,"t":1795653664662,"ev":"state+8ms","by":"w11","awaiting":[{"req":"w5","ageMs":4305,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w11","ageMs":12,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":51,"t":1795653664672,"ev":"fire","kind":"timer","owner":"w11","runs":"w11","awaiting":[{"req":"w5","ageMs":4315,"signalAborted":false,"ownMonoTimersLive":0,"ownMonoTimersAtRegistration":0},{"req":"w11","ageMs":22,"signalAborted":false,"ownMonoTimersLive":1,"ownMonoTimersAtRegistration":1}]}
+{"n":52,"t":1795653664675,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":53,"t":1795653664675,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":54,"t":1795653664675,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":55,"t":1795653664675,"ev":"settle","req":"w11","ok":true}
+{"n":56,"t":1795653664676,"ev":"fire","kind":"bg","owner":"-","runs":"-"}

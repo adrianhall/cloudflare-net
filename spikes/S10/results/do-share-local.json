@@ -1,0 +1,49 @@
+{
+ "when": "2026-11-26T00:42:27.336Z",
+ "rows": [
+  {
+   "mode": "pump",
+   "via": "rpc",
+   "doInstances": 2,
+   "k": 4,
+   "bursts": 20,
+   "okBursts": 20,
+   "requestsOk": 160,
+   "requests": 160,
+   "isolatesSeen": 1
+  },
+  {
+   "mode": "pump",
+   "via": "fetch",
+   "doInstances": 2,
+   "k": 4,
+   "bursts": 20,
+   "okBursts": 20,
+   "requestsOk": 160,
+   "requests": 160,
+   "isolatesSeen": 1
+  },
+  {
+   "mode": "mutexfifo",
+   "via": "rpc",
+   "doInstances": 2,
+   "k": 4,
+   "bursts": 20,
+   "okBursts": 20,
+   "requestsOk": 160,
+   "requests": 160,
+   "isolatesSeen": 1
+  },
+  {
+   "mode": "mutexfifo",
+   "via": "fetch",
+   "doInstances": 2,
+   "k": 4,
+   "bursts": 20,
+   "okBursts": 20,
+   "requestsOk": 160,
+   "requests": 160,
+   "isolatesSeen": 1
+  }
+ ]
+}

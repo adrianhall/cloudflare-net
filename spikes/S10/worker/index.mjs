@@ -56,6 +56,8 @@ function info(env) {
     trace: trace.on,
     traceEvents: trace.events.length,
     delayIo: hostConfig.delayIo,
+    managed: { active: isolate.active, maxActive: isolate.maxActive, reentries: isolate.reentries },
+    stallMs: hostConfig.stallMs,
     lock: { held: lockState.held, queue: lockState.queue.length, suspect: lockState.suspect, stats: lockState.stats },
   };
 }
@@ -75,6 +77,7 @@ const lockCfgFrom = (q) => ({
   overdueMs: q.has("overdue") ? Number(q.get("overdue")) : undefined,
   holderStaleMs: q.has("hstale") ? Number(q.get("hstale")) : undefined,
   drainGraceMs: q.has("grace") ? Number(q.get("grace")) : undefined,
+  orphanMode: q.get("om") ?? undefined,
 });
 
 // /x/await experiment (no .NET): why are overlapping requests that await a managed task cancelled, while requests that await a shared init promise are not?
@@ -134,6 +137,7 @@ async function handle(request, env, ctxLike, prefix) {
         // Per-isolate test switches: what hostDelay does after a Task.Delay (io=timer|fetch), the fetch URL, lock timeouts.
         if (q.has("io")) hostConfig.delayIo = q.get("io");
         if (q.has("url")) hostConfig.fetchUrl = q.get("url");
+        if (q.has("stall")) hostConfig.stallMs = Number(q.get("stall"));
         setLockConfig(lockCfgFrom(q));
         return json(info(env));
       }
