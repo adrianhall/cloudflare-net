@@ -184,7 +184,7 @@ Final listing (2026-11-25T18:53Z): `cf workflows list` 0 workflows; `cf queues l
 - `S5` is not in `spikes/package.json` workspaces (I may not edit it); I symlinked `node_modules` (§2). `scripts/pump-matrix.mjs` imports `@cfnet/spikes-shared/lib/measure.mjs` (S2's file) for `resolveHost`.
 - No new C#: the S1 publish output (Greet, GreetAsync) is reused for every entry kind.
 - Deployed `scheduled`: the pump's necessity for cron is **not observable deployed** (each cron run got a fresh isolate, `results/deployed-cron-isolates.log`; that file is transcribed from session output because the log is gone) and is **evidenced only locally** (`/cdn-cgi/handler/scheduled`, `results/pump-local-*.json`).
-- "Many modules" uses real BCL assemblies from the .NET 10 runtime pack (the .NET 11 pack/S1 output are trimmed to a handful of assemblies); beyond 171 modules the extras are duplicates under new names.
+- "Many modules": the extras are real BCL assemblies taken from the .NET 10 NuGet runtime pack (`10.0.14`). The untrimmed .NET 11 pack exists at the SDK path `packs/Microsoft.NETCore.App.Runtime.Mono.browser-wasm/11.0.0/runtimes/browser-wasm/lib/net11.0/`, but it was missed at the time. Only S1's published output is trimmed. The results are unaffected because the modules are never loaded (only their number and size matter). A rerun would only need the pack path in `scripts/build.mjs` changed. Beyond 171 modules the extras are duplicates under new names. *Correction 2026-11-26: this bullet previously said the .NET 11 pack was trimmed; that was wrong.*
 
 ## 14. Open issues
 
