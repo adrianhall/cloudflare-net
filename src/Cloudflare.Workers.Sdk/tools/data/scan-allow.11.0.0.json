@@ -1,0 +1,14 @@
+[
+  { "file": "dotnet/dotnet.js", "rule": "dynamic-import-nonliteral", "contains": "import(", "count": 4,
+    "reason": "Reached only when an asset's moduleExports is not an object or a library initializer is configured; boot.generated.mjs supplies namespace objects and no initializers." },
+  { "file": "dotnet/dotnet.runtime.js", "rule": "dynamic-import-nonliteral", "contains": "import(", "count": 1,
+    "reason": "JSHost.ImportAsync (JS module import by URL); the product never calls it and it requires a URL anyway." },
+  { "file": "dotnet/dotnet.runtime.js", "rule": "WebAssembly.instantiate", "contains": "WebAssembly.instantiate(", "count": 1,
+    "reason": "Called with the precompiled WebAssembly.Module from wasmCompilePromise, never with bytes (patch P2)." },
+  { "file": "dotnet/dotnet.native.js", "rule": "WebAssembly.instantiate", "contains": "WebAssembly.instantiate(binary", "count": 1,
+    "reason": "Emscripten fallback (instantiateArrayBuffer); not reached because the runtime installs Module.instantiateWasm, which instantiates the precompiled Module." },
+  { "file": "dotnet/dotnet.native.js", "rule": "instantiateStreaming", "contains": "instantiateStreaming", "count": 1,
+    "reason": "Guarded by !ENVIRONMENT_IS_SHELL; workerd without Node compat is a shell (DEC-46)." },
+  { "file": "dotnet/dotnet.native.js", "rule": "new-WebAssembly.Module", "contains": "new WebAssembly.Module(bytes)", "count": 1,
+    "reason": "convertJsFunctionToWasm (Emscripten addFunction fallback). Not reached; REVIEW wherever addFunction can be hit (spec §6.1 rule 1)." }
+]

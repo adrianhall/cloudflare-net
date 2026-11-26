@@ -7,6 +7,10 @@ namespace HelloWorker;
 /// <summary>The handlers of the hello sample.</summary>
 public class HelloHandlers
 {
+    // Counts handler entries in this isolate. Because async calls run one at a time (DEC-69, FIFO), the order of these numbers is
+    // the order in which the host lock was granted; the workerd tests read it from the x-start-order header.
+    private static int s_started;
+
     /// <summary>GET /hello/{name}: a synchronous handler.</summary>
     [CloudflareWorker("Hello")]
     public WorkerResponse Hello([HttpRoute("GET", "hello/{name}")] WorkerRequest req, string name)
@@ -20,8 +24,10 @@ public class HelloHandlers
     [CloudflareWorker("Delay")]
     public async Task<WorkerResponse> Delay([HttpRoute("GET", "delay/{ms:int}")] WorkerRequest req, int ms)
     {
+        var order = ++s_started;
         await Task.Delay(ms);
         var res = req.CreateResponse(HttpStatusCode.OK);
+        res.Headers.Set("x-start-order", order.ToString());
         res.WriteString($"delayed {ms} ms");
         return res;
     }
@@ -30,6 +36,7 @@ public class HelloHandlers
     [CloudflareWorker("FetchRelay")]
     public async Task<WorkerResponse> FetchRelay([HttpRoute("GET", "fetch")] WorkerRequest req, WorkerContext context)
     {
+        var order = ++s_started;
         var url = req.Query["url"];
         if (url is null)
         {
@@ -40,6 +47,7 @@ public class HelloHandlers
 
         var upstream = await Fetch.Default.FetchAsync(url, ct: context.CancellationToken);
         var res = req.CreateResponse(HttpStatusCode.OK);
+        res.Headers.Set("x-start-order", order.ToString());
         res.WriteString("upstream " + upstream.Status + ": " + await upstream.ReadAsStringAsync());
         return res;
     }

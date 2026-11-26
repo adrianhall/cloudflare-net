@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591;xUnit1051</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Cloudflare.Workers.Generators/Cloudflare.Workers.Generators.csproj" />
+    <ProjectReference Include="../../src/Cloudflare.Workers/Cloudflare.Workers.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Snapshots/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

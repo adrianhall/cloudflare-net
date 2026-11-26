@@ -1,0 +1,93 @@
+<Project>
+  <!--
+    Packaging (spec §9.1, DEC-76): every step is an Exec of a Node .mjs tool shipped in the SDK package under tools/. Targets pass inputs on
+    the command line and fail on the exit code; the tools print `origin: error CFWxxxx: text`, which the Exec task turns into build errors.
+    There is no C# task assembly in the POC.
+  -->
+
+  <PropertyGroup>
+    <_CloudflareToolsDir Condition="'$(_CloudflareToolsDir)' == ''">$(MSBuildThisFileDirectory)../tools/</_CloudflareToolsDir>
+    <_CloudflareHostDir Condition="'$(_CloudflareHostDir)' == ''">$(MSBuildThisFileDirectory)../host/</_CloudflareHostDir>
+    <_CloudflareNode>&quot;$(CloudflareNodePath)&quot;</_CloudflareNode>
+    <CloudflareReportsDir Condition="'$(CloudflareReportsDir)' == ''">$(CloudflareWorkerDir).reports</CloudflareReportsDir>
+    <!-- Where the wasm-tools workload packs live; overridable so the CFW2003 check can be tested without uninstalling the workload. -->
+    <CloudflareWasmToolsProbeDir Condition="'$(CloudflareWasmToolsProbeDir)' == ''">$(NetCoreTargetingPackRoot)</CloudflareWasmToolsProbeDir>
+  </PropertyGroup>
+
+  <!-- ===== Node probe (CFW2007): an error at publish, a warning when the fragment cannot be regenerated during a plain build ===== -->
+  <Target Name="_CloudflareProbeNode" Condition="'$(_CloudflareNodeProbed)' != 'true'">
+    <Exec Command="$(_CloudflareNode) --version" ConsoleToMSBuild="true" IgnoreExitCode="true" ContinueOnError="true"
+          StandardOutputImportance="low" StandardErrorImportance="low" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ExitCode" PropertyName="_CloudflareNodeExit" />
+    </Exec>
+    <PropertyGroup>
+      <_CloudflareNodeProbed>true</_CloudflareNodeProbed>
+      <_CloudflareNodeOk Condition="'$(_CloudflareNodeExit)' == '0'">true</_CloudflareNodeOk>
+      <_CloudflareNodeOk Condition="'$(_CloudflareNodeOk)' == ''">false</_CloudflareNodeOk>
+    </PropertyGroup>
+  </Target>
+
+  <!-- ===== CFW2003: the native relink needs the wasm-tools workload ===== -->
+  <Target Name="_CloudflareCheckWasmTools" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;ProcessFrameworkReferences"
+          Condition="'$(CloudflarePublish)' == 'true' and ('$(WasmBuildNative)' == 'true' or '$(RunAOTCompilation)' == 'true' or '$(InvariantGlobalization)' == 'true')">
+    <PropertyGroup>
+      <_CfwEmscriptenDirs>$([System.IO.Directory]::Exists('$(CloudflareWasmToolsProbeDir)'))</_CfwEmscriptenDirs>
+      <_CfwHasWasmTools>false</_CfwHasWasmTools>
+      <_CfwHasWasmTools Condition="'$(_CfwEmscriptenDirs)' == 'True' and $([System.IO.Directory]::GetDirectories('$(CloudflareWasmToolsProbeDir)', 'Microsoft.NET.Runtime.Emscripten.*.Sdk.*').Length) &gt; 0">true</_CfwHasWasmTools>
+    </PropertyGroup>
+    <Error Code="CFW2003" Condition="'$(_CfwHasWasmTools)' != 'true'"
+           Text="The wasm-tools workload is missing, but this build needs a native relink (InvariantGlobalization=true, AOT or a heap link flag). Install it with: dotnet workload install wasm-tools" />
+  </Target>
+
+  <!-- ===== CloudflareGenerateConfig: cloudflare.dotnet.ts after CoreCompile, on every build (DEC-07, DEC-38) ===== -->
+  <Target Name="CloudflareGenerateConfig" AfterTargets="CoreCompile" DependsOnTargets="_CloudflareProbeNode"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(CloudflareGenerateConfig)' != 'false'">
+    <Warning Code="CFW2007" Condition="'$(_CloudflareNodeOk)' != 'true' and '$(CloudflarePublish)' != 'true'"
+             Text="Node.js was not found ('$(CloudflareNodePath)'); $(CloudflareConfigFragmentPath) was not regenerated. Install Node.js (an LTS release) or set CloudflareNodePath." />
+    <PropertyGroup>
+      <_CfwVerifyArg Condition="'$(CloudflareVerifyGeneratedConfig)' == 'true'">--verify</_CfwVerifyArg>
+    </PropertyGroup>
+    <Exec Condition="'$(_CloudflareNodeOk)' == 'true'" WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode fragment --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --fragment &quot;$(CloudflareConfigFragmentPath)&quot; --assembly-name &quot;$(AssemblyName)&quot; $(_CfwVerifyArg)" />
+  </Target>
+
+  <!-- ===== CloudflarePackageWorker: after Publish (CloudflarePublish only; spec §9.1 steps 1-4, 6a) ===== -->
+  <Target Name="CloudflarePackageWorker" AfterTargets="Publish" DependsOnTargets="_CloudflareProbeNode" Condition="'$(CloudflarePublish)' == 'true'">
+    <Error Code="CFW2007" Condition="'$(_CloudflareNodeOk)' != 'true'"
+           Text="Node.js was not found ('$(CloudflareNodePath)'). The packaging tools are Node scripts (an LTS release is also required by cf); install Node.js or set CloudflareNodePath." />
+
+    <ItemGroup>
+      <_CfwRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_CfwRuntimeVersion>%(_CfwRuntimePack.NuGetPackageVersion)</_CfwRuntimeVersion>
+      <_CfwRuntimeVersion Condition="'$(_CfwRuntimeVersion)' == ''">$(BundledNETCoreAppPackageVersion)</_CfwRuntimeVersion>
+      <_CfwStageArgs>--publish-dir &quot;$(PublishDir)&quot; --out &quot;$(CloudflareWorkerDir)&quot; --runtime-version &quot;$(_CfwRuntimeVersion)&quot; --host-dir &quot;$(_CloudflareHostDir)&quot;</_CfwStageArgs>
+      <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
+      <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot</_CfwStageArgs>
+      <_CfwStageArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">$(_CfwStageArgs) --allow-untested</_CfwStageArgs>
+      <_CfwStageArgs Condition="'$(CloudflareDetailedErrors)' == 'true'">$(_CfwStageArgs) --detailed-errors</_CfwStageArgs>
+    </PropertyGroup>
+
+    <!-- 1-3: patch set P1-P6/P5b + B1 with exact counts (CFW2011, CFW2008), post-conditions, assertions A1-A9, .bin rename, boot config -->
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-stage.mjs&quot; $(_CfwStageArgs)" />
+    <!-- 4: worker.mjs from the manifest -->
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
+          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode worker --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --template &quot;$(_CloudflareHostDir)worker.template.mjs&quot; --assembly-name &quot;$(AssemblyName)&quot;" />
+    <!-- 6a: build stamp over every script of the folder (DEC-69) -->
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-stamp.mjs&quot; &quot;$(CloudflareWorkerDir)&quot;" />
+    <!-- 2: strict cfw-scan with the reviewed allow list of this runtime version (CFW2004) -->
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-scan.mjs&quot; &quot;$(CloudflareWorkerDir)&quot; --runtime &quot;$(_CfwRuntimeVersion)&quot;" />
+  </Target>
+
+  <!-- ===== CloudflareSizeGate: size report and budget gate (spec §9.1 steps 5-6, CFW2001) ===== -->
+  <Target Name="CloudflareSizeGate" AfterTargets="CloudflarePackageWorker" Condition="'$(CloudflarePublish)' == 'true'">
+    <PropertyGroup>
+      <_CfwReportArgs>--worker-dir &quot;$(CloudflareWorkerDir)&quot; --reports-dir &quot;$(CloudflareReportsDir)&quot; --budget-kb $(CloudflareSizeBudgetKB) --budget-mode $(CloudflareSizeBudgetMode) --runtime-version &quot;$(_CfwRuntimeVersion)&quot;</_CfwReportArgs>
+      <_CfwReportArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwReportArgs) --aot</_CfwReportArgs>
+      <_CfwReportArgs Condition="'$(CloudflareAssetBudgets)' != ''">$(_CfwReportArgs) --asset-budgets &quot;$(CloudflareAssetBudgets)&quot;</_CfwReportArgs>
+      <_CfwReportArgs Condition="'$(CloudflareSizeBaseline)' != ''">$(_CfwReportArgs) --baseline &quot;$(CloudflareSizeBaseline)&quot;</_CfwReportArgs>
+    </PropertyGroup>
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-report.mjs&quot; $(_CfwReportArgs)" />
+  </Target>
+</Project>

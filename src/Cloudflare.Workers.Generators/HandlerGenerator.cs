@@ -13,6 +13,11 @@ namespace Cloudflare.Workers.Generators;
 [Generator]
 internal sealed class HandlerGenerator : IIncrementalGenerator
 {
+    internal static class TrackingNames
+    {
+        public const string Handlers = "Handlers";
+    }
+
     private const string WorkerAttribute = "Cloudflare.Workers.CloudflareWorkerAttribute";
 
     public void Initialize(IncrementalGeneratorInitializationContext context)
@@ -22,6 +27,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                 WorkerAttribute,
                 static (node, _) => node is MethodDeclarationSyntax,
                 static (ctx, ct) => Extract(ctx, ct))
+            .WithTrackingName(TrackingNames.Handlers)
             .Collect();
 
         var inputs = handlers.Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker"));
@@ -337,7 +343,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         // Route
         sb.AppendLine("    public int Route(string method, string path)");
         sb.AppendLine("    {");
-        sb.AppendLine("        var span = path.AsSpan();");
+        sb.AppendLine("        var span = global::System.MemoryExtensions.AsSpan(path);");
         sb.AppendLine("        var pathMatched = false;");
         for (var i = 0; i < entries.Count; i++)
         {
@@ -362,7 +368,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("            case global::Cloudflare.Workers.Internal.Entry.RouteNotFound:");
         sb.AppendLine("                return global::Cloudflare.Workers.Internal.Problem.Create(context.Request!, global::System.Net.HttpStatusCode.NotFound);");
         sb.AppendLine("            case global::Cloudflare.Workers.Internal.Entry.RouteMethodNotAllowed:");
-        sb.AppendLine("                return global::Cloudflare.Workers.Internal.Problem.MethodNotAllowed(context.Request!, AllowFor(context.Request!.Path.AsSpan()));");
+        sb.AppendLine("                return global::Cloudflare.Workers.Internal.Problem.MethodNotAllowed(context.Request!, AllowFor(global::System.MemoryExtensions.AsSpan(context.Request!.Path)));");
         sb.AppendLine("        }");
         sb.AppendLine("        switch (route >> 1)");
         sb.AppendLine("        {");
@@ -488,7 +494,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             switch (seg.Kind)
             {
                 case SegmentKind.Literal:
-                    if (!bind) sb.AppendLine($"        if (!r.TryNext(out s) || !s.Equals({Lit(seg.Text)}, global::System.StringComparison.OrdinalIgnoreCase)) return false;");
+                    if (!bind) sb.AppendLine($"        if (!r.TryNext(out s) || !global::System.MemoryExtensions.Equals(s, {Lit(seg.Text)}, global::System.StringComparison.OrdinalIgnoreCase)) return false;");
                     else sb.AppendLine("        r.TryNext(out s);");
                     break;
                 case SegmentKind.CatchAll:
@@ -532,7 +538,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             : $"    private static global::Cloudflare.Workers.WorkerResponse Invoke_{index}(global::Cloudflare.Workers.WorkerContext context)");
         sb.AppendLine("    {");
         sb.AppendLine("        var request = context.Request!;");
-        var bindArgs = new List<string> { "request.Path.AsSpan()" };
+        var bindArgs = new List<string> { "global::System.MemoryExtensions.AsSpan(request.Path)" };
         bindArgs.AddRange(values.Select(v => $"out var {Local(v)}"));
         if (values.Count > 0) sb.AppendLine($"        Bind_{index}({string.Join(", ", bindArgs)});");
 
