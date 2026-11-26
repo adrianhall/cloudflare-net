@@ -104,7 +104,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 - Trim-safe and AOT-analyser clean (`IsTrimmable`, `IsAotCompatible`); no runtime reflection or runtime code generation in shipped assemblies.
 - Analyzers and generators run on .NET SDK 11 and are deterministic and incremental.
 - Every Must requirement has an automated test; every code snippet in the docs compiles in CI.
-- Semantic versioning; breaking changes only in major releases. Supported combination: .NET 11, `cf` 1.x (release candidate today; **verify against `cf` 1.0 GA**).
+- Semantic versioning; breaking changes only in major releases. Supported combination: .NET 11 (the tested runtime-pack list starts at 11.0.0, single-thread Mono; **.NET 10 is not a supported target**, only S11 evidence), `cf` 1.x (release candidate today; **verify against `cf` 1.0 GA**).
 
 ### 7.2 Size, performance and platform budgets (final after S2; **Paid plan baseline**)
 
@@ -129,7 +129,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 
 | Area | Support |
 | ------ | --------- |
-| .NET | .NET 11 SDK, Mono `browser-wasm`, single-threaded |
+| .NET | .NET 11 SDK, Mono `browser-wasm`, single-threaded; tested runtime pack 11.0.0 (.NET 10 is not a supported target) |
 | Dev OS | **macOS (arm64): POC, verified.** Linux (x64/arm64) where cheap. Windows: **post-POC** (kept in the plan, not deleted). |
 | IDE | **POC: VS Code with the open-source C# extension on macOS** (C# Dev Kit optional, see licence caveat in 02 DEC-56) and the `dotnet new` CLI; Windows/Linux via the CLI where cheap; Rider (Could). **Visual Studio 2026: post-POC, see [03-vs-spec.md](03-vs-spec.md).** |
 | Cloudflare tooling | `cf` 1.x (Node.js LTS), Wrangler as bundler delegated by `cf`; workerd for local dev |
@@ -208,4 +208,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.8 | S2, S3, S5, S8, S9 results folded in (02 v0.8): final cold budgets and startup gates (§7.2), Paid baseline with measured cold CPU, AOT opt-in (DEC-66), heap/GC defaults (DEC-67), dead-runtime recovery (DEC-68), project shape settled with CFW3001–3003, JSON paths, Build Output v1 (no `wrangler.config.ts`); R7/R13/R15 updated, R16 added; S10 added (in review) |
 | v0.8 fix round | Review fixes in 02/01 (see 02 §19): ICU caveat, AOT range and provisional AOT budgets, stale text, Quick start CI consistency |
 | v0.9 | S10 folded in (02 v0.9): per-isolate .NET call lock for all entry kinds (DEC-69, provisional on two conditions), serialisation cost and scale-by-isolates implication (DEC-70, §7.2 limitation, R17), R16 updated, P0 spike S10 complete; S3 VS Code UI observed 2026-11-26 (attach by `processName`); AOT decision confirmed (opt-in; trade-offs documented in 02 §13.5.1) |
-| v0.10 | S10 round 3 and S11 folded in (02 v0.10): DEC-69 Settled for Worker `fetch` and DO (soaks closed C1/C2; scheduler fallback; no per-DO opt-out); loader patching stays in place with exact counts per tested version, a tested-version list (`CFW2008`, `CloudflareAllowUntestedRuntime`) and a CI canary (DEC-64, TR-1, R1); R16 updated; P0 spike S11 complete |
+| v0.10 | (incl. review fixes: tested-version list starts at 11.0.0; .NET 10 not supported) S10 round 3 and S11 folded in (02 v0.10): DEC-69 Settled for Worker `fetch` and DO (soaks closed C1/C2; scheduler fallback; no per-DO opt-out); loader patching stays in place with exact counts per tested version, a tested-version list (`CFW2008`, `CloudflareAllowUntestedRuntime`) and a CI canary (DEC-64, TR-1, R1); R16 updated; P0 spike S11 complete |

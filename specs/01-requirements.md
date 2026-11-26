@@ -1025,7 +1025,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
 | Story | Change |
 |-------|--------|
-| US-RT-01 | Loader patch: exact counts per tested runtime version, post-conditions, P5b, assertions A1–A9; tested-version list (`CFW2008`) with `CloudflareAllowUntestedRuntime`; CI canary; scheduler fallback and build stamp (DEC-64, DEC-69) |
+| US-RT-01 | Loader patch (tested-version list starts at .NET 11.0.0; .NET 10 not supported): exact counts per tested runtime version, post-conditions, P5b, assertions A1–A9; tested-version list (`CFW2008`) with `CloudflareAllowUntestedRuntime`; CI canary; scheduler fallback and build stamp (DEC-64, DEC-69) |
 | US-RT-03 | DEC-69 Settled for Worker `fetch` and DO (provisional wording removed); other entry kinds per OQ-31 |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
