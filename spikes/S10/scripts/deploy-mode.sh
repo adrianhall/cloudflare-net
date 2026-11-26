@@ -8,6 +8,8 @@ D="out/deploy-$MODE"
 rm -rf "$D"; mkdir -p "$D"
 cp -R worker spike.json cloudflare.config.ts access.config.ts package.json "$D"/
 ln -s "$PWD/node_modules" "$D/node_modules"
+# fail when the stamp does not match the bytes being deployed (the stamp is what soak results cite)
+node scripts/stamp.mjs --check "$D" || exit 1
 # S10_OBS=1: enable Workers Logs (observability) in the deployed copy only, for the C2 telemetry (invocation events and the per-request `s10` log line)
 if [ "${S10_OBS:-0}" = "1" ]; then
   python3 - "$D/cloudflare.config.ts" <<'PY'

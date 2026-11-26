@@ -27,8 +27,14 @@ expect("dotnet.native.js", "A5-module-export", "Module\\['safeSetTimeout'\\] = s
 // A6: the glue's safeSetTimeout keeps the runtime alive and runs the callback as a user callback (semantics the host copies in `ctx` mode).
 expect("dotnet.native.js", "A6-safeSetTimeout-body", "var safeSetTimeout = \\(func, timeout\\) => \\{\\s*runtimeKeepalivePush\\(\\);\\s*return setTimeout\\(\\(\\) => \\{\\s*runtimeKeepalivePop\\(\\);\\s*callUserCallback\\(func\\);", 1);
 
+// A7-A9: the host also wraps the keepalive counter and calls the glue's exit check for the callbacks it fires itself (fallback entries). Quote- and whitespace-tolerant: the 10.x glue is
+// pretty-printed with single quotes, the 11.0.0 relinked glue is minified with double quotes. The host throws at install when one is missing (no silent skip of `maybeExit`).
+expect("dotnet.native.js", "A7-keepalive-push-export", "Module\\[['\"]runtimeKeepalivePush['\"]\\]\\s*=\\s*runtimeKeepalivePush;", 1);
+expect("dotnet.native.js", "A8-keepalive-pop-export", "Module\\[['\"]runtimeKeepalivePop['\"]\\]\\s*=\\s*runtimeKeepalivePop;", 1);
+expect("dotnet.native.js", "A9-maybeExit-export", "Module\\[['\"]maybeExit['\"]\\]\\s*=\\s*maybeExit;", 1);
+
 if (failures.length) {
   console.error(`CFW2011-class failure: the staged runtime no longer has the layout the S10 scheduler hook depends on:\n  ${failures.join("\n  ")}`);
   process.exit(1);
 }
-console.log("assert-runtime: OK (6 assertions on the staged runtime)");
+console.log("assert-runtime: OK (9 assertions on the staged runtime)");

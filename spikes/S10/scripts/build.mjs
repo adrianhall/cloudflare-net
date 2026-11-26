@@ -14,5 +14,7 @@ if (process.argv.includes("--refresh") || !existsSync(SNAPSHOT)) {
 }
 const r = spawnSync("node", ["../S1/scripts/stage.mjs", "--config", "Release", "--publish-dir", SNAPSHOT], { stdio: "inherit" });
 if (r.status !== 0) process.exit(r.status ?? 1);
+const st = spawnSync("node", ["scripts/stamp.mjs"], { stdio: "inherit" }); // the build always carries the stamp of its own host.mjs / index.mjs bytes
+if (st.status !== 0) process.exit(st.status ?? 1);
 const a = spawnSync("node", ["scripts/assert-runtime.mjs"], { stdio: "inherit" });
 process.exit(a.status ?? 1);

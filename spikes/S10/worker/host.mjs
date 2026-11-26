@@ -174,7 +174,9 @@ function installSchedulerHook(Module, mode) {
   const kaPop = Module.runtimeKeepalivePop.bind(Module);
   Module.runtimeKeepalivePush = () => (ka.monoPushes++, kaPush());
   Module.runtimeKeepalivePop = () => (ka.monoPops++, kaPop());
-  const maybeExit = typeof Module.maybeExit === "function" ? Module.maybeExit.bind(Module) : null;
+  // The glue exports (assert-runtime A7-A9) are required: fail at install, never skip silently. Skipping `maybeExit` would let the runtime keep a stale "nothing keeps me alive" state after a fallback ran, so the exit decision of the glue would never be taken for fake entries.
+  for (const name of ["runtimeKeepalivePush", "runtimeKeepalivePop", "maybeExit"]) if (typeof Module[name] !== "function") throw new Error(`CFW2011-class failure: the runtime glue does not export Module.${name} (assert-runtime A7-A9)`);
+  const maybeExit = Module.maybeExit.bind(Module);
 
   /**
    * What the glue's `callUserCallback` does, for the callbacks the host fires itself (fake entries, rescued real entries): run, treat ExitStatus / "unwind" as
@@ -197,7 +199,7 @@ function installSchedulerHook(Module, mode) {
       throw e;
     } finally {
       try {
-        maybeExit?.();
+        maybeExit();
       } catch {
         /* the glue swallows this too (handleException) */
       }
