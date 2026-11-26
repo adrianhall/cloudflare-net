@@ -32,7 +32,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 - **Local only:** packages are built into a **local folder NuGet feed**; documentation is built locally; the IDE is **VS Code + `dotnet new` on macOS**.
 - **MIT licence, no CLA.**
 - **All Visual Studio / VSIX work is post-POC** and lives in [03-vs-spec.md](03-vs-spec.md) (VS 2026 only; VS 2022 is not supported). The POC has no VS 2026 and no Windows agentic environment, so spike S4 cannot run.
-- **Post-POC (kept in the plan, not deleted):** Marketplace publishing, NuGet prefix reservation under a Cloudflare identity, package signing for public feeds, the support policy and the 1.0 lock (phases P6/P7 below).
+- **Post-POC (kept in the plan, not deleted):** Marketplace publishing, NuGet prefix reservation under a Cloudflare identity, package signing for public feeds, the support policy and the 1.0 lock (phases P7/P8 below).
 - **Not available / deferred:** Cloudflare memory snapshots (startup cost is a permanent design constraint); streaming bodies (deferred, valuable later for WebSocket support).
 
 ## 2. Problem
@@ -212,3 +212,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.9 | S10 folded in (02 v0.9): per-isolate .NET call lock for all entry kinds (DEC-69, provisional on two conditions), serialisation cost and scale-by-isolates implication (DEC-70, §7.2 limitation, R17), R16 updated, P0 spike S10 complete; S3 VS Code UI observed 2026-11-26 (attach by `processName`); AOT decision confirmed (opt-in; trade-offs documented in 02 §13.5.1) |
 | v0.10 | (incl. review fixes: tested-version list starts at 11.0.0; .NET 10 not supported) S10 round 3 and S11 folded in (02 v0.10): DEC-69 Settled for Worker `fetch` and DO (soaks closed C1/C2; scheduler fallback; no per-DO opt-out); loader patching stays in place with exact counts per tested version, a tested-version list (`CFW2008`, `CloudflareAllowUntestedRuntime`) and a CI canary (DEC-64, TR-1, R1); R16 updated; P0 spike S11 complete |
 | v0.11 | Implementation-ready (02 v0.11, DEC-71…DEC-80): interop marshalling, `WorkerEnv`, lock re-entry (provisional, WT-ASYNC-NEST), DO init, host contract, Node packaging tools, host source, fragment shape, local POC CI, scope and definition of done; phases re-cut (P1–P6, post-POC P7/P8); `samples/Todo` added (D8); risk R18 |
+| v0.11 review fixes | 02 v0.11 review fixes (see 02 §19): `Route` and async flags, Workflow lock lending, P1 host files and tools specified, DoD tests (E2E port to `eng/e2e/`), phases renumbered P7/P8 for post-POC |
