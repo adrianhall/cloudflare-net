@@ -1,6 +1,8 @@
 using Orders;
 using Xunit;
 
+namespace Orders.Tests;
+
 public class OrderHandlerTests
 {
     [Fact]

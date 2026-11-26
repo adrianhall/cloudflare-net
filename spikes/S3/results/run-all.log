@@ -18,7 +18,7 @@ $ dotnet pack sdk/Cloudflare.Workers.Sdk/Cloudflare.Workers.Sdk.csproj -c Releas
 
 ### a: dotnet test (clean)
 $ (cd ./candidate-a) dotnet test
-<S3>/candidate-a/Orders.Tests/OrderHandlerTests.cs(32,60): warning CA1416: This call site is reachable on all platforms. 'Hello.HostUpper(string)' is only supported on: 'browser'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [<S3>/candidate-a/Orders.Tests/Orders.Tests.csproj]
+<S3>/candidate-a/Orders.Tests/OrderHandlerTests.cs(34,60): warning CA1416: This call site is reachable on all platforms. 'Hello.HostUpper(string)' is only supported on: 'browser'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [<S3>/candidate-a/Orders.Tests/Orders.Tests.csproj]
 Running tests from <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64)
 <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+5/x0/?0] (Nms)
 
@@ -27,7 +27,7 @@ Test run summary: Passed!
   failed: 0
   succeeded: 5
   skipped: 0
-  duration: 876ms
+  duration: 791ms
 
 => exit 0 (as expected)
 
@@ -38,10 +38,10 @@ $ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --nologo -o <S3>/ou
   Orders.Worker -> <S3>/candidate-a/Orders.Worker/bin/Release/net11.0/Orders.Worker.dll
   Optimizing assemblies for size. This process might take a while.
   Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
-  [1/4] driver.c -> driver.o [took 0.728s]
-  [2/4] corebindings.c -> corebindings.o [took 0.970s]
-  [3/4] pinvoke.c -> pinvoke.o [took 1.228s]
-  [4/4] runtime.c -> runtime.o [took 1.274s]
+  [1/4] runtime.c -> runtime.o [took 1.001s]
+  [2/4] corebindings.c -> corebindings.o [took 1.214s]
+  [3/4] pinvoke.c -> pinvoke.o [took 1.462s]
+  [4/4] driver.c -> driver.o [took 1.578s]
   Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
   Linking with emcc with -O2. This may take a while ...
   Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
@@ -63,10 +63,10 @@ $ (cd ./candidate-a) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configu
   Determining projects to restore...
   Restored <S3>/candidate-a/Orders.Worker/Orders.Worker.csproj (in N ms).
   Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
-  [1/4] pinvoke.c -> pinvoke.o [took 0.720s]
-  [2/4] runtime.c -> runtime.o [took 0.994s]
-  [3/4] corebindings.c -> corebindings.o [took 1.241s]
-  [4/4] driver.c -> driver.o [took 1.251s]
+  [1/4] driver.c -> driver.o [took 0.413s]
+  [2/4] pinvoke.c -> pinvoke.o [took 0.420s]
+  [3/4] runtime.c -> runtime.o [took 0.425s]
+  [4/4] corebindings.c -> corebindings.o [took 0.425s]
   Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
   Linking with emcc with -O2. This may take a while ...
   Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
@@ -79,14 +79,14 @@ $ (cd ./candidate-a) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configu
 ### b: dotnet test (clean)
 $ (cd ./candidate-b) dotnet test
 Running tests from <S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64)
-<S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+3/x0/?0] (1s 713ms)
+<S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll (net11.0|arm64) passed [+3/x0/?0] (Nms)
 
 Test run summary: Passed!
   total: 3
   failed: 0
   succeeded: 3
   skipped: 0
-  duration: 2s 559ms
+  duration: 731ms
 
 => exit 0 (as expected)
 
@@ -97,10 +97,10 @@ $ (cd ./candidate-b) dotnet publish Orders.Worker -c Release --nologo -o <S3>/ou
   Optimizing assemblies for size. This process might take a while.
   Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
   Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
-  [1/4] driver.c -> driver.o [took 0.721s]
-  [2/4] corebindings.c -> corebindings.o [took 0.970s]
-  [3/4] pinvoke.c -> pinvoke.o [took 1.226s]
-  [4/4] runtime.c -> runtime.o [took 1.250s]
+  [1/4] driver.c -> driver.o [took 0.720s]
+  [2/4] runtime.c -> runtime.o [took 0.975s]
+  [3/4] corebindings.c -> corebindings.o [took 1.223s]
+  [4/4] pinvoke.c -> pinvoke.o [took 1.236s]
   Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
   Linking with emcc with -O2. This may take a while ...
   Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
@@ -123,10 +123,10 @@ $ (cd ./candidate-b) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configu
 $ (cd ./candidate-b) dotnet msbuild Orders.Worker -restore -t:Publish -p:Configuration=Release -p:CloudflarePublish=true -p:PublishDir=<S3>/out/b-msbuild/ -nologo -v:m
   Orders.Core -> <S3>/candidate-b/Orders.Core/bin/Release/net11.0/Orders.Core.dll
   Compiling native assets with /usr/local/share/dotnet/packs/Microsoft.NET.Runtime.Emscripten.6.0.2.Sdk.osx-arm64/11.0.0/Sdk/../tools/emscripten/emcc with -Oz. This may take a while ...
-  [1/4] corebindings.c -> corebindings.o [took 0.717s]
-  [2/4] driver.c -> driver.o [took 0.982s]
-  [3/4] pinvoke.c -> pinvoke.o [took 1.240s]
-  [4/4] runtime.c -> runtime.o [took 1.256s]
+  [1/4] driver.c -> driver.o [took 0.736s]
+  [2/4] corebindings.c -> corebindings.o [took 0.984s]
+  [3/4] pinvoke.c -> pinvoke.o [took 1.221s]
+  [4/4] runtime.c -> runtime.o [took 1.239s]
   Linking for initial memory $(WasmInitialHeapSize)=33554432 bytes. Set this msbuild property to change the value.
   Linking with emcc with -O2. This may take a while ...
   Running wasm-opt with --enable-simd --enable-exception-handling --enable-reference-types --enable-multivalue --enable-bulk-memory --enable-nontrapping-float-to-int --enable-simd --strip-dwarf
@@ -191,7 +191,7 @@ $ (cd ./candidate-a) dotnet publish Orders.Worker -c Release -r osx-arm64 --nolo
 ### guard: RuntimeIdentifier=browser-wasm in the project body, dotnet build (expect CFW3003)
 $ (cd ./probe-bodyrid) dotnet build -p:Body=wasm --nologo
 
-Time Elapsed 00:00:00.04
+Time Elapsed 00:00:00.05
 
 => exit 1 (as expected)
 
@@ -240,7 +240,7 @@ $ (cd ./candidate-a) dotnet publish Orders.Worker -c Release --nologo -o <S3>/ou
 
 ###   ... dotnet build --no-restore afterwards fails (assets are browser-wasm)
 $ (cd ./candidate-a) dotnet build Orders.Worker -c Release --no-restore --nologo
-Time Elapsed 00:00:00.02
+Time Elapsed 00:00:00.03
 
 => exit 1 (as expected)
 
@@ -248,41 +248,41 @@ Time Elapsed 00:00:00.02
 $ (cd ./candidate-a) dotnet test
   succeeded: 5
   skipped: 0
-  duration: 618ms
+  duration: 619ms
 
 => exit 0 (as expected)
 
 ### debug-wait task (candidate-a): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
 $ (cd ./candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests -- dotnet run --project Orders.Tests -- -waitForDebugger
-[+   829 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
-[+   829 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
-[+ 10099 ms] <ps while waiting>
-    1100 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
-     1102 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
+[+   790 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
+[+   791 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
+[+ 10115 ms] <ps while waiting>
+    91054 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
+    91056 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
 [+ 12003 ms] <killing after 12 s>
-[+ 12026 ms] <process exited: code=143 signal=null>
+[+ 12017 ms] <process exited: code=143 signal=null>
 
 => exit 0 (as expected)
 
 ### debug-wait task (candidate-b): 'dotnet run --project Orders.Tests -- -waitForDebugger' prints the waiting line live
 $ (cd ./candidate-b) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests -- dotnet run --project Orders.Tests -- -waitForDebugger
-[+   670 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
-[+   670 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
-[+ 10084 ms] <ps while waiting>
-    1484 Ss   dotnet run --project Orders.Tests -- -waitForDebugger
-     1498 S    <S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
-[+ 12004 ms] <killing after 12 s>
-[+ 12027 ms] <process exited: code=143 signal=null>
+[+   633 ms] xUnit.net v3 In-Process Runner v4.0.3+384aa7f0b4 (64-bit .NET 11.0.0)
+[+   633 ms] Waiting for debugger to be attached... (press Ctrl+C to abort)
+[+ 10083 ms] <ps while waiting>
+    91160 Rs   dotnet run --project Orders.Tests -- -waitForDebugger
+    91161 S    <S3>/candidate-b/Orders.Tests/bin/Debug/net11.0/Orders.Tests -waitForDebugger
+[+ 12002 ms] <killing after 12 s>
+[+ 12021 ms] <process exited: code=143 signal=null>
 
 => exit 0 (as expected)
 
 ### contrast: 'dotnet test' (MTP) prints nothing until it ends
 $ (cd ./candidate-a) node ../scripts/stamp-run.mjs --kill-after 12 --ps Orders.Tests --env TESTINGPLATFORM_WAIT_ATTACH_DEBUGGER=1 -- dotnet test --project Orders.Tests
-[+ 10079 ms] <ps while waiting>
-    1750 Ss   dotnet test --project Orders.Tests
-     1830 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests --server dotnettestcli --dotnet-test-p
-[+ 12005 ms] <killing after 12 s>
-[+ 12021 ms] <process exited: code=0 signal=null>
+[+ 10086 ms] <ps while waiting>
+    91262 Ss   dotnet test --project Orders.Tests
+    91275 S    <S3>/candidate-a/Orders.Tests/bin/Debug/net11.0/Orders.Tests --server dotnettestcli --dotnet-test-p
+[+ 12004 ms] <killing after 12 s>
+[+ 12026 ms] <process exited: code=0 signal=null>
 
 => exit 0 (as expected)
 

@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Attach to unit tests (pick the Orders.Tests process)",
+      "name": "Attach to unit tests",
       "type": "coreclr",
       "request": "attach",
-      "processId": "${command:pickProcess}",
+      "processName": "Orders.Tests",
       "preLaunchTask": "test-wait-for-debugger"
     }
   ]

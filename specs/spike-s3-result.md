@@ -4,7 +4,7 @@ Spec: `02-specification.md` §12.3, DEC-14. Code: `spikes/S3/` (kept). Inputs: S
 
 ## 1. Summary / status
 
-**S3 complete on macOS arm64 and Linux (Ubuntu 26.04 aarch64, `dotnet test` only); Windows post-POC. The VS Code debug task mechanics are now observed (live "waiting" line, attachable PID); only the VS Code UI part (picker, breakpoint binding, Test Explorer) needs the user (§5).** Fix round 1 (phase-gate review) is recorded in §14.
+**S3 complete on macOS arm64 and Linux (Ubuntu 26.04 aarch64, `dotnet test` only); Windows post-POC. The VS Code UI part was observed by the user on 2026-11-26 (task, picker, attach, breakpoint, Test Explorer; §5.3). Open: Linux `dotnet publish`, and the later `processName` launch configuration is not yet UI-verified (§5.4).** Fix round 1 (phase-gate review) is in §14.
 
 - A wrapper MSBuild SDK `Cloudflare.Workers.Sdk` **can** sit on `Microsoft.NET.Sdk.WebAssembly`, but **not by merely importing it after pre-setting the RID**. Three extra pieces were needed, each found by a failing build (§4.1): import `Microsoft.NET.Sdk.StaticWebAssets` props/targets ourselves when the RID is the host's; override the values the WebAssembly props force (`SelfContained`, `PublishTrimmed`) and the SDK defaults that "when empty" cannot beat (`OutputType`, `AllowUnsafeBlocks`); and detect the nested-publish re-evaluation (`_WasmIsPublishing`, `WasmBuildingForNestedPublish`) because the WebAssembly SDK empties `_IsPublishing` for it.
 - **Candidate A (single Worker Exe, referenced by xUnit v3) works**: `dotnet test` passes from a clean state (5/5) with only these one-time, disclosed steps: `node scripts/pack-sdk.mjs` once (**POC-only: local feed; a published SDK on NuGet removes the pack step**), the template's `global.json` with the Microsoft.Testing.Platform runner, and a `.slnx` at the folder root, `dotnet publish` produces S1-compatible output that serves `200` under `cf dev`.
@@ -238,14 +238,23 @@ Target 0: (Orders.Tests) stopped.
 
 (The test host's main thread is blocked in a condition wait, the debugger-wait loop.) This is a native attach and proves only that the process is attachable on this machine, not managed breakpoints.
 
-### 5.3 Still needs user observation (VS Code UI only)
+### 5.3 User observation in VS Code (2026-11-26, macOS, candidate A, `pickProcess` configuration)
 
-Not observed (no UI access): the process picker listing, the managed attach by the C# extension (`vsdbg`), breakpoint binding in a source file of a referenced Exe project, and C# Dev Kit Test Explorer behaviour. The C# extension 2.160.4 and C# Dev Kit are already installed (`code --install-extension ms-dotnettools.csharp` otherwise). Steps:
-1. `cd spikes/S3 && node scripts/pack-sdk.mjs` once, then `cd candidate-a && code .`.
-2. Set a breakpoint in `Orders.Worker/OrderHandler.cs` (`Greet`).
-3. Run and Debug → "Attach to unit tests (pick the Orders.Tests process)" → F5. The task builds and starts the host; the picker opens; choose the `Orders.Tests` process (not `dotnet run`).
-4. Expected: the debugger attaches, the tests then run and the breakpoint hits in `OrderHandler.Greet`. Report: does `preLaunchTask` complete (the task must not hang), does the picker list the process, does the breakpoint bind, and does Test Explorer list/run/debug the xUnit v3 tests?
-5. Repeat in `candidate-b` (breakpoint in `Orders.Core/OrderHandler.cs`).
+Run and Debug → "Attach to unit tests" with the `test-wait-for-debugger` task of §5.1. Started with the green play button (see "How to start" below).
+
+- **Task:** the `preLaunchTask` completed: the output reached `Waiting for debugger to be attached...` and the process picker opened. The live-line fix of §5.1 works in VS Code.
+- **Picker:** it listed **two** processes: `dotnet` 82808 (the `dotnet run --project Orders.Tests -- -waitForDebugger` parent) and `Orders.Tests -waitForDebugger` 82838 (the test host, child of 82808).
+- **Wrong pick:** on the first try the user picked the `dotnet run` parent. `vsdbg` attached to it, printed many "skipped loading symbols / Just My Code" lines, the breakpoint stayed grey and the test host kept waiting. The picker is error-prone.
+- **Right pick (`Orders.Tests`):** the run went Discovering, Discovered, Starting; the breakpoint in `OrderHandler.Greet` (line 9) **bound and was hit**; after Continue the summary read Total 5, Errors 0, Failed 0, Skipped 0, Time 84.297 s (mostly paused).
+- **Test Explorer (C# Dev Kit):** the tests were listed (grey before the first run) and turned to green ticks on Run Tests. The tree showed a **blank node** between `Orders.Tests` and `OrderHandlerTests` because the test class was in the global namespace.
+- **How to start:** F5 is taken by macOS dictation on this machine, so the user used the green play button. Both ways work: the green play button in the Run and Debug view, or menu Run → Start Debugging (F5 where it is free).
+
+Consequences, applied on 2026-11-26 (§5.4): attach by `processName` instead of the picker, and test classes in a namespace.
+
+### 5.4 Changes after the observation (not yet UI-verified)
+
+1. **`launch.json` attaches by `processName`, no picker.** Configuration "Attach to unit tests": `"type": "coreclr"`, `"request": "attach"`, `"processName": "Orders.Tests"`, same `preLaunchTask`. `tasks.json` is unchanged. Evidence that `coreclr` attach supports it: the C# extension 2.160.4 schema (`package.json`, the `attach` object of the `coreclr` configuration, around line 2763) defines `processName` (string) with the description "The process name to attach to. If this is used, `processId` should not be used." (`package.nls.json`, key `generateOptionsSchema.processName.markdownDescription`). The name matches only the test host (`Orders.Tests`); the parent is named `dotnet`, which removes the wrong pick. The test project is `Orders.Tests` in both candidates (B's test project is also named `Orders.Tests`). **Not UI-verified: the user will re-check** (does the attach happen without the picker, and is the `Orders.Tests` process found while `dotnet run` is the parent?).
+2. **Test classes now declare a namespace** (`namespace Orders.Tests;`, file-scoped) in both candidates, to remove the blank Test Explorer node. After the change: `dotnet test` A 5/5, B 3/3, `scripts/run-all.mjs` 27/27 ok. The Test Explorer tree itself was not re-checked.
 
 ## 6. Linux / Windows
 
@@ -304,12 +313,13 @@ Why not unconditional: A depends on SDK internals that changed behaviour under u
 - **The candidates' Worker uses `Hello.Greet`** (global namespace) because S1's `index.mjs` calls `exports.Hello.Greet`.
 - **`pack-sdk.mjs` no longer deletes the NuGet cache** (an earlier version did; removed because Safety Net blocks such deletion in shell form, so it must not be hidden in a script). Bump the version instead.
 - **Task command changed in fix round 1**: `dotnet test` (buffered) → `dotnet run ... -- -waitForDebugger` (live), §5.1.
+- **Launch configuration changed after the user's UI run** (`pickProcess` → `processName`; test namespaces), §5.4.
 - **Wrapper version bumped to `0.0.3-spike`** during fix round 1 (guards added; NuGet caches by version).
 - **No deploy** was done (not needed); no Cloudflare resources were created.
 
 ## 11. Open issues
 
-1. **VS Code UI part** (picker, managed attach, breakpoint binding, Test Explorer) not driven (§5.3); the task mechanics are observed.
+1. **VS Code UI part observed by the user** (§5.3). Remaining: re-check of the `processName` launch configuration and the namespaced Test Explorer tree (§5.4); candidate B was not tried in the UI.
 2. **Linux `dotnet publish`** not run (container cannot reach nuget.org behind the TLS proxy, §6); **Windows** post-POC.
 3. **VS Publish / FC-1** path not tested (belongs to 03); expected to need A′.
 4. `--no-build`/`--no-restore` across modes are unsupported (NETSDK1047, §4.9); not wrapped in a CFW error. The wrapper SDK's SDK-internal couplings (§7) need the canary run on each .NET servicing update; not yet in any CI.
@@ -326,6 +336,8 @@ Why not unconditional: A depends on SDK internals that changed behaviour under u
 4. **DEC-14 / new diagnostic.** Add diagnostic **CFW3001** (error): publishing without `browser-wasm` (`_IsPublishing` not set and `CloudflarePublish` not true). Without it `dotnet msbuild -t:Publish` silently emits a host-RID app. Evidence: §4.4. (Check the diagnostic numbering against the CFW registry; 3001 was chosen only for the spike.)
 5. **Template assets / US-DX-01.** `global.json` must contain `"test": { "runner": "Microsoft.Testing.Platform" }` (xUnit v3 on .NET 10+/11 SDK), plus `msbuild-sdks` for the SDK version; the test project needs only `xunit.v3` (no `Microsoft.NET.Test.Sdk`, no `xunit.runner.visualstudio`); the template includes a `.slnx`. Evidence: §4.6.
 6. **§12.3 / US-DX-02 debugging recipe, and the template `.vscode/launch.json` asset row in `02-specification.md` (the row that says "`test (debug)` task that starts `dotnet test` with `VSTEST_HOST_DEBUG=1`"; line 1461 at the time of this edit, 1423 in the review; search for `VSTEST_HOST_DEBUG`).** Replace `dotnet test` + `VSTEST_HOST_DEBUG=1` with a background task running `dotnet run --project <Name>.Tests -- -waitForDebugger` (xUnit v3's flag; `endsPattern` `Waiting for debugger to be attached`), because (a) VSTest's variable does not apply to xUnit v3 / MTP and (b) `dotnet test` buffers the test host's output, so its "waiting" line is not live and a background `preLaunchTask` would hang. Use the `candidate-a/.vscode` files. Evidence: §5.1, §5.2.
+6a. **Template debug configuration attaches by `processName`, not the picker.** In `launch.json` use `"processName": "<Name>.Tests"` instead of `"processId": "${command:pickProcess}"`: the picker lists both the `dotnet run` parent and the test host, and attaching to the parent (observed 2026-11-26) leaves the breakpoint grey while the host keeps waiting. Schema evidence: §5.4. UI re-check pending.
+6b. **Template tests declare a namespace** (file-scoped, `namespace <Name>.Tests;`): a global-namespace test class shows a blank node in the C# Dev Kit Test Explorer tree (observed 2026-11-26). Also document both ways to start debugging (green play button, Run → Start Debugging), since F5 can be taken by OS shortcuts (macOS dictation).
 7. **Testing guidance (§ on `IHostBridge` / DX docs).** `[JSImport]` methods throw `PlatformNotSupportedException` on the host and trigger CA1416; keep handler logic in pure methods and put the bridge behind an interface; `[JSExport]` methods are plain methods. Evidence: §4.5.
 8. **§4.1 repo layout.** Add `spikes/S3/` and say the S3 canary `scripts/run-all.mjs` is the SDK-compatibility check to be run on every .NET SDK update (and become a CI job in the product). Evidence: §7.
 9. **Wrapper SDK guards.** Add diagnostics CFW3002 (publishing with a `RuntimeIdentifier` other than `browser-wasm`, e.g. `dotnet publish -r` or a RID in the project body) and CFW3003 (`RuntimeIdentifier=browser-wasm` outside a publish); document `--no-build`/`--no-restore` across build and publish as unsupported (NETSDK1047). Evidence: §4.9.
