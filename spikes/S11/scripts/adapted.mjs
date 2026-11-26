@@ -26,6 +26,13 @@ export const EXPECTED = {
 EXPECTED["10.0.14"] = EXPECTED["10.0.9"]; // identical JS apart from the git hash / version string (diff-metrics.json)
 
 /**
+ * Exact count per tested version for S10's scheduler assertions A1-A9 (S10 itself asserts 1, A4: 3). Kept as a table so a changed
+ * expectation in S10 is noticed, and so each version asserts its own number as DEC-64 requires.
+ */
+const A_ROW = { A1: 1, A2: 1, A3: 1, A4: 3, A5: 1, A6: 1, A7: 1, A8: 1, A9: 1 };
+export const ASSERTION_EXPECTED = { "10.0.9": A_ROW, "10.0.14": A_ROW, "11.0.0": A_ROW };
+
+/**
  * Classifies a runtime-pack version against the tested list:
  *  - "tested": exact version in TESTED; its own row applies.
  *  - "untested-servicing": same major.minor as a tested version; the newest tested servicing row of that major.minor is the baseline.

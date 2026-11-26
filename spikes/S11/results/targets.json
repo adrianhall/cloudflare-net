@@ -232,6 +232,30 @@
           "actual": 0,
           "status": "FAIL",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -500,7 +524,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -508,9 +532,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": true,
+          "A2": true,
+          "A3": true,
+          "A4": true,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": true
+        },
         "policy": {
           "status": "tested",
           "baseline": "10.0.9",
@@ -746,6 +805,30 @@
           "actual": 0,
           "status": "FAIL",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -1014,7 +1097,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -1022,9 +1105,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": true,
+          "A2": true,
+          "A3": true,
+          "A4": true,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": true
+        },
         "policy": {
           "status": "tested",
           "baseline": "10.0.14",
@@ -1245,6 +1363,30 @@
           "actual": 0,
           "status": "FAIL",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -1503,7 +1645,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -1511,9 +1653,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": true,
+          "A2": true,
+          "A3": true,
+          "A4": true,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": true
+        },
         "policy": {
           "status": "tested",
           "baseline": "11.0.0",
@@ -1730,6 +1907,30 @@
           "actual": 1,
           "status": "pass",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -1988,7 +2189,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -1996,9 +2197,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": true,
+          "A2": true,
+          "A3": true,
+          "A4": true,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": true
+        },
         "policy": {
           "status": "tested",
           "baseline": "11.0.0",
@@ -2202,6 +2438,30 @@
           "actual": 0,
           "status": "FAIL",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -2460,7 +2720,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -2468,9 +2728,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": false,
+          "A2": false,
+          "A3": false,
+          "A4": false,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": true
+        },
         "policy": {
           "status": "tested",
           "baseline": "11.0.0",
@@ -2686,6 +2981,30 @@
           "actual": 0,
           "status": "FAIL",
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
+        },
+        {
+          "id": "A7-keepalive-push-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+        },
+        {
+          "id": "A8-keepalive-pop-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+        },
+        {
+          "id": "A9-maybeExit-export",
+          "file": "dotnet.native.js",
+          "expected": 1,
+          "actual": 0,
+          "status": "FAIL",
+          "source": "spikes/S10/scripts/assert-runtime.mjs:34"
         }
       ],
       "scan": {
@@ -2962,7 +3281,7 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
           },
           {
             "id": "A6-safeSetTimeout-body",
@@ -2970,9 +3289,44 @@
             "expected": 1,
             "actual": 1,
             "status": "pass",
-            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+            "source": "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A7-keepalive-push-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:32"
+          },
+          {
+            "id": "A8-keepalive-pop-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:33"
+          },
+          {
+            "id": "A9-maybeExit-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:34"
           }
         ],
+        "assertionsMatchExactTable": {
+          "A1": false,
+          "A2": false,
+          "A3": false,
+          "A4": false,
+          "A5": true,
+          "A6": true,
+          "A7": true,
+          "A8": true,
+          "A9": false
+        },
         "policy": {
           "status": "tested",
           "baseline": "11.0.0",
@@ -3119,21 +3473,39 @@
       "a5OnOriginal": 1,
       "a5OnMutated": 0,
       "a6OnOriginal": 1,
-      "a6OnMutated": 0
+      "a6OnMutated": 0,
+      "a7OnOriginal": 1,
+      "a7OnMutated": 0,
+      "a8OnOriginal": 1,
+      "a8OnMutated": 0,
+      "a9OnOriginal": 1,
+      "a9OnMutated": 0
     },
     {
       "target": "11.0.0 prebuilt glue",
       "a5OnOriginal": 1,
       "a5OnMutated": 0,
       "a6OnOriginal": 1,
-      "a6OnMutated": 0
+      "a6OnMutated": 0,
+      "a7OnOriginal": 1,
+      "a7OnMutated": 0,
+      "a8OnOriginal": 1,
+      "a8OnMutated": 0,
+      "a9OnOriginal": 1,
+      "a9OnMutated": 0
     },
     {
       "target": "10.0.14 prebuilt glue",
       "a5OnOriginal": 1,
       "a5OnMutated": 0,
       "a6OnOriginal": 1,
-      "a6OnMutated": 0
+      "a6OnMutated": 0,
+      "a7OnOriginal": 1,
+      "a7OnMutated": 0,
+      "a8OnOriginal": 1,
+      "a8OnMutated": 0,
+      "a9OnOriginal": 1,
+      "a9OnMutated": 0
     }
   ]
 }

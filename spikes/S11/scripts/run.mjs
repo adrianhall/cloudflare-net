@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { FILE_PATCHES, PATCHED_FILES, PRELUDES, applyPatch, countAssets, countMatches, extractBootConfig, B1_PATTERN, B1_REPLACEMENT } from "../../S1/scripts/patches.mjs";
-import { EXPECTED, POSTCONDITIONS, TESTED, decide, patchesForVersion } from "./adapted.mjs";
+import { ASSERTION_EXPECTED, EXPECTED, POSTCONDITIONS, TESTED, decide, patchesForVersion } from "./adapted.mjs";
 import { ADAPTED_GLUE_ASSERTIONS } from "./assertions-adapted.mjs";
 import { lintPatches } from "./lint.mjs";
 import { scanPaths } from "../../shared/cli/cfw-scan.mjs";
@@ -74,12 +74,18 @@ function scanCopies(tag, files, kind) {
 /** S10's A1-A4 as written; A5/A6 either as S10 wrote them or as the adapted (shape-tolerant) versions. */
 function assertions(patched, adaptedGlue) {
   const base = s10.filter((a) => !(adaptedGlue && ADAPTED_GLUE_ASSERTIONS.some((g) => g.id === a.id)));
-  const list = [...base.map((a) => ({ ...a })), ...(adaptedGlue ? ADAPTED_GLUE_ASSERTIONS.map((g) => ({ ...g, source: "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs" })) : [])].sort((a, b) => a.id.localeCompare(b.id));
+  const list = [...base.map((a) => ({ ...a })), ...(adaptedGlue ? ADAPTED_GLUE_ASSERTIONS.map((g) => ({ ...g, source: "spikes/S10/scripts/assert-runtime.mjs:26 (A5) and :28 (A6) (originals); adapted in spikes/S11/scripts/assertions-adapted.mjs" })) : [])].sort((a, b) => a.id.localeCompare(b.id));
   return list.map((a) => {
     const text = patched[a.file];
     const actual = text === undefined ? null : countMatches(text, new RegExp(a.pattern, "g"));
     return { id: a.id, file: a.file, expected: a.expected, actual, status: actual === a.expected ? "pass" : "FAIL", source: a.source };
   });
+}
+
+/** Exact count per tested version for A1-A9 (table in adapted.mjs); also guards against S10 changing an expectation unnoticed. */
+function assertionTableCheck(version, rows) {
+  const row = ASSERTION_EXPECTED[version];
+  return row ? Object.fromEntries(rows.map((r) => [r.id.split("-")[0], row[r.id.split("-")[0]] === r.actual])) : null;
 }
 
 mkdirSync(join(ROOT, "results"), { recursive: true });
@@ -120,6 +126,7 @@ for (const t of T) {
     postConditions: post.map((c) => ({ ...c, status: c.remaining === 0 ? "pass" : "FAIL" })),
     captureLint: { original: origLint.filter((l) => l.status === "FAIL").map((l) => ({ id: l.id, hardCoded: l.hardCoded })), adaptedFailures: adLint.filter((l) => l.status === "FAIL").map((l) => l.id), originalP2: origLint.find((l) => l.id === "P2-native-wasm-is-module"), adaptedP2: adLint.find((l) => l.id === "P2-native-wasm-is-module") },
     assertions: assertions(ad.patched, true),
+    assertionsMatchExactTable: assertionTableCheck(t.version, assertions(ad.patched, true)),
     policy: decide({ version: t.version, counts, postConditionFailures: post.filter((c) => c.remaining !== 0).map((c) => c.id), lintFailures: adLint.filter((l) => l.status === "FAIL").map((l) => l.id) }),
     scanPatched: scanCopies(`${t.id} adapted`, ad.patched, "patched"),
     // Byte-identity with the original set's output on 11.0.0 (P2 names its buffer `cfwBuf` instead of `e`, so compare modulo that).
@@ -184,15 +191,23 @@ for (const [version, id] of [["10.0.9", "10.0.9 prebuilt glue"], ["10.0.14", "10
   mutation.push({ version, assertionsMutated: total, detectedByExactCount: detected });
 }
 
-// negative controls for the adapted A5/A6: a changed glue (keepalive call removed / export renamed) must fail them
+// negative controls for the adapted (A5/A6 shape-tolerant): a changed glue (keepalive call removed / export renamed) must fail them
 const glueMutation = [];
+const s10Glue = Object.fromEntries(s10.filter((a) => /^A[789]-/.test(a.id)).map((a) => [a.id.split("-")[0], a])); // A7-A9 exactly as S10 wrote them
 for (const id of ["11.0.0 relinked glue", "11.0.0 prebuilt glue", "10.0.14 prebuilt glue"]) {
   const glue = rawByTarget[id]["dotnet.native.js"];
   const a6Mut = glue.replace("runtimeKeepalivePush();", "noop();");
   const a5Mut = glue.replace(/Module\[['"]safeSetTimeout['"]\]/, "Module.renamed");
   const count = (g, a) => countMatches(g, new RegExp(a.pattern, "g"));
   const [a5, a6] = ["A5-module-export", "A6-safeSetTimeout-body"].map((i) => ADAPTED_GLUE_ASSERTIONS.find((a) => a.id === i));
-  glueMutation.push({ target: id, a5OnOriginal: count(glue, a5), a5OnMutated: count(a5Mut, a5), a6OnOriginal: count(glue, a6), a6OnMutated: count(a6Mut, a6) });
+  const row = { target: id, a5OnOriginal: count(glue, a5), a5OnMutated: count(a5Mut, a5), a6OnOriginal: count(glue, a6), a6OnMutated: count(a6Mut, a6) };
+  for (const [k, a] of Object.entries(s10Glue)) {
+    const name = { A7: "runtimeKeepalivePush", A8: "runtimeKeepalivePop", A9: "maybeExit" }[k];
+    const mutated = glue.replace(new RegExp(`Module\\[['"]${name}['"]\\]`), "Module.renamed");
+    row[`${k.toLowerCase()}OnOriginal`] = count(glue, a);
+    row[`${k.toLowerCase()}OnMutated`] = count(mutated, a);
+  }
+  glueMutation.push(row);
 }
 
 writeFileSync(join(ROOT, "results/targets.json"), sanitize(JSON.stringify({ tested: TESTED, expectedCounts: EXPECTED, targets: all, policyScenarios: scenarios, mutationTest: mutation, adaptedGlueAssertionMutation: glueMutation }, null, 2)) + "\n");
@@ -207,11 +222,11 @@ for (const r of all) {
   console.log(" adapted  ", r.adapted.patches.map((x) => `${short(x.id)}:${cell(x)}`).join("  "), "| post:", r.adapted.postConditions.map((c) => c.status).join(","));
   console.log(" lint     original FAIL:", r.adapted.captureLint.original.map((l) => `${short(l.id)}[${l.hardCoded}]`).join(" "), "| adapted FAIL:", r.adapted.captureLint.adaptedFailures.join(",") || "none");
   console.log(" B1       ", r.b1.status, r.b1.assets ?? "", "assets");
-  console.log(" A1-A6    ", r.assertions.map((x) => `${x.id.split("-")[0]}:${x.actual === null ? "n/a" : cell(x)}`).join("  "), "| adapted A5/A6:", r.adapted.assertions.map((x) => `${x.id.split("-")[0]}:${x.status}`).join(" "));
+  console.log(" A1-A9    ", r.assertions.map((x) => `${x.id.split("-")[0]}:${x.actual === null ? "n/a" : cell(x)}`).join("  "), "| adapted (A5/A6 shape-tolerant):", r.adapted.assertions.map((x) => `${x.id.split("-")[0]}:${x.status}`).join(" "));
   console.log(" policy   ", `${r.adapted.policy.status} -> ${r.adapted.policy.action}${r.adapted.policy.diagnostic ? " " + r.adapted.policy.diagnostic : ""}`);
   console.log(` scan     raw ${r.scan.raw.findingsNoAllowList} | patched ${r.scan.patched.findingsNoAllowList} (allow-list: ${r.scan.patched.withS1AllowList.accepted} accepted, ${r.scan.patched.withS1AllowList.unaccountedFindings} unaccounted, ${r.scan.patched.withS1AllowList.countMismatches.length} count mismatches) | adapted-patched ${r.adapted.scanPatched.findingsNoAllowList} (${r.adapted.scanPatched.withS1AllowList.unaccountedFindings} unaccounted, ${r.adapted.scanPatched.withS1AllowList.countMismatches.length} count mismatches)`);
 }
 console.log("\n== policy scenarios");
 for (const s of scenarios) console.log(` ${s.action.padEnd(20)} ${(s.diagnostic ?? "-").padEnd(18)} ${s.name} | ${s.reasons.join(" ; ").slice(0, 150)}`);
 console.log("\n== mutation test (one extra site appended per patch)", JSON.stringify(mutation));
-console.log("== adapted A5/A6 negative controls", JSON.stringify(glueMutation));
+console.log("== A5-A9 negative controls", JSON.stringify(glueMutation));
