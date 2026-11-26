@@ -50,3 +50,9 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - **Deferred:** see IMP-30. No deploys in this chunk.
 - **Decisions:** IMP-22 to IMP-30.
 
+
+## 2026-11-26 — P1 gate fixes and e2e re-run `0gywnhcf`
+
+- **Fixed (IMP-31..33):** teardown stops before Access if the Worker delete failed or the Worker is still listed (manifest kept; 2 unit tests); test hooks live in marked regions that `cfw-stage` strips from production builds, with `CFW2014` from stage, scan, `verify-stamp` and the e2e deploy step (5 tool tests, 1 e2e test); process-group registry kills only on a matching start-time/command fingerprint (1 new test); tracked results are sanitised (1 test). WT-QUICKSTART still targets `samples/HelloWorker` (template run in P5).
+- **Verified:** `node eng/ci.mjs` green (3.4 min) before the commit `6e8b95b`.
+- **Run `0gywnhcf`** (`node eng/e2e/cli/e2e.mjs hello`, exit 0; `eng/e2e/results/p1-hello-0gywnhcf.json`): stamp `dae21d66a180c331`; deployed Worker Startup Time 15 ms (version-reported 15 ms); upload 2,811 KiB raw / 1,035 KiB gzip; PT-COLD 10 runs CPU p50 79 / p95 162.5 / max 212 ms (budget 520), wall p50 80.5 / p95 165.3 / max 217 (budget 600), startup p50 18 ms; burst smoke 1,200 requests, 0 failures, 0 start-order violations. Teardown verified by exact name: Worker, Access app, policy and custom domain all gone.
