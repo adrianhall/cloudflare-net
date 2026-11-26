@@ -63,7 +63,7 @@ As **Sam/Jo**, I want a CLI template so that I can scaffold from a terminal, CI 
 As **Jo/Sam**, I want the generated project to work well in VS Code so that I do not need Visual Studio.
 
 - The template ships `.vscode/tasks.json` with tasks to **build, test, publish, `cf dev` and `cf deploy`** (plus a local D1 migrate task).
-- The template ships `.vscode/launch.json` for **attach/test debugging of desktop unit tests**: a background `test (debug)` task runs `dotnet run --project <Name>.Tests -- -waitForDebugger` (xUnit v3; `endsPattern` "Waiting for debugger to be attached") and the launch configuration attaches to it (02 §9.5; S3). The attach UI flow still needs user observation (OQ-28).
+- The template ships `.vscode/launch.json` for **attach/test debugging of desktop unit tests**: a background `test (debug)` task runs `dotnet run --project <Name>.Tests -- -waitForDebugger` (xUnit v3; `endsPattern` "Waiting for debugger to be attached") and the launch configuration attaches to the test host by `"processName": "<Name>.Tests"` (no process picker; `dotnet run` has two processes and the picker listed the parent too). Observed by the user on macOS (2026-11-26): breakpoint hit, 5/5 pass; Test Explorer lists, runs and debugs the tests, so **template test classes MUST declare a namespace**. Docs name Run → Start Debugging or the green play button as alternatives to F5 (02 §9.5; S3).
 - The template ships `.vscode/extensions.json` recommending `ms-dotnettools.csharp`; the C# Dev Kit is optional. **Licence caveat:** the C# Dev Kit is under Visual Studio Community licence terms; the open-source C# extension alone is sufficient (DEC-56).
 - Quick start has CLI and VS Code tabs; template tests (TT-VSCODE) assert the three files; `--no-vscode` omits them.
 - *(Original US-DX-09 mixed VS Code and Rider; the Rider part is now US-DX-18. The VS F5 launch profile, US-DX-08, is in 03.)*
@@ -1016,6 +1016,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 |-------|--------|
 | US-RT-03 | Overlapping async calls: per-isolate call lock for all entry kinds (DEC-69, provisional); serialisation limitation and scale-by-isolates (DEC-70) |
 | US-RT-01 | Host shim: lock, heartbeat, idle-aware linger and 503 `X-CFW-Reason` codes; WT-ASYNC-PAR |
+| US-DX-09, US-SDK-07 | **S3 VS Code UI observed (2026-11-26):** `launch.json` attaches by `processName`; template test classes declare a namespace; F5 alternatives in docs; OQ-28 VS Code half resolved |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
