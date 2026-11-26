@@ -120,7 +120,7 @@ async function verifyGone(worker, host) {
   console.log(`verify: access app ${worker}: ${a.length ? "STILL EXISTS" : "gone"} (apps ${listed(apps)})`);
   console.log(`verify: access policies ${worker}-admin/-service: ${p.length ? "STILL EXIST " + p.map((x) => x.name) : "gone"} (policies ${listed(pols)})`);
   console.log(`verify: custom domain ${host}: ${d.length ? "STILL ATTACHED" : "gone"} (domains ${listed(doms)})`);
-  const tokens = listServiceTokenNames().filter((t) => t.name === "cfnet-spikes");
+  const tokens = (await listServiceTokenNames()).filter((t) => t.name === "cfnet-spikes");
   console.log(`verify: shared service token cfnet-spikes: ${tokens.length === 1 ? "present, kept by design" : `UNEXPECTED count ${tokens.length}`} (local secret file ${readTokenFile() ? "present" : "missing"})`);
   return { gone: !(w.length || a.length || p.length || d.length), tokenOk: tokens.length === 1 };
 }
