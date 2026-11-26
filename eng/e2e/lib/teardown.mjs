@@ -10,10 +10,12 @@ import { listAll, verifyGone } from "./verify.mjs";
 
 /**
  * @param {import("./run.mjs").RunManifest} run
- * @param {{ log?: (line: string) => void }} [o]
+ * @param {{ log?: (line: string) => void, deps?: { runCommand?: typeof runCommand, listAll?: typeof listAll } }} [o] `deps` are test seams
  * @returns {Promise<{ ok: boolean, lines: string[] }>}
  */
-export async function teardownRun(run, { log = console.log } = {}) {
+export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
+  const exec = deps.runCommand ?? runCommand;
+  const list = deps.listAll ?? listAll;
   loadRepoEnv();
   const { names } = run;
   if (!OWNED_NAME.test(names.worker)) throw new Error(`refusing to tear down ${names.worker}: not an e2e-owned name`);
@@ -24,14 +26,23 @@ export async function teardownRun(run, { log = console.log } = {}) {
 
   // 1. Worker (exact name). `--force` is required for non-interactive runs.
   if (planned("worker") || planned("custom-domain")) {
-    const r = await runCommand("cf", ["workers", "delete", names.worker, "--force"], { cwd: run.dir, timeoutMs: 5 * 60 * 1000, env: process.env });
+    const r = await exec("cf", ["workers", "delete", names.worker, "--force"], { cwd: run.dir, timeoutMs: 5 * 60 * 1000, env: process.env });
     log(`cf workers delete ${names.worker}: exit ${r.code}${r.timedOut ? " (timed out)" : ""}`);
     if (r.code !== 0) log(r.output.split("\n").slice(-6).join("\n"));
+    // Access protects the Worker: it must not be removed while the Worker may still be serving. Stop here, keep the manifest, let a later teardown finish.
+    const { scripts } = await list();
+    const stillListed = scripts.items.some((x) => x.id === names.worker || x.name === names.worker);
+    if (r.code !== 0 || stillListed) {
+      const reason = `the Worker ${names.worker} ${stillListed ? "is still listed" : "delete failed"}; Access was NOT removed (the Worker must stay behind it). Fix the cause and run: node eng/e2e/cli/e2e.mjs teardown ${run.runId}`;
+      log(`TEARDOWN INCOMPLETE: ${reason}`);
+      run.note("teardown", { gone: false, problems: [reason] });
+      return { ok: false, lines: [reason] };
+    }
   }
 
   // 2. The custom domain, only if the Worker delete left it attached (exact hostname, recorded by this run).
   if (planned("custom-domain")) {
-    const { domains } = await listAll();
+    const { domains } = await list();
     for (const d of domains.items.filter((x) => x.hostname === names.host && x.service === names.worker)) {
       await cfApi("DELETE", `/accounts/${accountId()}/workers/domains/${d.id}`, { allow404: true });
       log(`deleted leftover custom domain ${names.host}`);

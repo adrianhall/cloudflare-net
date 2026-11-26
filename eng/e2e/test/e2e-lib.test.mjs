@@ -1,12 +1,14 @@
 // Unit tests of the harness pieces that need no credentials: names, manifest, listing, access config, statistics, startup gate.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 import { renderAccessConfig } from "../lib/access.mjs";
+import { sanitize } from "../lib/sanitize.mjs";
+import { teardownRun } from "../lib/teardown.mjs";
 import { cfApiList } from "../lib/cloudflare.mjs";
-import { parseDeployOutput, startupGate } from "../lib/deploy.mjs";
+import { assertNotHooksBuild, parseDeployOutput, startupGate } from "../lib/deploy.mjs";
 import { percentile, summarize } from "../lib/measure.mjs";
 import { OWNED_NAME, RunManifest, namesFor, newRunId, workerNameFor } from "../lib/run.mjs";
 
@@ -106,5 +108,72 @@ describe("access config and statistics", () => {
   test("cf deploy output is parsed", () => {
     const p = parseDeployOutput("Total Upload: 2779.7 KiB / gzip: 1049.1 KiB\nWorker Startup Time: 23 ms\nCurrent Version ID: abc-123\n");
     assert.deepEqual(p, { versionId: "abc-123", startupTimeMs: 23, uploadRawKiB: 2779.7, uploadGzipKiB: 1049.1 });
+  });
+});
+
+describe("teardown guard", () => {
+  /** @param {{ code: number, listed: boolean }} o */
+  async function run(o) {
+    const dir = mkdtempSync(join(tmpdir(), "cfw-runs-"));
+    try {
+      const m = RunManifest.create("a1b2c3d4", dir, namesFor("a1b2c3d4", host));
+      m.record("access-app", m.names.accessApp, "created");
+      m.record("worker", m.names.worker, "created");
+      /** @type {string[][]} */
+      const commands = [];
+      const lines = /** @type {string[]} */ ([]);
+      const result = await teardownRun(m, {
+        log: (l) => lines.push(l),
+        deps: {
+          runCommand: /** @type {any} */ (async (/** @type {string} */ c, /** @type {string[]} */ a) => (commands.push([c, ...a]), { code: o.code, output: "", timedOut: false })),
+          listAll: /** @type {any} */ (async () => ({ scripts: { items: o.listed ? [{ id: m.names.worker }] : [], pages: 1 }, domains: { items: [], pages: 1 } })),
+        },
+      });
+      return { result, commands, lines, access: m.resources.find((r) => r.type === "access-app")?.state, manifest: RunManifest.load("a1b2c3d4", dir, m.names) };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  test("a failed Worker delete stops before Access, keeps the manifest and reports loudly", async () => {
+    const r = await run({ code: 1, listed: true });
+    assert.equal(r.result.ok, false);
+    assert.equal(r.commands.length, 1);
+    assert.equal(r.access, "created");
+    assert.ok(r.lines.some((l) => l.startsWith("TEARDOWN INCOMPLETE")));
+    assert.equal(r.manifest.live.length, 2);
+  });
+
+  test("a Worker that is still listed after a successful delete command also stops", async () => {
+    const r = await run({ code: 0, listed: true });
+    assert.equal(r.result.ok, false);
+    assert.equal(r.access, "created");
+  });
+});
+
+describe("deploy refuses a test-hooks build (CFW2014)", () => {
+  test("by manifest flag or by the hook module, before cf deploy", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cfw-worker-"));
+    try {
+      mkdirSync(join(dir, "dotnet"), { recursive: true });
+      writeFileSync(join(dir, "dotnet/stage-manifest.json"), '{"testHooks":false}');
+      assert.doesNotThrow(() => assertNotHooksBuild(dir));
+      writeFileSync(join(dir, "dotnet/stage-manifest.json"), '{"testHooks":true}');
+      assert.throws(() => assertNotHooksBuild(dir), /CFW2014/);
+      writeFileSync(join(dir, "dotnet/stage-manifest.json"), '{"testHooks":false}');
+      writeFileSync(join(dir, "host-test-hooks.mjs"), "");
+      assert.throws(() => assertNotHooksBuild(dir), /CFW2014/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("evidence sanitising", () => {
+  test("the home directory, the repo root and tokens never reach a results file", () => {
+    const text = "Error at /Users/jane/work/repo/eng/x.mjs:1 (/Users/jane/.cache) Bearer abcdefghijklmnopqrstuvwxyz and client_secret: 0123456789abcdef0123 end";
+    const out = sanitize(text, { home: "/Users/jane", repo: "/Users/jane/work/repo" });
+    assert.equal(out, "Error at <repo>/eng/x.mjs:1 (<home>/.cache) Bearer <redacted> and client_secret: <redacted> end");
+    assert.equal(sanitize("plain text 200 ok", { home: "/Users/jane", repo: "/r/x" }), "plain text 200 ok");
   });
 });

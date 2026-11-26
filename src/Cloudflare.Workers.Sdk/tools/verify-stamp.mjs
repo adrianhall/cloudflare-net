@@ -46,6 +46,12 @@ export function verifyStamp(workerDir) {
   if (existsSync(join(workerDir, "host-test-hooks.mjs"))) {
     return { ok: false, sha: "", message: `${workerDir} contains host-test-hooks.mjs: it was built with CloudflareTestHooks=true and must not be deployed (CFW2014); rebuild without it` };
   }
+  for (const f of ["host.mjs", "host-entries.mjs", "host-imports.mjs", "host-scheduler.mjs"]) {
+    const path = join(workerDir, f);
+    if (existsSync(path) && /@cfw:test-hooks|disableLock/.test(readFileSync(path, "utf8"))) {
+      return { ok: false, sha: "", message: `${path} carries a test-hooks seam: it was not built for production and must not be deployed (CFW2014); rebuild without CloudflareTestHooks` };
+    }
+  }
   const { sha, content } = computeStamp(workerDir);
   let have = "";
   try {

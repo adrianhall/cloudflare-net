@@ -69,5 +69,5 @@ export const layers = {
   generator: () => unitSteps().slice(2),
   sdk: sdkSteps,
   workerd: workerdSteps,
-  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
+  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
 };

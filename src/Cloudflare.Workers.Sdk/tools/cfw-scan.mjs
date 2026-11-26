@@ -193,6 +193,30 @@ export function scanPaths(paths, { allow = new Set(), allowEntries = [], cwd = p
   return { files, findings, accepted, entryCounts };
 }
 
+/**
+ * CFW2014: a folder that is not a test-hooks build (its dotnet/stage-manifest.json does not say `testHooks: true`) must carry neither the hook
+ * module nor a test-hooks marker or seam. Applies to Worker folders and Wrangler bundles alike.
+ * @param {string[]} paths
+ * @returns {{ file: string, line: number, col: number, rule: string, snippet: string }[]}
+ */
+export function testHookFindings(paths) {
+  /** @type {any[]} */
+  const found = [];
+  for (const root of paths) {
+    if (!existsSync(root) || !statSync(root).isDirectory()) continue;
+    const manifest = join(root, "dotnet/stage-manifest.json");
+    if (existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).testHooks === true) continue;
+    if (existsSync(join(root, "host-test-hooks.mjs"))) found.push({ file: join(root, "host-test-hooks.mjs"), line: 1, col: 1, rule: "CFW2014", snippet: "test-hook module in a build without CloudflareTestHooks" });
+    for (const file of walk(root)) {
+      if (!SCAN_EXT.has(extname(file))) continue;
+      const text = readFileSync(file, "utf8");
+      const m = /@cfw:test-hooks|disableLock|host-test-hooks/.exec(text);
+      if (m) found.push({ file, line: text.slice(0, m.index).split("\n").length, col: 1, rule: "CFW2014", snippet: `test-hook seam (${m[0]}) in a build without CloudflareTestHooks` });
+    }
+  }
+  return found;
+}
+
 function main(argv) {
   const paths = [];
   let json = false;
@@ -245,18 +269,20 @@ function main(argv) {
       return 2;
     }
   }
+  const hookFindings = testHookFindings(paths);
   const scanned = scanPaths(paths, { allow, allowEntries });
   const { files, accepted } = scanned;
   // Under the untested-runtime override a changed count of a reviewed site is a warning; a site that matches no entry stays an error.
   const countWarnings = warnOnCountMismatch ? scanned.findings.filter((f) => f.rule === "allow-list-count") : [];
   const findings = warnOnCountMismatch ? scanned.findings.filter((f) => f.rule !== "allow-list-count") : scanned.findings;
-  if (json) console.log(JSON.stringify({ runtime, files, findings, countWarnings, accepted }, null, 2));
+  if (json) console.log(JSON.stringify({ runtime, files, findings, hookFindings, countWarnings, accepted }, null, 2));
   else {
     for (const x of countWarnings) console.log(`${x.file}(${x.line},${x.col}): warning CFW2004: [${x.rule}] ${x.snippet}`);
     for (const x of findings) console.error(`${x.file}(${x.line},${x.col}): error CFW2004: [${x.rule}] ${x.snippet}`);
+    for (const x of hookFindings) console.error(`${x.file}(${x.line},${x.col}): error CFW2014: ${x.snippet}`);
     console.log(`cfw-scan: runtime ${runtime ?? "(none)"}: ${files} file(s) scanned, ${findings.length} finding(s), ${countWarnings.length} count warning(s), ${accepted.length} accepted (reviewed)`);
   }
-  return findings.length === 0 ? 0 : 1;
+  return findings.length === 0 && hookFindings.length === 0 ? 0 : 1;
 }
 
 import { fileURLToPath } from "node:url";

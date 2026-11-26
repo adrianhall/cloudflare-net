@@ -10,10 +10,20 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
  */
 export const PGID_FILE_ENV = "CFW_PGID_FILE";
 
+/**
+ * Identity of a live process: start time and command line (`ps -o lstart=,command= -p`). Recorded at registration and compared before a kill,
+ * so a PID that the OS has since reused for an unrelated process is never signalled. Empty when the process is gone.
+ * @param {number} pid
+ */
+export function processFingerprint(pid) {
+  const r = spawnSync("ps", ["-o", "lstart=,command=", "-p", String(pid)], { encoding: "utf8", timeout: 10000 });
+  return r.status === 0 ? r.stdout.trim().replace(/\s+/g, " ") : "";
+}
+
 /** @param {number | undefined} pid */
 function registerGroup(pid) {
   const file = process.env[PGID_FILE_ENV];
-  if (file && pid) appendFileSync(file, `${pid}\n`);
+  if (file && pid) appendFileSync(file, `${pid}\t${processFingerprint(pid)}\n`);
 }
 
 /** True while a process group (started with detached:true) still has members. @param {number} pid */
@@ -33,8 +43,20 @@ function groupAlive(pid) {
  */
 export function killRegisteredGroups(file) {
   if (!existsSync(file)) return [];
-  const pids = [...new Set(readFileSync(file, "utf8").split("\n").map(Number).filter((n) => Number.isInteger(n) && n > 1))];
-  const alive = pids.filter(groupAlive);
+  /** @type {Map<number, string>} */
+  const registered = new Map();
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    const [pidText, ...rest] = line.split("\t");
+    const pid = Number(pidText);
+    if (Number.isInteger(pid) && pid > 1 && !registered.has(pid)) registered.set(pid, rest.join("\t"));
+  }
+  // A group leader is only signalled when its start time and command still match what was registered (PID reuse safety). A leader that is
+  // gone but whose group still has members (stragglers) has no process to compare: those are signalled as before.
+  const alive = [...registered].filter(([pid, fingerprint]) => {
+    if (!groupAlive(pid)) return false;
+    const now = processFingerprint(pid);
+    return now === "" || (fingerprint !== "" && now === fingerprint);
+  }).map(([pid]) => pid);
   for (const pid of alive) killTree(pid);
   return alive;
 }

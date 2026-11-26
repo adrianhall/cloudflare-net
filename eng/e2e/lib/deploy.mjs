@@ -1,4 +1,5 @@
 // Publishing, the Wrangler-bundle scan, the predeploy stamp check, the Access-first deploy and the smoke checks (ET-QUICKSTART, spec §14.9).
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { runCommand } from "../../lib/proc.mjs";
 import { reconcileAccess } from "./access.mjs";
@@ -13,6 +14,18 @@ const SCAN_TOOL = join(REPO_ROOT, "src/Cloudflare.Workers.Sdk/tools/cfw-scan.mjs
 function must(label, r) {
   if (r.code !== 0 || r.timedOut) throw new Error(`${label} failed (exit ${r.code}${r.timedOut ? ", timed out" : ""}):\n${r.output.split("\n").slice(-25).join("\n")}`);
   return r.output;
+}
+
+/**
+ * Refuses to deploy a test-hooks build (CFW2014): the hook module can switch the per-isolate call lock off. Called before `cf deploy`.
+ * @param {string} [workerDir]
+ */
+export function assertNotHooksBuild(workerDir = join(SAMPLE_DIR, "bin/worker")) {
+  const manifest = join(workerDir, "dotnet/stage-manifest.json");
+  const flagged = existsSync(manifest) && JSON.parse(readFileSync(manifest, "utf8")).testHooks === true;
+  if (flagged || existsSync(join(workerDir, "host-test-hooks.mjs"))) {
+    throw new Error(`CFW2014: ${workerDir} is a test-hooks build (CloudflareTestHooks=true) and must never be deployed; republish without it`);
+  }
 }
 
 /** Publishes the sample (Release) and returns the output tail. */
@@ -61,6 +74,7 @@ export function parseDeployOutput(out) {
  * @param {string} message
  */
 export async function cfDeploy(run, message) {
+  assertNotHooksBuild();
   loadRepoEnv();
   const started = Date.now();
   const r = await runCommand(join(SAMPLE_DIR, "node_modules/.bin/cf"), ["deploy", "--message", message], {

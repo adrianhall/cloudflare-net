@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { RESULTS_DIR } from "../lib/env.mjs";
 import { accessThenDeploy, predeployStamp, publishSample, scanWranglerBundle, smoke, startupGate, versionStartupTime } from "../lib/deploy.mjs";
 import { RunManifest, newRunId } from "../lib/run.mjs";
+import { sanitize } from "../lib/sanitize.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 import { deployedBursts } from "./burst.mjs";
@@ -53,7 +54,7 @@ export async function helloLeg({ coldRuns = 10, bursts = 50, log = console.log }
     result.finishedAt = new Date().toISOString();
     mkdirSync(RESULTS_DIR, { recursive: true });
     const file = join(RESULTS_DIR, `p1-hello-${runId}.json`);
-    writeFileSync(file, JSON.stringify(result, null, 2) + "\n");
+    writeFileSync(file, sanitize(JSON.stringify(result, null, 2)) + "\n");
     log(`results written to ${file}`);
   }
   return { ok: !failure && teardown.ok, result };

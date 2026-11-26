@@ -78,11 +78,13 @@ const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, r
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
 const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0 };
 
+/*@cfw:test-hooks-start*/
 /**
- * Seam for the guarded test-hook module (host-test-hooks.mjs). That module is copied into a Worker folder only by a build with
- * CloudflareTestHooks=true, and verify-stamp refuses to deploy a folder that contains it; production builds never import it.
+ * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
+ * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
 export const testHooks = { disableLock: false };
+/*@cfw:test-hooks-end*/
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
@@ -248,7 +250,10 @@ export async function run({ id, ctxLike, isAsync, call, signal }) {
     const rt = await ensureRuntime();
     async = typeof isAsync === "function" ? isAsync(rt.exports) : isAsync;
     if (!async) return await call(rt.exports);
-    const locked = !testHooks.disableLock;
+    let locked = true;
+    /*@cfw:test-hooks-start*/
+    locked = !testHooks.disableLock;
+    /*@cfw:test-hooks-end*/
     if (locked) {
       try {
         await acquire(id, signal);
