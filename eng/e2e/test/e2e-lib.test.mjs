@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { describe, test } from "node:test";
 import { renderAccessConfig } from "../lib/access.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
+import { findLeaks } from "../lib/leaks.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 import { cfApiList } from "../lib/cloudflare.mjs";
 import { assertNotHooksBuild, parseDeployOutput, startupGate } from "../lib/deploy.mjs";
@@ -175,5 +176,43 @@ describe("evidence sanitising", () => {
     const out = sanitize(text, { home: "/Users/jane", repo: "/Users/jane/work/repo" });
     assert.equal(out, "Error at <repo>/eng/x.mjs:1 (<home>/.cache) Bearer <redacted> and client_secret: <redacted> end");
     assert.equal(sanitize("plain text 200 ok", { home: "/Users/jane", repo: "/r/x" }), "plain text 200 ok");
+  });
+});
+
+describe("orders run identity and leak search", () => {
+  test("an orders run owns a worker and a d1 database with owned names and its names survive a reload", () => {
+    const names = namesFor("a1b2c3d4", host, "orders");
+    assert.equal(names.worker, "cfw-e2e-a1b2c3d4-orders");
+    assert.equal(names.d1, "cfw-e2e-a1b2c3d4-db");
+    assert.ok(OWNED_NAME.test(names.worker) && OWNED_NAME.test(names.d1 ?? ""));
+    assert.equal(namesFor("a1b2c3d4", host).d1, undefined);
+    const dir = mkdtempSync(join(tmpdir(), "cfw-runs-"));
+    try {
+      const m = RunManifest.create("a1b2c3d4", dir, names);
+      m.record("d1", names.d1 ?? "", "created");
+      const again = RunManifest.load("a1b2c3d4", dir);
+      assert.deepEqual(again.names, names);
+      assert.equal(again.live[0].type, "d1");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("findLeaks finds a secret in files and texts (also base64 and JSON-escaped) and reports where, never the value", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cfw-leaks-"));
+    try {
+      const secret = 'sec"ret-0123456789';
+      writeFileSync(join(dir, "clean.txt"), "nothing here");
+      writeFileSync(join(dir, "plain.txt"), `token=${secret}`);
+      writeFileSync(join(dir, "b64.txt"), Buffer.from(secret).toString("base64"));
+      writeFileSync(join(dir, "json.txt"), JSON.stringify({ v: secret }));
+      const r = findLeaks(secret, { paths: [dir], texts: { "output A": "fine", "output B": `x ${secret} y` } });
+      assert.equal(r.checked, 6);
+      assert.deepEqual(r.found.map((f) => f.split("/").pop()).sort(), ["b64.txt", "json.txt", "output B", "plain.txt"]);
+      assert.ok(!JSON.stringify(r).includes(secret));
+      assert.deepEqual(findLeaks("absent-value-123", { paths: [dir] }).found, []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

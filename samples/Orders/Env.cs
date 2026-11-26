@@ -11,4 +11,8 @@ public partial class Env
     /// <summary>The currency shown in responses.</summary>
     [Var(Default = "EUR")]
     public partial string Currency { get; }
+
+    /// <summary>A throwaway token used by the deployed end-to-end test (<c>--secrets-file</c>); no route returns it.</summary>
+    [Secret]
+    public partial Secret ApiToken { get; }
 }

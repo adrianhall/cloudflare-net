@@ -5,6 +5,7 @@ import { bindings } from "cf/config";
 export const generated = {
   entrypoint: "./bin/worker/worker.mjs",
   env: (_worker: string) => ({
+    API_TOKEN: bindings.secret(),
     CURRENCY: bindings.text("EUR"),
     DB: bindings.d1({ name: "app-db" }),
   }),

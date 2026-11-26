@@ -15,6 +15,9 @@ public sealed record Created(long Id, string Currency);
 /// <summary>Result of the bulk endpoint.</summary>
 public sealed record BulkResult(int Created);
 
+/// <summary>What the secret diagnostics route reveals about the token: its length and a checksum, never the value.</summary>
+public sealed record SecretInfo(int Length, long Checksum);
+
 /// <summary>The problem body of a rejected request.</summary>
 public sealed record Problem(string Title, int Status, string? Detail = null);
 
@@ -27,6 +30,7 @@ public sealed record Problem(string Title, int Status, string? Detail = null);
 [JsonSerializable(typeof(Created))]
 [JsonSerializable(typeof(BulkResult))]
 [JsonSerializable(typeof(Problem))]
+[JsonSerializable(typeof(SecretInfo))]
 public partial class OrdersJson : JsonSerializerContext
 {
 }

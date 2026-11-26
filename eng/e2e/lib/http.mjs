@@ -4,14 +4,19 @@
 import { request } from "node:https";
 
 /**
- * @param {{ host: string, ip: string | null, path: string, method?: string, token?: { clientId: string, clientSecret: string } | null, timeoutMs?: number, agent?: import("node:https").Agent }} o
+ * @param {{ host: string, ip: string | null, path: string, method?: string, body?: string, token?: { clientId: string, clientSecret: string } | null, timeoutMs?: number, agent?: import("node:https").Agent }} o
  * @returns {Promise<{ status: number, headers: Record<string, string | string[] | undefined>, body: string, ms: number, ttfbMs: number, location: string | null }>}
  */
-export function httpsRequest({ host, ip, path, method = "GET", token = null, timeoutMs = 60000, agent }) {
+export function httpsRequest({ host, ip, path, method = "GET", body, token = null, timeoutMs = 60000, agent }) {
   return new Promise((resolve, reject) => {
     const started = performance.now();
     /** @type {Record<string, string>} */
     const headers = {};
+    if (body !== undefined) {
+      headers["content-type"] = "application/json";
+      headers["content-length"] = String(Buffer.byteLength(body));
+    }
+
     if (token) {
       headers["CF-Access-Client-Id"] = token.clientId;
       headers["CF-Access-Client-Secret"] = token.clientSecret;
@@ -28,7 +33,7 @@ export function httpsRequest({ host, ip, path, method = "GET", token = null, tim
     );
     req.on("timeout", () => req.destroy(new Error(`timed out after ${timeoutMs} ms: ${method} ${path}`)));
     req.on("error", reject);
-    req.end();
+    req.end(body);
   });
 }
 

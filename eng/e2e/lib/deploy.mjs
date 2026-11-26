@@ -29,27 +29,27 @@ export function assertNotHooksBuild(workerDir = join(SAMPLE_DIR, "bin/worker")) 
 }
 
 /** Publishes the sample (Release) and returns the output tail. */
-export async function publishSample(log = console.log) {
-  const out = must("dotnet publish", await runCommand("dotnet", ["publish", "-c", "Release", "--nologo"], { cwd: SAMPLE_DIR, timeoutMs: 15 * MIN }));
+export async function publishSample(log = console.log, dir = SAMPLE_DIR) {
+  const out = must("dotnet publish", await runCommand("dotnet", ["publish", "-c", "Release", "--nologo"], { cwd: dir, timeoutMs: 15 * MIN }));
   const report = /cfw-report: (.*)/.exec(out)?.[1] ?? "";
   log(`published: ${report}`);
   return { report };
 }
 
 /** `cf build`, then `cfw-scan` on the Wrangler output with the reviewed allow list (spec §6.1 rule 1; the scan inside `dotnet publish` cannot see the bundle). */
-export async function scanWranglerBundle(runtimeVersion = "11.0.0", log = console.log) {
+export async function scanWranglerBundle(runtimeVersion = "11.0.0", log = console.log, dir = SAMPLE_DIR) {
   loadRepoEnv();
-  const build = await runCommand(join(SAMPLE_DIR, "node_modules/.bin/cf"), ["build"], { cwd: SAMPLE_DIR, timeoutMs: 10 * MIN, env: process.env });
+  const build = await runCommand(join(dir, "node_modules/.bin/cf"), ["build"], { cwd: dir, timeoutMs: 10 * MIN, env: process.env });
   must("cf build", build);
-  const scan = must("cfw-scan on .cloudflare/output", await runCommand("node", [SCAN_TOOL, ".cloudflare/output", "--runtime", runtimeVersion], { cwd: SAMPLE_DIR, timeoutMs: 2 * MIN }));
+  const scan = must("cfw-scan on .cloudflare/output", await runCommand("node", [SCAN_TOOL, ".cloudflare/output", "--runtime", runtimeVersion], { cwd: dir, timeoutMs: 2 * MIN }));
   const summary = /cfw-scan: .*/.exec(scan)?.[0] ?? scan.trim();
   log(summary);
   return { summary, unreviewed: Number(/(\d+) finding\(s\)/.exec(scan)?.[1] ?? NaN) };
 }
 
 /** The template's npm `predeploy` script: verify-stamp over the Worker folder. */
-export async function predeployStamp(log = console.log) {
-  const out = must("npm run predeploy", await runCommand("npm", ["run", "predeploy", "--silent"], { cwd: SAMPLE_DIR, timeoutMs: 2 * MIN }));
+export async function predeployStamp(log = console.log, dir = SAMPLE_DIR) {
+  const out = must("npm run predeploy", await runCommand("npm", ["run", "predeploy", "--silent"], { cwd: dir, timeoutMs: 2 * MIN }));
   log(out.trim());
   return out.trim();
 }
@@ -72,24 +72,25 @@ export function parseDeployOutput(out) {
  * `cf deploy` of the sample under the run's name on its custom domain. The env tells cloudflare.config.ts the name and host.
  * @param {import("./run.mjs").RunManifest} run
  * @param {string} message
+ * @param {{ dir?: string, env?: Record<string, string>, args?: string[] }} [o] the sample, extra environment for cloudflare.config.ts, extra `cf deploy` arguments (for example `--secrets-file`)
  */
-export async function cfDeploy(run, message) {
-  assertNotHooksBuild();
+export async function cfDeploy(run, message, { dir = SAMPLE_DIR, env = {}, args = [] } = {}) {
+  assertNotHooksBuild(join(dir, "bin/worker"));
   loadRepoEnv();
   const started = Date.now();
-  const r = await runCommand(join(SAMPLE_DIR, "node_modules/.bin/cf"), ["deploy", "--message", message], {
-    cwd: SAMPLE_DIR,
+  const r = await runCommand(join(dir, "node_modules/.bin/cf"), ["deploy", "--message", message, ...args], {
+    cwd: dir,
     timeoutMs: 10 * MIN,
-    env: { ...process.env, CFW_WORKER_NAME: run.names.worker, CFW_WORKER_HOST: run.names.host },
+    env: { ...process.env, CFW_WORKER_NAME: run.names.worker, CFW_WORKER_HOST: run.names.host, ...env },
   });
   const out = must("cf deploy", r);
   return { ...parseDeployOutput(out), deployWallMs: Date.now() - started, output: out };
 }
 
 /** `cf workers versions get latest --worker <name>`: the version-reported Startup Time (DEC-34). @param {string} worker */
-export async function versionStartupTime(worker) {
+export async function versionStartupTime(worker, dir = SAMPLE_DIR) {
   loadRepoEnv();
-  const r = await runCommand(join(SAMPLE_DIR, "node_modules/.bin/cf"), ["workers", "versions", "get", "latest", "--worker", worker], { cwd: SAMPLE_DIR, timeoutMs: 3 * MIN, env: process.env });
+  const r = await runCommand(join(dir, "node_modules/.bin/cf"), ["workers", "versions", "get", "latest", "--worker", worker], { cwd: dir, timeoutMs: 3 * MIN, env: process.env });
   const out = must("cf workers versions get", r);
   const m = /"startup_time_ms"\s*:\s*(\d+)/.exec(out) ?? /startup[_ ]time[_ ]ms\D+(\d+)/i.exec(out);
   return { startupTimeMs: m ? Number(m[1]) : null, raw: m ? undefined : out.slice(-600) };
@@ -101,8 +102,8 @@ export function startupGate(ms, { warn = 60, fail = 120 } = {}) {
   return ms > fail ? "fail" : ms > warn ? "warn" : "pass";
 }
 
-/** Access first (DEC-63): reconcile the application and policy, then deploy. @param {import("./run.mjs").RunManifest} run @param {string} tokenId */
-export async function accessThenDeploy(run, tokenId, message, log = console.log) {
+/** Access first (DEC-63): reconcile the application and policy, then deploy. @param {import("./run.mjs").RunManifest} run @param {string} tokenId @param {string} message @param {(l: string) => void} [log] @param {Parameters<typeof cfDeploy>[2]} [deployOptions] */
+export async function accessThenDeploy(run, tokenId, message, log = console.log, deployOptions = {}) {
   const { names } = run;
   run.record("access-policy", names.accessPolicies[0], "planned");
   run.record("access-app", names.accessApp, "planned");
@@ -113,7 +114,7 @@ export async function accessThenDeploy(run, tokenId, message, log = console.log)
   log(`access: application ${names.accessApp} and policy ${names.accessPolicies[0]} applied (before the Worker)`);
   run.record("worker", names.worker, "planned");
   run.record("custom-domain", names.host, "planned");
-  const deploy = await cfDeploy(run, message);
+  const deploy = await cfDeploy(run, message, deployOptions);
   run.record("worker", names.worker, "created");
   run.record("custom-domain", names.host, "created");
   log(`deployed ${names.worker}: version ${deploy.versionId}, Worker Startup Time ${deploy.startupTimeMs} ms, upload ${deploy.uploadRawKiB} KiB (gzip ${deploy.uploadGzipKiB} KiB)`);

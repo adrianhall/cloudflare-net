@@ -2,6 +2,7 @@
 // e2e: the deploy harness of the Cloudflare test account (DEC-63; spec §14.9). Port of spikes/shared/cli/spike.mjs, run-based.
 //
 //   e2e hello    [--cold-runs 10] [--bursts 50]   the P1 deployed hello leg; always tears down (also on failure) and verifies by name
+//   e2e orders                                    the P2 deployed Orders leg (ET-MIGRATE, ET-SECRETS, ET-TAIL); always tears down and verifies by name
 //   e2e teardown <runid>                          delete a run's Worker (then Access); verify by exact name; exit 1 if anything remains
 //   e2e verify   <runid>                          read-only: complete paginated listings, exit 1 if the run's resources exist
 //   e2e list                                      run manifests on this machine
@@ -11,6 +12,7 @@ import { loadRepoEnv } from "../lib/env.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 import { reap, verifyGone } from "../lib/verify.mjs";
 import { helloLeg } from "../scenarios/hello.mjs";
+import { ordersLeg } from "../scenarios/orders.mjs";
 
 loadRepoEnv();
 const [, , cmd, ...rest] = process.argv;
@@ -20,6 +22,10 @@ const runId = rest.find((a) => !a.startsWith("--") && /^[a-z0-9]{8}$/.test(a));
 const commands = {
   async hello() {
     const r = await helloLeg({ coldRuns: Number(opt("cold-runs", "10")), bursts: Number(opt("bursts", "50")) });
+    process.exitCode = r.ok ? 0 : 1;
+  },
+  async orders() {
+    const r = await ordersLeg();
     process.exitCode = r.ok ? 0 : 1;
   },
   async teardown() {
@@ -45,7 +51,7 @@ const commands = {
 };
 
 if (!(cmd in commands)) {
-  console.error("usage: e2e <hello|teardown|verify|list|reap> [options]");
+  console.error("usage: e2e <hello|orders|teardown|verify|list|reap> [options]");
   process.exit(2);
 }
 await commands[/** @type {keyof typeof commands} */ (cmd)]();

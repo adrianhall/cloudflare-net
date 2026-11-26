@@ -17,14 +17,18 @@ export const workerNameFor = (runId, suffix = "hello") => `${E2E_PREFIX}${runId}
 /** Only names of this shape are ever deleted by the harness. */
 export const OWNED_NAME = /^cfw-e2e-[a-z0-9]{8}-[a-z0-9-]+$/;
 
-/** All names a run uses. @param {string} runId @param {(w: string) => string} [host] */
-export function namesFor(runId, host = hostnameFor) {
-  const worker = workerNameFor(runId);
-  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`] };
+/**
+ * All names a run uses. The `orders` scenario also owns a D1 database named `cfw-e2e-<runid>-db`.
+ * @param {string} runId @param {(w: string) => string} [host] @param {"hello" | "orders"} [scenario]
+ * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string }}
+ */
+export function namesFor(runId, host = hostnameFor, scenario = "hello") {
+  const worker = workerNameFor(runId, scenario);
+  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db` } : {}) };
 }
 
 /**
- * @typedef {"worker" | "custom-domain" | "access-app" | "access-policy"} ResourceType
+ * @typedef {"worker" | "custom-domain" | "access-app" | "access-policy" | "d1"} ResourceType
  * @typedef {{ type: ResourceType, name: string, state: "planned" | "created" | "deleted", at: string }} ResourceRecord
  */
 
@@ -52,12 +56,13 @@ export class RunManifest {
   }
 
   /** @param {string} runId */
-  static load(runId, runsDir = RUNS_DIR, names = namesFor(runId)) {
+  static load(runId, runsDir = RUNS_DIR, names = undefined) {
     const dir = join(runsDir, runId);
     const file = join(dir, "manifest.json");
     if (!existsSync(file)) throw new Error(`no run manifest for ${runId} in ${runsDir}`);
     const raw = JSON.parse(readFileSync(file, "utf8"));
-    const m = new RunManifest(runId, names, dir);
+    // The names the run was created with (hello and orders runs differ); a manifest without them is a hello run.
+    const m = new RunManifest(runId, names ?? raw.names ?? namesFor(runId), dir);
     m.resources = raw.resources ?? [];
     m.steps = raw.steps ?? [];
     m.createdAt = raw.createdAt;

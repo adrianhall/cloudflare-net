@@ -61,7 +61,20 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
     }
   }
 
-  // 4. Verify by exact name from complete listings.
+  // 4. The D1 database (only after the Worker and Access are gone: nothing may still be bound to it), by the id found for the exact recorded name.
+  if (planned("d1") && names.d1) {
+    try {
+      const { databases } = await list();
+      for (const db of databases.items.filter((x) => x.name === names.d1)) {
+        await cfApi("DELETE", `/accounts/${accountId()}/d1/database/${db.uuid ?? db.id}`, { allow404: true });
+        log(`deleted d1 database ${names.d1}`);
+      }
+    } catch (e) {
+      problems.push(`d1 removal failed: ${String(e)}`);
+    }
+  }
+
+  // 5. Verify by exact name from complete listings.
   const v = await verifyGone(names);
   for (const line of v.lines) log(line);
   if (v.gone) for (const r of run.resources) run.record(r.type, r.name, "deleted");

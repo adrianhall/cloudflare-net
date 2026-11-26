@@ -10,21 +10,23 @@ const listed = (l) => `${l.items.length} listed over ${l.pages} page(s)`;
 /** Complete listings of everything the harness can create. */
 export async function listAll() {
   const acc = accountId();
-  const [scripts, apps, policies, domains] = await Promise.all([
+  const [scripts, apps, policies, domains, databases] = await Promise.all([
     cfApiList(`/accounts/${acc}/workers/scripts`),
     cfApiList(`/accounts/${acc}/access/apps`),
     cfApiList(`/accounts/${acc}/access/policies`),
     cfApiList(`/accounts/${acc}/workers/domains`),
+    cfApiList(`/accounts/${acc}/d1/database`),
   ]);
-  return { scripts, apps, policies, domains };
+  return { scripts, apps, policies, domains, databases };
 }
 
 /**
  * Checks by exact name that a run's resources are gone. Returns the lines to print and whether everything is gone.
- * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[] }} names
+ * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string }} names
  */
 export async function verifyGone(names) {
-  const { scripts, apps, policies, domains } = await listAll();
+  const { scripts, apps, policies, domains, databases } = await listAll();
+  const db = names.d1 ? databases.items.filter((x) => x.name === names.d1) : [];
   const w = scripts.items.filter((s) => s.id === names.worker || s.name === names.worker);
   const a = apps.items.filter((x) => x.name === names.accessApp);
   const p = policies.items.filter((x) => names.accessPolicies.includes(x.name));
@@ -34,8 +36,9 @@ export async function verifyGone(names) {
     `verify: access app ${names.accessApp}: ${a.length ? "STILL EXISTS" : "gone"} (apps ${listed(apps)})`,
     `verify: access policies ${names.accessPolicies.join(", ")}: ${p.length ? "STILL EXIST " + p.map((x) => x.name).join(",") : "gone"} (policies ${listed(policies)})`,
     `verify: custom domain ${names.host}: ${d.length ? "STILL ATTACHED" : "gone"} (domains ${listed(domains)})`,
+    ...(names.d1 ? [`verify: d1 database ${names.d1}: ${db.length ? "STILL EXISTS" : "gone"} (databases ${listed(databases)})`] : []),
   ];
-  return { gone: !(w.length || a.length || p.length || d.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d } };
+  return { gone: !(w.length || a.length || p.length || d.length || db.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d, databases: db } };
 }
 
 /**
@@ -43,7 +46,7 @@ export async function verifyGone(names) {
  * @param {number} [now]
  */
 export async function inventory(now = Date.now()) {
-  const { scripts, apps, policies, domains } = await listAll();
+  const { scripts, apps, policies, domains, databases } = await listAll();
   const age = (/** @type {string | undefined} */ iso) => (iso ? (now - Date.parse(iso)) / 3600000 : null);
   const owned = (/** @type {string | undefined} */ n) => typeof n === "string" && n.startsWith(E2E_PREFIX) && OWNED_NAME.test(n);
   return {
@@ -51,6 +54,7 @@ export async function inventory(now = Date.now()) {
     domains: domains.items.filter((d) => owned(d.service)).map((d) => ({ type: "custom-domain", name: d.hostname, id: d.id, service: d.service, ageHours: null })),
     apps: apps.items.filter((x) => owned(x.name)).map((x) => ({ type: "access-app", name: x.name, id: x.id, ageHours: age(x.created_at) })),
     policies: policies.items.filter((x) => owned(x.name.replace(/-service$|-admin$/, ""))).map((x) => ({ type: "access-policy", name: x.name, id: x.id, ageHours: age(x.created_at) })),
+    databases: databases.items.filter((x) => owned(x.name)).map((x) => ({ type: "d1", name: x.name, id: x.uuid ?? x.id, ageHours: age(x.created_at) })),
   };
 }
 
@@ -67,7 +71,8 @@ export async function reap({ olderThanHours = 24, remove = false, log = console.
   const domains = inv.domains.filter((d) => workerNames.has(d.service));
   const apps = inv.apps.filter(old);
   const policies = inv.policies.filter(old);
-  const all = [...workers, ...domains, ...apps, ...policies];
+  const databases = inv.databases.filter(old);
+  const all = [...workers, ...domains, ...apps, ...policies, ...databases];
   log(`reaper: ${all.length} e2e resource(s) older than ${olderThanHours} h (of ${inv.workers.length} workers, ${inv.apps.length} apps, ${inv.policies.length} policies, ${inv.domains.length} domains with the ${E2E_PREFIX} prefix)${remove ? "" : " [dry run]"}`);
   for (const r of all) log(`  ${remove ? "delete" : "would delete"} ${r.type} ${r.name} (${r.ageHours?.toFixed(1) ?? "?"} h)`);
   if (!remove) return { found: all.length, deleted: 0 };
@@ -76,5 +81,6 @@ export async function reap({ olderThanHours = 24, remove = false, log = console.
   for (const d of domains) await cfApi("DELETE", `/accounts/${acc}/workers/domains/${d.id}`, { allow404: true });
   for (const a of apps) await cfApi("DELETE", `/accounts/${acc}/access/apps/${a.id}`, { allow404: true });
   for (const p of policies) await cfApi("DELETE", `/accounts/${acc}/access/policies/${p.id}`, { allow404: true });
+  for (const d of databases) await cfApi("DELETE", `/accounts/${acc}/d1/database/${d.id}`, { allow404: true });
   return { found: all.length, deleted: all.length };
 }

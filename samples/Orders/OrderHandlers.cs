@@ -88,6 +88,17 @@ public class OrderHandlers(OrderService orders, Env env, ILogger<OrderHandlers> 
         return res;
     }
 
+    /// <summary>GET /diagnostics/secret: proves the Worker can read its <c>[Secret]</c> without ever returning or logging the value (the log shows the redacted marker).</summary>
+    [CloudflareWorker("SecretDiagnostics")]
+    public SecretInfo SecretDiagnostics([HttpRoute("GET", "diagnostics/secret")] WorkerRequest req)
+    {
+        logger.LogInformation("Reading the API token {Token}", env.ApiToken);
+        var value = env.ApiToken.Reveal();
+        long checksum = 0;
+        foreach (var c in value) checksum += c;
+        return new SecretInfo(value.Length, checksum);
+    }
+
     private static WorkerResponse Reject(WorkerRequest req, HttpStatusCode status, string title, string? detail = null)
     {
         var res = req.CreateResponse(status);
