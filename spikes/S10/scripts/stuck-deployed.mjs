@@ -22,7 +22,7 @@ for (let n = 0; n < attempts; n++) {
   ]);
   const reasons = [x, y].map((r) => /CFW:([a-z-]+)/.exec(r.json?.error ?? "")?.[1] ?? null);
   const coLocated = reasons.some(Boolean) || [x, y].some((r) => r.json?.arrived >= 2);
-  const row = { attempt: n, stuckStatus: a.status, normal: [x, y].map((r) => ({ status: r.status, ms: r.ms, reason: /CFW:([a-z-]+)/.exec(r.json?.error ?? "")?.[1] ?? r.json?.error?.slice(0, 60) ?? r.text?.slice(0, 40), arrived: r.json?.arrived })), coLocated, probes: [] };
+  const row = { attempt: n, stuckStatus: a.status, stuckBody: a.json?.error?.slice(0, 120) ?? a.text?.slice(0, 80) ?? null, normal: [x, y].map((r) => ({ status: r.status, ms: r.ms, reason: /CFW:([a-z-]+)/.exec(r.json?.error ?? "")?.[1] ?? r.json?.error?.slice(0, 60) ?? r.text?.slice(0, 40), arrived: r.json?.arrived })), coLocated, probes: [] };
   if (coLocated) {
     for (const w of [0, 2, 5, 10, 20]) {
       await sleep(w === 0 ? 0 : w * 1000 - (row.probes.length ? row.probes[row.probes.length - 1].afterSec * 1000 : 0));

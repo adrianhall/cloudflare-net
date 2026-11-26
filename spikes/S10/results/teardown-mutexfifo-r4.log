@@ -1,0 +1,15 @@
+== teardown cfnet-s10-mutexfifo
+
+$ cf workers delete cfnet-s10-mutexfifo --force
+
+$ <repo>/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file <repo>/.env --yes
+result_info: {"page":1,"per_page":100,"count":2,"total_count":2,"total_pages":1}
+result_info: {"page":1,"per_page":100,"count":1,"total_count":1,"total_pages":1}
+delete    application cfnet-s10-mutexfifo
+delete    policy cfnet-s10-mutexfifo-admin
+delete    policy cfnet-s10-mutexfifo-service
+verify: worker cfnet-s10-mutexfifo: gone (workers 0 listed over 1 page(s))
+verify: access app cfnet-s10-mutexfifo: gone (apps 0 listed over 1 page(s))
+verify: access policies cfnet-s10-mutexfifo-admin/-service: gone (policies 0 listed over 1 page(s))
+verify: custom domain cfnet-s10-mutexfifo.<domain>: gone (domains 0 listed over 1 page(s))
+verify: shared service token cfnet-spikes: present, kept by design (local secret file present)

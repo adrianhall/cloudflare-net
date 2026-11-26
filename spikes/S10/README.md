@@ -48,6 +48,7 @@ node scripts/abort.mjs ... --scenarios init-abort        # abort of request 1 du
 node scripts/rootcause-keepalive-fail.mjs                # trace of a failing equal-delay keepalive run
 node scripts/observe.mjs --url ... --poison              # long observation of a poisoned deployed Worker
 node scripts/diag-abort.mjs --url ...                    # deployed abort diagnostic with the isolate's trace (needs TRACE=1)
+node scripts/stuck-deployed.mjs --url ... --attempts 10  # C2 reproduction: stuck holder on the deployed stateless Worker (deploy `mutexfifo` with S10_RECYCLE=1 first; see below)
 scripts/run-local-all.sh, run-local-rest.sh, run-local-wedge.sh, run-deployed-all.sh, run-fix-local.sh, run-fix-local2.sh, run-fix-deployed.sh, run-stress.sh, run-fix2-deployed.sh   # the batches that produced results/ (see the result doc, deviations)
 scripts/deploy-mode.sh <mode>                            # SPIKE_WORKER=cfnet-s10-<mode> via the shared harness, from a throwaway copy in out/
 node scripts/matrix.mjs --url "$(cd out/deploy-<mode> && SPIKE_WORKER=cfnet-s10-<mode> npx spike url)" --mode <mode>
@@ -55,3 +56,14 @@ node scripts/matrix.mjs --url "$(cd out/deploy-<mode> && SPIKE_WORKER=cfnet-s10-
 ```
 
 Local ports: 8810 (this spike only). The scripts only ever kill the process group they started and the listener on their own port.
+
+## Reproducing condition C2 (deployed stateless stuck holder)
+
+```sh
+cd spikes/S10 && node scripts/build.mjs
+S10_RECYCLE=1 scripts/deploy-mode.sh mutexfifo            # harness deploy: Access app + policies first, then the Worker (RECYCLE on)
+U="$(cd out/deploy-mutexfifo && SPIKE_WORKER=cfnet-s10-mutexfifo npx spike url)"
+node scripts/stuck-deployed.mjs --url "$U" --attempts 10 --out out/stuck.json
+(cd out/deploy-mutexfifo && SPIKE_WORKER=cfnet-s10-mutexfifo npx spike teardown)   # verifies by name
+```
+Each attempt sends a never-completing call (`/stuck`, client gives up at 1 s) and two normal calls with short lock/hold timeouts; co-location is proven only by a CFW 503 or `arrived >= 2` in an answer. `stuckStatus`/`stuckBody` in the output show what the stuck request itself returned (an `error code: 1102` there is a recycle bystander, see the result doc §10).

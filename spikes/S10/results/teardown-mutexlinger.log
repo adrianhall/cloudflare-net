@@ -2,7 +2,7 @@
 
 $ cf workers delete cfnet-s10-mutexlinger --force
 
-$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+$ <repo>/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file <repo>/.env --yes
 result_info: {"page":1,"per_page":100,"count":6,"total_count":6,"total_pages":1}
 result_info: {"page":1,"per_page":100,"count":3,"total_count":3,"total_pages":1}
 delete    application cfnet-s10-mutexlinger

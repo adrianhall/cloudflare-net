@@ -17,5 +17,5 @@ try {
     console.log(`rep ${i}: zombie ${z.status}; 3 normal calls -> ${rs.map((r) => r.status)} after ${Math.round(performance.now() - t0)} ms`);
   }
   const info = await (await fetch(d.base + "/info")).json();
-  console.log("lock stats", JSON.stringify(info.lock.stats), "held", JSON.stringify(info.lock.held));
+  console.log("lock stats", JSON.stringify(info.lock.stats), "managed", JSON.stringify(info.managed), "held", JSON.stringify(info.lock.held));
 } finally { stopDev(d); }

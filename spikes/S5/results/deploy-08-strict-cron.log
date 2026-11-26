@@ -1,7 +1,7 @@
 [   0.2s] == deploy cfnet-s5 -> https://cfnet-s5.<domain>
 [   2.0s] service token cfnet-spikes: present (id <prefix>…, secret stored in spikes/.secrets, not printed)
 [   2.0s] 
-[   2.0s] $ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+[   2.0s] $ <repo>/spikes/shared/node_modules/.bin/cf-access-policy apply -c access.config.ts --env-file <repo>/.env --yes
 [   3.2s] result_info: {"page":1,"per_page":100,"count":6,"total_count":6,"total_pages":1}
 [   4.5s] result_info: {"page":1,"per_page":100,"count":3,"total_count":3,"total_pages":1}
 [   4.5s] no-change policy cfnet-s5-admin

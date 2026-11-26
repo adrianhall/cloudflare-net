@@ -164,6 +164,11 @@ if (args.includes("--throughput")) {
   }
 }
 
+if (local && arg("lockstats")) {
+  // counters of the last cell's isolate (use with a single cell): lock stats and the managed re-entrancy counter
+  const info = await (await fetch(`${base}/info`)).json().catch(() => null);
+  if (info) writeFileSync(arg("lockstats"), JSON.stringify({ when: new Date().toISOString(), mode, managed: info.managed, lock: { stats: info.lock.stats, held: info.lock.held, suspect: info.lock.suspect }, requests: info.requests }, null, 1) + "\n");
+}
 if (dev) stopDev(dev);
 const file = arg("out");
 if (file) writeFileSync(file, JSON.stringify(out, null, 2) + "\n");
