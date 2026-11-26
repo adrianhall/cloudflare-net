@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Cloudflare.Workers.Internal;
 
 namespace Cloudflare.Workers.Http;
@@ -64,6 +66,16 @@ public sealed class FetchResponse
     /// <summary>Reads the body bytes.</summary>
     /// <returns>A copy of the body.</returns>
     public ValueTask<byte[]> ReadAsBytesAsync() => new((byte[])_body.Clone());
+
+    /// <summary>Deserializes the body as JSON with source-generated metadata.</summary>
+    /// <typeparam name="T">The target type.</typeparam>
+    /// <param name="typeInfo">The type info from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.</param>
+    /// <returns>The value.</returns>
+    public ValueTask<T?> ReadFromJsonAsync<T>(JsonTypeInfo<T> typeInfo)
+    {
+        ArgumentNullException.ThrowIfNull(typeInfo);
+        return new(JsonSerializer.Deserialize(_body, typeInfo));
+    }
 }
 
 /// <summary>Outbound HTTP. Injectable and fakeable (DEC-36).</summary>

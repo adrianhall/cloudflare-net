@@ -23,15 +23,6 @@ internal enum ReturnKind
     ValueTaskResponse,
 }
 
-internal enum ConstructorKind
-{
-    None,
-    Parameterless,
-    WithContext,
-    Static,
-    Invalid,
-}
-
 /// <summary>A source location that can be compared and cached.</summary>
 internal sealed record LocationInfo(string FilePath, TextSpan Span, LinePositionSpan LineSpan)
 {
@@ -52,7 +43,6 @@ internal sealed record HandlerSpec(
     string MethodName,
     string HandlerName,
     bool IsStatic,
-    ConstructorKind Constructor,
     ReturnKind Return,
     EquatableArray<RouteSpec> Routes,
     EquatableArray<ParameterSpec> Parameters,

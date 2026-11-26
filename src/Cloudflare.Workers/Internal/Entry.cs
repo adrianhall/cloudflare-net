@@ -18,6 +18,7 @@ public static partial class Entry
     public const int RouteMethodNotAllowed = -405;
 
     private static IDispatcher? s_dispatcher;
+    private static Func<int, WorkerEnv>? s_envFactory;
 
     internal static bool IsRegistered => s_dispatcher is not null;
 
@@ -28,6 +29,16 @@ public static partial class Entry
         ArgumentNullException.ThrowIfNull(dispatcher);
         s_dispatcher = dispatcher;
     }
+
+    /// <summary>Registers the factory of the user's <c>Env</c> type. Called by the generated <c>[ModuleInitializer]</c> of a <c>[WorkerEnv]</c> class (DEC-72).</summary>
+    /// <param name="factory">Creates the env object for a host env handle.</param>
+    public static void RegisterEnv(Func<int, WorkerEnv> factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        s_envFactory = factory;
+    }
+
+    internal static WorkerEnv CreateEnv(int handle) => s_envFactory?.Invoke(handle) ?? new HostWorkerEnv(handle);
 
     /// <summary>Finds the handler of a request so the host can choose the sync or the locked async path.</summary>
     /// <param name="method">The HTTP method.</param>
@@ -111,7 +122,7 @@ internal static class FetchPipeline
     {
         var decoded = FrameCodec.DecodeRequest(requestFrame);
         var request = new FrameWorkerRequest(decoded);
-        return new WorkerContext(new HostWorkerEnv(envHandle), request, contextHandle);
+        return new WorkerContext(Entry.CreateEnv(envHandle), request, contextHandle);
     }
 
     private static byte[] Encode(WorkerResponse response) =>
@@ -119,14 +130,21 @@ internal static class FetchPipeline
 
     private static byte[] Failure(Exception exception, WorkerContext? context)
     {
-        // Details stay out of the response body (spec §6.6); the exception goes to the console for `cf dev` and Workers Logs.
-        Console.Error.WriteLine($"cfw: unhandled exception in handler {context?.InvocationId}: {exception}");
+        // Details stay out of the response body (spec §6.6); the exception goes to the log (console.error through the host), never System.Console.
+        try
+        {
+            new Logging.Logger("Cloudflare.Workers.Host", context).Log(Logging.LogLevel.Error, default, exception, "Unhandled exception in handler {Handler}", [context?.HandlerName]);
+        }
+        catch (InvalidOperationException)
+        {
+            // No host bridge (a desktop unit test without a TestHost): the 500 below is still produced.
+        }
+
+        // A body that is not valid JSON for the requested type is the client's mistake (US-HTTP-03): 400, not 500.
+        var status = exception is System.Text.Json.JsonException ? HttpStatusCode.BadRequest : HttpStatusCode.InternalServerError;
         var headers = new Http.HeadersCollection();
         headers.Set("content-type", "application/problem+json");
-        return FrameCodec.EncodeResponse(
-            (int)HttpStatusCode.InternalServerError,
-            headers,
-            System.Text.Encoding.UTF8.GetBytes(Problem.Body(HttpStatusCode.InternalServerError)));
+        return FrameCodec.EncodeResponse((int)status, headers, System.Text.Encoding.UTF8.GetBytes(Problem.Body(status)));
     }
 
     private static InvalidOperationException NoDispatcher() =>

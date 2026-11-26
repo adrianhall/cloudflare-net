@@ -15,7 +15,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The same SQL fixture the Orders sample deploys: the D1 fake applies it like `cf d1 migrations apply`. -->
+    <None Include="../../samples/Orders/Migrations/*.sql" Link="Migrations/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../src/Cloudflare.Workers/Cloudflare.Workers.csproj" />
+    <ProjectReference Include="../../src/Cloudflare.Workers.Testing/Cloudflare.Workers.Testing.csproj" />
     <!-- The generated dispatcher of this assembly's test handlers is what UT-HTTP-ROUTE exercises. -->
     <ProjectReference Include="../../src/Cloudflare.Workers.Generators/Cloudflare.Workers.Generators.csproj"
                       ReferenceOutputAssembly="false" OutputItemType="Analyzer" />

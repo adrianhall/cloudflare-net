@@ -36,7 +36,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
 
     // ---------------------------------------------------------------- extraction
 
-    private static HandlerSpec Extract(GeneratorAttributeSyntaxContext ctx, CancellationToken ct)
+    internal static HandlerSpec Extract(GeneratorAttributeSyntaxContext ctx, CancellationToken ct)
     {
         var method = (IMethodSymbol)ctx.TargetSymbol;
         var location = LocationInfo.From(method.Locations.FirstOrDefault());
@@ -95,25 +95,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler '{name}' must return void, WorkerResponse, Task, Task<WorkerResponse>, ValueTask or ValueTask<WorkerResponse>.", location));
         }
 
-        // Constructor of the declaring type.
         var type = method.ContainingType;
-        var ctor = ConstructorKind.Invalid;
-        if (method.IsStatic) ctor = ConstructorKind.Static;
-        else if (type.IsAbstract) ctor = ConstructorKind.Invalid;
-        else
-        {
-            foreach (var c in type.InstanceConstructors)
-            {
-                if (c.DeclaredAccessibility is Accessibility.Private or Accessibility.Protected) continue;
-                if (c.Parameters.Length == 0) ctor = ConstructorKind.Parameterless;
-                else if (c.Parameters.Length == 1 && c.Parameters[0].Type.ToDisplayString() == "Cloudflare.Workers.WorkerContext" && ctor != ConstructorKind.Parameterless) ctor = ConstructorKind.WithContext;
-            }
-
-            if (ctor == ConstructorKind.Invalid)
-            {
-                diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler class '{type.Name}' needs an accessible parameterless constructor or one taking a WorkerContext.", location));
-            }
-        }
 
         // Parameters.
         var parameters = new List<ParameterSpec>();
@@ -178,7 +160,6 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             method.Name,
             name,
             method.IsStatic,
-            ctor,
             returnKind,
             new EquatableArray<RouteSpec>(routes.ToArray()),
             new EquatableArray<ParameterSpec>(parameters.ToArray()),
@@ -203,20 +184,33 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
 
     // ---------------------------------------------------------------- emission
 
-    private sealed record RouteEntry(HandlerSpec Handler, RouteSpec Route, SegmentSpec[] Segments);
+    internal sealed record RouteEntry(HandlerSpec Handler, RouteSpec Route, SegmentSpec[] Segments);
 
     private static void Emit(SourceProductionContext context, ImmutableArray<HandlerSpec> handlers, string assemblyName)
     {
+        _ = assemblyName;
+        var entries = BuildEntries(handlers, context.ReportDiagnostic);
+        if (entries.Count > 0) context.AddSource("CloudflareDispatcher.g.cs", EmitDispatcher(entries));
+    }
+
+    /// <summary>
+    /// Orders handlers by metadata name, drops those with errors and routes that conflict (CFW0012) and sorts the rest by specificity. The same list
+    /// feeds the dispatcher and the manifest; only the dispatcher generator passes a diagnostic sink, so each diagnostic is reported once.
+    /// </summary>
+    internal static List<RouteEntry> BuildEntries(ImmutableArray<HandlerSpec> handlers, Action<Diagnostic>? report)
+    {
         // Stable order: type, method (metadata names), then the attribute order inside a handler.
         var ordered = handlers.OrderBy(h => h.TypeName, StringComparer.Ordinal).ThenBy(h => h.MethodName, StringComparer.Ordinal).ToList();
-        foreach (var handler in ordered)
+        if (report is not null)
         {
-            foreach (var d in handler.Diagnostics) Report(context, d);
+            foreach (var handler in ordered)
+            {
+                foreach (var d in handler.Diagnostics) Report(report, d);
+            }
         }
 
-        var good = ordered.Where(h => !h.HasErrors).ToList();
         var entries = new List<RouteEntry>();
-        foreach (var h in good)
+        foreach (var h in ordered.Where(h => !h.HasErrors))
         {
             foreach (var r in h.Routes) entries.Add(new RouteEntry(h, r, r.Segments.ToArray()));
         }
@@ -232,7 +226,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                 if (seen.TryGetValue(key, out var other) && !ReferenceEquals(other, entry))
                 {
                     conflicted.Add(entry);
-                    context.ReportDiagnostic(Diagnostic.Create(Descriptors.AmbiguousRoute, null, entry.Route.Method + " " + entry.Route.Template, other.Route.Method + " " + other.Route.Template + " (" + other.Handler.HandlerName + ")"));
+                    report?.Invoke(Diagnostic.Create(Descriptors.AmbiguousRoute, null, entry.Route.Method + " " + entry.Route.Template, other.Route.Method + " " + other.Route.Template + " (" + other.Handler.HandlerName + ")"));
                     break;
                 }
 
@@ -242,23 +236,26 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
 
         entries = entries.Where(e => !conflicted.Contains(e)).ToList();
         entries.Sort(CompareEntries);
-
-        context.AddSource("CloudflareManifest.g.cs", EmitManifest(assemblyName, entries));
-        if (entries.Count > 0) context.AddSource("CloudflareDispatcher.g.cs", EmitDispatcher(entries));
+        return entries;
     }
 
-    private static void Report(SourceProductionContext context, DiagnosticSpec d)
+    internal static void Report(Action<Diagnostic> report, DiagnosticSpec d)
     {
         var location = d.Location?.ToLocation();
         if (d.Id == Descriptors.MissingTrigger.Id)
         {
             var parts = d.Argument.Split('|');
-            context.ReportDiagnostic(Diagnostic.Create(Descriptors.MissingTrigger, location, parts[0], parts[1]));
+            report(Diagnostic.Create(Descriptors.MissingTrigger, location, parts[0], parts[1]));
         }
-        else context.ReportDiagnostic(Diagnostic.Create(Descriptors.CannotBind, location, d.Argument));
+        else if (d.Id == Descriptors.Env.Id) report(Diagnostic.Create(Descriptors.Env, location, d.Argument));
+        else if (d.Id == Descriptors.NotPartialPublic.Id) report(Diagnostic.Create(Descriptors.NotPartialPublic, location, d.Argument));
+        else if (d.Id == Descriptors.Services.Id) report(Diagnostic.Create(Descriptors.Services, location, d.Argument));
+        else if (d.Id == Descriptors.JsonType.Id) report(Diagnostic.Create(Descriptors.JsonType, location, d.Argument));
+        else if (d.Id == Descriptors.DecimalColumn.Id) report(Diagnostic.Create(Descriptors.DecimalColumn, location, d.Argument));
+        else report(Diagnostic.Create(Descriptors.CannotBind, location, d.Argument));
     }
 
-    private static int CompareEntries(RouteEntry a, RouteEntry b)
+    internal static int CompareEntries(RouteEntry a, RouteEntry b)
     {
         var ka = RouteTemplate.Specificity(a.Segments);
         var kb = RouteTemplate.Specificity(b.Segments);
@@ -274,54 +271,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         return byMethod != 0 ? byMethod : string.CompareOrdinal(a.Handler.TypeName + "." + a.Handler.MethodName, b.Handler.TypeName + "." + b.Handler.MethodName);
     }
 
-    private static string EmitManifest(string assemblyName, List<RouteEntry> entries)
-    {
-        // One manifest entry per (handler, route template); methods of the same template merge.
-        var groups = entries
-            .GroupBy(e => e.Handler.TypeName + "." + e.Handler.MethodName + "|" + e.Route.Template)
-            .OrderBy(g => g.Key, StringComparer.Ordinal)
-            .ToList();
-        var sb = new StringBuilder();
-        sb.Append("{\"version\":1,\"worker\":").Append(Json(assemblyName)).Append(",\"http\":[");
-        for (var i = 0; i < groups.Count; i++)
-        {
-            var first = groups[i].First();
-            if (i > 0) sb.Append(',');
-            sb.Append("{\"name\":").Append(Json(first.Handler.HandlerName))
-              .Append(",\"methods\":[").Append(string.Join(",", groups[i].Select(e => e.Route.Method).Distinct().OrderBy(m => m, StringComparer.Ordinal).Select(Json))).Append(']')
-              .Append(",\"route\":").Append(Json(first.Route.Template))
-              .Append(",\"async\":").Append(first.Handler.IsAsync ? "true" : "false").Append('}');
-        }
-
-        sb.Append("]}");
-        // "*/" must not end the comment early (catch-all routes contain "{*name}").
-        var json = sb.ToString().Replace("*/", "*\\/");
-        return "// <auto-generated/>\n// Read by the Cloudflare.Workers.Sdk packaging tools (DEC-76). The #if false block is never compiled.\n#if false\n/*cfw-manifest-start*/" + json + "/*cfw-manifest-end*/\n#endif\n";
-    }
-
-    private static string Json(string value)
-    {
-        var sb = new StringBuilder("\"");
-        foreach (var c in value)
-        {
-            switch (c)
-            {
-                case '"': sb.Append("\\\""); break;
-                case '\\': sb.Append("\\\\"); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\t': sb.Append("\\t"); break;
-                default:
-                    if (c < ' ') sb.Append("\\u").Append(((int)c).ToString("x4"));
-                    else sb.Append(c);
-                    break;
-            }
-        }
-
-        return sb.Append('"').ToString();
-    }
-
-    private static string Lit(string value) => "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+    internal static string Lit(string value) => "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
     private static string EmitDispatcher(List<RouteEntry> entries)
     {
@@ -422,6 +372,15 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         }
 
         sb.AppendLine("}");
+        return sb.ToString();
+    }
+
+    internal static string ServiceFactoryName(string typeName) => "global::Cloudflare.Workers.Generated.ServiceFactory.Create_" + Mangle(typeName);
+
+    internal static string Mangle(string typeName)
+    {
+        var sb = new StringBuilder();
+        foreach (var c in typeName.StartsWith("global::", StringComparison.Ordinal) ? typeName.Substring(8) : typeName) sb.Append(char.IsLetterOrDigit(c) ? c : '_');
         return sb.ToString();
     }
 
@@ -538,6 +497,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             : $"    private static global::Cloudflare.Workers.WorkerResponse Invoke_{index}(global::Cloudflare.Workers.WorkerContext context)");
         sb.AppendLine("    {");
         sb.AppendLine("        var request = context.Request!;");
+        sb.AppendLine($"        context.SetHandler({Lit(h.HandlerName)});");
         var bindArgs = new List<string> { "global::System.MemoryExtensions.AsSpan(request.Path)" };
         bindArgs.AddRange(values.Select(v => $"out var {Local(v)}"));
         if (values.Count > 0) sb.AppendLine($"        Bind_{index}({string.Join(", ", bindArgs)});");
@@ -562,9 +522,8 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         if (h.IsStatic) target = h.TypeName;
         else
         {
-            sb.AppendLine(h.Constructor == ConstructorKind.WithContext
-                ? $"        var handler = new {h.TypeName}(context);"
-                : $"        var handler = new {h.TypeName}();");
+            // Constructor injection is generated by ProgramGenerator (services, Env, ILogger<T>, IFetch, TimeProvider, WorkerContext).
+            sb.AppendLine($"        var handler = {ServiceFactoryName(h.TypeName)}(context);");
             target = "handler";
         }
 

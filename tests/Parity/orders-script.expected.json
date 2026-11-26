@@ -1,0 +1,102 @@
+[
+  {
+    "name": "empty list",
+    "status": 200,
+    "body": "[]"
+  },
+  {
+    "name": "count empty",
+    "status": 200,
+    "body": "0"
+  },
+  {
+    "name": "create",
+    "status": 201,
+    "body": "{\u0022id\u0022:1,\u0022currency\u0022:\u0022EUR\u0022}"
+  },
+  {
+    "name": "create without note",
+    "status": 201,
+    "body": "{\u0022id\u0022:2,\u0022currency\u0022:\u0022EUR\u0022}"
+  },
+  {
+    "name": "get",
+    "status": 200,
+    "body": "{\u0022id\u0022:1,\u0022customer\u0022:\u0022Ada\u0022,\u0022amountCents\u0022:1250,\u0022note\u0022:\u0022first\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022}"
+  },
+  {
+    "name": "get unknown",
+    "status": 404,
+    "body": "{\u0022title\u0022:\u0022Order not found\u0022,\u0022status\u0022:404,\u0022detail\u0022:null}"
+  },
+  {
+    "name": "count",
+    "status": 200,
+    "body": "2"
+  },
+  {
+    "name": "max amount",
+    "status": 201,
+    "body": "{\u0022id\u0022:3,\u0022currency\u0022:\u0022EUR\u0022}"
+  },
+  {
+    "name": "get max",
+    "status": 200,
+    "body": "{\u0022id\u0022:3,\u0022customer\u0022:\u0022Max\u0022,\u0022amountCents\u0022:9007199254740991,\u0022note\u0022:\u0022edge\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022}"
+  },
+  {
+    "name": "amount at 2^53 is rejected",
+    "status": 400,
+    "body": "{\u0022title\u0022:\u0022amountCents must be between 0 and 2^53 - 1\u0022,\u0022status\u0022:400,\u0022detail\u0022:null}"
+  },
+  {
+    "name": "negative amount is rejected",
+    "status": 400,
+    "body": "{\u0022title\u0022:\u0022amountCents must be between 0 and 2^53 - 1\u0022,\u0022status\u0022:400,\u0022detail\u0022:null}"
+  },
+  {
+    "name": "missing customer",
+    "status": 400,
+    "body": "{\u0022title\u0022:\u0022customer is required\u0022,\u0022status\u0022:400,\u0022detail\u0022:null}"
+  },
+  {
+    "name": "invalid json",
+    "status": 400,
+    "body": "{\u0022type\u0022:\u0022about:blank\u0022,\u0022title\u0022:\u0022Bad Request\u0022,\u0022status\u0022:400}"
+  },
+  {
+    "name": "bulk rolls back",
+    "status": 409,
+    "body": "{\u0022title\u0022:\u0022The batch was rolled back\u0022,\u0022status\u0022:409,\u0022detail\u0022:\u0022statement \u003Cn\u003E\u0022}"
+  },
+  {
+    "name": "count after rollback",
+    "status": 200,
+    "body": "3"
+  },
+  {
+    "name": "bulk 40 (large result later)",
+    "status": 201,
+    "body": "{\u0022created\u0022:40}"
+  },
+  {
+    "name": "list 43 rows (typed columns)",
+    "status": 200,
+    "body": "[{\u0022id\u0022:43,\u0022customer\u0022:\u0022c39\u0022,\u0022amountCents\u0022:390,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:42,\u0022customer\u0022:\u0022c38\u0022,\u0022amountCents\u0022:380,\u0022note\u0022:\u0022n38\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:41,\u0022customer\u0022:\u0022c37\u0022,\u0022amountCents\u0022:370,\u0022note\u0022:\u0022n37\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:40,\u0022customer\u0022:\u0022c36\u0022,\u0022amountCents\u0022:360,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:39,\u0022customer\u0022:\u0022c35\u0022,\u0022amountCents\u0022:350,\u0022note\u0022:\u0022n35\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:38,\u0022customer\u0022:\u0022c34\u0022,\u0022amountCents\u0022:340,\u0022note\u0022:\u0022n34\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:37,\u0022customer\u0022:\u0022c33\u0022,\u0022amountCents\u0022:330,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:36,\u0022customer\u0022:\u0022c32\u0022,\u0022amountCents\u0022:320,\u0022note\u0022:\u0022n32\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:35,\u0022customer\u0022:\u0022c31\u0022,\u0022amountCents\u0022:310,\u0022note\u0022:\u0022n31\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:34,\u0022customer\u0022:\u0022c30\u0022,\u0022amountCents\u0022:300,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:33,\u0022customer\u0022:\u0022c29\u0022,\u0022amountCents\u0022:290,\u0022note\u0022:\u0022n29\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:32,\u0022customer\u0022:\u0022c28\u0022,\u0022amountCents\u0022:280,\u0022note\u0022:\u0022n28\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:31,\u0022customer\u0022:\u0022c27\u0022,\u0022amountCents\u0022:270,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:30,\u0022customer\u0022:\u0022c26\u0022,\u0022amountCents\u0022:260,\u0022note\u0022:\u0022n26\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:29,\u0022customer\u0022:\u0022c25\u0022,\u0022amountCents\u0022:250,\u0022note\u0022:\u0022n25\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:28,\u0022customer\u0022:\u0022c24\u0022,\u0022amountCents\u0022:240,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:27,\u0022customer\u0022:\u0022c23\u0022,\u0022amountCents\u0022:230,\u0022note\u0022:\u0022n23\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:26,\u0022customer\u0022:\u0022c22\u0022,\u0022amountCents\u0022:220,\u0022note\u0022:\u0022n22\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:25,\u0022customer\u0022:\u0022c21\u0022,\u0022amountCents\u0022:210,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:24,\u0022customer\u0022:\u0022c20\u0022,\u0022amountCents\u0022:200,\u0022note\u0022:\u0022n20\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:23,\u0022customer\u0022:\u0022c19\u0022,\u0022amountCents\u0022:190,\u0022note\u0022:\u0022n19\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:22,\u0022customer\u0022:\u0022c18\u0022,\u0022amountCents\u0022:180,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:21,\u0022customer\u0022:\u0022c17\u0022,\u0022amountCents\u0022:170,\u0022note\u0022:\u0022n17\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:20,\u0022customer\u0022:\u0022c16\u0022,\u0022amountCents\u0022:160,\u0022note\u0022:\u0022n16\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:19,\u0022customer\u0022:\u0022c15\u0022,\u0022amountCents\u0022:150,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:18,\u0022customer\u0022:\u0022c14\u0022,\u0022amountCents\u0022:140,\u0022note\u0022:\u0022n14\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:17,\u0022customer\u0022:\u0022c13\u0022,\u0022amountCents\u0022:130,\u0022note\u0022:\u0022n13\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:16,\u0022customer\u0022:\u0022c12\u0022,\u0022amountCents\u0022:120,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:15,\u0022customer\u0022:\u0022c11\u0022,\u0022amountCents\u0022:110,\u0022note\u0022:\u0022n11\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:14,\u0022customer\u0022:\u0022c10\u0022,\u0022amountCents\u0022:100,\u0022note\u0022:\u0022n10\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:13,\u0022customer\u0022:\u0022c9\u0022,\u0022amountCents\u0022:90,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:12,\u0022customer\u0022:\u0022c8\u0022,\u0022amountCents\u0022:80,\u0022note\u0022:\u0022n8\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:11,\u0022customer\u0022:\u0022c7\u0022,\u0022amountCents\u0022:70,\u0022note\u0022:\u0022n7\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:10,\u0022customer\u0022:\u0022c6\u0022,\u0022amountCents\u0022:60,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:9,\u0022customer\u0022:\u0022c5\u0022,\u0022amountCents\u0022:50,\u0022note\u0022:\u0022n5\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:8,\u0022customer\u0022:\u0022c4\u0022,\u0022amountCents\u0022:40,\u0022note\u0022:\u0022n4\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:7,\u0022customer\u0022:\u0022c3\u0022,\u0022amountCents\u0022:30,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:6,\u0022customer\u0022:\u0022c2\u0022,\u0022amountCents\u0022:20,\u0022note\u0022:\u0022n2\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:5,\u0022customer\u0022:\u0022c1\u0022,\u0022amountCents\u0022:10,\u0022note\u0022:\u0022n1\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:4,\u0022customer\u0022:\u0022c0\u0022,\u0022amountCents\u0022:0,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:3,\u0022customer\u0022:\u0022Max\u0022,\u0022amountCents\u0022:9007199254740991,\u0022note\u0022:\u0022edge\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:2,\u0022customer\u0022:\u0022Bob\u0022,\u0022amountCents\u0022:0,\u0022note\u0022:null,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022},{\u0022id\u0022:1,\u0022customer\u0022:\u0022Ada\u0022,\u0022amountCents\u0022:1250,\u0022note\u0022:\u0022first\u0022,\u0022createdAt\u0022:\u0022\u003Cts\u003E\u0022}]"
+  },
+  {
+    "name": "int64 diagnostics",
+    "status": 422,
+    "body": "not readable as long; as text: 9007199254740993"
+  },
+  {
+    "name": "wrong method",
+    "status": 405,
+    "body": "{\u0022type\u0022:\u0022about:blank\u0022,\u0022title\u0022:\u0022Method Not Allowed\u0022,\u0022status\u0022:405}"
+  },
+  {
+    "name": "unknown route",
+    "status": 404,
+    "body": "{\u0022type\u0022:\u0022about:blank\u0022,\u0022title\u0022:\u0022Not Found\u0022,\u0022status\u0022:404}"
+  }
+]

@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Cloudflare.Workers.Tests" />
+    <InternalsVisibleTo Include="Cloudflare.Workers.Testing" />
   </ItemGroup>
 
   <!-- DEC-26: one PackageReference delivers the generators. The generator assembly is embedded as an analyzer asset of

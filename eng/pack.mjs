@@ -10,7 +10,7 @@ import { runCommand } from "./lib/proc.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const timeoutMs = (Number(process.argv[process.argv.indexOf("--timeout-s") + 1]) || 600) * 1000;
-const packages = ["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Sdk"];
+const packages = ["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Sdk"];
 
 // The version is declared twice (Directory.Build.props and global.json msbuild-sdks); they must agree.
 const props = readFileSync(join(root, "Directory.Build.props"), "utf8").match(/<CloudflareWorkersVersion>([^<]+)</)?.[1];

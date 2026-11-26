@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace Cloudflare.Workers.Generators;
+
+internal sealed record JsonUse(string TypeName, string Method, bool Resolvable, LocationInfo? Location);
+
+internal sealed record JsonContext(string FullName, EquatableArray<string> Types);
+
+/// <summary>
+/// JSON by source generation only (DEC-11, spec §6.10). The user declares a <c>JsonSerializerContext</c> with <c>[JsonSerializable]</c> attributes (the System.Text.Json
+/// source generator that completes it cannot see this generator's output, so the context cannot be generated here: recorded deviation). This generator finds
+/// every <c>request.ReadFromJsonAsync&lt;T&gt;()</c> and <c>response.WriteAsJson&lt;T&gt;(value)</c> call, checks that <c>T</c> is covered by a context of the
+/// compilation, and emits those two parameterless extension methods, which look the type info up in the context. A type that no context covers, an
+/// unresolvable <c>T</c>, or a reflection-based <c>JsonSerializer</c> overload is <c>CFW0006</c>.
+/// </summary>
+[Generator]
+internal sealed class JsonContextGenerator : IIncrementalGenerator
+{
+    public void Initialize(IncrementalGeneratorInitializationContext context)
+    {
+        var uses = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ReadFromJsonAsync" or "WriteAsJson" or "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync" } },
+                static (ctx, ct) => ExtractUse(ctx, ct))
+            .Where(static u => u is not null)
+            .Select(static (u, _) => u!)
+            .Collect();
+        var contexts = context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is ClassDeclarationSyntax { BaseList: not null },
+                static (ctx, ct) => ExtractContext(ctx, ct))
+            .Where(static c => c is not null)
+            .Select(static (c, _) => c!)
+            .Collect();
+        context.RegisterSourceOutput(uses.Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
+    }
+
+    private static JsonUse? ExtractUse(GeneratorSyntaxContext ctx, CancellationToken ct)
+    {
+        var invocation = (InvocationExpressionSyntax)ctx.Node;
+        var location = LocationInfo.From(invocation.GetLocation());
+        var memberName = ((MemberAccessExpressionSyntax)invocation.Expression).Name;
+        var info = ctx.SemanticModel.GetSymbolInfo(invocation, ct);
+        if (memberName.Identifier.Text is "ReadFromJsonAsync" or "WriteAsJson")
+        {
+            if (info.Symbol is not null) return null; // bound to the library's instance method with a JsonTypeInfo
+            ITypeSymbol? t = null;
+            if (memberName is GenericNameSyntax { TypeArgumentList.Arguments.Count: 1 } generic) t = ctx.SemanticModel.GetTypeInfo(generic.TypeArgumentList.Arguments[0], ct).Type;
+            else if (memberName.Identifier.Text == "WriteAsJson" && invocation.ArgumentList.Arguments.Count > 0) t = ctx.SemanticModel.GetTypeInfo(invocation.ArgumentList.Arguments[0].Expression, ct).ConvertedType;
+            // An argument whose type did not resolve (for example a variable assigned from the not-yet-generated ReadFromJsonAsync<T>()) cannot be checked
+            // here; the call still compiles against the generated extension and a type no context covers fails at run time with a clear message.
+            if (t is null || t.TypeKind == TypeKind.Error) return null;
+            var methodName = memberName.Identifier.Text;
+            var concrete = t.TypeKind != TypeKind.TypeParameter && t.TypeKind != TypeKind.Error;
+            return new JsonUse(t.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), methodName, concrete, location);
+        }
+
+        if (info.Symbol is not IMethodSymbol method2) return null;
+        var method = method2;
+        var owner = method.ContainingType.ToDisplayString();
+
+        // Reflection-based System.Text.Json overloads: the ones without JsonTypeInfo / JsonSerializerContext.
+        if (owner == "System.Text.Json.JsonSerializer" && method.Name is "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync")
+        {
+            var covered = method.Parameters.Any(p => p.Type.Name is "JsonTypeInfo" or "JsonSerializerContext");
+            if (!covered) return new JsonUse(method.Name, "reflection", false, location);
+        }
+
+        return null;
+    }
+
+    private static JsonContext? ExtractContext(GeneratorSyntaxContext ctx, CancellationToken ct)
+    {
+        if (ctx.SemanticModel.GetDeclaredSymbol((ClassDeclarationSyntax)ctx.Node, ct) is not INamedTypeSymbol symbol) return null;
+        for (var b = symbol.BaseType; b is not null; b = b.BaseType)
+        {
+            if (b.ToDisplayString() != "System.Text.Json.Serialization.JsonSerializerContext") continue;
+            var types = symbol.GetAttributes()
+                .Where(a => a.AttributeClass?.ToDisplayString() == "System.Text.Json.Serialization.JsonSerializableAttribute" && a.ConstructorArguments.Length > 0 && a.ConstructorArguments[0].Value is ITypeSymbol)
+                .Select(a => ((ITypeSymbol)a.ConstructorArguments[0].Value!).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
+                .OrderBy(t => t, StringComparer.Ordinal)
+                .ToArray();
+            return new JsonContext(symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), new EquatableArray<string>(types));
+        }
+
+        return null;
+    }
+
+    private static void Emit(SourceProductionContext context, ImmutableArray<JsonUse> uses, ImmutableArray<JsonContext> contexts)
+    {
+        var owners = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var c in contexts.OrderBy(c => c.FullName, StringComparer.Ordinal))
+        {
+            foreach (var t in c.Types)
+            {
+                if (!owners.ContainsKey(t)) owners[t] = c.FullName;
+            }
+        }
+
+        var used = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (var use in uses.OrderBy(u => u.Location?.FilePath, StringComparer.Ordinal).ThenBy(u => u.Location?.Span.Start))
+        {
+            if (use.Method == "reflection")
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"JsonSerializer.{use.TypeName} without a JsonTypeInfo or JsonSerializerContext uses reflection, which trimming and AOT do not support; pass the type info of a source-generated JsonSerializerContext (spec §6.10)."));
+            }
+            else if (!use.Resolvable)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type argument of {use.Method} must be a concrete type known at compile time."));
+            }
+            else if (!owners.ContainsKey(use.TypeName))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"{use.TypeName.Replace("global::", string.Empty)} is not in a JsonSerializerContext: add [JsonSerializable(typeof({use.TypeName.Replace("global::", string.Empty)}))] to a partial class deriving from JsonSerializerContext."));
+            }
+            else used.Add(use.TypeName);
+        }
+
+        if (owners.Count == 0 && uses.Length == 0) return;
+        var sb = new StringBuilder();
+        sb.AppendLine("// <auto-generated/>");
+        sb.AppendLine("#nullable enable");
+        sb.AppendLine("#pragma warning disable");
+        sb.AppendLine("namespace Cloudflare.Workers.Generated;");
+        sb.AppendLine();
+        sb.AppendLine("/// <summary>Reads and writes JSON through the source-generated contexts of this project.</summary>");
+        sb.AppendLine("public static class WorkerJsonExtensions");
+        sb.AppendLine("{");
+        sb.AppendLine("    private static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> Info<T>()");
+        sb.AppendLine("    {");
+        foreach (var type in owners.Keys.OrderBy(k => k, StringComparer.Ordinal))
+        {
+            var ctx = owners[type];
+            sb.AppendLine($"        if (typeof(T) == typeof({type})) return (global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>)((global::System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver){ctx}.Default).GetTypeInfo(typeof({type}), {ctx}.Default.Options)!;");
+        }
+
+        sb.AppendLine("        throw new global::System.InvalidOperationException(\"No JsonSerializerContext of this project covers \" + typeof(T) + \".\");");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    /// <summary>Deserializes the request body with the project's source-generated JSON metadata.</summary>");
+        sb.AppendLine("    public static global::System.Threading.Tasks.ValueTask<T?> ReadFromJsonAsync<T>(this global::Cloudflare.Workers.WorkerRequest request) => request.ReadFromJsonAsync(Info<T>());");
+        sb.AppendLine();
+        sb.AppendLine("    /// <summary>Serializes a value as the JSON body with the project's source-generated JSON metadata.</summary>");
+        sb.AppendLine("    public static void WriteAsJson<T>(this global::Cloudflare.Workers.WorkerResponse response, T value, global::System.Net.HttpStatusCode? status = null) => response.WriteAsJson(value, Info<T>(), status);");
+        sb.AppendLine("}");
+        context.AddSource("WorkerJson.g.cs", sb.ToString());
+    }
+}

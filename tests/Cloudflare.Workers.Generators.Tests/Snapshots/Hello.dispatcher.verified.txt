@@ -105,8 +105,9 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
     private static async global::System.Threading.Tasks.Task<global::Cloudflare.Workers.WorkerResponse> InvokeAsync_0(global::Cloudflare.Workers.WorkerContext context)
     {
         var request = context.Request!;
+        context.SetHandler("Delay");
         Bind_0(global::System.MemoryExtensions.AsSpan(request.Path), out var v_ms);
-        var handler = new global::Demo.Handlers();
+        var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
         return await handler.Delay(request, v_ms, context);
     }
 
@@ -132,8 +133,9 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
     private static global::Cloudflare.Workers.WorkerResponse Invoke_1(global::Cloudflare.Workers.WorkerContext context)
     {
         var request = context.Request!;
+        context.SetHandler("Hello");
         Bind_1(global::System.MemoryExtensions.AsSpan(request.Path), out var v_name);
-        var handler = new global::Demo.Handlers();
+        var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
         return handler.Hello(request, v_name);
     }
 
@@ -164,8 +166,9 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
     private static global::Cloudflare.Workers.WorkerResponse Invoke_2(global::Cloudflare.Workers.WorkerContext context)
     {
         var request = context.Request!;
+        context.SetHandler("Opt");
         Bind_2(global::System.MemoryExtensions.AsSpan(request.Path), out var v_id);
-        var handler = new global::Demo.Handlers();
+        var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
         return handler.Opt(request, v_id);
     }
 
@@ -191,8 +194,9 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
     private static global::Cloudflare.Workers.WorkerResponse Invoke_3(global::Cloudflare.Workers.WorkerContext context)
     {
         var request = context.Request!;
+        context.SetHandler("Files");
         Bind_3(global::System.MemoryExtensions.AsSpan(request.Path), out var v_path);
-        var handler = new global::Demo.Handlers();
+        var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
         return handler.Files(request, v_path);
     }
 
@@ -218,8 +222,9 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
     private static global::Cloudflare.Workers.WorkerResponse Invoke_4(global::Cloudflare.Workers.WorkerContext context)
     {
         var request = context.Request!;
+        context.SetHandler("Files");
         Bind_4(global::System.MemoryExtensions.AsSpan(request.Path), out var v_path);
-        var handler = new global::Demo.Handlers();
+        var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
         return handler.Files(request, v_path);
     }
 }

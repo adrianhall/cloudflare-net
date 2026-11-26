@@ -27,7 +27,7 @@ export function staticSteps() {
   return /** @type {Step[]} */ ([
     ...files.map((f) => ({ name: `node --check ${f.slice(root.length + 1)}`, cmd: "node", args: ["--check", f], cwd: root, timeoutMs: MIN })),
     { name: "eng helper tests (process groups, registry) and e2e library tests", cmd: "node", args: ["--test", "eng/test/*.test.mjs", "eng/e2e/test/*.test.mjs"], cwd: root, timeoutMs: 5 * MIN, kind: "node-test" },
-    ...["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Sdk"].map((p) => ({
+    ...["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Sdk"].map((p) => ({
       name: `dotnet build ${p} (warnings as errors)`, cmd: "dotnet", args: ["build", `src/${p}/${p}.csproj`, "-c", "Release", "--nologo", "-warnaserror"], cwd: root, timeoutMs: 10 * MIN,
     })),
   ]);
@@ -37,7 +37,8 @@ export function staticSteps() {
 export function unitSteps() {
   return /** @type {Step[]} */ ([
     { name: "UT-HTTP-*, CT-FRAME, UT-FETCH: Cloudflare.Workers.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
-    { name: "GT-HANDLER: Cloudflare.Workers.Generators.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Generators.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+    { name: "UT-ORDERS, UT-PARITY: Orders.Tests (sample on the D1 fake)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Orders.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+    { name: "GT-*: Cloudflare.Workers.Generators.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Generators.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
   ]);
 }
 
@@ -53,8 +54,10 @@ export function sdkSteps() {
 export function workerdSteps(o = {}) {
   return /** @type {Step[]} */ ([
     { name: "dotnet publish samples/HelloWorker (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/HelloWorker"), timeoutMs: 15 * MIN },
+    { name: "dotnet publish samples/Orders (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Orders"), timeoutMs: 15 * MIN },
+    { name: "MT-LEDGER: dependency ledger vs the published samples", cmd: "node", args: ["eng/ledger-check.mjs"], cwd: root, timeoutMs: MIN },
     {
-      name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,
+      name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-concurrency=1", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,
       env: { CFW_BURSTS: String(o.bursts ?? 50) }, kind: "node-test",
     },
   ]);
@@ -63,7 +66,7 @@ export function workerdSteps(o = {}) {
 export const layers = {
   static: staticSteps,
   unit: unitSteps,
-  generator: () => unitSteps().slice(1),
+  generator: () => unitSteps().slice(2),
   sdk: sdkSteps,
   workerd: workerdSteps,
   tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),

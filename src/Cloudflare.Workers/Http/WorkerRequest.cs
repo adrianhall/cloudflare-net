@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Cloudflare.Workers.Internal;
 
 namespace Cloudflare.Workers;
@@ -28,6 +30,17 @@ public abstract class WorkerRequest
     /// <summary>Reads the body as bytes.</summary>
     /// <returns>The body bytes, empty when there is no body.</returns>
     public abstract ValueTask<byte[]> ReadAsBytesAsync();
+
+    /// <summary>Deserializes the body as JSON with source-generated metadata (no reflection).</summary>
+    /// <typeparam name="T">The target type.</typeparam>
+    /// <param name="typeInfo">The type info from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.</param>
+    /// <returns>The value, or <see langword="null"/> for a JSON <c>null</c>.</returns>
+    /// <exception cref="JsonException">The body is not valid JSON for <typeparamref name="T"/>.</exception>
+    public async ValueTask<T?> ReadFromJsonAsync<T>(JsonTypeInfo<T> typeInfo)
+    {
+        ArgumentNullException.ThrowIfNull(typeInfo);
+        return JsonSerializer.Deserialize(await ReadAsBytesAsync().ConfigureAwait(false), typeInfo);
+    }
 
     /// <summary>Creates a response for this request.</summary>
     /// <param name="status">The status code.</param>

@@ -1,5 +1,7 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Cloudflare.Workers.Http;
 
 namespace Cloudflare.Workers;
@@ -29,6 +31,19 @@ public abstract class WorkerResponse
         ArgumentNullException.ThrowIfNull(text);
         _body = Encoding.UTF8.GetBytes(text);
         Headers.Set("content-type", contentType);
+    }
+
+    /// <summary>Serializes a value as the JSON body with source-generated metadata (no reflection) and sets <c>Content-Type: application/json</c>.</summary>
+    /// <typeparam name="T">The value type.</typeparam>
+    /// <param name="value">The value.</param>
+    /// <param name="typeInfo">The type info from a <see cref="System.Text.Json.Serialization.JsonSerializerContext"/>.</param>
+    /// <param name="status">A status code to set, or <see langword="null"/> to keep the current one.</param>
+    public void WriteAsJson<T>(T value, JsonTypeInfo<T> typeInfo, HttpStatusCode? status = null)
+    {
+        ArgumentNullException.ThrowIfNull(typeInfo);
+        _body = JsonSerializer.SerializeToUtf8Bytes(value, typeInfo);
+        Headers.Set("content-type", "application/json");
+        if (status is { } s) StatusCode = s;
     }
 
     /// <summary>Sets the body to raw bytes and the <c>Content-Type</c> header.</summary>

@@ -1,0 +1,350 @@
+{
+ "comment": "The Orders parity script: tests/Orders.Tests runs it through TestHost + the D1 fake, tests/Workerd.IntegrationTests through cf dev + the local D1; both must produce orders-script.expected.json (after normalising timestamps and the failing statement index).",
+ "steps": [
+  {
+   "name": "empty list",
+   "method": "GET",
+   "path": "/orders"
+  },
+  {
+   "name": "count empty",
+   "method": "GET",
+   "path": "/orders/count"
+  },
+  {
+   "name": "create",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "Ada",
+    "amountCents": 1250,
+    "note": "first"
+   }
+  },
+  {
+   "name": "create without note",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "Bob",
+    "amountCents": 0,
+    "note": null
+   }
+  },
+  {
+   "name": "get",
+   "method": "GET",
+   "path": "/orders/1"
+  },
+  {
+   "name": "get unknown",
+   "method": "GET",
+   "path": "/orders/999"
+  },
+  {
+   "name": "count",
+   "method": "GET",
+   "path": "/orders/count"
+  },
+  {
+   "name": "max amount",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "Max",
+    "amountCents": 9007199254740991,
+    "note": "edge"
+   }
+  },
+  {
+   "name": "get max",
+   "method": "GET",
+   "path": "/orders/3"
+  },
+  {
+   "name": "amount at 2^53 is rejected",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "Over",
+    "amountCents": 9007199254740992,
+    "note": null
+   }
+  },
+  {
+   "name": "negative amount is rejected",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "Neg",
+    "amountCents": -1,
+    "note": null
+   }
+  },
+  {
+   "name": "missing customer",
+   "method": "POST",
+   "path": "/orders",
+   "body": {
+    "customer": "",
+    "amountCents": 1,
+    "note": null
+   }
+  },
+  {
+   "name": "invalid json",
+   "method": "POST",
+   "path": "/orders",
+   "raw": "{nope"
+  },
+  {
+   "name": "bulk rolls back",
+   "method": "POST",
+   "path": "/orders/bulk",
+   "body": [
+    {
+     "customer": "r1",
+     "amountCents": 1,
+     "note": null
+    },
+    {
+     "customer": "r2",
+     "amountCents": -5,
+     "note": null
+    }
+   ]
+  },
+  {
+   "name": "count after rollback",
+   "method": "GET",
+   "path": "/orders/count"
+  },
+  {
+   "name": "bulk 40 (large result later)",
+   "method": "POST",
+   "path": "/orders/bulk",
+   "body": [
+    {
+     "customer": "c0",
+     "amountCents": 0,
+     "note": null
+    },
+    {
+     "customer": "c1",
+     "amountCents": 10,
+     "note": "n1"
+    },
+    {
+     "customer": "c2",
+     "amountCents": 20,
+     "note": "n2"
+    },
+    {
+     "customer": "c3",
+     "amountCents": 30,
+     "note": null
+    },
+    {
+     "customer": "c4",
+     "amountCents": 40,
+     "note": "n4"
+    },
+    {
+     "customer": "c5",
+     "amountCents": 50,
+     "note": "n5"
+    },
+    {
+     "customer": "c6",
+     "amountCents": 60,
+     "note": null
+    },
+    {
+     "customer": "c7",
+     "amountCents": 70,
+     "note": "n7"
+    },
+    {
+     "customer": "c8",
+     "amountCents": 80,
+     "note": "n8"
+    },
+    {
+     "customer": "c9",
+     "amountCents": 90,
+     "note": null
+    },
+    {
+     "customer": "c10",
+     "amountCents": 100,
+     "note": "n10"
+    },
+    {
+     "customer": "c11",
+     "amountCents": 110,
+     "note": "n11"
+    },
+    {
+     "customer": "c12",
+     "amountCents": 120,
+     "note": null
+    },
+    {
+     "customer": "c13",
+     "amountCents": 130,
+     "note": "n13"
+    },
+    {
+     "customer": "c14",
+     "amountCents": 140,
+     "note": "n14"
+    },
+    {
+     "customer": "c15",
+     "amountCents": 150,
+     "note": null
+    },
+    {
+     "customer": "c16",
+     "amountCents": 160,
+     "note": "n16"
+    },
+    {
+     "customer": "c17",
+     "amountCents": 170,
+     "note": "n17"
+    },
+    {
+     "customer": "c18",
+     "amountCents": 180,
+     "note": null
+    },
+    {
+     "customer": "c19",
+     "amountCents": 190,
+     "note": "n19"
+    },
+    {
+     "customer": "c20",
+     "amountCents": 200,
+     "note": "n20"
+    },
+    {
+     "customer": "c21",
+     "amountCents": 210,
+     "note": null
+    },
+    {
+     "customer": "c22",
+     "amountCents": 220,
+     "note": "n22"
+    },
+    {
+     "customer": "c23",
+     "amountCents": 230,
+     "note": "n23"
+    },
+    {
+     "customer": "c24",
+     "amountCents": 240,
+     "note": null
+    },
+    {
+     "customer": "c25",
+     "amountCents": 250,
+     "note": "n25"
+    },
+    {
+     "customer": "c26",
+     "amountCents": 260,
+     "note": "n26"
+    },
+    {
+     "customer": "c27",
+     "amountCents": 270,
+     "note": null
+    },
+    {
+     "customer": "c28",
+     "amountCents": 280,
+     "note": "n28"
+    },
+    {
+     "customer": "c29",
+     "amountCents": 290,
+     "note": "n29"
+    },
+    {
+     "customer": "c30",
+     "amountCents": 300,
+     "note": null
+    },
+    {
+     "customer": "c31",
+     "amountCents": 310,
+     "note": "n31"
+    },
+    {
+     "customer": "c32",
+     "amountCents": 320,
+     "note": "n32"
+    },
+    {
+     "customer": "c33",
+     "amountCents": 330,
+     "note": null
+    },
+    {
+     "customer": "c34",
+     "amountCents": 340,
+     "note": "n34"
+    },
+    {
+     "customer": "c35",
+     "amountCents": 350,
+     "note": "n35"
+    },
+    {
+     "customer": "c36",
+     "amountCents": 360,
+     "note": null
+    },
+    {
+     "customer": "c37",
+     "amountCents": 370,
+     "note": "n37"
+    },
+    {
+     "customer": "c38",
+     "amountCents": 380,
+     "note": "n38"
+    },
+    {
+     "customer": "c39",
+     "amountCents": 390,
+     "note": null
+    }
+   ]
+  },
+  {
+   "name": "list 43 rows (typed columns)",
+   "method": "GET",
+   "path": "/orders"
+  },
+  {
+   "name": "int64 diagnostics",
+   "method": "GET",
+   "path": "/diagnostics/int64"
+  },
+  {
+   "name": "wrong method",
+   "method": "DELETE",
+   "path": "/orders/1"
+  },
+  {
+   "name": "unknown route",
+   "method": "GET",
+   "path": "/nothing"
+  }
+ ]
+}

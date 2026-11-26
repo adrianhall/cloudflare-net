@@ -1,0 +1,17 @@
+{
+  "name": "orders-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare.Workers for .NET sample: Orders HTTP + D1 slice.",
+  "scripts": {
+    "build": "dotnet publish -c Release",
+    "dev": "cf dev",
+    "migrate:local": "cf d1 migrations apply app-db --local --dir Migrations",
+    "predeploy": "node bin/worker.reports/tools/verify-stamp.mjs",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

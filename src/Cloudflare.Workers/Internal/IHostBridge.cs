@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Cloudflare.Workers.Logging;
 
 namespace Cloudflare.Workers;
 
@@ -18,6 +19,56 @@ public interface IHostBridge
     /// <summary>Aborts a pending <see cref="FetchAsync"/>.</summary>
     /// <param name="controllerId">The id passed to <see cref="FetchAsync"/>.</param>
     void AbortFetch(int controllerId);
+
+    /// <summary>Reads a string value (variable or secret) of the platform <c>env</c> object.</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="name">The env binding name.</param>
+    /// <returns>The value, or <see langword="null"/> when the environment has none.</returns>
+    string? GetEnvString(int envHandle, string name);
+
+    /// <summary>Writes one log line (a JSON object) through the host's <c>console</c>.</summary>
+    /// <param name="level">The level, which selects <c>console.log</c>, <c>warn</c> or <c>error</c>.</param>
+    /// <param name="line">The JSON line.</param>
+    void Log(LogLevel level, string line);
+
+    /// <summary>Starts a D1 operation (DEC-71: the host returns a result id that is pulled with the <c>Take*</c> methods).</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The env binding name of the database.</param>
+    /// <param name="request">The request JSON (UTF-8): <c>{"op":"all|batch|exec",...}</c>.</param>
+    /// <returns>The host result id.</returns>
+    Task<int> D1StartAsync(int envHandle, string binding, byte[] request);
+
+    /// <summary>Pulls the schema frame of a result: its transport mode, per-result row and column counts, column kinds and meta.</summary>
+    /// <param name="id">The result id.</param>
+    /// <returns>The UTF-8 schema frame.</returns>
+    byte[] TakeSchema(int id);
+
+    /// <summary>Pulls the JSON body of a result in the array-row frame (small results).</summary>
+    /// <param name="id">The result id.</param>
+    /// <returns>The UTF-8 JSON body.</returns>
+    byte[] TakeBytes(int id);
+
+    /// <summary>Pulls an <see cref="int"/> column of a large result.</summary>
+    /// <param name="id">The result id.</param>
+    /// <param name="column">The column index over all results of the schema.</param>
+    /// <returns>The values.</returns>
+    int[] TakeI32(int id, int column);
+
+    /// <summary>Pulls a <see cref="double"/> column of a large result.</summary>
+    /// <param name="id">The result id.</param>
+    /// <param name="column">The column index over all results of the schema.</param>
+    /// <returns>The values.</returns>
+    double[] TakeF64(int id, int column);
+
+    /// <summary>Pulls a string column of a large result (null entries are SQL NULL).</summary>
+    /// <param name="id">The result id.</param>
+    /// <param name="column">The column index over all results of the schema.</param>
+    /// <returns>The values.</returns>
+    string[] TakeStr(int id, int column);
+
+    /// <summary>Releases the host-side store of a result once .NET has pulled everything.</summary>
+    /// <param name="id">The result id.</param>
+    void ReleaseResult(int id);
 }
 
 /// <summary>Access to the process-wide host bridge.</summary>

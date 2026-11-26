@@ -63,7 +63,7 @@ async function start() {
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
   await api.runMain();
   isolate.startError = undefined; // a successful retry returns runtimeState() to ok
-  console.log(JSON.stringify({ cfw: "started", build: buildInfo.sha, aot: config.aot }));
+  console.log(JSON.stringify({ level: "info", msg: "dotnet.started", category: "Cloudflare.Workers.Host", props: { aot: config.aot, build: buildInfo.sha } }));
   return { api, exports: assemblyExports.Cloudflare.Workers.Internal.Entry };
 }
 

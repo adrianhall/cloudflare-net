@@ -20,7 +20,7 @@ is pinned in `global.json` (`msbuild-sdks`). NuGet caches a restored package by 
 This repo avoids that:
 
 1. `nuget.config` points `globalPackagesFolder` at `artifacts/nuget-cache` (repo-local, git-ignored), never at `~/.nuget/packages`.
-2. `node eng/pack.mjs` packs `Cloudflare.Workers.Generators`, `Cloudflare.Workers` and `Cloudflare.Workers.Sdk` into `artifacts/packages` and deletes
+2. `node eng/pack.mjs` packs `Cloudflare.Workers.Generators`, `Cloudflare.Workers`, `Cloudflare.Workers.Testing` and `Cloudflare.Workers.Sdk` into `artifacts/packages` and deletes
    only the `cloudflare.workers*` folders from that repo-local cache. `Directory.Build.rsp` turns MSBuild node reuse and the shared compiler server off for every build in this repo, so no lingering process caches the old SDK; nothing machine-wide (`dotnet build-server shutdown`) is ever needed or run, because other people's builds share the machine.
 3. The next `dotnet build`/`dotnet publish` of a sample restores the fresh bits.
 

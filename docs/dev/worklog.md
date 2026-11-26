@@ -40,3 +40,13 @@
 ## 2026-11-26 — P1 review fixes
 
 Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeout` (new `host-scheduler.mjs`, 9 unit tests), untested-runtime scan baseline (8 end-to-end stage+scan tests, 2 publish tests with `CloudflareRuntimeVersionLabel`), process-group registry and pack cleanup (3 tests), simultaneous WT-ASYNC-PAR with lock-summary assertions and a lock-off negative control (guarded test hooks), capture test with renamed identifiers, `startError` cleared on retry (not unit-tested: `host.mjs` imports the loader), `/delay` clamp, `CFW2013`. `node eng/ci.mjs` green in 2.9 min: 14 eng/e2e, 75 runtime, 38 generator, 27 SDK (incl. the node tool tests), 16 workerd.
+
+## 2026-11-26 — P2 chunk a (env, D1, JSON, DI, logging, test kit, Orders)
+
+- **Built:** `[WorkerEnv]` + `[D1Database]`/`[Var]`/`[Secret]` (redacted `Secret`, `MissingSecretException`), D1 end to end (small JSON frame, typed columns for results over 32 rows or 8 KB, batch, exec, int64 guard, `D1Exception` statement index), `[D1Row]` mappers, JSON extensions over user contexts, DI (`ServiceFactory`), own logging, `Cloudflare.Workers.Testing` (`TestHost`, `TestEnv`, `FakeFetch`, `D1Fake`), `samples/Orders` (GET/POST `/orders`, `/orders/{id}`, `/orders/count`, `/orders/bulk`, `/diagnostics/int64`; migration `0001_init.sql`), `eng/ledger.json` + `ledger-check`.
+- **Verified:** `node eng/ci.mjs` green (3.1 min): 18 eng tests, 130 runtime tests, 4 Orders tests, 81 generator tests, 27 SDK tests (+1 CFW2005 test run separately: pass), 19 workerd tests (incl. 3 WT-D1 on the Orders sample with a local D1; parity with the fake through the golden file).
+- **Sizes:** Orders upload 3,434.5 KiB uncompressed (3.35 MiB), gzip 1,280 KiB, budget 9,216 KiB. Hello 2,764.9 KiB (2.70 MiB; it dropped `System.Console`), budget 6.0 MiB. Orders adds System.Text.Json (224 KB), Encodings.Web, Pipelines, Memory, Linq.
+- **Deviations (planned → actual):** generated `WorkersJsonContext` → user-declared context plus generated extensions (IMP-22); `cf d1 migrations apply <name>` → needs a database ID, so the sample pins one for local runs (IMP-28); `cf dev --persist-to` is not supported, so WT-D1 resets `.cloudflare/state`; batch failure index is -1 under `cf dev` (parity test normalises it); SDK stage-time ledger check → `eng/ledger-check.mjs` only (IMP-29). A stale `samples/HelloWorker/obj` kept an old trimmed `System.Console` until `bin`/`obj` were removed (build output only).
+- **Deferred:** see IMP-30. No deploys in this chunk.
+- **Decisions:** IMP-22 to IMP-30.
+

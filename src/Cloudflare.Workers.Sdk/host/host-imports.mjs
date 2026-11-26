@@ -72,6 +72,28 @@ export function parseResponseHead(head) {
   return { status, headers };
 }
 
+// ---- handle table: small integers stand for JS objects (env, ctx) on the .NET side (spec §6.5) ----
+/** @type {Map<number, unknown>} */
+const handles = new Map();
+let nextHandle = 0;
+/** @param {unknown} value */
+export function register(value) {
+  handles.set(++nextHandle, value);
+  return nextHandle;
+}
+/** @param {number} handle */
+export function release(handle) {
+  handles.delete(handle);
+}
+/** @param {number} handle */
+export function lookup(handle) {
+  return handles.get(handle);
+}
+/** Number of live handles (leak tests). */
+export function handleCount() {
+  return handles.size;
+}
+
 // ---- result store ----
 /** @type {Map<number, any>} */
 const results = new Map();
@@ -81,11 +103,19 @@ function putResult(value) {
   results.set(++nextResult, value);
   return nextResult;
 }
-/** @param {number} id */
+/** Pulls a plain byte result (fetch): it is freed by the pull. D1 results are structured and freed by releaseResult. @param {number} id */
 function takeResult(id) {
   if (!results.has(id)) throw new Error(`cfw: no host result ${id}`);
   const value = results.get(id);
-  results.delete(id);
+  if (!isStructured(value)) results.delete(id);
+  return value;
+}
+/** @param {any} value */
+const isStructured = (value) => value !== null && typeof value === "object" && !(value instanceof Uint8Array);
+/** @param {number} id */
+function peekStructured(id) {
+  const value = results.get(id);
+  if (!isStructured(value)) throw new Error(`cfw: host result ${id} is not a structured result`);
   return value;
 }
 
@@ -125,12 +155,198 @@ function fetchAbort(controllerId) {
   controllers.get(controllerId)?.abort();
 }
 
+// ---- env values, logging ----
+/**
+ * String value of an env binding (variable or secret); null when the environment has none.
+ * @param {number} envHandle
+ * @param {string} name
+ */
+function envGetString(envHandle, name) {
+  const value = /** @type {any} */ (lookup(envHandle))?.[name];
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" ? value : typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+// The levels of Cloudflare.Workers.Logging.LogLevel: one console call per entry, the line is one JSON object (Workers Logs indexes its fields).
+const CONSOLE_METHOD = ["debug", "debug", "log", "warn", "error", "error"];
+/**
+ * @param {number} level
+ * @param {string} line
+ */
+function log(level, line) {
+  console[/** @type {"log"} */ (CONSOLE_METHOD[level] ?? "log")](line);
+}
+
+// ---- D1 (DEC-13, DEC-71) ----
+/** A schema-frame field: tabs and line breaks would break the tab/newline-separated frame. @param {unknown} text */
+const field = (text) => String(text).replace(/[\t\r\n]+/g, " ");
+
+const LARGE_ROWS = 32;
+const LARGE_BYTES = 8192;
+const MAX_INT32 = 2147483647;
+
+/** A request parameter: a number, string or null as-is; `{"$b": base64}` becomes bytes. @param {any} p */
+function decodeParam(p) {
+  if (p !== null && typeof p === "object" && typeof p.$b === "string") {
+    const bin = atob(p.$b);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+  return p;
+}
+
+/** @param {Uint8Array} bytes */
+function toBase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+/** Normalises one result cell: blobs (arrays or buffers) become `{"$b": base64}`, booleans 0/1; everything else is as the platform gave it. @param {any} v */
+function cell(v) {
+  if (v === undefined || v === null) return null;
+  if (typeof v === "boolean") return v ? 1 : 0;
+  if (Array.isArray(v)) return { $b: toBase64(Uint8Array.from(v)) };
+  if (v instanceof ArrayBuffer) return { $b: toBase64(new Uint8Array(v)) };
+  if (ArrayBuffer.isView(v)) return { $b: toBase64(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+  return v;
+}
+
+/** @param {any} meta */
+function metaOf(meta) {
+  const m = meta ?? {};
+  return {
+    duration: m.duration ?? 0,
+    changes: m.changes ?? 0,
+    last_row_id: m.last_row_id ?? 0,
+    changed_db: m.changed_db ?? false,
+    size_after: m.size_after ?? 0,
+    rows_read: m.rows_read ?? 0,
+    rows_written: m.rows_written ?? 0,
+    served_by_region: m.served_by_region ?? null,
+    served_by_primary: m.served_by_primary ?? false,
+  };
+}
+
+
+/**
+ * Column kinds of a typed-column result: i (all int32), d (all numbers), s (strings, null allowed), b (blobs as base64, null allowed),
+ * m (anything else, including numbers with nulls: one JSON text per cell).
+ * @param {any[]} values
+ */
+function columnKind(values) {
+  let allInt = true;
+  let allNumber = true;
+  let allString = true;
+  let allBlob = true;
+  let anyNull = false;
+  let any = false;
+  for (const v of values) {
+    if (v === null) {
+      anyNull = true;
+      continue;
+    }
+    any = true;
+    const isNumber = typeof v === "number";
+    allNumber &&= isNumber;
+    allInt &&= isNumber && Number.isInteger(v) && v >= -MAX_INT32 - 1 && v <= MAX_INT32;
+    allString &&= typeof v === "string";
+    allBlob &&= typeof v === "object" && typeof v.$b === "string";
+  }
+  if (!any) return "s";
+  if (anyNull && allNumber) return "m";
+  if (allInt) return "i";
+  if (allNumber) return "d";
+  if (allString) return "s";
+  if (allBlob) return "b";
+  return "m";
+}
+
+/**
+ * Turns the platform's D1 results (`results` objects plus `meta`) into a host result: the array-row JSON frame for small results, typed columns with a schema
+ * frame for large ones (more than 32 rows or 8 KB). Column names come from the first row (a column selected twice under one name collapses: documented).
+ * @param {any[]} d1Results
+ */
+function shapeResults(d1Results) {
+  const shaped = d1Results.map((r) => {
+    const rows = r.results ?? [];
+    const columns = rows.length ? Object.keys(rows[0]) : [];
+    return { columns, rows: rows.map((/** @type {any} */ o) => columns.map((c) => cell(o[c]))), meta: metaOf(r.meta) };
+  });
+  const totalRows = shaped.reduce((n, r) => n + r.rows.length, 0);
+  if (totalRows <= LARGE_ROWS) {
+    const json = JSON.stringify({ results: shaped });
+    if (json.length <= LARGE_BYTES) {
+      return { kind: "d1", schema: encoder.encode(`json\t${shaped.length}`), body: encoder.encode(json), columns: [] };
+    }
+  }
+  /** @type {any[]} */
+  const columns = [];
+  let schema = `columns\t${shaped.length}\n`;
+  for (const r of shaped) {
+    schema += `R\t${r.rows.length}\t${r.columns.length}\t${JSON.stringify(r.meta)}\n`;
+    r.columns.forEach((name, c) => {
+      const values = r.rows.map((/** @type {any[]} */ row) => row[c]);
+      const kind = columnKind(values);
+      schema += `C\t${field(name)}\t${kind}\n`;
+      if (kind === "i") columns.push(Int32Array.from(values));
+      else if (kind === "d") columns.push(Float64Array.from(values));
+      else if (kind === "s") columns.push(values);
+      else if (kind === "b") columns.push(values.map((v) => (v === null ? null : v.$b)));
+      else columns.push(values.map((v) => JSON.stringify(v)));
+    });
+  }
+  return { kind: "d1", schema: encoder.encode(schema.replace(/\n$/, "")), body: null, columns };
+}
+
+/** @param {any} e @param {number} index */
+function errorResult(e, index) {
+  const message = field(e?.cause?.message ?? e?.message ?? e);
+  return { kind: "d1", schema: encoder.encode(`error\t${index}\t${field(e?.name ?? "Error")}\t${message}`), body: null, columns: [] };
+}
+
+/**
+ * Runs a D1 request (`{op: "all"|"batch"|"exec", ...}`). Failures never reject: they become an error result so the .NET side can map them to a D1Exception with
+ * the statement index (known for a single statement; a batch failure carries the index when the platform's message names it, otherwise -1).
+ * @param {number} envHandle
+ * @param {string} binding
+ * @param {Uint8Array} requestBytes
+ * @returns {Promise<number>}
+ */
+async function d1Start(envHandle, binding, requestBytes) {
+  let op = "";
+  try {
+    const db = /** @type {any} */ (lookup(envHandle))?.[binding];
+    if (!db || typeof db.prepare !== "function") throw new Error(`D1 binding ${binding} is not available in this environment`);
+    const request = JSON.parse(new TextDecoder().decode(requestBytes));
+    op = request.op;
+    if (op === "exec") {
+      const r = await db.exec(request.sql);
+      return putResult({ kind: "d1", schema: encoder.encode(`exec\t${r.count}\t${r.duration ?? 0}`), body: null, columns: [] });
+    }
+    const prepare = (/** @type {any} */ s) => db.prepare(s.sql).bind(...s.params.map(decodeParam));
+    const results = op === "all" ? [await prepare(request.statements[0]).all()] : await db.batch(request.statements.map(prepare));
+    return putResult(shapeResults(results));
+  } catch (e) {
+    const named = /(?:statement|query)\D{0,6}(\d+)/i.exec(String(/** @type {any} */ (e)?.message ?? ""));
+    return putResult(errorResult(e, op === "all" ? 0 : named ? Number(named[1]) : -1));
+  }
+}
+
 export const hostImports = {
   fetchStart,
   fetchAbort,
-  takeBytes: /** @param {number} id */ (id) => takeResult(id),
-  takeI32: /** @param {number} id @param {number} col */ (id, col) => takeResult(id).i32[col],
-  takeF64: /** @param {number} id @param {number} col */ (id, col) => takeResult(id).f64[col],
-  takeStr: /** @param {number} id @param {number} col */ (id, col) => takeResult(id).str[col],
-  takeSchema: /** @param {number} id */ (id) => takeResult(id).schema,
+  envGetString,
+  log,
+  d1Start,
+  takeBytes: /** @param {number} id */ (id) => {
+    const value = results.get(id);
+    return isStructured(value) ? peekStructured(id).body : takeResult(id);
+  },
+  takeSchema: /** @param {number} id */ (id) => peekStructured(id).schema,
+  takeI32: /** @param {number} id @param {number} col */ (id, col) => peekStructured(id).columns[col],
+  takeF64: /** @param {number} id @param {number} col */ (id, col) => peekStructured(id).columns[col],
+  takeStr: /** @param {number} id @param {number} col */ (id, col) => peekStructured(id).columns[col],
+  releaseResult: /** @param {number} id */ (id) => void results.delete(id),
 };

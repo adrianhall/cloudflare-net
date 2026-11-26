@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The test kit (US-TST-01/02): runs the generated dispatcher of a Worker on CoreCLR with a fake host. net11.0, desktop only; it uses
+       Microsoft.Data.Sqlite for the D1 fake (DEC-18) and must NEVER be referenced by a Worker project (the SDK fails the build, CFW2005). -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PackageId>Cloudflare.Workers.Testing</PackageId>
+    <Description>Test kit for Cloudflare.Workers: a fake host, TestHost, FakeFetch and a SQLite-backed D1 fake. Test projects only.</Description>
+    <RootNamespace>Cloudflare.Workers.Testing</RootNamespace>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <IsTrimmable>false</IsTrimmable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Cloudflare.Workers/Cloudflare.Workers.csproj" />
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+</Project>

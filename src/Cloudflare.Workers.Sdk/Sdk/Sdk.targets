@@ -26,7 +26,28 @@
     <PackageReference Include="Cloudflare.Workers" VersionOverride="$(CloudflareSdkVersion)" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
   </ItemGroup>
 
+  <!-- The namespaces of the runtime library and of the generated code are imported in every Worker project. Cloudflare.Workers.Generated always
+       exists (the manifest file declares it), so the global using cannot fail. -->
+  <ItemGroup>
+    <Using Include="Cloudflare.Workers" />
+    <Using Include="Cloudflare.Workers.Http" />
+    <Using Include="Cloudflare.Workers.Bindings" />
+    <Using Include="Cloudflare.Workers.D1" />
+    <Using Include="Cloudflare.Workers.Logging" />
+    <Using Include="Cloudflare.Workers.Generated" />
+  </ItemGroup>
+
   <!-- ===== Guards (DEC-14) ===== -->
+  <!-- The test kit pulls Microsoft.Data.Sqlite and test-only code: it must never be referenced by a Worker project (CFW2005, the ledger rule). -->
+  <Target Name="_CloudflareGuardTestingReference" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;Restore">
+    <ItemGroup>
+      <_CfwTestingRef Include="@(PackageReference)" Condition="'%(Identity)' == 'Cloudflare.Workers.Testing'" />
+      <_CfwTestingRef Include="@(ProjectReference)" Condition="'%(Filename)' == 'Cloudflare.Workers.Testing'" />
+    </ItemGroup>
+    <Error Code="CFW2005" Condition="'@(_CfwTestingRef)' != ''"
+           Text="A Cloudflare Worker project must not reference Cloudflare.Workers.Testing: the test kit is for test projects (it uses Microsoft.Data.Sqlite, which is not in the dependency ledger and must never reach a Worker bundle). Reference it from the test project instead." />
+  </Target>
+
   <Target Name="_CloudflareGuardPublish" BeforeTargets="PrepareForPublish" Condition="'$(CloudflarePublish)' != 'true'">
     <Error Code="CFW3001" Text="Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool." />
   </Target>

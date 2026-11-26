@@ -35,6 +35,7 @@ public static class Problem
     {
         var title = status switch
         {
+            HttpStatusCode.BadRequest => "Bad Request",
             HttpStatusCode.NotFound => "Not Found",
             HttpStatusCode.MethodNotAllowed => "Method Not Allowed",
             HttpStatusCode.RequestEntityTooLarge => "Content Too Large",

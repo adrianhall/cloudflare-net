@@ -51,6 +51,15 @@ public class GuardTests
     }
 
     [Fact]
+    public void A_Worker_project_that_references_the_test_kit_is_CFW2005()
+    {
+        using var project = FixtureProject.Create("guard7", projectBody: "<ItemGroup><PackageReference Include=\"Cloudflare.Workers.Testing\" Version=\"0.1.0-dev.1\" /></ItemGroup>");
+        var result = project.Dotnet("build", "--nologo");
+        Assert.False(result.Succeeded);
+        Assert.Contains("error CFW2005", result.Output);
+    }
+
+    [Fact]
     public void A_missing_wasm_tools_workload_is_CFW2003()
     {
         using var project = FixtureProject.Create("guard6");

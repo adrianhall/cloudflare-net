@@ -2,7 +2,7 @@
 //   CI-0 static   node --check of every script, warnings-as-errors build of the shipped projects
 //   CI-1 unit     runtime and generator unit tests (UT-HTTP-ROUTE, UT-HTTP-MSG, CT-FRAME, UT-FETCH, GT-HANDLER)
 //   CI-2 sdk      pack, then MSBuild SDK integration tests (MT-SDK-*, MT-LOADER-PATCH, MT-SIZE-GATE, MT-CONFIG-VERIFY, determinism)
-//   CI-3 workerd  publish HelloWorker, then WT-QUICKSTART, WT-ASYNC-SEQ, WT-ASYNC-PAR, WT-NOCODEGEN under `cf dev`
+//   CI-3 workerd  publish HelloWorker and Orders, MT-LEDGER, then WT-QUICKSTART, WT-ASYNC-*, WT-NOCODEGEN, WT-D1 under `cf dev`
 // Usage: node eng/ci.mjs [--stage CI-1[,CI-2]] [--bursts N]
 import { runSteps } from "./lib/runner.mjs";
 import { staticSteps, sdkSteps, unitSteps, workerdSteps } from "./lib/steps.mjs";

@@ -1,0 +1,16 @@
+<Project Sdk="Cloudflare.Workers.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Orders</RootNamespace>
+    <!-- Hello-class budget plus System.Text.Json and the D1 layer; measured size is in the size report and docs/dev/worklog.md. -->
+    <CloudflareSizeBudgetKB>9216</CloudflareSizeBudgetKB>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The migrations are applied with `cf d1 migrations apply`; they are never part of the bundle (DEC-23). -->
+    <Content Remove="Migrations/**" />
+    <None Include="Migrations/**" />
+  </ItemGroup>
+
+</Project>

@@ -20,6 +20,28 @@ internal sealed class FakeBridge : IHostBridge
     }
 
     public void AbortFetch(int controllerId) => Aborted.Add(controllerId);
+
+    public string? GetEnvString(int envHandle, string name) => null;
+
+    public void Log(Cloudflare.Workers.Logging.LogLevel level, string line)
+    {
+    }
+
+    public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => throw new NotSupportedException();
+
+    public byte[] TakeSchema(int id) => throw new NotSupportedException();
+
+    public byte[] TakeBytes(int id) => throw new NotSupportedException();
+
+    public int[] TakeI32(int id, int column) => throw new NotSupportedException();
+
+    public double[] TakeF64(int id, int column) => throw new NotSupportedException();
+
+    public string[] TakeStr(int id, int column) => throw new NotSupportedException();
+
+    public void ReleaseResult(int id)
+    {
+    }
 }
 
 [Collection("host-bridge")]

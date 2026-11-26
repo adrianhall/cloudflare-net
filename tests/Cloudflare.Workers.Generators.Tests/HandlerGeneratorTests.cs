@@ -102,7 +102,7 @@ public class HandlerGeneratorTests
     {
         var result = GeneratorHarness.Run("class C { }");
         Assert.Contains("\"http\":[]", GeneratorHarness.Generated(result, "CloudflareManifest.g.cs"));
-        Assert.DoesNotContain(result.Run.Results.Single().GeneratedSources, s => s.HintName == "CloudflareDispatcher.g.cs");
+        Assert.False(GeneratorHarness.Has(result, "CloudflareDispatcher.g.cs"));
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class HandlerGeneratorTests
         var driver = GeneratorHarness.CreateDriver(track: true).RunGenerators(compilation);
         var edited = compilation.AddSyntaxTrees(Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText("namespace Other { class Unrelated { } }", new Microsoft.CodeAnalysis.CSharp.CSharpParseOptions(Microsoft.CodeAnalysis.CSharp.LanguageVersion.Preview)));
         driver = driver.RunGenerators(edited);
-        var steps = driver.GetRunResult().Results.Single().TrackedSteps["Handlers"];
+        var steps = driver.GetRunResult().Results.First(r => r.Generator.GetGeneratorType() == typeof(HandlerGenerator)).TrackedSteps["Handlers"];
         Assert.All(steps.SelectMany(s => s.Outputs), o => Assert.True(o.Reason is IncrementalStepRunReason.Cached or IncrementalStepRunReason.Unchanged));
     }
 
@@ -219,13 +219,13 @@ public class HandlerGeneratorTests
     }
 
     [Fact]
-    public void CFW0090_when_the_handler_class_cannot_be_constructed()
+    public void CFW0010_when_the_handler_class_cannot_be_constructed()
     {
         var result = GeneratorHarness.Run("""
             using Cloudflare.Workers;
             public class H(int dependency) { [CloudflareWorker("X")] public WorkerResponse X([HttpRoute("GET", "a")] WorkerRequest r) => r.CreateResponse(); }
             """);
-        Assert.Contains("CFW0090", GeneratorHarness.GeneratorErrorIds(result));
+        Assert.Contains("CFW0010", GeneratorHarness.GeneratorErrorIds(result));
     }
 
     [Fact]

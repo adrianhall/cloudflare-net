@@ -3,29 +3,9 @@
 // P1 exports `fetch`; scheduled, queue and the Durable Object / Workflow entries are added in later phases.
 import { CfwError, run } from "./host.mjs";
 import config from "./host-config.generated.mjs";
-import { KIND_REQUEST, KIND_RESPONSE, decodeFrame, encodeFrame, headerLines, parseResponseHead } from "./host-imports.mjs";
+import { KIND_REQUEST, KIND_RESPONSE, decodeFrame, encodeFrame, headerLines, parseResponseHead, register, release } from "./host-imports.mjs";
 
-// ---- handle table: small integers stand for JS objects (env, ctx) on the .NET side (spec §6.5) ----
-/** @type {Map<number, unknown>} */
-const handles = new Map();
-let nextHandle = 0;
-/** @param {unknown} value */
-export function register(value) {
-  handles.set(++nextHandle, value);
-  return nextHandle;
-}
-/** @param {number} handle */
-export function release(handle) {
-  handles.delete(handle);
-}
-/** @param {number} handle */
-export function lookup(handle) {
-  return handles.get(handle);
-}
-/** Number of live handles (leak tests). */
-export function handleCount() {
-  return handles.size;
-}
+export { handleCount, lookup } from "./host-imports.mjs";
 
 let nextInvocation = 0;
 

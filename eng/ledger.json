@@ -1,0 +1,134 @@
+{
+  "comment": "The dependency ledger (spec §20, MT-LEDGER): every managed assembly of a published sample, why it ships, and its measured size. Update sizes with `node eng/ledger-check.mjs --update` after a deliberate change.",
+  "tolerance": 0.25,
+  "samples": {
+    "HelloWorker": {
+      "totalBytes": 2831219,
+      "gzipBytes": 1067537,
+      "brotliBytes": 993005
+    },
+    "Orders": {
+      "totalBytes": 3516971,
+      "gzipBytes": 1310963,
+      "brotliBytes": 1217314
+    }
+  },
+  "assemblies": {
+    "Cloudflare.Workers": {
+      "reason": "the runtime library",
+      "samples": [
+        "HelloWorker",
+        "Orders"
+      ],
+      "measured": {
+        "HelloWorker": 40448,
+        "Orders": 68608
+      }
+    },
+    "HelloWorker": {
+      "reason": "the sample itself",
+      "samples": [
+        "HelloWorker"
+      ],
+      "measured": {
+        "HelloWorker": 12800
+      }
+    },
+    "Orders": {
+      "reason": "the sample itself",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 58368
+      }
+    },
+    "System.Private.CoreLib": {
+      "reason": "the BCL core (trimmed)",
+      "samples": [
+        "HelloWorker",
+        "Orders"
+      ],
+      "measured": {
+        "HelloWorker": 1025024,
+        "Orders": 1357824
+      }
+    },
+    "System.Runtime.InteropServices.JavaScript": {
+      "reason": "JSImport/JSExport interop with the host",
+      "samples": [
+        "HelloWorker",
+        "Orders"
+      ],
+      "measured": {
+        "HelloWorker": 36352,
+        "Orders": 36864
+      }
+    },
+    "System.Net.Primitives": {
+      "reason": "HttpStatusCode and friends",
+      "samples": [
+        "HelloWorker",
+        "Orders"
+      ],
+      "measured": {
+        "HelloWorker": 7680,
+        "Orders": 7680
+      }
+    },
+    "System.Private.Uri": {
+      "reason": "Uri parsing for routes and fetch",
+      "samples": [
+        "HelloWorker"
+      ],
+      "measured": {
+        "HelloWorker": 9728
+      }
+    },
+    "System.Text.Json": {
+      "reason": "source-generated JSON (DEC-11); reflection stays disabled",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 223744
+      }
+    },
+    "System.Text.Encodings.Web": {
+      "reason": "dependency of System.Text.Json",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 29696
+      }
+    },
+    "System.IO.Pipelines": {
+      "reason": "dependency of System.Text.Json (async streaming)",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 6144
+      }
+    },
+    "System.Memory": {
+      "reason": "dependency of System.Text.Json (type forwards)",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 15872
+      }
+    },
+    "System.Linq": {
+      "reason": "LINQ used by the Orders sample and the D1 layer",
+      "samples": [
+        "Orders"
+      ],
+      "measured": {
+        "Orders": 9728
+      }
+    }
+  }
+}

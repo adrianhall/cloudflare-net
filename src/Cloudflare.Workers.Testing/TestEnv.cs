@@ -1,0 +1,39 @@
+namespace Cloudflare.Workers.Testing;
+
+/// <summary>The environment a test gives the Worker: variables, secrets and D1 databases, by env binding name (for example <c>DB</c>).</summary>
+public sealed class TestEnv
+{
+    internal Dictionary<string, string> Strings { get; } = new(StringComparer.Ordinal);
+
+    internal Dictionary<string, D1Fake> Databases { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Creates an empty environment.</summary>
+    /// <returns>The environment.</returns>
+    public static TestEnv Create() => new();
+
+    /// <summary>Sets a plain-text variable.</summary>
+    /// <param name="name">The env binding name.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithVar(string name, string value)
+    {
+        Strings[name] = value;
+        return this;
+    }
+
+    /// <summary>Sets a secret (the Worker reads it through <c>Secret.Reveal()</c>).</summary>
+    /// <param name="name">The env binding name.</param>
+    /// <param name="value">The value.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithSecret(string name, string value) => WithVar(name, value);
+
+    /// <summary>Binds a D1 fake under an env binding name.</summary>
+    /// <param name="binding">The env binding name (for example <c>DB</c>).</param>
+    /// <param name="database">The fake.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithD1(string binding, D1Fake database)
+    {
+        Databases[binding] = database;
+        return this;
+    }
+}

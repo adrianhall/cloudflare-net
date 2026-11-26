@@ -30,4 +30,44 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor NotPartialPublic = new(
+        "CFW0003",
+        "[WorkerEnv] and [D1Row] types must be partial, public, non-generic and not nested",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor JsonType = new(
+        "CFW0006",
+        "Type used in JSON is not in a JsonSerializerContext, or a reflection overload is used",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor Env = new(
+        "CFW0009",
+        "Env binding name invalid or duplicate, or [WorkerEnv] declared more than once",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor Services = new(
+        "CFW0010",
+        "Unresolvable or unsupported service registration",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor DecimalColumn = new(
+        "CFW0017",
+        "decimal property in a [D1Row] type",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true);
 }
