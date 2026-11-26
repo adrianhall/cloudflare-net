@@ -401,6 +401,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             var parts = d.Argument.Split('|');
             report(Diagnostic.Create(Descriptors.MissingTrigger, location, parts[0], parts[1]));
         }
+        else if (d.Id == Descriptors.DoRpc.Id) report(Diagnostic.Create(Descriptors.DoRpc, location, d.Argument));
         else if (d.Id == Descriptors.Cron.Id) report(Diagnostic.Create(Descriptors.Cron, location, d.Argument));
         else if (d.Id == Descriptors.Env.Id) report(Diagnostic.Create(Descriptors.Env, location, d.Argument));
         else if (d.Id == Descriptors.NotPartialPublic.Id) report(Diagnostic.Create(Descriptors.NotPartialPublic, location, d.Argument));

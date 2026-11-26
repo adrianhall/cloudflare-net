@@ -28,6 +28,51 @@ internal static partial class HostImports
     [JSImport("bindingStart", "cfw")]
     internal static partial Task<int> BindingStart(int envHandle, string kind, string binding, byte[] request);
 
+    [JSImport("doStateId", "cfw")]
+    internal static partial string DoStateId(int state);
+
+    [JSImport("doSqlExec", "cfw")]
+    internal static partial int DoSqlExec(int state, byte[] request);
+
+    [JSImport("doKvGet", "cfw")]
+    internal static partial string? DoKvGet(int state, string key);
+
+    [JSImport("doKvPut", "cfw")]
+    internal static partial void DoKvPut(int state, string key, string json);
+
+    [JSImport("doKvDelete", "cfw")]
+    internal static partial bool DoKvDelete(int state, string key);
+
+    [JSImport("doKvList", "cfw")]
+    internal static partial string DoKvList(int state, string? prefix, int limit);
+
+    [JSImport("doTransactionSync", "cfw")]
+    internal static partial void DoTransactionSync(int state, [JSMarshalAs<JSType.Function>] Action body);
+
+    [JSImport("doAlarmGet", "cfw")]
+    internal static partial Task<double> DoAlarmGet(int state);
+
+    [JSImport("doAlarmSet", "cfw")]
+    internal static partial Task DoAlarmSet(int state, double unixMilliseconds);
+
+    [JSImport("doAlarmDelete", "cfw")]
+    internal static partial Task DoAlarmDelete(int state);
+
+    [JSImport("doDeleteAll", "cfw")]
+    internal static partial Task DoDeleteAll(int state);
+
+    [JSImport("doIdString", "cfw")]
+    internal static partial string DoIdString(int env, string binding, string name);
+
+    [JSImport("doNewId", "cfw")]
+    internal static partial string DoNewId(int env, string binding, string? jurisdiction);
+
+    [JSImport("doRpcStart", "cfw")]
+    internal static partial Task<string> DoRpcStart(int env, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson);
+
+    [JSImport("doFetchStart", "cfw")]
+    internal static partial Task<int> DoFetchStart(int env, string binding, bool isName, string value, string? locationHint, byte[] frame);
+
     [JSImport("takeSchema", "cfw")]
     internal static partial byte[] TakeSchema(int id);
 
@@ -63,6 +108,38 @@ internal sealed class BrowserHostBridge : IHostBridge
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => HostImports.D1Start(envHandle, binding, request);
 
     public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request) => HostImports.BindingStart(envHandle, kind, binding, request);
+
+    public string DoStateId(int stateHandle) => HostImports.DoStateId(stateHandle);
+
+    public int DoSqlExec(int stateHandle, byte[] request) => HostImports.DoSqlExec(stateHandle, request);
+
+    public string? DoKvGet(int stateHandle, string key) => HostImports.DoKvGet(stateHandle, key);
+
+    public void DoKvPut(int stateHandle, string key, string json) => HostImports.DoKvPut(stateHandle, key, json);
+
+    public bool DoKvDelete(int stateHandle, string key) => HostImports.DoKvDelete(stateHandle, key);
+
+    public string DoKvList(int stateHandle, string? prefix, int limit) => HostImports.DoKvList(stateHandle, prefix, limit);
+
+    public void DoTransactionSync(int stateHandle, Action body) => HostImports.DoTransactionSync(stateHandle, body);
+
+    public Task<double> DoAlarmGetAsync(int stateHandle) => HostImports.DoAlarmGet(stateHandle);
+
+    public Task DoAlarmSetAsync(int stateHandle, double unixMilliseconds) => HostImports.DoAlarmSet(stateHandle, unixMilliseconds);
+
+    public Task DoAlarmDeleteAsync(int stateHandle) => HostImports.DoAlarmDelete(stateHandle);
+
+    public Task DoDeleteAllAsync(int stateHandle) => HostImports.DoDeleteAll(stateHandle);
+
+    public string DoIdString(int envHandle, string binding, string name) => HostImports.DoIdString(envHandle, binding, name);
+
+    public string DoNewId(int envHandle, string binding, string? jurisdiction) => HostImports.DoNewId(envHandle, binding, jurisdiction);
+
+    public Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson) =>
+        HostImports.DoRpcStart(envHandle, binding, isName, value, locationHint, methodId, argsJson);
+
+    public Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame) =>
+        HostImports.DoFetchStart(envHandle, binding, isName, value, locationHint, requestFrame);
 
     public byte[] TakeSchema(int id) => HostImports.TakeSchema(id);
 

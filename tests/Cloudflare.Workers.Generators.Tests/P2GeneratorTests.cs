@@ -487,7 +487,7 @@ public class ManifestGeneratorTests
     {
         var result = GeneratorHarness.Run("class C { }");
         var text = GeneratorHarness.Generated(result, "CloudflareManifest.g.cs");
-        Assert.Contains("\"http\":[],\"scheduled\":[],\"queues\":[],\"bindings\":[]", text);
+        Assert.Contains("\"http\":[],\"scheduled\":[],\"queues\":[],\"durableObjects\":[],\"bindings\":[]", text);
         Assert.Contains("namespace Cloudflare.Workers.Generated", text);
         GeneratorHarness.MatchSnapshot("Manifest.empty", text);
     }

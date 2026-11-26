@@ -1,0 +1,10 @@
+<Project Sdk="Cloudflare.Workers.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>CounterApp</RootNamespace>
+    <!-- Orders-class budget; the measured size is in the size report and docs/dev/worklog.md. -->
+    <CloudflareSizeBudgetKB>9216</CloudflareSizeBudgetKB>
+  </PropertyGroup>
+
+</Project>

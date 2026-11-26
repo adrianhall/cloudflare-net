@@ -17,7 +17,7 @@ const GLOBAL_SCOPE_REFUSAL = "Disallowed operation called within global scope";
 /** @param {any} err */
 const isGlobalScopeRefusal = (err) => err instanceof Error && typeof err.message === "string" && err.message.startsWith(GLOBAL_SCOPE_REFUSAL);
 /** @param {any} e */
-const isExitStatus = (e) => e?.name === "ExitStatus";
+export const isExitStatus = (e) => e?.name === "ExitStatus";
 
 /**
  * Wraps the glue's `safeSetTimeout` and `clearTimeout` (assertions A5-A9 guarantee the exports).
@@ -147,4 +147,30 @@ export async function lingerUntilIdle() {
     rescueOverdue();
     if (monoEntries.size === 0) return;
   }
+}
+
+// ---- call-tree accounting (DEC-73): pure functions over a holder, so Node tests can run them ----
+/**
+ * The lock holder is the root of a tree of logical calls. `logical` counts the calls of the tree that are running (the holder and the calls lent its ticket),
+ * `parked` the outbound calls (Durable Object stub calls) that are outstanding. While every logical call is parked the tree runs no managed code, and that
+ * time does not count toward the hold timeout.
+ * @param {{ logical: number, parked: number, parkedSince: number, parkedMs: number }} holder
+ * @param {number} now
+ */
+export function updateParked(holder, now) {
+  const parkedNow = holder.parked >= holder.logical;
+  if (parkedNow && holder.parkedSince === 0) holder.parkedSince = now;
+  else if (!parkedNow && holder.parkedSince !== 0) {
+    holder.parkedMs += now - holder.parkedSince;
+    holder.parkedSince = 0;
+  }
+}
+
+/**
+ * Active managed time of a holder: wall time since it took the lock, minus the time its whole tree was parked (including the park in progress).
+ * @param {{ since: number, parkedSince: number, parkedMs: number }} holder
+ * @param {number} now
+ */
+export function activeTime(holder, now) {
+  return now - holder.since - holder.parkedMs - (holder.parkedSince === 0 ? 0 : now - holder.parkedSince);
 }

@@ -271,7 +271,7 @@ function columnKind(values) {
 function shapeResults(d1Results) {
   const shaped = d1Results.map((r) => {
     const rows = r.results ?? [];
-    const columns = rows.length ? Object.keys(rows[0]) : [];
+    const columns = r.columns ?? (rows.length ? Object.keys(rows[0]) : []);
     return { columns, rows: rows.map((/** @type {any} */ o) => columns.map((c) => cell(o[c]))), meta: metaOf(r.meta) };
   });
   const totalRows = shaped.reduce((n, r) => n + r.rows.length, 0);
@@ -459,6 +459,93 @@ async function bindingStart(envHandle, kind, binding, request) {
     return bindingResult({ error: field(/** @type {any} */ (e)?.message ?? e) });
   }
 }
+
+// ---- Durable Objects: storage (synchronous), alarms, ids and stub calls ----
+/** @param {number} stateHandle @returns {any} the platform DurableObjectState */
+const stateOf = (stateHandle) => lookup(stateHandle);
+
+/** @param {number} envHandle @param {string} binding @returns {any} the namespace binding */
+function namespaceOf(envHandle, binding) {
+  const ns = /** @type {any} */ (lookup(envHandle))?.[binding];
+  if (!ns || typeof ns.idFromName !== "function") throw new Error(`the Durable Object namespace ${binding} is not available in this environment`);
+  return ns;
+}
+
+/** @param {number} envHandle @param {string} binding @param {boolean} isName @param {string} value @param {string | null} locationHint */
+function stubOf(envHandle, binding, isName, value, locationHint) {
+  const ns = namespaceOf(envHandle, binding);
+  const id = isName ? ns.idFromName(value) : ns.idFromString(value);
+  return locationHint ? ns.get(id, { locationHint }) : ns.get(id);
+}
+
+/** Parses `METHOD\nURL\ncount\nname:value…`. @param {string} head */
+function parseRequestHead(head) {
+  const lines = head.split("\n");
+  const count = Number(lines[2]);
+  /** @type {[string, string][]} */
+  const headers = [];
+  for (let i = 0; i < count; i++) {
+    const line = lines[3 + i];
+    const colon = line.indexOf(":");
+    headers.push([line.slice(0, colon), line.slice(colon + 1)]);
+  }
+  return { method: lines[0], url: lines[1], headers };
+}
+
+/**
+ * The Durable Object imports. The stub calls take the logical-call token of the calling lock holder as their first argument; host.mjs wraps them
+ * (parking the holder while the call is outstanding, DEC-73) and removes it from the .NET-visible signature.
+ */
+export const durableObjectImports = {
+  doStateId: /** @param {number} h */ (h) => String(stateOf(h).id),
+  doSqlExec: /** @param {number} h @param {Uint8Array} request */ (h, request) => {
+    try {
+      const { statements } = JSON.parse(new TextDecoder().decode(request));
+      const cursor = stateOf(h).storage.sql.exec(statements[0].sql, ...statements[0].params.map(decodeParam));
+      const rows = cursor.toArray();
+      return putResult(shapeResults([{ results: rows, columns: cursor.columnNames, meta: { rows_read: cursor.rowsRead, rows_written: cursor.rowsWritten, changes: cursor.rowsWritten, changed_db: cursor.rowsWritten > 0 } }]));
+    } catch (e) {
+      return putResult(errorResult(e, 0));
+    }
+  },
+  doKvGet: /** @param {number} h @param {string} key */ (h, key) => stateOf(h).storage.kv.get(key) ?? null,
+  doKvPut: /** @param {number} h @param {string} key @param {string} json */ (h, key, json) => void stateOf(h).storage.kv.put(key, json),
+  doKvDelete: /** @param {number} h @param {string} key */ (h, key) => stateOf(h).storage.kv.delete(key) === true,
+  doKvList: /** @param {number} h @param {string | null} prefix @param {number} limit */ (h, prefix, limit) => {
+    /** @type {any} */
+    const options = {};
+    if (prefix) options.prefix = prefix;
+    if (limit >= 0) options.limit = limit;
+    return JSON.stringify([...stateOf(h).storage.kv.list(options)]);
+  },
+  doTransactionSync: /** @param {number} h @param {() => void} body */ (h, body) => void stateOf(h).storage.transactionSync(() => body()),
+  doAlarmGet: /** @param {number} h */ async (h) => (await stateOf(h).storage.getAlarm()) ?? -1,
+  doAlarmSet: /** @param {number} h @param {number} ms */ async (h, ms) => void (await stateOf(h).storage.setAlarm(ms)),
+  doAlarmDelete: /** @param {number} h */ async (h) => void (await stateOf(h).storage.deleteAlarm()),
+  doDeleteAll: /** @param {number} h */ async (h) => void (await stateOf(h).storage.deleteAll()),
+  doIdString: /** @param {number} envHandle @param {string} binding @param {string} name */ (envHandle, binding, name) => String(namespaceOf(envHandle, binding).idFromName(name)),
+  doNewId: /** @param {number} envHandle @param {string} binding @param {string | null} jurisdiction */ (envHandle, binding, jurisdiction) => {
+    const ns = namespaceOf(envHandle, binding);
+    return String(jurisdiction ? ns.newUniqueId({ jurisdiction }) : ns.newUniqueId());
+  },
+};
+
+/**
+ * Stub calls (raw: the first argument is the caller's logical-call token or null). The callee receives the token as a trailing `{$cfw}` argument (RPC)
+ * or the `x-cfw-parent` header (fetch).
+ */
+export const stubCalls = {
+  doRpcStart: /** @param {string | null} token @param {number} envHandle @param {string} binding @param {boolean} isName @param {string} value @param {string | null} hint @param {number} methodId @param {string} argsJson */ async (token, envHandle, binding, isName, value, hint, methodId, argsJson) =>
+    String(await stubOf(envHandle, binding, isName, value, hint).cfwRpc(methodId, argsJson, token)),
+  doFetchStart: /** @param {string | null} token @param {number} envHandle @param {string} binding @param {boolean} isName @param {string} value @param {string | null} hint @param {Uint8Array} frame */ async (token, envHandle, binding, isName, value, hint, frame) => {
+    const { head, body } = decodeFrame(frame, KIND_REQUEST);
+    const { method, url, headers } = parseRequestHead(head);
+    const init = new Headers(headers);
+    if (token) init.set("x-cfw-parent", token);
+    const response = await stubOf(envHandle, binding, isName, value, hint).fetch(new Request(url, { method, headers: init, body: method === "GET" || method === "HEAD" || body.length === 0 ? undefined : body }));
+    return putResult(encodeFrame(KIND_RESPONSE, `${response.status}\n${headerLines(response.headers)}`, new Uint8Array(await response.arrayBuffer())));
+  },
+};
 
 /** Exported for the host's unit tests. */
 export const d1Internals = { cell, columnKind, shapeResults, LARGE_ROWS, LARGE_BYTES };

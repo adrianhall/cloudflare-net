@@ -78,4 +78,12 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor DoRpc = new(
+        "CFW0011",
+        "Unsupported type in a Durable Object RPC signature, or a reserved RPC method name",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
 }

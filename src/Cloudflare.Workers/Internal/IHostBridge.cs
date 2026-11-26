@@ -46,6 +46,103 @@ public interface IHostBridge
     /// <returns>The host result id.</returns>
     Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request);
 
+    /// <summary>Gets the platform's id string of a Durable Object state.</summary>
+    /// <param name="stateHandle">The host handle of the <c>DurableObjectState</c>.</param>
+    /// <returns>The 64-hex-digit id string.</returns>
+    string DoStateId(int stateHandle);
+
+    /// <summary>Runs a SQL statement on the object's SQLite storage (synchronous). The request is the D1 request JSON with <c>op</c> <c>all</c>; the answer is a D1-shaped result id.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="request">The request JSON (UTF-8).</param>
+    /// <returns>The host result id.</returns>
+    int DoSqlExec(int stateHandle, byte[] request);
+
+    /// <summary>Reads a key of the object's key-value storage.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The stored JSON text, or <see langword="null"/>.</returns>
+    string? DoKvGet(int stateHandle, string key);
+
+    /// <summary>Writes a key of the object's key-value storage.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="key">The key.</param>
+    /// <param name="json">The JSON text.</param>
+    void DoKvPut(int stateHandle, string key, string json);
+
+    /// <summary>Deletes a key of the object's key-value storage.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>True when the key existed.</returns>
+    bool DoKvDelete(int stateHandle, string key);
+
+    /// <summary>Lists the object's key-value storage.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="prefix">The key prefix, or <see langword="null"/>.</param>
+    /// <param name="limit">The most entries, or -1.</param>
+    /// <returns>A JSON array of <c>[key, json]</c> pairs.</returns>
+    string DoKvList(int stateHandle, string? prefix, int limit);
+
+    /// <summary>Runs <paramref name="body"/> in the platform's <c>transactionSync</c>: an exception rolls the storage writes back.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="body">The synchronous body.</param>
+    void DoTransactionSync(int stateHandle, Action body);
+
+    /// <summary>Gets the alarm time.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <returns>Unix milliseconds, or a negative number when no alarm is set.</returns>
+    Task<double> DoAlarmGetAsync(int stateHandle);
+
+    /// <summary>Sets the alarm.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <param name="unixMilliseconds">The time.</param>
+    /// <returns>A task that completes when the alarm is stored.</returns>
+    Task DoAlarmSetAsync(int stateHandle, double unixMilliseconds);
+
+    /// <summary>Deletes the alarm.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <returns>A task that completes when the alarm is gone.</returns>
+    Task DoAlarmDeleteAsync(int stateHandle);
+
+    /// <summary>Deletes all storage of the object.</summary>
+    /// <param name="stateHandle">The host handle of the state.</param>
+    /// <returns>A task that completes when the data is gone.</returns>
+    Task DoDeleteAllAsync(int stateHandle);
+
+    /// <summary>Computes the id string of a name-based id.</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The namespace binding name.</param>
+    /// <param name="name">The name.</param>
+    /// <returns>The 64-hex-digit id string.</returns>
+    string DoIdString(int envHandle, string binding, string name);
+
+    /// <summary>Creates a unique id.</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The namespace binding name.</param>
+    /// <param name="jurisdiction">The jurisdiction, or <see langword="null"/>.</param>
+    /// <returns>The id string.</returns>
+    string DoNewId(int envHandle, string binding, string? jurisdiction);
+
+    /// <summary>Calls an RPC method of a Durable Object. The host parks the calling logical call while it is outstanding (DEC-73) and tells the callee which call it comes from.</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The namespace binding name.</param>
+    /// <param name="isName">Whether <paramref name="value"/> is a name or an id string.</param>
+    /// <param name="value">The name or id string.</param>
+    /// <param name="locationHint">The location hint, or <see langword="null"/>.</param>
+    /// <param name="methodId">The method id of the manifest.</param>
+    /// <param name="argsJson">A JSON array of the arguments.</param>
+    /// <returns>The JSON result.</returns>
+    Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson);
+
+    /// <summary>Forwards an HTTP request to a Durable Object.</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The namespace binding name.</param>
+    /// <param name="isName">Whether <paramref name="value"/> is a name or an id string.</param>
+    /// <param name="value">The name or id string.</param>
+    /// <param name="locationHint">The location hint, or <see langword="null"/>.</param>
+    /// <param name="requestFrame">The HTTP request frame.</param>
+    /// <returns>A host result id whose bytes are the response frame.</returns>
+    Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame);
+
     /// <summary>Pulls the schema frame of a result: its transport mode, per-result row and column counts, column kinds and meta.</summary>
     /// <param name="id">The result id.</param>
     /// <returns>The UTF-8 schema frame.</returns>

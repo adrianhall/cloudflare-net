@@ -18,9 +18,12 @@ public static partial class Entry
     public const int RouteMethodNotAllowed = -405;
 
     private static IDispatcher? s_dispatcher;
+    private static DurableObjects.IObjectDispatcher? s_objects;
+    private static readonly Dictionary<int, DurableObjects.DurableObject> s_objectTable = [];
+    private static int s_nextObject;
     private static Func<int, WorkerEnv>? s_envFactory;
 
-    internal static bool IsRegistered => s_dispatcher is not null;
+    internal static bool IsRegistered => s_dispatcher is not null || s_objects is not null;
 
     internal static IDispatcher Dispatcher => s_dispatcher ?? throw new InvalidOperationException("No dispatcher is registered: the user assembly's module initializer did not run.");
 
@@ -31,6 +34,16 @@ public static partial class Entry
         ArgumentNullException.ThrowIfNull(dispatcher);
         s_dispatcher = dispatcher;
     }
+
+    /// <summary>Registers the generated Durable Object dispatcher. Called by the generated <c>[ModuleInitializer]</c> of a project with <c>[DurableObject]</c> classes.</summary>
+    /// <param name="objects">The object dispatcher.</param>
+    public static void RegisterObjects(DurableObjects.IObjectDispatcher objects)
+    {
+        ArgumentNullException.ThrowIfNull(objects);
+        s_objects = objects;
+    }
+
+    internal static DurableObjects.IObjectDispatcher ObjectDispatcher => s_objects ?? throw new InvalidOperationException("No Durable Object dispatcher is registered: the project has no [DurableObject] class, or its module initializer did not run.");
 
     /// <summary>Registers the factory of the user's <c>Env</c> type. Called by the generated <c>[ModuleInitializer]</c> of a <c>[WorkerEnv]</c> class (DEC-72).</summary>
     /// <param name="factory">Creates the env object for a host env handle.</param>
@@ -112,6 +125,130 @@ public static partial class Entry
     [JSExport]
     public static async Task<int> HandleQueueAsync(int index, int envHandle, int contextHandle, byte[] batchFrame) =>
         ResultStore.Put(await TriggerPipeline.QueueAsync(s_dispatcher, index, envHandle, contextHandle, batchFrame).ConfigureAwait(false));
+
+    /// <summary>Constructs a Durable Object (synchronous). The host calls it once per activation, after the runtime is ready.</summary>
+    /// <param name="typeId">The type id of the manifest's <c>durableObjects</c> order.</param>
+    /// <param name="contextHandle">The host handle of the platform <c>DurableObjectState</c>.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <returns>The managed object handle.</returns>
+    [JSExport]
+    public static int CreateObject(int typeId, int contextHandle, int envHandle)
+    {
+        var obj = ObjectDispatcher.CreateObject(typeId, new DurableObjects.DurableObjectState(contextHandle), CreateEnv(envHandle));
+        lock (s_objectTable) s_objectTable[++s_nextObject] = obj;
+        return s_nextObject;
+    }
+
+    /// <summary>Runs <c>OnInitAsync</c> once per object (DEC-74). The host calls it under the lock and awaits it before every event.</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    /// <returns>A task that faults when the initialisation failed.</returns>
+    [JSExport]
+    public static Task InitObjectAsync(int objectHandle) => Obj(objectHandle).EnsureInitializedAsync();
+
+    /// <summary>Runs a synchronous RPC method (no lock).</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    /// <param name="methodId">The method id of the manifest.</param>
+    /// <param name="argsJson">A JSON array of the arguments.</param>
+    /// <returns>The JSON result.</returns>
+    [JSExport]
+    public static string InvokeObject(int objectHandle, int methodId, string argsJson)
+    {
+        try
+        {
+            return ObjectDispatcher.InvokeRpc(Obj(objectHandle), methodId, argsJson);
+        }
+        catch (Exception e)
+        {
+            LogObjectFailure(e, "rpc");
+            throw;
+        }
+    }
+
+    /// <summary>Runs an asynchronous RPC method. The host calls it under the lock.</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    /// <param name="methodId">The method id of the manifest.</param>
+    /// <param name="argsJson">A JSON array of the arguments.</param>
+    /// <returns>The JSON result.</returns>
+    [JSExport]
+    public static async Task<string> InvokeObjectAsync(int objectHandle, int methodId, string argsJson)
+    {
+        try
+        {
+            return await ObjectDispatcher.InvokeRpcAsync(Obj(objectHandle), methodId, argsJson).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            LogObjectFailure(e, "rpc");
+            throw;
+        }
+    }
+
+    /// <summary>Runs the object's <c>FetchAsync</c> for a forwarded request.</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    /// <param name="requestFrame">The HTTP request frame.</param>
+    /// <returns>A result id; pull the response frame with <see cref="TakeResult"/>.</returns>
+    [JSExport]
+    public static async Task<int> ObjectFetchAsync(int objectHandle, byte[] requestFrame)
+    {
+        var obj = Obj(objectHandle);
+        try
+        {
+            var request = new FrameWorkerRequest(FrameCodec.DecodeRequest(requestFrame));
+            var response = await obj.FetchAsync(request).ConfigureAwait(false);
+            return ResultStore.Put(FrameCodec.EncodeResponse((int)response.StatusCode, response.Headers, response.Body));
+        }
+        catch (Exception e)
+        {
+            LogObjectFailure(e, "fetch");
+            throw;
+        }
+    }
+
+    /// <summary>Runs the object's <c>AlarmAsync</c>. A failure is logged and rethrown so the platform retries the alarm.</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    /// <param name="retryCount">The retry count of this delivery.</param>
+    /// <param name="isRetry">Whether this delivery is a retry.</param>
+    /// <returns>A task that faults when the alarm handler failed.</returns>
+    [JSExport]
+    public static async Task ObjectAlarmAsync(int objectHandle, int retryCount, bool isRetry)
+    {
+        try
+        {
+            await Obj(objectHandle).AlarmAsync(new DurableObjects.AlarmInfo(retryCount, isRetry)).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            LogObjectFailure(e, "alarm");
+            throw;
+        }
+    }
+
+    internal static bool IsRpcAsync(int objectHandle, int methodId) => ObjectDispatcher.IsRpcAsync(Obj(objectHandle), methodId);
+
+    /// <summary>Frees a managed object handle (a host handle is freed with the host's own table).</summary>
+    /// <param name="objectHandle">The managed object handle.</param>
+    [JSExport]
+    public static void ReleaseObject(int objectHandle)
+    {
+        lock (s_objectTable) s_objectTable.Remove(objectHandle);
+    }
+
+    private static DurableObjects.DurableObject Obj(int handle)
+    {
+        lock (s_objectTable) return s_objectTable.TryGetValue(handle, out var obj) ? obj : throw new InvalidOperationException($"No Durable Object with handle {handle}.");
+    }
+
+    private static void LogObjectFailure(Exception exception, string kind)
+    {
+        try
+        {
+            new Logging.Logger("Cloudflare.Workers.Host", null).Log(Logging.LogLevel.Error, default, exception, "Unhandled exception in Durable Object {Event}", [kind]);
+        }
+        catch (InvalidOperationException)
+        {
+            // No host bridge (a desktop unit test without a TestHost).
+        }
+    }
 
     /// <summary>Pulls (and frees) a byte result produced by an asynchronous entry.</summary>
     /// <param name="id">The result id.</param>

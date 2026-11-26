@@ -210,7 +210,7 @@ export function testHookFindings(paths) {
     for (const file of walk(root)) {
       if (!SCAN_EXT.has(extname(file))) continue;
       const text = readFileSync(file, "utf8");
-      const m = /@cfw:test-hooks|disableLock|host-test-hooks/.exec(text);
+      const m = /@cfw:test-hooks|disableLock|disableLending|testHooks\.|host-test-hooks/.exec(text);
       if (m) found.push({ file, line: text.slice(0, m.index).split("\n").length, col: 1, rule: "CFW2014", snippet: `test-hook seam (${m[0]}) in a build without CloudflareTestHooks` });
     }
   }

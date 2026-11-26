@@ -1,7 +1,7 @@
 // @ts-check
 // Entry kinds of the host (DEC-75): frame marshalling, the handle table and failure mapping around host.mjs's run().
 // P1 exports `fetch`; scheduled, queue and the Durable Object / Workflow entries are added in later phases.
-import { CfwError, run } from "./host.mjs";
+import { CfwError, ensureRuntime, run } from "./host.mjs";
 import config from "./host-config.generated.mjs";
 import { KIND_REQUEST, KIND_RESPONSE, decodeFrame, encodeFrame, headerLines, parseResponseHead, register, release } from "./host-imports.mjs";
 
@@ -178,4 +178,109 @@ export async function queue(batch, env, ctx, handlers) {
     release(envHandle);
     release(ctxHandle);
   }
+}
+
+// ---- Durable Objects (DEC-74): the generated JS classes of worker.mjs call these ----
+/** @typedef {{ ctx: any, env: any, typeId: number, ctxH: number, envH: number, objH: number, ready: Promise<void> | null }} DoSelf */
+
+/**
+ * Called by the constructor of a generated class. The only thing wrapped in `blockConcurrencyWhile` is the runtime readiness: a managed call under it hangs
+ * (S10 §5.7). The managed object is created, and `OnInitAsync` run, lazily by the first event (`doReady`).
+ * @param {any} ctx
+ * @param {any} env
+ * @param {number} typeId
+ * @returns {DoSelf}
+ */
+export function doInit(ctx, env, typeId) {
+  ctx.blockConcurrencyWhile(async () => {
+    await ensureRuntime();
+  });
+  return { ctx, env, typeId, ctxH: register(ctx), envH: register(env), objH: 0, ready: null };
+}
+
+/**
+ * The once-per-object ready promise every event awaits: create the managed object (a synchronous call), then run `OnInitAsync` under the lock. A failure
+ * clears the promise so the next event tries again.
+ * @param {DoSelf} self
+ * @param {string} id
+ * @param {string | undefined} parent
+ */
+async function doReady(self, id, parent) {
+  self.ready ??= (async () => {
+    if (!self.objH) self.objH = await run({ id: `${id}c`, ctxLike: self.ctx, isAsync: false, parent, call: (exports) => exports.CreateObject(self.typeId, self.ctxH, self.envH) });
+    await run({ id: `${id}i`, ctxLike: self.ctx, isAsync: true, parent, call: (exports) => exports.InitObjectAsync(self.objH) });
+  })().catch((e) => {
+    self.ready = null;
+    throw e;
+  });
+  await self.ready;
+}
+
+/**
+ * RPC with JSON in and JSON out. `argsJson` is a JSON array; `parent` is the caller's logical-call token when the caller is in this isolate.
+ * @param {DoSelf} self
+ * @param {number} methodId
+ * @param {boolean} isAsync
+ * @param {string} argsJson
+ * @param {string | null | undefined} parent
+ * @returns {Promise<string>}
+ */
+export async function doRpcRaw(self, methodId, isAsync, argsJson, parent) {
+  const id = `d${++nextInvocation}`;
+  const token = parent ?? undefined;
+  await doReady(self, id, token);
+  return await run({ id, ctxLike: self.ctx, parent: token, isAsync, call: async (exports) => (isAsync ? await exports.InvokeObjectAsync(self.objH, methodId, argsJson) : exports.InvokeObject(self.objH, methodId, argsJson)) });
+}
+
+/**
+ * The method a JS caller sees: positional arguments, a parsed result. The host's own tag (`{$cfw}`), when a .NET caller added one, is the last argument.
+ * @param {DoSelf} self
+ * @param {number} methodId
+ * @param {boolean} isAsync
+ * @param {any[]} args
+ */
+export async function doRpc(self, methodId, isAsync, args) {
+  /** @type {string | undefined} */
+  let parent;
+  const last = args[args.length - 1];
+  if (last !== null && typeof last === "object" && typeof last.$cfw === "string") parent = /** @type {string} */ (args.pop().$cfw);
+  return JSON.parse(await doRpcRaw(self, methodId, isAsync, JSON.stringify(args), parent));
+}
+
+/**
+ * Forwarded HTTP request (`stub.fetch`).
+ * @param {DoSelf} self
+ * @param {Request} request
+ */
+export async function doFetch(self, request) {
+  const id = `d${++nextInvocation}`;
+  const parent = request.headers.get("x-cfw-parent") ?? undefined;
+  /** @type {string | undefined} */
+  let failure;
+  try {
+    await doReady(self, id, parent);
+    const headers = new Headers(request.headers);
+    headers.delete("x-cfw-parent");
+    const body = await readBody(new Request(request, { headers }));
+    if (body === null) return problem(413);
+    const frame = encodeFrame(KIND_REQUEST, `${request.method}\n${request.url}\n${headerLines(headers)}`, body);
+    const bytes = await run({ id, ctxLike: self.ctx, parent, isAsync: true, signal: request.signal, call: async (exports) => exports.TakeResult(await exports.ObjectFetchAsync(self.objH, frame)) });
+    return responseFromFrame(bytes);
+  } catch (e) {
+    if (e instanceof CfwError) return problem(e.status, { reason: e.reason, detail: e.detail });
+    failure = String(/** @type {any} */ (e)?.stack ?? e);
+    console.error(JSON.stringify({ cfw: "host-error", error: failure.slice(0, 2000) }));
+    return problem(500);
+  }
+}
+
+/**
+ * The alarm event. A failure is rethrown so the platform retries it.
+ * @param {DoSelf} self
+ * @param {{ retryCount?: number, isRetry?: boolean } | undefined} info
+ */
+export async function doAlarm(self, info) {
+  const id = `d${++nextInvocation}`;
+  await doReady(self, id, undefined);
+  await run({ id, ctxLike: self.ctx, isAsync: true, call: (exports) => exports.ObjectAlarmAsync(self.objH, info?.retryCount ?? 0, info?.isRetry === true) });
 }

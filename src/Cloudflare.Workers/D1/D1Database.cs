@@ -164,6 +164,15 @@ public readonly struct D1Statement
     public async ValueTask<T> FirstValueAsync<T>(CancellationToken ct = default)
     {
         var data = await ExecuteAsync(ct).ConfigureAwait(false);
+        return D1Scalar.Read<T>(data);
+    }
+}
+
+/// <summary>The scalar conversion of <c>FirstValueAsync&lt;T&gt;</c> and <c>SqlCursor.Scalar&lt;T&gt;</c>: first column of the first row.</summary>
+internal static class D1Scalar
+{
+    internal static T Read<T>(D1ResultData data)
+    {
         var nullable = default(T) is null;
         if (data.RowCount == 0 || data.Columns.Length == 0)
         {
@@ -189,7 +198,7 @@ public readonly struct D1Statement
             typeof(T) == typeof(byte[]) ? reader.GetBytes(c) :
             typeof(T) == typeof(DateTimeOffset) || typeof(T) == typeof(DateTimeOffset?) ? reader.GetDateTimeOffset(c) :
             typeof(T) == typeof(Guid) || typeof(T) == typeof(Guid?) ? reader.GetGuid(c) :
-            throw new NotSupportedException($"FirstValueAsync<{typeof(T).Name}> is not supported.");
+            throw new NotSupportedException($"A scalar of type {typeof(T).Name} is not supported.");
         return (T)value;
     }
 }

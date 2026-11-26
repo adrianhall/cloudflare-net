@@ -77,6 +77,108 @@ public sealed class TestHostBridge : IHostBridge
     /// <inheritdoc/>
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => Task.FromResult(Database(envHandle, binding).Start(request));
 
+    // ---- Durable Objects ----
+    private readonly Dictionary<int, FakeObjectState> _states = [];
+    private readonly Dictionary<(string Binding, string Id), FakeObjectState> _objects = [];
+    private int _nextState;
+
+    internal FakeObjectState State(int handle) => _states.TryGetValue(handle, out var s) ? s : throw new InvalidOperationException($"No Durable Object state {handle}.");
+
+    /// <summary>Gets the stored state of a Durable Object of the test environment, creating the object (and running <c>OnInitAsync</c>) when it does not exist yet.</summary>
+    internal async Task<FakeObjectState> ObjectAsync(int envHandle, string binding, bool isName, string value)
+    {
+        var env = _envs[envHandle];
+        if (!env.Objects.TryGetValue(binding, out var className)) throw new InvalidOperationException($"The test environment has no Durable Object namespace bound as '{binding}' (TestEnv.WithDurableObject<T>).");
+        var hex = isName ? FakeObjectState.HexOfName(value) : value;
+        if (!_objects.TryGetValue((binding, hex), out var state))
+        {
+            state = new FakeObjectState(++_nextState, hex);
+            _states[state.Handle] = state;
+            _objects[(binding, hex)] = state;
+            var typeId = Entry.ObjectDispatcher.FindObjectType(className);
+            if (typeId < 0) throw new InvalidOperationException($"{className} is not a [DurableObject] class of the Worker under test.");
+            state.ObjectHandle = Entry.CreateObject(typeId, state.Handle, envHandle);
+        }
+
+        await Entry.InitObjectAsync(state.ObjectHandle).ConfigureAwait(false);
+        return state;
+    }
+
+    /// <summary>Gets the stored state of an existing object (a test arrangement or assertion).</summary>
+    internal FakeObjectState? Find(string binding, string name) => _objects.GetValueOrDefault((binding, FakeObjectState.HexOfName(name)));
+
+    /// <inheritdoc/>
+    public string DoStateId(int stateHandle) => State(stateHandle).IdHex;
+
+    /// <inheritdoc/>
+    public int DoSqlExec(int stateHandle, byte[] request) => State(stateHandle).Sql.Start(request);
+
+    /// <inheritdoc/>
+    public string? DoKvGet(int stateHandle, string key) => State(stateHandle).Kv.GetValueOrDefault(key);
+
+    /// <inheritdoc/>
+    public void DoKvPut(int stateHandle, string key, string json) => State(stateHandle).Kv[key] = json;
+
+    /// <inheritdoc/>
+    public bool DoKvDelete(int stateHandle, string key) => State(stateHandle).Kv.Remove(key);
+
+    /// <inheritdoc/>
+    public string DoKvList(int stateHandle, string? prefix, int limit) => State(stateHandle).KvList(prefix, limit);
+
+    /// <inheritdoc/>
+    public void DoTransactionSync(int stateHandle, Action body) => State(stateHandle).Transaction(body);
+
+    /// <inheritdoc/>
+    public Task<double> DoAlarmGetAsync(int stateHandle) => Task.FromResult(State(stateHandle).Alarm);
+
+    /// <inheritdoc/>
+    public Task DoAlarmSetAsync(int stateHandle, double unixMilliseconds)
+    {
+        State(stateHandle).Alarm = unixMilliseconds;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public Task DoAlarmDeleteAsync(int stateHandle)
+    {
+        State(stateHandle).Alarm = -1;
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public Task DoDeleteAllAsync(int stateHandle)
+    {
+        var s = State(stateHandle);
+        s.Kv.Clear();
+        s.Alarm = -1;
+        s.Sql.Execute("PRAGMA writable_schema = 1; DELETE FROM sqlite_master WHERE type IN ('table','index','trigger'); PRAGMA writable_schema = 0;");
+        return Task.CompletedTask;
+    }
+
+    /// <inheritdoc/>
+    public string DoIdString(int envHandle, string binding, string name) => FakeObjectState.HexOfName(name);
+
+    /// <inheritdoc/>
+    public string DoNewId(int envHandle, string binding, string? jurisdiction) => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)).ToLowerInvariant();
+
+    /// <inheritdoc/>
+    public async Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson)
+    {
+        var state = await ObjectAsync(envHandle, binding, isName, value).ConfigureAwait(false);
+        var objects = Entry.ObjectDispatcher;
+        return Entry.IsRpcAsync(state.ObjectHandle, methodId)
+            ? await Entry.InvokeObjectAsync(state.ObjectHandle, methodId, argsJson).ConfigureAwait(false)
+            : Entry.InvokeObject(state.ObjectHandle, methodId, argsJson);
+    }
+
+    /// <inheritdoc/>
+    public async Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame)
+    {
+        var state = await ObjectAsync(envHandle, binding, isName, value).ConfigureAwait(false);
+        var id = await Entry.ObjectFetchAsync(state.ObjectHandle, requestFrame).ConfigureAwait(false);
+        return D1Fake.Store(new D1Fake.FakeResult { Schema = [], Body = Entry.TakeResult(id) });
+    }
+
     /// <inheritdoc/>
     public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request)
     {

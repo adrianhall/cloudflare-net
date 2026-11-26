@@ -44,7 +44,26 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             .ForAttributeWithMetadataName("Cloudflare.Workers.CloudflareWorkerAttribute", static (node, _) => node is MethodDeclarationSyntax, static (ctx, _) => HandlerUses(ctx))
             .Collect()
             .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
+        var objectUses = context.SyntaxProvider
+            .ForAttributeWithMetadataName(DurableObjectGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => ObjectUses(ctx, ct))
+            .Collect()
+            .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
+        handlerUses = handlerUses.Combine(objectUses).Select(static (x, _) => x.Left.AddRange(x.Right));
         context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
+    }
+
+    private static JsonUse[] ObjectUses(GeneratorAttributeSyntaxContext ctx, CancellationToken ct)
+    {
+        var spec = DurableObjectGenerator.Extract(ctx, ct);
+        var location = LocationInfo.From(((INamedTypeSymbol)ctx.TargetSymbol).Locations.FirstOrDefault());
+        var found = new List<JsonUse>();
+        foreach (var m in spec.Methods)
+        {
+            foreach (var p in m.Params.Where(p => !p.Primitive)) found.Add(new JsonUse(p.Type, "Durable Object RPC", true, location));
+            if (m.ReturnType.Length > 0 && !m.ReturnPrimitive) found.Add(new JsonUse(m.ReturnType, "Durable Object RPC", true, location));
+        }
+
+        return found.ToArray();
     }
 
     private static JsonUse[] HandlerUses(GeneratorAttributeSyntaxContext ctx)

@@ -9,8 +9,8 @@ import { dotnet } from "./dotnet/dotnet.js";
 import bootConfig from "./dotnet/boot.generated.mjs";
 import buildInfo from "./build-info.generated.mjs";
 import config from "./host-config.generated.mjs";
-import { hostImports } from "./host-imports.mjs";
-import { installSchedulerHook, lingerUntilIdle, monoEntries, rescueOverdue, schedState } from "./host-scheduler.mjs";
+import { durableObjectImports, hostImports, stubCalls } from "./host-imports.mjs";
+import { activeTime, installSchedulerHook, isExitStatus, lingerUntilIdle, monoEntries, rescueOverdue, schedState, updateParked } from "./host-scheduler.mjs";
 
 /** @typedef {{ waitUntil(p: Promise<unknown>): void }} CtxLike */
 
@@ -57,7 +57,7 @@ async function start() {
     .withDiagnosticTracing(false)
     .withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${config.gcNurseryMB}m`)
     .create();
-  api.setModuleImports("cfw", hostImports);
+  api.setModuleImports("cfw", { ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart) });
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).
   installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
@@ -70,27 +70,99 @@ async function start() {
 // ---- per-isolate FIFO call lock (mutexfifo, DEC-69) ----
 /**
  * @typedef {{ id: string, n: number, t0: number, seen: number, lastPoll: number, hbHolder: Holder | null, hbSeen: number, silentMs: number, gone: boolean, dropped: boolean }} Ticket
- * @typedef {{ id: string, since: number, seen: number, orphan: boolean, done: boolean }} Holder
+ * @typedef {{ id: string, since: number, seen: number, orphan: boolean, done: boolean, logical: number, parked: number, parkedSince: number, parkedMs: number }} Holder
  */
 /** @type {{ held: Holder | null, queue: Ticket[], seq: number, suspect: { reason: string } | null, dead: boolean, recycled: boolean, lockTimeouts: number, holdTimeouts: number, orphans: number }} */
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
  * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
  * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
-export const testHooks = { disableLock: false };
+export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0 };
 /*@cfw:test-hooks-end*/
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
+
+/** The lock timeout; a test-hooks build may shorten it to make the no-lending negative control quick. */
+function lockTimeout() {
+  let ms = config.lockTimeoutMs;
+  /*@cfw:test-hooks-start*/
+  if (testHooks.lockTimeoutMs > 0) ms = testHooks.lockTimeoutMs;
+  /*@cfw:test-hooks-end*/
+  return ms;
+}
+
+/** The hold timeout; a test-hooks build may shorten it to show that parked time does not count. */
+function holdTimeout() {
+  let ms = config.holdTimeoutMs;
+  /*@cfw:test-hooks-start*/
+  if (testHooks.holdTimeoutMs > 0) ms = testHooks.holdTimeoutMs;
+  /*@cfw:test-hooks-end*/
+  return ms;
+}
+
+/** Whether lock lending is switched off (only a test-hooks build can: the negative control of WT-ASYNC-NEST). */
+function lendingDisabled() {
+  let off = false;
+  /*@cfw:test-hooks-start*/
+  off = testHooks.disableLending;
+  /*@cfw:test-hooks-end*/
+  return off;
+}
+
+// ---- logical-call tree, lending and parking (DEC-73) ----
+// The lock belongs to a tree of logical calls: the holder (the root) and the calls that run under a ticket lent by it. A call is lent the ticket only when it
+// names the holder as its parent (the host tags every outbound DO call with the holder's id) AND the tree has an outstanding outbound call: the holder is
+// then parked waiting for exactly the call that arrives, so nothing else can be running managed code. Calls of other requests have no such parent and
+// queue as before. While every logical call of the tree is parked on an outbound call, the parked time does not count toward the hold timeout.
+/** @param {Holder} h */
+function updateParkState(h) {
+  updateParked(h, performance.now());
+}
+
+/** Active managed time of a holder. @param {Holder} h @param {number} now */
+const activeMs = (h, now) => activeTime(h, now);
+
+/** @param {string} parent @returns {boolean} */
+function canLend(parent) {
+  const h = lockState.held;
+  return !lendingDisabled() && h !== null && h.id === parent && h.parked > 0 && !h.done;
+}
+
+/**
+ * Wraps an outbound import that can re-enter this isolate (a Durable Object stub call): the calling holder is parked while the call is outstanding and the
+ * callee is told the holder's id. The .NET-visible signature does not contain the token.
+ * @template {any[]} A
+ * @template R
+ * @param {(token: string | null, ...args: A) => Promise<R>} fn
+ * @returns {(...args: A) => Promise<R>}
+ */
+function parking(fn) {
+  return async (...args) => {
+    const h = lockState.held;
+    if (h) {
+      h.parked++;
+      updateParkState(h);
+    }
+    try {
+      return await fn(h ? h.id : null, ...args);
+    } finally {
+      if (h) {
+        h.parked--;
+        updateParkState(h);
+      }
+    }
+  };
+}
 
 /** @param {string} reason */
 function markSuspect(reason) {
@@ -112,8 +184,9 @@ function removeTicket(t) {
  * `signal` drops it at once. The lock is tied to the managed call's promise, not to the request that made it.
  * @param {string} id
  * @param {AbortSignal | undefined} signal
+ * @param {string | undefined} [parent] the logical call this one was made from, when it was made from the lock holder's tree
  */
-async function acquire(id, signal) {
+async function acquire(id, signal, parent) {
   const start = performance.now();
   /** @type {Ticket} */
   const ticket = { id, n: ++lockState.seq, t0: start, seen: start, lastPoll: start, hbHolder: null, hbSeen: 0, silentMs: 0, gone: false, dropped: false };
@@ -166,23 +239,25 @@ async function acquire(id, signal) {
         lockState.held = null;
         continue;
       }
-      if (lockState.held && now - lockState.held.since > config.holdTimeoutMs) {
+      if (lockState.held && activeMs(lockState.held, now) > holdTimeout()) {
         lockState.holdTimeouts++;
-        markSuspect(`holder ${lockState.held.id} held the lock longer than ${config.holdTimeoutMs} ms`);
+        markSuspect(`holder ${lockState.held.id} held the lock longer than ${holdTimeout()} ms`);
         continue;
       }
       if (!lockState.held && lockState.queue[0] === ticket) {
         lockState.queue.shift();
-        lockState.held = { id, since: now, seen: now, orphan: false, done: false };
+        lockState.held = { id, since: now, seen: now, orphan: false, done: false, logical: 1, parked: 0, parkedSince: 0, parkedMs: 0 };
         peaks.acquisitions++;
         if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
         peaks.lastTicket = ticket.n;
         return ticket;
       }
-      if (now - ticket.t0 > config.lockTimeoutMs) {
+      if (now - ticket.t0 > lockTimeout()) {
         removeTicket(ticket);
         lockState.lockTimeouts++;
-        throw new CfwError(503, "lock-timeout", `waited longer than ${config.lockTimeoutMs} ms for the .NET runtime lock`);
+        // A call made from the holder's own tree that could not be lent the ticket is a re-entry (DEC-73 fallback), not an ordinary wait.
+        if (parent && lockState.held?.id === parent) throw new CfwError(503, "lock-reentry", `a call made from a call that holds the .NET runtime lock waited longer than ${lockTimeout()} ms; lock lending is off or the call is not nested`);
+        throw new CfwError(503, "lock-timeout", `waited longer than ${lockTimeout()} ms for the .NET runtime lock`);
       }
       await sleep1();
     }
@@ -210,7 +285,7 @@ function startHeartbeat(holder) {
     const now = performance.now();
     holder.seen = now;
     rescueOverdue();
-    if (now - holder.since > config.holdTimeoutMs) return;
+    if (activeMs(holder, now) > holdTimeout()) return;
     setTimeout(beat, GAP.heartbeatMs);
   };
   setTimeout(beat, GAP.heartbeatMs);
@@ -232,10 +307,10 @@ const isDeadRuntimeError = (e) => /Program terminated with exit\(|Runtime module
  * Runs one managed call. `isAsync` decides (after the runtime is ready) whether the call takes the per-isolate lock; sync calls bypass
  * the lock and the linger. `ctxLike` is the ExecutionContext or DurableObjectState; `signal` is request.signal when there is one.
  * @template T
- * @param {{ id: string, ctxLike?: CtxLike, isAsync: boolean | ((exports: any) => boolean), call: (exports: any) => T | Promise<T>, signal?: AbortSignal }} options
+ * @param {{ id: string, ctxLike?: CtxLike, isAsync: boolean | ((exports: any) => boolean), call: (exports: any) => T | Promise<T>, signal?: AbortSignal, parent?: string }} options
  * @returns {Promise<T>}
  */
-export async function run({ id, ctxLike, isAsync, call, signal }) {
+export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
   let needRecycle = false;
   let async = false;
   try {
@@ -254,14 +329,31 @@ export async function run({ id, ctxLike, isAsync, call, signal }) {
     /*@cfw:test-hooks-start*/
     locked = !testHooks.disableLock;
     /*@cfw:test-hooks-end*/
+    /** @type {Holder | null} */
+    let tree = null; // set when this call runs under a ticket lent by the holder it was made from (DEC-73)
     if (locked) {
-      try {
-        await acquire(id, signal);
-      } catch (e) {
-        needRecycle = !!lockState.suspect;
-        throw e;
+      if (parent && canLend(parent)) {
+        tree = /** @type {Holder} */ (lockState.held);
+        tree.logical++;
+        updateParkState(tree);
+        peaks.lendings++;
+        peaks.maxNest = Math.max(peaks.maxNest, tree.logical);
+      } else {
+        try {
+          await acquire(id, signal, parent);
+        } catch (e) {
+          needRecycle = !!lockState.suspect;
+          throw e;
+        }
       }
     }
+    const endLogical = () => {
+      if (tree) {
+        tree.logical--;
+        updateParkState(tree);
+        tree = null;
+      }
+    };
     peaks.maxActive = Math.max(peaks.maxActive, ++peaks.active);
     /** @type {Promise<T>} */
     let p;
@@ -269,10 +361,10 @@ export async function run({ id, ctxLike, isAsync, call, signal }) {
       p = Promise.resolve(call(rt.exports));
     } catch (e) {
       peaks.active--;
-      if (locked) releaseLock(id);
+      if (locked) tree ? endLogical() : releaseLock(id);
       throw e;
     }
-    if (locked) {
+    if (locked && !tree) {
       startHeartbeat(/** @type {Holder} */ (lockState.held));
       p.then(() => releaseLock(id), () => releaseLock(id)); // fast path; if the request was cancelled this never runs (the orphan rule covers it)
     }
@@ -280,7 +372,7 @@ export async function run({ id, ctxLike, isAsync, call, signal }) {
       return await p;
     } finally {
       peaks.active--;
-      if (locked) releaseLock(id);
+      if (locked) tree ? endLogical() : releaseLock(id);
     }
   } catch (e) {
     if (!(e instanceof CfwError) && isDeadRuntimeError(e)) {

@@ -5,6 +5,9 @@
 // run, to switch the call lock off.
 //   GET  /__cfw/lock-summary[?reset=1]   the lock summary (queue depth peak, acquisitions, FIFO violations, concurrency peak)
 //   POST /__cfw/lock?disable=1|0         disable or enable the per-isolate lock (negative control)
+//   POST /__cfw/lending?disable=1|0      disable or enable DEC-73 lock lending (negative control of WT-ASYNC-NEST)
+//   POST /__cfw/lock-timeout?ms=N        shorten the lock timeout (0 restores the configured one)
+//   POST /__cfw/hold-timeout?ms=N        shorten the hold timeout (0 restores the configured one)
 import { lockSummary, resetPeaks, testHooks } from "./host.mjs";
 
 /**
@@ -22,6 +25,18 @@ export function testFetch(request) {
   if (url.pathname === "/__cfw/lock" && request.method === "POST") {
     testHooks.disableLock = url.searchParams.get("disable") === "1";
     return Response.json({ disableLock: testHooks.disableLock });
+  }
+  if (url.pathname === "/__cfw/lending" && request.method === "POST") {
+    testHooks.disableLending = url.searchParams.get("disable") === "1";
+    return Response.json({ disableLending: testHooks.disableLending });
+  }
+  if (url.pathname === "/__cfw/lock-timeout" && request.method === "POST") {
+    testHooks.lockTimeoutMs = Number(url.searchParams.get("ms") ?? 0);
+    return Response.json({ lockTimeoutMs: testHooks.lockTimeoutMs });
+  }
+  if (url.pathname === "/__cfw/hold-timeout" && request.method === "POST") {
+    testHooks.holdTimeoutMs = Number(url.searchParams.get("ms") ?? 0);
+    return Response.json({ holdTimeoutMs: testHooks.holdTimeoutMs });
   }
   return new Response("unknown test hook", { status: 404 });
 }

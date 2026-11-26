@@ -7,6 +7,8 @@ public sealed class TestEnv
 
     internal Dictionary<string, D1Fake> Databases { get; } = new(StringComparer.Ordinal);
 
+    internal Dictionary<string, string> Objects { get; } = new(StringComparer.Ordinal);
+
     internal Dictionary<string, KvFake> Kv { get; } = new(StringComparer.Ordinal);
 
     internal Dictionary<string, R2Fake> Buckets { get; } = new(StringComparer.Ordinal);
@@ -70,6 +72,17 @@ public sealed class TestEnv
     public TestEnv WithQueue(string binding, QueueFake queue)
     {
         Queues[binding] = queue;
+        return this;
+    }
+
+    /// <summary>Binds a Durable Object namespace of the Worker's own <typeparamref name="T"/> under an env binding name; the fake host creates the objects on first use.</summary>
+    /// <typeparam name="T">The object class.</typeparam>
+    /// <param name="binding">The env binding name (for example <c>COUNTERS</c>).</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithDurableObject<T>(string binding)
+        where T : Cloudflare.Workers.DurableObjects.DurableObject
+    {
+        Objects[binding] = typeof(T).FullName!;
         return this;
     }
 }

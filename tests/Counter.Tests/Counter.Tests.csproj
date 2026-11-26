@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591;xUnit1051;CA1416</NoWarn>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The Worker project itself (Candidate A, DEC-14): `dotnet test` works without RID flags. -->
+    <ProjectReference Include="../../samples/Counter/Counter.csproj" />
+    <ProjectReference Include="../../src/Cloudflare.Workers.Testing/Cloudflare.Workers.Testing.csproj" />
+  </ItemGroup>
+
+</Project>

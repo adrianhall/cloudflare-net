@@ -85,6 +85,20 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                         resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
                         expectedType = "Cloudflare.Workers.Bindings.QueueProducer<T>";
                         break;
+                    case "Cloudflare.Workers.DurableObjects.DurableObjectBindingAttribute":
+                        kind = "do";
+                        expectedType = "Cloudflare.Workers.DurableObjects.DurableObjectNamespace<T>";
+                        if (property.Type is INamedTypeSymbol { IsGenericType: true } ns)
+                        {
+                            resource = ns.TypeArguments[0].Name;
+                            if (!ns.TypeArguments[0].GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == DurableObjectGenerator.AttributeName))
+                            {
+                                diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Property '{property.Name}' binds {ns.TypeArguments[0].Name}, which is not a [DurableObject] class of this project.", LocationInfo.From(property.Locations.FirstOrDefault())));
+                                continue;
+                            }
+                        }
+
+                        break;
                     case "Cloudflare.Workers.Bindings.VarAttribute":
                         kind = "var";
                         positionalName = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
@@ -109,7 +123,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                 var propertyLocation = LocationInfo.From(property.Locations.FirstOrDefault());
                 var envName = nameOverride ?? positionalName ?? Names.UpperSnake(property.Name);
                 var typeName = property.Type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString();
-                if (kind == "queue" && property.Type is INamedTypeSymbol { IsGenericType: true } producer) typeName = producer.OriginalDefinition.ToDisplayString();
+                if ((kind == "queue" || kind == "do") && property.Type is INamedTypeSymbol { IsGenericType: true } producer) typeName = producer.OriginalDefinition.ToDisplayString();
                 if (typeName != expectedType)
                 {
                     diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Property '{property.Name}' is declared with a [{attr.AttributeClass!.Name.Replace("Attribute", "")}] attribute and must have type {expectedType}.", propertyLocation));
@@ -191,6 +205,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new global::Cloudflare.Workers.Bindings.R2Bucket(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
                     break;
                 case "queue":
+                case "do":
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new {p.TypeName}(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
                     break;
                 case "var":

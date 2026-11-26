@@ -34,6 +34,7 @@ public sealed class D1Fake : IDisposable
     private static readonly Dictionary<int, FakeResult> s_results = [];
     private static int s_nextId;
     private readonly SqliteConnection _connection;
+    private bool _manualTransaction;
 
     /// <summary>Initializes an empty in-memory database.</summary>
     public D1Fake()
@@ -118,6 +119,32 @@ public sealed class D1Fake : IDisposable
         return s_nextId;
     }
 
+    /// <summary>Runs <paramref name="body"/> in one SQL transaction (the fake of <c>transactionSync</c>): an exception rolls the statements back and is rethrown.</summary>
+    /// <param name="body">The synchronous body.</param>
+    internal void TransactionSync(Action body)
+    {
+        if (_manualTransaction)
+        {
+            body(); // nested: part of the outer transaction
+            return;
+        }
+
+        Execute("BEGIN");
+        _manualTransaction = true;
+        try
+        {
+            body();
+            _manualTransaction = false;
+            Execute("COMMIT");
+        }
+        catch
+        {
+            _manualTransaction = false;
+            Execute("ROLLBACK");
+            throw;
+        }
+    }
+
     internal int Start(byte[] request)
     {
         using var doc = JsonDocument.Parse(request);
@@ -135,7 +162,7 @@ public sealed class D1Fake : IDisposable
 
             var statements = root.GetProperty("statements").EnumerateArray().ToList();
             var results = new List<(string[] Columns, List<object?[]> Rows, string Meta)>();
-            using var tx = _connection.BeginTransaction();
+            using var tx = _manualTransaction ? null : _connection.BeginTransaction();
             for (var i = 0; i < statements.Count; i++)
             {
                 try
@@ -144,12 +171,12 @@ public sealed class D1Fake : IDisposable
                 }
                 catch (SqliteException e)
                 {
-                    tx.Rollback();
+                    tx?.Rollback();
                     return Store(Error(i, e.Message));
                 }
             }
 
-            tx.Commit();
+            tx?.Commit();
             return Store(Encode(results));
         }
         catch (SqliteException e)
@@ -161,7 +188,7 @@ public sealed class D1Fake : IDisposable
     private static FakeResult Error(int index, string message) =>
         new() { Schema = Encoding.UTF8.GetBytes($"error\t{index.ToString(CultureInfo.InvariantCulture)}\tSqliteException\t{message.Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ')}") };
 
-    private (string[] Columns, List<object?[]> Rows, string Meta) RunStatement(SqliteTransaction tx, JsonElement statement)
+    private (string[] Columns, List<object?[]> Rows, string Meta) RunStatement(SqliteTransaction? tx, JsonElement statement)
     {
         using var command = _connection.CreateCommand();
         command.Transaction = tx;
@@ -217,7 +244,7 @@ public sealed class D1Fake : IDisposable
         return (columns.ToArray(), rows, metaJson);
     }
 
-    private long TotalChanges(SqliteTransaction tx)
+    private long TotalChanges(SqliteTransaction? tx)
     {
         using var command = _connection.CreateCommand();
         command.Transaction = tx;

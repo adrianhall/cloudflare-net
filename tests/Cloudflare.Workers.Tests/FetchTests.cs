@@ -29,6 +29,21 @@ internal sealed class FakeBridge : IHostBridge
 
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => throw new NotSupportedException();
     public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request) => throw new NotSupportedException();
+    public string DoStateId(int stateHandle) => throw new NotSupportedException();
+    public int DoSqlExec(int stateHandle, byte[] request) => throw new NotSupportedException();
+    public string? DoKvGet(int stateHandle, string key) => throw new NotSupportedException();
+    public void DoKvPut(int stateHandle, string key, string json) => throw new NotSupportedException();
+    public bool DoKvDelete(int stateHandle, string key) => throw new NotSupportedException();
+    public string DoKvList(int stateHandle, string? prefix, int limit) => throw new NotSupportedException();
+    public void DoTransactionSync(int stateHandle, Action body) => throw new NotSupportedException();
+    public Task<double> DoAlarmGetAsync(int stateHandle) => throw new NotSupportedException();
+    public Task DoAlarmSetAsync(int stateHandle, double unixMilliseconds) => throw new NotSupportedException();
+    public Task DoAlarmDeleteAsync(int stateHandle) => throw new NotSupportedException();
+    public Task DoDeleteAllAsync(int stateHandle) => throw new NotSupportedException();
+    public string DoIdString(int envHandle, string binding, string name) => throw new NotSupportedException();
+    public string DoNewId(int envHandle, string binding, string? jurisdiction) => throw new NotSupportedException();
+    public Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson) => throw new NotSupportedException();
+    public Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame) => throw new NotSupportedException();
 
     public byte[] TakeSchema(int id) => throw new NotSupportedException();
 

@@ -150,6 +150,42 @@ public sealed class TestHost : IDisposable
         return QueueOutcome.Parse(Encoding.UTF8.GetString(bytes));
     }
 
+    /// <summary>Gets the alarm a Durable Object of the test environment has set.</summary>
+    /// <param name="binding">The env binding name of the namespace.</param>
+    /// <param name="name">The object's name.</param>
+    /// <returns>The alarm time, or <see langword="null"/> when none is set or the object does not exist.</returns>
+    public DateTimeOffset? AlarmOf(string binding, string name) => Bridge.Find(binding, name) is { Alarm: >= 0 } s ? DateTimeOffset.FromUnixTimeMilliseconds((long)s.Alarm) : null;
+
+    /// <summary>Fires the alarm of a Durable Object as the platform does: the alarm is cleared first, then <c>AlarmAsync</c> runs; a failure is rethrown (the platform would retry).</summary>
+    /// <param name="binding">The env binding name of the namespace.</param>
+    /// <param name="name">The object's name.</param>
+    /// <param name="retryCount">The retry count to report.</param>
+    /// <returns>A task that completes with the handler.</returns>
+    /// <exception cref="InvalidOperationException">The object does not exist or has no alarm.</exception>
+    public async Task FireAlarmAsync(string binding, string name, int retryCount = 0)
+    {
+        var state = Bridge.Find(binding, name) ?? throw new InvalidOperationException($"No Durable Object '{name}' exists in '{binding}'.");
+        if (state.Alarm < 0) throw new InvalidOperationException($"The Durable Object '{name}' has no alarm.");
+        state.Alarm = -1;
+        await Cloudflare.Workers.Internal.Entry.InitObjectAsync(state.ObjectHandle).ConfigureAwait(false);
+        await Cloudflare.Workers.Internal.Entry.ObjectAlarmAsync(state.ObjectHandle, retryCount, retryCount > 0).ConfigureAwait(false);
+    }
+
+    /// <summary>Runs SQL directly against a Durable Object's storage (a test arrangement or assertion).</summary>
+    /// <param name="binding">The env binding name of the namespace.</param>
+    /// <param name="name">The object's name.</param>
+    /// <param name="sql">The SQL.</param>
+    /// <returns>The first value of the first row, or <see langword="null"/>.</returns>
+    public object? QueryObject(string binding, string name, string sql) =>
+        (Bridge.Find(binding, name) ?? throw new InvalidOperationException($"No Durable Object '{name}' exists in '{binding}'.")).Sql.Execute(sql);
+
+    /// <summary>Reads the JSON a Durable Object stored under a key-value storage key.</summary>
+    /// <param name="binding">The env binding name of the namespace.</param>
+    /// <param name="name">The object's name.</param>
+    /// <param name="key">The key.</param>
+    /// <returns>The JSON text, or <see langword="null"/>.</returns>
+    public string? KvOfObject(string binding, string name, string key) => Bridge.Find(binding, name)?.Kv.GetValueOrDefault(key);
+
     /// <summary>Restores the previous host bridge and time provider.</summary>
     public void Dispose()
     {

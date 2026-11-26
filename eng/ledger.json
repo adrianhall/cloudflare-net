@@ -4,18 +4,23 @@
   "samples": {
     "HelloWorker": {
       "totalBytes": 2852890,
-      "gzipBytes": 1074005,
-      "brotliBytes": 998133
+      "gzipBytes": 1074008,
+      "brotliBytes": 998131
     },
     "Orders": {
       "totalBytes": 3559544,
-      "gzipBytes": 1324143,
-      "brotliBytes": 1229040
+      "gzipBytes": 1324137,
+      "brotliBytes": 1229034
     },
     "Jobs": {
       "totalBytes": 3541749,
-      "gzipBytes": 1316598,
-      "brotliBytes": 1224782
+      "gzipBytes": 1316591,
+      "brotliBytes": 1224770
+    },
+    "Counter": {
+      "totalBytes": 3758903,
+      "gzipBytes": 1401619,
+      "brotliBytes": 1302846
     }
   },
   "assemblies": {
@@ -24,12 +29,14 @@
       "samples": [
         "HelloWorker",
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "HelloWorker": 47104,
         "Orders": 78848,
-        "Jobs": 78848
+        "Jobs": 78848,
+        "Counter": 105472
       }
     },
     "HelloWorker": {
@@ -55,12 +62,14 @@
       "samples": [
         "HelloWorker",
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "HelloWorker": 1027072,
         "Orders": 1359872,
-        "Jobs": 1288192
+        "Jobs": 1288192,
+        "Counter": 1406464
       }
     },
     "System.Runtime.InteropServices.JavaScript": {
@@ -68,12 +77,14 @@
       "samples": [
         "HelloWorker",
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "HelloWorker": 36352,
         "Orders": 36864,
-        "Jobs": 36352
+        "Jobs": 36352,
+        "Counter": 37888
       }
     },
     "System.Net.Primitives": {
@@ -81,78 +92,92 @@
       "samples": [
         "HelloWorker",
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "HelloWorker": 7680,
         "Orders": 7680,
-        "Jobs": 7680
+        "Jobs": 7680,
+        "Counter": 7680
       }
     },
     "System.Private.Uri": {
       "reason": "Uri parsing for routes and fetch",
       "samples": [
         "HelloWorker",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "HelloWorker": 9728,
-        "Jobs": 9728
+        "Jobs": 9728,
+        "Counter": 60416
       }
     },
     "System.Text.Json": {
       "reason": "source-generated JSON (DEC-11); reflection stays disabled",
       "samples": [
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "Orders": 223744,
-        "Jobs": 231936
+        "Jobs": 231936,
+        "Counter": 241152
       }
     },
     "System.Text.Encodings.Web": {
       "reason": "dependency of System.Text.Json",
       "samples": [
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "Orders": 29696,
-        "Jobs": 29696
+        "Jobs": 29696,
+        "Counter": 29696
       }
     },
     "System.IO.Pipelines": {
       "reason": "dependency of System.Text.Json (async streaming)",
       "samples": [
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "Orders": 6144,
-        "Jobs": 6144
+        "Jobs": 6144,
+        "Counter": 6144
       }
     },
     "System.Memory": {
       "reason": "dependency of System.Text.Json (type forwards)",
       "samples": [
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "Orders": 15872,
-        "Jobs": 15872
+        "Jobs": 15872,
+        "Counter": 15872
       }
     },
     "System.Linq": {
       "reason": "LINQ used by the Orders sample and the D1 layer",
       "samples": [
         "Orders",
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
         "Orders": 9728,
-        "Jobs": 10240
+        "Jobs": 10240,
+        "Counter": 15872
       }
     },
     "Jobs": {
@@ -167,19 +192,32 @@
     "System.Collections": {
       "reason": "type-forwarding facade (7.5 KB) referenced by the Jobs sample's KV/queue code and the generated middleware chain; reviewed, no extra implementation ships",
       "samples": [
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
-        "Jobs": 7680
+        "Jobs": 7680,
+        "Counter": 7680
       }
     },
     "System.Security.Cryptography": {
       "reason": "type-forwarding facade (7 KB) referenced from the BCL by the Jobs sample; reviewed, no cryptography implementation ships",
       "samples": [
-        "Jobs"
+        "Jobs",
+        "Counter"
       ],
       "measured": {
-        "Jobs": 7168
+        "Jobs": 7168,
+        "Counter": 7168
+      }
+    },
+    "Counter": {
+      "reason": "the sample itself",
+      "samples": [
+        "Counter"
+      ],
+      "measured": {
+        "Counter": 87040
       }
     }
   }

@@ -28,17 +28,20 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
         var envs = context.SyntaxProvider
             .ForAttributeWithMetadataName(EnvGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => EnvGenerator.Extract(ctx, ct))
             .Collect();
-        var inputs = handlers.Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker")).Combine(HandlerGenerator.MiddlewareProvider(context));
+        var objects = context.SyntaxProvider
+            .ForAttributeWithMetadataName(DurableObjectGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => DurableObjectGenerator.Extract(ctx, ct))
+            .Collect();
+        var inputs = handlers.Combine(objects).Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker")).Combine(HandlerGenerator.MiddlewareProvider(context));
         context.RegisterSourceOutput(inputs, static (spc, input) =>
         {
-            var handlerList = input.Left.Left.Left;
+            var handlerList = input.Left.Left.Left.Left;
             var (scheduled, queues) = HandlerGenerator.BuildTriggers(handlerList, null);
             var middleware = HandlerGenerator.Middleware(input.Right, null);
-            spc.AddSource("CloudflareManifest.g.cs", Render(input.Left.Right, HandlerGenerator.BuildEntries(handlerList, null), input.Left.Left.Right, scheduled, queues, middleware.Count > 0));
+            spc.AddSource("CloudflareManifest.g.cs", Render(input.Left.Right, HandlerGenerator.BuildEntries(handlerList, null), input.Left.Left.Right, scheduled, queues, middleware.Count > 0, DurableObjectGenerator.Ordered(input.Left.Left.Left.Right)));
         });
     }
 
-    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync)
+    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync, List<DoSpec> objects)
     {
         // One manifest entry per (handler, route template); methods of the same template merge.
         var groups = entries
@@ -80,6 +83,21 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
             sb.Append(",\"async\":").Append(HandlerGenerator.IsAsync(queues[i], forceAsync) ? "true" : "false").Append('}');
         }
 
+        sb.Append("],\"durableObjects\":[");
+        var bindingOf = (envs.Length == 1 && envs[0].Diagnostics.Length == 0 ? envs[0].Properties : default).Where(p => p.Kind == "do").GroupBy(p => p.Resource ?? string.Empty).ToDictionary(g => g.Key, g => g.OrderBy(p => p.EnvName, StringComparer.Ordinal).First().EnvName);
+        for (var i = 0; i < objects.Count; i++)
+        {
+            var o = objects[i];
+            if (i > 0) sb.Append(',');
+            sb.Append("{\"class\":").Append(Json(o.Name)).Append(",\"typeId\":").Append(i);
+            if (bindingOf.TryGetValue(o.Name, out var binding)) sb.Append(",\"binding\":").Append(Json(binding));
+            sb.Append(",\"storage\":\"sqlite\"");
+            if (o.RenamedFrom is not null) sb.Append(",\"renamedFrom\":").Append(Json(o.RenamedFrom));
+            sb.Append(",\"rpc\":[");
+            sb.Append(string.Join(",", o.Methods.Select(m => "{\"name\":" + Json(m.Name) + ",\"jsName\":" + Json(m.JsName) + ",\"id\":" + m.Id + ",\"async\":" + (m.IsAsync ? "true" : "false") + "}")));
+            sb.Append("],\"hasFetch\":").Append(o.HasFetch ? "true" : "false").Append(",\"hasAlarm\":").Append(o.HasAlarm ? "true" : "false").Append(",\"hasWebSockets\":false}");
+        }
+
         sb.Append("],\"bindings\":[");
         var bindings = envs.Length == 1 && envs[0].Diagnostics.Length == 0 ? envs[0].Properties.OrderBy(p => p.EnvName, StringComparer.Ordinal).ToList() : new List<EnvPropertySpec>();
         for (var i = 0; i < bindings.Count; i++)
@@ -93,6 +111,7 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
                 case "kv": sb.Append(",\"type\":\"kv\",\"namespace\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "r2": sb.Append(",\"type\":\"r2\",\"bucket\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "queue": sb.Append(",\"type\":\"queue\",\"queue\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "do": sb.Append(",\"type\":\"durableObject\",\"class\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "var":
                     sb.Append(",\"type\":\"var\"");
                     if (p.Default is not null) sb.Append(",\"default\":").Append(Json(p.Default));

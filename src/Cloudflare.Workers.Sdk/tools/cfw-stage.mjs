@@ -158,7 +158,7 @@ export function stage(o) {
   if (!o.testHooks) {
     // Post-condition (CFW2014): a production folder carries no test-hook marker or seam, whatever the host sources look like.
     for (const f of readdirSync(out).filter((x) => x.endsWith(".mjs"))) {
-      if (/@cfw:test-hooks|disableLock/.test(readFileSync(join(out, f), "utf8"))) errors.push({ code: "CFW2014", file: f, message: `a test-hooks seam remains in ${f} of a build without CloudflareTestHooks` });
+      if (/@cfw:test-hooks|disableLock|disableLending|testHooks\./.test(readFileSync(join(out, f), "utf8"))) errors.push({ code: "CFW2014", file: f, message: `a test-hooks seam remains in ${f} of a build without CloudflareTestHooks` });
     }
   }
   const hostConfig = {
