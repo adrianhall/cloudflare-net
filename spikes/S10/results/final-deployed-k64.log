@@ -1,0 +1,121 @@
+equal deployed: 100/400 bursts, ok 100, requests 6400/6400, failures 0, isolates 16
+equal deployed: 200/400 bursts, ok 200, requests 12800/12800, failures 0, isolates 16
+equal deployed: 300/400 bursts, ok 300, requests 19200/19200, failures 0, isolates 16
+equal deployed: 400/400 bursts, ok 400, requests 25600/25600, failures 0, isolates 16
+{
+ "label": "deployed equal K=64",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T12:51:55.508Z",
+ "endedAt": "2026-11-26T13:02:17.886Z",
+ "minutes": 10.4,
+ "bursts": 400,
+ "okBursts": 400,
+ "requests": 25600,
+ "requestsOk": 25600,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 191,
+  "2": 421,
+  "3": 826,
+  "4": 1098,
+  "5": 836,
+  "6": 393,
+  "7": 198,
+  "8": 158,
+  "9": 137,
+  "10": 125,
+  "11": 76,
+  "12": 65,
+  "13": 31,
+  "14": 14,
+  "15": 16,
+  "16": 20,
+  "17": 37,
+  "18": 38,
+  "19": 33,
+  "20": 27,
+  "21": 15,
+  "22": 11,
+  "23": 5,
+  "24": 2,
+  "25": 1,
+  "26": 1
+ },
+ "maxGroup": 26,
+ "burstsWithGroupGE8": 367,
+ "isolatesSeen": 16,
+ "lockStatsSummedOverIsolatesSeen": {
+  "liveReentries": 0,
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 139,
+  "orphanReleases": 139,
+  "orphanCleared": 0,
+  "rescues": 117,
+  "reentries": 31898,
+  "suspectIsolates": 0,
+  "maxQueue": 24,
+  "incidents": 53
+ },
+ "schedulerFallback": {
+  "schedErrors": 15,
+  "fallbackFires": 15,
+  "fakeExitStatus": 0,
+  "rescuedReal": 102,
+  "rethrown": 0,
+  "doubleFireCompensated": 0
+ },
+ "keepaliveBalance": {
+  "pushes": 132445,
+  "pops": 132429,
+  "pending": 16,
+  "balanceSum": 0,
+  "balanceMin": 0,
+  "balanceMax": 0
+ },
+ "stuckInjection": {
+  "rate": 0,
+  "injected": 0,
+  "collateral": {
+   "error1102": 0,
+   "cfwSuspectOrLockTimeout": 0
+  }
+ },
+ "abort": {
+  "rate": 0,
+  "abortMs": [
+   20,
+   400
+  ],
+  "abortedRequests": 0,
+  "abortedButAnswered": 0
+ },
+ "build": {
+  "expected": "405eadbd5e1bb7fa",
+  "seenInResponses": {
+   "405eadbd5e1bb7fa": 25600
+  },
+  "allMatch": true
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 42326,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": "out/final-deployed-k64.json.incidents.json"
+}

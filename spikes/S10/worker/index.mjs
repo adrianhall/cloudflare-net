@@ -1,5 +1,6 @@
 // S10 Worker: stateless `fetch` and a Durable Object (`Host`, RPC + fetch) that both call the same .NET host.
 import { DurableObject } from "cloudflare:workers";
+import buildInfo from "./build-info.generated.mjs";
 import { isolate, run, trace, setPollMs, setKickMs, hostConfig, lockState, setLockConfig, CfwError, lockSummary, incidents, runtimeState, forceRecycle } from "./host.mjs";
 
 // Identity of the isolate that produced a response (round 3, C2 attribution): module-scope id, requests handled so far, cold flag, runtime state, age.
@@ -67,6 +68,8 @@ function info(env) {
     trace: trace.on,
     traceEvents: trace.events.length,
     delayIo: hostConfig.delayIo,
+    build: buildInfo,
+    summary: lockSummary(),
     managed: { active: isolate.active, maxActive: isolate.maxActive, reentries: isolate.reentries },
     stallMs: hostConfig.stallMs,
     lock: { held: lockState.held, queue: lockState.queue.length, suspect: lockState.suspect, stats: lockState.stats },
@@ -156,6 +159,9 @@ async function handle(request, env, ctxLike, prefix) {
         if (q.has("io")) hostConfig.delayIo = q.get("io");
         if (q.has("url")) hostConfig.fetchUrl = q.get("url");
         if (q.has("stall")) hostConfig.stallMs = Number(q.get("stall"));
+        if (q.has("simrefuse")) hostConfig.simRefuse = Number(q.get("simrefuse"));
+        if (q.has("simother")) hostConfig.simOther = Number(q.get("simother"));
+        if (q.has("simexit")) hostConfig.simExit = q.get("simexit") === "1";
         setLockConfig(lockCfgFrom(q));
         return json(info(env));
       }

@@ -21,6 +21,7 @@
 import { dotnet } from "./dotnet/dotnet.js";
 import bootConfig from "./dotnet/boot.generated.mjs";
 import nativeModule from "./dotnet/dotnet.native.wasm";
+import buildInfo from "./build-info.generated.mjs";
 
 void nativeModule; // referenced so Wrangler bundles it; the loader finds it through bootConfig
 
@@ -36,6 +37,9 @@ export const isolate = {
   active: 0,
   maxActive: 0,
   reentries: 0,
+  // Same idea, but calls whose request context is gone (orphans, whose promise can never settle) stop counting: a start while a LIVE call is active is a real re-entry.
+  activeLive: 0,
+  liveReentries: 0,
 };
 
 // ---- trace (root-cause evidence) ----
@@ -65,7 +69,7 @@ const shared = []; // { due, fn }
 const jsTimer = (fn, ms) => (ctxMode ? void shared.push({ due: performance.now() + ms, fn }) : void setTimeout(fn, ms));
 // `delayIo`: what `hostDelay` (called by C# *after* `await Task.Delay`, i.e. from a managed continuation) does: a timer (default) or a real fetch
 // (lock-scope test: is I/O issued from a continuation that runs in another request's context a problem?).
-export const hostConfig = { delayIo: "timer", fetchUrl: "https://cloudflare.com/cdn-cgi/trace", stallMs: 0 };
+export const hostConfig = { delayIo: "timer", fetchUrl: "https://cloudflare.com/cdn-cgi/trace", stallMs: 0, simRefuse: 0, simOther: 0, simExit: false }; // sim*: test switches for the scheduler fallback (refuse the next N timeouts like workerd, throw another error, throw ExitStatus from a fake fire)
 /** Test hook: block the isolate's event loop for `ms` (a CPU stall), as a long synchronous computation would. */
 function busyWait(ms) {
   const end = Date.now() + ms;
@@ -83,6 +87,8 @@ let runtimePromise;
 
 /** Returns the memoised .NET runtime API and the exports of the app assembly (Lazy, DEC-15). */
 let schedFallback = true;
+let fireFake = null;
+let fireRescuedReal = null;
 let fakeHandles = 0;
 export function setSchedFallback(on) {
   schedFallback = on !== false;
@@ -140,10 +146,81 @@ function classify(func) {
   return func.name === "mono_wasm_schedule_timer_tick" ? "timer" : "bg";
 }
 
+/**
+ * Keepalive accounting. The Emscripten glue's `safeSetTimeout` does `runtimeKeepalivePush()` and then `setTimeout(() => { runtimeKeepalivePop(); callUserCallback(func); })`.
+ * If the `setTimeout` throws, the push stays unbalanced. The host counts every push and pop it can see (glue push per `safeSetTimeout` call, glue pop per real fire,
+ * its own pops for rethrown refusals / fake fires / rescued real entries, the runtime's own calls through `Module.runtimeKeepalive*`) so that
+ * `pushes - pops - pending` can be read from /summary: 0 means balanced.
+ */
+export const ka = { gluePushes: 0, monoPushes: 0, gluePops: 0, monoPops: 0, ownPops: 0, compensationPushes: 0 };
+export const sched = { schedErrors: 0, fallbackFires: 0, fakeExitStatus: 0, rescuedReal: 0, rethrown: 0, doubleFireCompensated: 0 };
+export function keepaliveBalance() {
+  const pushes = ka.gluePushes + ka.monoPushes + ka.compensationPushes;
+  const pops = ka.gluePops + ka.monoPops + ka.ownPops;
+  return { pushes, pops, pending: monoEntries.size, balance: pushes - pops - monoEntries.size, ...ka };
+}
+/** The exact refusal workerd gives for a timer armed outside any request context (`Error`, message starts with this text). Anything else is not ours to swallow. */
+const GLOBAL_SCOPE_REFUSAL = "Disallowed operation called within global scope";
+function isGlobalScopeRefusal(err) {
+  return err instanceof Error && typeof err.message === "string" && err.message.startsWith(GLOBAL_SCOPE_REFUSAL);
+}
+const isExitStatus = (e) => e?.name === "ExitStatus";
+
 function installSchedulerHook(Module, mode) {
   if (typeof Module.safeSetTimeout !== "function") throw new Error("S10 scheduler: Module.safeSetTimeout missing (runtime layout changed)");
   if (typeof Module.runtimeKeepalivePush !== "function" || typeof Module.runtimeKeepalivePop !== "function") throw new Error("S10 scheduler: runtimeKeepalive hooks missing");
   const origSet = Module.safeSetTimeout.bind(Module);
+  const kaPush = Module.runtimeKeepalivePush.bind(Module);
+  const kaPop = Module.runtimeKeepalivePop.bind(Module);
+  Module.runtimeKeepalivePush = () => (ka.monoPushes++, kaPush());
+  Module.runtimeKeepalivePop = () => (ka.monoPops++, kaPop());
+  const maybeExit = typeof Module.maybeExit === "function" ? Module.maybeExit.bind(Module) : null;
+
+  /**
+   * What the glue's `callUserCallback` does, for the callbacks the host fires itself (fake entries, rescued real entries): run, treat ExitStatus / "unwind" as
+   * handled, rethrow anything else, then `maybeExit()`. A thrown ExitStatus is counted and ALWAYS logged (not only with TRACE): it means the runtime exited while a
+   * fallback ran, input for DEC-68.
+   */
+  const callUserCallbackLike = (fn, what) => {
+    try {
+      return fn();
+    } catch (e) {
+      if (isExitStatus(e) || e === "unwind") {
+        if (isExitStatus(e)) {
+          sched.fakeExitStatus++;
+          rec("exit-status-from-fallback", { what, status: e.status });
+          incident("exit-status", { what, status: e.status });
+          console.error(JSON.stringify({ s10: "exit-status-from-fallback", what, status: e.status, isolate: isolate.id }));
+        }
+        return;
+      }
+      throw e;
+    } finally {
+      try {
+        maybeExit?.();
+      } catch {
+        /* the glue swallows this too (handleException) */
+      }
+    }
+  };
+  fireFake = (e) => {
+    lastMonoActivity = performance.now();
+    sched.fallbackFires++;
+    rec("m-fake-fire", { kind: e.kind, owner: e.owner });
+    ka.ownPops++;
+    kaPop(); // the +1 the glue made before its setTimeout threw is released now, as the glue would have released it at the real fire
+    callUserCallbackLike(() => {
+      if (hostConfig.simExit) throw Object.assign(new Error("Program terminated with exit(0)"), { name: "ExitStatus", status: 0 });
+      return withCurrent(e.owner, e.func);
+    }, "fake-fire");
+  };
+  fireRescuedReal = (e) => {
+    sched.rescuedReal++;
+    e.state.rescued = true; // the cancelled real timeout will not fire; if it was merely late it must not pop a second time (see onFire)
+    ka.ownPops++;
+    kaPop();
+    callUserCallbackLike(() => withCurrent("rescue", e.func), "rescued-real");
+  };
   const origClear = globalThis.clearTimeout.bind(globalThis);
   ctxMode = mode === "ctx";
   monoModule = Module;
@@ -173,7 +250,16 @@ function installSchedulerHook(Module, mode) {
       rec("m-sched", { kind, ms, owner });
       let handle;
       let fake = false;
+      const state = { rescued: false };
       const onFire = () => {
+        ka.gluePops++; // the glue popped the keepalive just before calling us
+        if (state.rescued) {
+          // The host already ran this callback (it looked cancelled) and popped for it; the late real timeout must not pop a second time.
+          ka.compensationPushes++;
+          sched.doubleFireCompensated++;
+          kaPush();
+          return;
+        }
         lastMonoActivity = performance.now();
         rec("m-fire", { kind, owner });
         const snap = trace.on && kind === "timer" ? awaitingSnapshot() : null; // measured now, with the firing entry still counted
@@ -181,18 +267,44 @@ function installSchedulerHook(Module, mode) {
         log("fire", { kind, owner, runs: owner, ...(snap ? { awaiting: snap } : {}) });
         withCurrent(owner, func);
       };
+      ka.gluePushes++; // safeSetTimeout pushes before it calls setTimeout, whether or not setTimeout throws
       try {
+        if (hostConfig.simRefuse > 0) {
+          hostConfig.simRefuse--;
+          kaPush(); // the glue pushes before its setTimeout throws
+          throw new Error(`${GLOBAL_SCOPE_REFUSAL} (simulated). Asynchronous I/O (ex: fetch() or connect()), setting a timeout, and generating random values are not allowed within global scope.`);
+        }
+        if (hostConfig.simOther > 0) {
+          hostConfig.simOther--;
+          kaPush();
+          throw new TypeError("simulated unrelated failure of setTimeout");
+        }
         handle = origSet(onFire, ms);
       } catch (err) {
+        if (!isGlobalScopeRefusal(err)) {
+          // Not the known refusal: release the push the glue made and let the error through unchanged.
+          sched.rethrown++;
+          ka.ownPops++;
+          kaPop();
+          throw err;
+        }
         // A timeout armed from a continuation that belongs to no request (performance.now() = 0 there): workerd refuses it. Mono thinks it scheduled one.
-        rec("m-sched-error", { kind, ms, owner, nowIs: performance.now(), err: String(err?.message ?? err).slice(0, 200) });
-        incident("sched-error", { kind, err: String(err?.message ?? err).slice(0, 200) });
-        lockState.stats.schedErrors = (lockState.stats.schedErrors ?? 0) + 1;
-        if (!schedFallback) throw err;
+        rec("m-sched-error", { kind, ms, owner, nowIs: performance.now(), err: String(err.message).slice(0, 200) });
+        incident("sched-error", { kind, err: String(err.message).slice(0, 200) });
+        sched.schedErrors++;
+        lockState.stats.schedErrors = sched.schedErrors;
+        if (!schedFallback) {
+          ka.ownPops++;
+          kaPop();
+          throw err;
+        }
+        // The glue's +1 stays as the keepalive of this pending (fake) entry: it is released when the entry fires (fireFake) or when Mono clears it.
         handle = `S10fake${++fakeHandles}`;
         fake = true;
       }
-      monoEntries.set(handle, { kind, owner, func, due: performance.now() + ms, fake, run: onFire });
+      // `due` is performance.now() + ms: a zero-delay background job is due at once, a timer when its delay has elapsed. A fake entry is fired by rescueOverdue from a
+      // live context at that time (not earlier: a refused 50 ms timer must not fire after 0 ms); a real entry is only rescued when it is 250 ms overdue (cancelled).
+      monoEntries.set(handle, { kind, owner, func, due: performance.now() + ms, fake, state });
       return handle;
     };
     return;
@@ -328,6 +440,14 @@ function rec(ev, data) {
   ring.push({ t: Math.round(performance.now() * 10) / 10, ev, ...data });
 }
 export const incidents = [];
+const liveCalls = new Map(); // call id -> { live }: a call stops being live when its request context is declared gone (orphan)
+function markNotLive(id) {
+  const c = liveCalls.get(id);
+  if (c?.live) {
+    c.live = false;
+    isolate.activeLive--;
+  }
+}
 function incident(kind, extra = {}) {
   if (incidents.length >= 6) return;
   const now = performance.now();
@@ -364,8 +484,12 @@ export function lockSummary() {
     suspect: lockState.suspect ? lockState.suspect.reason : null,
     stats: { ...lockState.stats },
     incidents: incidents.length,
+    incidentKinds: incidents.map((i) => i.kind),
     hold: { n: holdSamples.length, p50: pct(holdSamples, 50), p95: pct(holdSamples, 95), max: holdSamples.length ? Math.max(...holdSamples.slice(-50000)) : null, hist: holdHist.slice() },
-    managed: { active: isolate.active, maxActive: isolate.maxActive, reentries: isolate.reentries },
+    managed: { active: isolate.active, maxActive: isolate.maxActive, reentries: isolate.reentries, liveReentries: isolate.liveReentries },
+    sched: { ...sched },
+    keepalive: keepaliveBalance(),
+    build: buildInfo.sha,
   };
 }
 
@@ -399,14 +523,14 @@ const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 function rescueOverdue() {
   const now = performance.now();
   for (const [h, e] of monoEntries) {
-    if (now - e.due < (e.fake ? 0 : lockCfg.overdueMs)) continue; // a fake entry (the real timeout was refused) is run at once from a live context
+    if (now - e.due < (e.fake ? 0 : lockCfg.overdueMs)) continue; // a fake entry is fired when it is due; a real one when it is overdueMs late
     monoEntries.delete(h);
     lockState.stats.rescues++;
     rec("rescue", { kind: e.kind, owner: e.owner, lateMs: Math.round(now - e.due) });
     log("rescue", { kind: e.kind, ownerEnded: e.owner, lateMs: Math.round(now - e.due) });
     try {
-      if (e.fake) e.run();
-      else withCurrent("rescue", e.func);
+      if (e.fake) fireFake(e);
+      else fireRescuedReal(e);
     } catch (err) {
       log("fire-error", { kind: e.kind, err: String(err).slice(0, 200) });
     }
@@ -480,6 +604,7 @@ async function acquire(id, signal) {
         if (!h.orphan && now - h.seen > lockCfg.holderStaleMs) {
           h.orphan = true;
           lockState.stats.orphans++;
+          markNotLive(h.id);
           rec("orphan", { holder: h.id, rule: "legacy" });
           incident("orphan", { holder: h.id, rule: "legacy" });
           log("orphan", { holder: h.id, silentMs: Math.round(now - h.seen), rule: "legacy" });
@@ -504,6 +629,7 @@ async function acquire(id, signal) {
         if (!h.orphan && ticket.silentMs >= lockCfg.holderStaleMs) {
           h.orphan = true;
           lockState.stats.orphans++;
+          markNotLive(h.id);
           rec("orphan", { holder: h.id, rule: "ontime", silentMs: Math.round(ticket.silentMs) });
           incident("orphan", { holder: h.id, rule: "ontime", silentMs: Math.round(ticket.silentMs) });
           log("orphan", { holder: h.id, silentMs: Math.round(ticket.silentMs), rule: "ontime" });
@@ -631,16 +757,27 @@ export async function run({ mode, traceOn, ctxLike, id, isAsync, call, signal, c
   const invoke = () => {
     if (!isAsync) return invoke0();
     if (isolate.active > 0) isolate.reentries++;
+    if (isolate.activeLive > 0) isolate.liveReentries++;
     isolate.active++;
+    isolate.activeLive++;
+    const rec1 = { live: true };
+    liveCalls.set(id, rec1);
     isolate.maxActive = Math.max(isolate.maxActive, isolate.active);
     let p;
     try {
       p = invoke0();
     } catch (e) {
       isolate.active--;
+      if (rec1.live) isolate.activeLive--;
+      liveCalls.delete(id);
       throw e;
     }
-    Promise.resolve(p).then(() => void isolate.active--, () => void isolate.active--);
+    const done = () => {
+      isolate.active--;
+      if (rec1.live) { rec1.live = false; isolate.activeLive--; }
+      liveCalls.delete(id);
+    };
+    Promise.resolve(p).then(done, done);
     return p;
   };
   const fifo = mode === "mutexfifo" || mode === "mutexfifo-all"; // -all: sync calls take the lock too (A/B test of the mixed-load stuck-holder events)

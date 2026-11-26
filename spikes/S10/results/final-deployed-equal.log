@@ -1,0 +1,106 @@
+equal deployed: 100/1500 bursts, ok 100, requests 1600/1600, failures 0, isolates 10
+equal deployed: 200/1500 bursts, ok 200, requests 3200/3200, failures 0, isolates 10
+equal deployed: 300/1500 bursts, ok 300, requests 4800/4800, failures 0, isolates 10
+equal deployed: 400/1500 bursts, ok 400, requests 6400/6400, failures 0, isolates 10
+equal deployed: 500/1500 bursts, ok 500, requests 8000/8000, failures 0, isolates 10
+equal deployed: 600/1500 bursts, ok 600, requests 9600/9600, failures 0, isolates 10
+equal deployed: 700/1500 bursts, ok 700, requests 11200/11200, failures 0, isolates 10
+equal deployed: 800/1500 bursts, ok 800, requests 12800/12800, failures 0, isolates 10
+equal deployed: 900/1500 bursts, ok 900, requests 14400/14400, failures 0, isolates 10
+equal deployed: 1000/1500 bursts, ok 1000, requests 16000/16000, failures 0, isolates 10
+equal deployed: 1100/1500 bursts, ok 1100, requests 17600/17600, failures 0, isolates 10
+equal deployed: 1200/1500 bursts, ok 1200, requests 19200/19200, failures 0, isolates 10
+equal deployed: 1300/1500 bursts, ok 1300, requests 20800/20800, failures 0, isolates 14
+equal deployed: 1400/1500 bursts, ok 1400, requests 22400/22400, failures 0, isolates 17
+equal deployed: 1500/1500 bursts, ok 1500, requests 24000/24000, failures 0, isolates 17
+{
+ "label": "deployed equal K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T12:21:36.440Z",
+ "endedAt": "2026-11-26T12:38:53.540Z",
+ "minutes": 17.3,
+ "bursts": 1500,
+ "okBursts": 1500,
+ "requests": 24000,
+ "requestsOk": 24000,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 6662,
+  "2": 1717,
+  "3": 331,
+  "4": 969,
+  "5": 1098,
+  "6": 482,
+  "7": 91,
+  "8": 2
+ },
+ "maxGroup": 8,
+ "burstsWithGroupGE8": 2,
+ "isolatesSeen": 17,
+ "lockStatsSummedOverIsolatesSeen": {
+  "liveReentries": 0,
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 7,
+  "incidents": 0
+ },
+ "schedulerFallback": {
+  "schedErrors": 0,
+  "fallbackFires": 0,
+  "fakeExitStatus": 0,
+  "rescuedReal": 0,
+  "rethrown": 0,
+  "doubleFireCompensated": 0
+ },
+ "keepaliveBalance": {
+  "pushes": 112410,
+  "pops": 112393,
+  "pending": 17,
+  "balanceSum": 0,
+  "balanceMin": 0,
+  "balanceMax": 0
+ },
+ "abort": {
+  "rate": 0,
+  "abortMs": [
+   20,
+   400
+  ],
+  "abortedRequests": 0,
+  "abortedButAnswered": 0
+ },
+ "build": {
+  "expected": "405eadbd5e1bb7fa",
+  "seenInResponses": {
+   "405eadbd5e1bb7fa": 24000
+  },
+  "allMatch": true
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 35983,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": null
+}

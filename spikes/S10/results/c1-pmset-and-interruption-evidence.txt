@@ -20,3 +20,9 @@ What the run shows (soak-local-equal.json / .log):
 Treatment: burst 968 is EXCLUDED explicitly (neither a pass nor a stuck holder). The equal-load local soak is therefore 1499 counted bursts of the 1500, and was topped up by
 500 further local equal bursts on the patched build (soakp-local-equal.json), so the local equal total is 1999 counted bursts.
 The local mixed soak (09:44-10:06) finished before the interruption; the deployed soaks, the C2 controls and the stuck-holder runs ran against deployed Workers and are not affected.
+
+--- final-build soak windows (round-3 review fixes), generated 2026-11-26 13:21 UTC ---
+Windows: local 12:10-13:16 UTC (mixed 12:10-12:32, equal 12:32-13:16), deployed 12:10-13:03 UTC (final-deployed-*.json startedAt/endedAt).
+Strict filter (event type Sleep, Wake, DarkWake or Clamshell) over 2026-11-26 11:00-14:00: none. The last Sleep/Wake lines of the machine are the 08:14-08:15 UTC ones above.
+Note on the raw `pmsetSleepWakeInWindow` field of the earlier soak JSONs (soak-local-equal.json, ...): its two entries (10:16:21 and 10:16:23 UTC) are Google Chrome "Blink Wake Lock" *display-sleep assertions* (Created/Released NoDisplaySleepAssertion), not sleep or wake events. The final-build soaks record an empty list.
+No external process interrupted the final-build soaks (every burst of all seven final runs completed, local `restartsAfterIncident` 0).

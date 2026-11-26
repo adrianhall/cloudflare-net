@@ -1,0 +1,93 @@
+{
+ "label": "deployed mixed K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T12:10:01.519Z",
+ "endedAt": "2026-11-26T12:21:34.204Z",
+ "minutes": 11.5,
+ "bursts": 1500,
+ "okBursts": 1500,
+ "requests": 24000,
+ "requestsOk": 24000,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 6069,
+  "2": 1984,
+  "3": 420,
+  "4": 945,
+  "5": 1022,
+  "6": 499,
+  "7": 95,
+  "8": 14,
+  "9": 3,
+  "15": 1
+ },
+ "maxGroup": 15,
+ "burstsWithGroupGE8": 18,
+ "isolatesSeen": 11,
+ "lockStatsSummedOverIsolatesSeen": {
+  "liveReentries": 0,
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 0,
+  "orphanReleases": 0,
+  "orphanCleared": 0,
+  "rescues": 0,
+  "reentries": 0,
+  "suspectIsolates": 0,
+  "maxQueue": 7,
+  "incidents": 0
+ },
+ "schedulerFallback": {
+  "schedErrors": 0,
+  "fallbackFires": 0,
+  "fakeExitStatus": 0,
+  "rescuedReal": 0,
+  "rethrown": 0,
+  "doubleFireCompensated": 0
+ },
+ "keepaliveBalance": {
+  "pushes": 37518,
+  "pops": 37511,
+  "pending": 7,
+  "balanceSum": 0,
+  "balanceMin": 0,
+  "balanceMax": 0
+ },
+ "abort": {
+  "rate": 0,
+  "abortMs": [
+   20,
+   400
+  ],
+  "abortedRequests": 0,
+  "abortedButAnswered": 0
+ },
+ "build": {
+  "expected": "405eadbd5e1bb7fa",
+  "seenInResponses": {
+   "405eadbd5e1bb7fa": 24000
+  },
+  "allMatch": true
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 12000,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": [],
+ "slowBursts": [],
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": null
+}

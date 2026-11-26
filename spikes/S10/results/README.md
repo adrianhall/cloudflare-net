@@ -26,6 +26,10 @@ Small, sanitised evidence for `specs/spike-s10-result.md` (the custom domain is 
 | `c2-{a-nr-recycle0,b-forced-recycle,c-full-path}.json`, `c2-b-first-run-contaminated.json`, `c2-summary.{json,txt}` | round-3 C2 controls (probe lists reduced to failures), classified; `c2-telemetry-*.json`: Workers Logs events of the failed requests (outcome, message, isolate from the log line) |
 | `stuck5-*`, `stuck6-*`, `stuck7-diag-no-fallback.json`, `stuck8-*`, `stuck9-fix-final-run{1,2,3}.json` | stuck-holder runs of round 3: telemetry run, incident sweeps (flight recorder: `m-sched-error`), diagnosis without fallback, fallback without heartbeat rescue, final build (3 runs x 30 attempts) |
 | `cold-check.json`, `xawait-hot-local.json` | cold-start probe after recycles (no cold isolate seen); hot-loop `xawait` (workerd #8228 check) |
+| `final-{local,deployed}-{mixed,equal}.*`, `final-deployed-{abort,stuck,k64}.*` | review-fix soaks on the hardened build 405eadbd5e1bb7fa: lock end state, `schedulerFallback`, `keepaliveBalance`, build match, group sizes, hold times |
+| `c2h-stuck-run{1,2,3}.json`, `c2h-{b,c}.json`, `c2h-telemetry.json`, `c2h-history*.json` | C2 re-run on the hardened build with Workers Logs; every failure attributed by isolate id (36 of 42), classification by isolate history |
+| `fallback-test-local.json`, `stall-local-final.json` | fallback unit test (refusals, ExitStatus, rethrow, keepalive balance); stall test on the final build |
+| `teardown-c2h-r6.log`, `teardown-soak-r6.log`, `teardown-{c2b,c2c,c2fix2}-r6-verify-only.log` | teardown of the review-fix Workers and by-name verification that no other round-3 Worker exists |
 | `fifo-v1-intermediate/` | the first hardened build (lock released from the promise callback): its failing deployed abort runs, the abort diagnostics with the isolate's lock state, the contaminated concurrent run, its local matrix and stress. Superseded; kept as evidence for §4.7 and §5.5. |
 | `teardown-<name>.log`, `-r2.log` ... `-r5.log` | `spike teardown` output with the by-name verification (rounds 1, 2 and 3) |
 

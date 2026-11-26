@@ -1,0 +1,85 @@
+{
+ "when": "2026-11-26T12:27:48.702Z",
+ "control": "b",
+ "worker": "cfnet-s10-c2h",
+ "rows": [
+  {
+   "control": "b",
+   "rep": 0,
+   "tag": "c2b0-fwbe",
+   "eventAtMs": 24027,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "346cf069",
+    "status": 200
+   },
+   "hitIsolate": "346cf069",
+   "isolatesGoodBefore": 9,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": []
+  },
+  {
+   "control": "b",
+   "rep": 1,
+   "tag": "c2b1-g26t",
+   "eventAtMs": 24328,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "cd56f331",
+    "status": 200
+   },
+   "hitIsolate": "cd56f331",
+   "isolatesGoodBefore": 10,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": []
+  },
+  {
+   "control": "b",
+   "rep": 2,
+   "tag": "c2b2-xjku",
+   "eventAtMs": 24142,
+   "event": {
+    "control": "b",
+    "recycledIsolate": "83755ded",
+    "status": 200
+   },
+   "hitIsolate": "83755ded",
+   "isolatesGoodBefore": 10,
+   "probesAfter": 328,
+   "failedAfter": 1,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 1,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": [
+    {
+     "rid": "c2b2-xjku-p165",
+     "sentAtMs": 24258,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 160
+    }
+   ]
+  }
+ ]
+}

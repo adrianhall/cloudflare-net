@@ -1,0 +1,98 @@
+equal deployed: 100/600 bursts, ok 100, requests 1520/1520, failures 0, isolates 11
+equal deployed: 200/600 bursts, ok 200, requests 3052/3052, failures 0, isolates 12
+equal deployed: 300/600 bursts, ok 300, requests 4573/4573, failures 0, isolates 13
+equal deployed: 400/600 bursts, ok 400, requests 6095/6095, failures 0, isolates 13
+equal deployed: 500/600 bursts, ok 500, requests 7604/7604, failures 0, isolates 13
+equal deployed: 600/600 bursts, ok 600, requests 9120/9120, failures 0, isolates 13
+{
+ "label": "deployed equal K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T12:38:55.894Z",
+ "endedAt": "2026-11-26T12:45:50.366Z",
+ "minutes": 6.9,
+ "bursts": 600,
+ "okBursts": 600,
+ "requests": 9120,
+ "requestsOk": 9120,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 2521,
+  "2": 672,
+  "3": 134,
+  "4": 390,
+  "5": 448,
+  "6": 189,
+  "7": 30,
+  "8": 2,
+  "9": 1
+ },
+ "maxGroup": 9,
+ "burstsWithGroupGE8": 3,
+ "isolatesSeen": 13,
+ "lockStatsSummedOverIsolatesSeen": {
+  "liveReentries": 0,
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 106,
+  "orphanReleases": 106,
+  "orphanCleared": 0,
+  "rescues": 105,
+  "reentries": 8529,
+  "suspectIsolates": 0,
+  "maxQueue": 8,
+  "incidents": 50
+ },
+ "schedulerFallback": {
+  "schedErrors": 0,
+  "fallbackFires": 0,
+  "fakeExitStatus": 0,
+  "rescuedReal": 105,
+  "rethrown": 0,
+  "doubleFireCompensated": 0
+ },
+ "keepaliveBalance": {
+  "pushes": 58967,
+  "pops": 58954,
+  "pending": 13,
+  "balanceSum": 0,
+  "balanceMin": 0,
+  "balanceMax": 0
+ },
+ "abort": {
+  "rate": 0.05,
+  "abortMs": [
+   20,
+   400
+  ],
+  "abortedRequests": 480,
+  "abortedButAnswered": 122
+ },
+ "build": {
+  "expected": "405eadbd5e1bb7fa",
+  "seenInResponses": {
+   "405eadbd5e1bb7fa": 9120
+  },
+  "allMatch": true
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 18797,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": "out/final-deployed-abort.json.incidents.json"
+}

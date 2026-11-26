@@ -1,0 +1,131 @@
+{
+ "when": "2026-11-26T12:31:52.293Z",
+ "control": "c",
+ "worker": "cfnet-s10-c2h",
+ "rows": [
+  {
+   "control": "c",
+   "rep": 0,
+   "tag": "c2c0-ck4f",
+   "eventAtMs": 24052,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "234e9cb0",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 200,
+      "isolate": "fa1b6dec",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     },
+     {
+      "status": 503,
+      "isolate": null,
+      "state": null,
+      "text": "error code: 1102"
+     }
+    ]
+   },
+   "hitIsolate": "234e9cb0",
+   "isolatesGoodBefore": 9,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": []
+  },
+  {
+   "control": "c",
+   "rep": 1,
+   "tag": "c2c1-o7e3",
+   "eventAtMs": 24199,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "f9454709",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 503,
+      "isolate": null,
+      "state": null,
+      "text": "error code: 1102"
+     },
+     {
+      "status": 200,
+      "isolate": "de64568a",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     }
+    ]
+   },
+   "hitIsolate": "f9454709",
+   "isolatesGoodBefore": 10,
+   "probesAfter": 328,
+   "failedAfter": 0,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 0,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": []
+  },
+  {
+   "control": "c",
+   "rep": 2,
+   "tag": "c2c2-xllz",
+   "eventAtMs": 24328,
+   "event": {
+    "control": "c",
+    "stuckIsolate": "394e6b01",
+    "stuckStatus": 200,
+    "normals": [
+     {
+      "status": 200,
+      "isolate": "71f673ed",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     },
+     {
+      "status": 200,
+      "isolate": "de64568a",
+      "state": "ok",
+      "arrived": 1,
+      "text": ""
+     }
+    ]
+   },
+   "hitIsolate": "394e6b01",
+   "isolatesGoodBefore": 10,
+   "probesAfter": 328,
+   "failedAfter": 1,
+   "failedOnHitIsolate": 0,
+   "failedOnNeighbourIsolates": 0,
+   "failedWithoutHeaders": 1,
+   "coldProbesAfter": 0,
+   "coldFailed": 0,
+   "failedProbes": [
+    {
+     "rid": "c2c2-xllz-p186",
+     "sentAtMs": 27922,
+     "status": 503,
+     "ok": false,
+     "isolate": null,
+     "n": null,
+     "cold": false,
+     "state": null,
+     "sync": null,
+     "async": null,
+     "text": "error code: 1102",
+     "ms": 292
+    }
+   ]
+  }
+ ]
+}

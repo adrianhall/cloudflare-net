@@ -1,0 +1,654 @@
+{
+ "summary": {
+  "failures": 42,
+  "unattributed": 6,
+  "onOwnHitIsolate": 3,
+  "isolateKnownHitUnknown": 0,
+  "onIsolateThatWasHitOrSuspectEarlier": 33,
+  "neighbourCandidates": 0,
+  "memoryEventsInWindow": 49
+ },
+ "rows": [
+  {
+   "rid": "sd-qd8g93-w0-0",
+   "group": "attempt 2",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "8da6647d",
+   "hitIsolate": "db9396cc",
+   "telemetryHitIsolate": "db9396cc",
+   "failureAt": "2026-11-26T12:11:34.684Z",
+   "isolateRequestsBefore": 13,
+   "stuckCallsBefore": [
+    "sd-85hq0v-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-qd8g93-w0-3",
+   "group": "attempt 2",
+   "source": "c2h-stuck-run1.json",
+   "isolate": null,
+   "hitIsolate": "db9396cc",
+   "telemetryHitIsolate": "db9396cc",
+   "failureAt": "2026-11-26T12:11:34.798Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "sd-qd8g93-w0-4",
+   "group": "attempt 2",
+   "source": "c2h-stuck-run1.json",
+   "isolate": null,
+   "hitIsolate": "db9396cc",
+   "telemetryHitIsolate": "db9396cc",
+   "failureAt": "2026-11-26T12:11:34.798Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "sd-euluu1-w2-5",
+   "group": "attempt 4",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "60050e54",
+   "hitIsolate": "570e76de",
+   "telemetryHitIsolate": "570e76de",
+   "failureAt": "2026-11-26T12:12:00.409Z",
+   "isolateRequestsBefore": 8,
+   "stuckCallsBefore": [
+    "sd-dlzpcl-stuck",
+    "sd-xwxndz-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-5qukhc-n2",
+   "group": "attempt 8",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "db9396cc",
+   "hitIsolate": "570e76de",
+   "telemetryHitIsolate": "570e76de",
+   "failureAt": "2026-11-26T12:12:22.713Z",
+   "isolateRequestsBefore": 30,
+   "stuckCallsBefore": [
+    "sd-qd8g93-stuck",
+    "sd-ckvh23-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-5qukhc-w2-2",
+   "group": "attempt 8",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "47e8fa23",
+   "hitIsolate": "570e76de",
+   "telemetryHitIsolate": "570e76de",
+   "failureAt": "2026-11-26T12:12:26.001Z",
+   "isolateRequestsBefore": 7,
+   "stuckCallsBefore": [
+    "sd-el8tz7-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-5qukhc-w5-5",
+   "group": "attempt 8",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "b6069aa6",
+   "hitIsolate": "570e76de",
+   "telemetryHitIsolate": "570e76de",
+   "failureAt": "2026-11-26T12:12:29.304Z",
+   "isolateRequestsBefore": 3,
+   "stuckCallsBefore": [
+    "sd-dw6bsa-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-tx7bio-n1",
+   "group": "attempt 15",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "570e76de",
+   "hitIsolate": "09c6d92c",
+   "telemetryHitIsolate": "09c6d92c",
+   "failureAt": "2026-11-26T12:13:12.894Z",
+   "isolateRequestsBefore": 42,
+   "stuckCallsBefore": [
+    "sd-euluu1-stuck",
+    "sd-5qukhc-stuck",
+    "sd-dh0vn0-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-ece1ey-w20-5",
+   "group": "attempt 16",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "09c6d92c",
+   "hitIsolate": "4206e1e2",
+   "telemetryHitIsolate": "4206e1e2",
+   "failureAt": "2026-11-26T12:13:35.730Z",
+   "isolateRequestsBefore": 16,
+   "stuckCallsBefore": [
+    "sd-8t22xu-stuck",
+    "sd-1gt7ej-stuck",
+    "sd-tx7bio-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-6bfld8-w10-5",
+   "group": "attempt 17",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "7d6636cc",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:13:47.889Z",
+   "isolateRequestsBefore": 12,
+   "stuckCallsBefore": [
+    "sd-eg7zek-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-vl8j47-w0-4",
+   "group": "attempt 20",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "bc34ad9e",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:14:23.349Z",
+   "isolateRequestsBefore": 10,
+   "stuckCallsBefore": [
+    "sd-qkhaqs-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-tndzt8-w0-0",
+   "group": "attempt 22",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "2cea1bc6",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:14:46.947Z",
+   "isolateRequestsBefore": 46,
+   "stuckCallsBefore": [
+    "sd-pyyuql-stuck",
+    "sd-swcr50-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-tndzt8-w0-1",
+   "group": "attempt 22",
+   "source": "c2h-stuck-run1.json",
+   "isolate": null,
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:14:47.070Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "sd-tndzt8-w0-2",
+   "group": "attempt 22",
+   "source": "c2h-stuck-run1.json",
+   "isolate": null,
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:14:47.070Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "sd-gy0vad-n2",
+   "group": "attempt 26",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "70ea7c25",
+   "hitIsolate": "4206e1e2",
+   "telemetryHitIsolate": "4206e1e2",
+   "failureAt": "2026-11-26T12:15:32.570Z",
+   "isolateRequestsBefore": 6,
+   "stuckCallsBefore": [
+    "sd-42thye-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-97edqc-w0-2",
+   "group": "attempt 27",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "eceea287",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:15:34.645Z",
+   "isolateRequestsBefore": 8,
+   "stuckCallsBefore": [
+    "sd-lzciez-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-97edqc-w2-3",
+   "group": "attempt 27",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "4206e1e2",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:15:36.939Z",
+   "isolateRequestsBefore": 26,
+   "stuckCallsBefore": [
+    "sd-649rti-stuck",
+    "sd-ece1ey-stuck",
+    "sd-gy0vad-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-avcms7-w5-4",
+   "group": "attempt 29",
+   "source": "c2h-stuck-run1.json",
+   "isolate": "e635cd79",
+   "hitIsolate": "0b95e4eb",
+   "telemetryHitIsolate": "0b95e4eb",
+   "failureAt": "2026-11-26T12:16:03.775Z",
+   "isolateRequestsBefore": 19,
+   "stuckCallsBefore": [
+    "sd-rcr1u0-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-60kfp1-w0-0",
+   "group": "attempt 2",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "b25f0130",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:16:23.056Z",
+   "isolateRequestsBefore": 7,
+   "stuckCallsBefore": [
+    "sd-ov56fd-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-60kfp1-w5-1",
+   "group": "attempt 2",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "3b2f7d1f",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:16:28.543Z",
+   "isolateRequestsBefore": 7,
+   "stuckCallsBefore": [
+    "sd-8f54yc-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-nkst1y-w2-5",
+   "group": "attempt 7",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "4471fcef",
+   "hitIsolate": "4471fcef",
+   "telemetryHitIsolate": "4471fcef",
+   "failureAt": "2026-11-26T12:17:34.051Z",
+   "isolateRequestsBefore": 10,
+   "stuckCallsBefore": [
+    "sd-nkst1y-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on its own hit isolate"
+  },
+  {
+   "rid": "sd-0ljmsq-n1",
+   "group": "attempt 11",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "f6412c69",
+   "hitIsolate": "dba0b7ca",
+   "telemetryHitIsolate": "dba0b7ca",
+   "failureAt": "2026-11-26T12:17:56.309Z",
+   "isolateRequestsBefore": 2,
+   "stuckCallsBefore": [
+    "sd-irleh3-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-yzderq-n1",
+   "group": "attempt 14",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "8c1a75a9",
+   "hitIsolate": "d4097419",
+   "telemetryHitIsolate": "d4097419",
+   "failureAt": "2026-11-26T12:17:59.374Z",
+   "isolateRequestsBefore": 6,
+   "stuckCallsBefore": [
+    "sd-z8jw9b-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-t1rl0k-w0-1",
+   "group": "attempt 19",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "6cd678eb",
+   "hitIsolate": "0b95e4eb",
+   "telemetryHitIsolate": "0b95e4eb",
+   "failureAt": "2026-11-26T12:18:26.747Z",
+   "isolateRequestsBefore": 2,
+   "stuckCallsBefore": [
+    "sd-ztwi3x-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-p4s4g8-w0-4",
+   "group": "attempt 21",
+   "source": "c2h-stuck-run2.json",
+   "isolate": null,
+   "hitIsolate": "832ffdcd",
+   "telemetryHitIsolate": "832ffdcd",
+   "failureAt": "2026-11-26T12:18:50.078Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "sd-p4s4g8-w0-5",
+   "group": "attempt 21",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "dba0b7ca",
+   "hitIsolate": "832ffdcd",
+   "telemetryHitIsolate": "832ffdcd",
+   "failureAt": "2026-11-26T12:18:49.965Z",
+   "isolateRequestsBefore": 172,
+   "stuckCallsBefore": [
+    "sd-3x3sxa-stuck",
+    "sd-6bfld8-stuck",
+    "sd-vl8j47-stuck",
+    "sd-tndzt8-stuck",
+    "sd-97edqc-stuck",
+    "sd-60kfp1-stuck",
+    "sd-99wy83-stuck",
+    "sd-dgz89y-stuck",
+    "sd-0ljmsq-stuck",
+    "sd-idlvkl-stuck",
+    "sd-xg52nf-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-p4s4g8-w5-3",
+   "group": "attempt 21",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "832ffdcd",
+   "hitIsolate": "832ffdcd",
+   "telemetryHitIsolate": "832ffdcd",
+   "failureAt": "2026-11-26T12:18:55.482Z",
+   "isolateRequestsBefore": 37,
+   "stuckCallsBefore": [
+    "sd-p4s4g8-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on its own hit isolate"
+  },
+  {
+   "rid": "sd-u6mxgp-n2",
+   "group": "attempt 25",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "bc478750",
+   "hitIsolate": "644a6126",
+   "telemetryHitIsolate": "644a6126",
+   "failureAt": "2026-11-26T12:19:35.961Z",
+   "isolateRequestsBefore": 15,
+   "stuckCallsBefore": [
+    "sd-7afswb-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-a6hwm2-w5-2",
+   "group": "attempt 26",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "644a6126",
+   "hitIsolate": "ab083f32",
+   "telemetryHitIsolate": "ab083f32",
+   "failureAt": "2026-11-26T12:19:43.144Z",
+   "isolateRequestsBefore": 26,
+   "stuckCallsBefore": [
+    "sd-j16ne9-stuck",
+    "sd-u6mxgp-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-12b95t-w2-3",
+   "group": "attempt 28",
+   "source": "c2h-stuck-run2.json",
+   "isolate": "ab083f32",
+   "hitIsolate": "0b95e4eb",
+   "telemetryHitIsolate": "0b95e4eb",
+   "failureAt": "2026-11-26T12:20:03.391Z",
+   "isolateRequestsBefore": 24,
+   "stuckCallsBefore": [
+    "sd-a6hwm2-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-kuylwi-w0-1",
+   "group": "attempt 5",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "f7d03f01",
+   "hitIsolate": "0b95e4eb",
+   "telemetryHitIsolate": "0b95e4eb",
+   "failureAt": "2026-11-26T12:20:51.382Z",
+   "isolateRequestsBefore": 15,
+   "stuckCallsBefore": [
+    "sd-cdmazy-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-kuylwi-w0-2",
+   "group": "attempt 5",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "01880177",
+   "hitIsolate": "0b95e4eb",
+   "telemetryHitIsolate": "0b95e4eb",
+   "failureAt": "2026-11-26T12:20:51.383Z",
+   "isolateRequestsBefore": 14,
+   "stuckCallsBefore": [
+    "sd-v46ic8-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-ttww9u-w0-4",
+   "group": "attempt 9",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "435b1146",
+   "hitIsolate": "f7f57f53",
+   "telemetryHitIsolate": "f7f57f53",
+   "failureAt": "2026-11-26T12:21:16.434Z",
+   "isolateRequestsBefore": 13,
+   "stuckCallsBefore": [
+    "sd-mhzm60-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-7l5pkr-w0-4",
+   "group": "attempt 12",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "2c117d82",
+   "hitIsolate": "138e1fe7",
+   "telemetryHitIsolate": "138e1fe7",
+   "failureAt": "2026-11-26T12:21:40.896Z",
+   "isolateRequestsBefore": 3,
+   "stuckCallsBefore": [
+    "sd-in821q-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-36lw5a-w2-5",
+   "group": "attempt 18",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "9e706eca",
+   "hitIsolate": "138e1fe7",
+   "telemetryHitIsolate": "138e1fe7",
+   "failureAt": "2026-11-26T12:22:52.432Z",
+   "isolateRequestsBefore": 8,
+   "stuckCallsBefore": [
+    "sd-u9pnxp-stuck",
+    "sd-b56ykh-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-36lw5a-w20-1",
+   "group": "attempt 18",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "95c8b85e",
+   "hitIsolate": "138e1fe7",
+   "telemetryHitIsolate": "138e1fe7",
+   "failureAt": "2026-11-26T12:23:11.287Z",
+   "isolateRequestsBefore": 17,
+   "stuckCallsBefore": [
+    "sd-i6mhxv-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-sofybw-n1",
+   "group": "attempt 23",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "83c22fdb",
+   "hitIsolate": "768781be",
+   "telemetryHitIsolate": "768781be",
+   "failureAt": "2026-11-26T12:23:37.747Z",
+   "isolateRequestsBefore": 9,
+   "stuckCallsBefore": [
+    "sd-1rdhiq-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-uv7d0j-n2",
+   "group": "attempt 24",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "8a2cafb3",
+   "hitIsolate": "69ba67c7",
+   "telemetryHitIsolate": "69ba67c7",
+   "failureAt": "2026-11-26T12:23:38.793Z",
+   "isolateRequestsBefore": 78,
+   "stuckCallsBefore": [
+    "sd-ay4rol-stuck",
+    "sd-18r5ao-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-4cvvra-n2",
+   "group": "attempt 26",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "69ba67c7",
+   "hitIsolate": "7d6dc3c5",
+   "telemetryHitIsolate": "7d6dc3c5",
+   "failureAt": "2026-11-26T12:23:40.543Z",
+   "isolateRequestsBefore": 2,
+   "stuckCallsBefore": [
+    "sd-uv7d0j-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "sd-je23ux-w0-5",
+   "group": "attempt 29",
+   "source": "c2h-stuck-run3.json",
+   "isolate": "7d6dc3c5",
+   "hitIsolate": "f9454709",
+   "telemetryHitIsolate": "f9454709",
+   "failureAt": "2026-11-26T12:23:44.311Z",
+   "isolateRequestsBefore": 14,
+   "stuckCallsBefore": [
+    "sd-cimmi3-stuck",
+    "sd-4cvvra-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on an isolate that was itself a hit/suspect earlier (bystander of that isolate's recycle)"
+  },
+  {
+   "rid": "c2b2-xjku-p165",
+   "group": "rep 2",
+   "source": "c2h-b.json",
+   "isolate": null,
+   "hitIsolate": "83755ded",
+   "telemetryHitIsolate": "83755ded",
+   "failureAt": "2026-11-26T12:27:08.799Z",
+   "isolateRequestsBefore": 0,
+   "stuckCallsBefore": [],
+   "nonOkStatesBefore": [],
+   "classification": "unattributed (no log line for the request)"
+  },
+  {
+   "rid": "c2c2-xllz-p186",
+   "group": "rep 2",
+   "source": "c2h-c.json",
+   "isolate": "394e6b01",
+   "hitIsolate": "394e6b01",
+   "telemetryHitIsolate": "394e6b01",
+   "failureAt": "2026-11-26T12:31:14.890Z",
+   "isolateRequestsBefore": 192,
+   "stuckCallsBefore": [
+    "c2c2-xllz-stuck"
+   ],
+   "nonOkStatesBefore": [],
+   "classification": "on its own hit isolate"
+  }
+ ]
+}

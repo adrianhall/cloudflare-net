@@ -1,0 +1,89 @@
+{
+ "when": "2026-11-26T13:17:53.787Z",
+ "tests": [
+  {
+   "name": "1-refused-timeouts",
+   "statuses": [
+    200,
+    200,
+    200
+   ],
+   "sched": {
+    "schedErrors": 3,
+    "fallbackFires": 3,
+    "fakeExitStatus": 0,
+    "rescuedReal": 0,
+    "rethrown": 0,
+    "doubleFireCompensated": 0
+   },
+   "keepalive": {
+    "pushes": 12,
+    "pops": 12,
+    "pending": 0,
+    "balance": 0,
+    "gluePushes": 12,
+    "monoPushes": 0,
+    "gluePops": 9,
+    "monoPops": 0,
+    "ownPops": 3,
+    "compensationPushes": 0
+   },
+   "liveReentries": 0,
+   "pass": true
+  },
+  {
+   "name": "2-exit-status-from-fake-fire",
+   "status": 500,
+   "sched": {
+    "schedErrors": 1,
+    "fallbackFires": 1,
+    "fakeExitStatus": 1,
+    "rescuedReal": 0,
+    "rethrown": 0,
+    "doubleFireCompensated": 0
+   },
+   "keepalive": {
+    "pushes": 4,
+    "pops": 4,
+    "pending": 0,
+    "balance": 0,
+    "gluePushes": 4,
+    "monoPushes": 0,
+    "gluePops": 3,
+    "monoPops": 0,
+    "ownPops": 1,
+    "compensationPushes": 0
+   },
+   "liveReentries": 0,
+   "pass": true
+  },
+  {
+   "name": "3-other-error-rethrown",
+   "status": 500,
+   "error": "simulated unrelated failure of setTimeout",
+   "recoveryStatus": 500,
+   "sched": {
+    "schedErrors": 0,
+    "fallbackFires": 0,
+    "fakeExitStatus": 0,
+    "rescuedReal": 0,
+    "rethrown": 1,
+    "doubleFireCompensated": 0
+   },
+   "keepalive": {
+    "pushes": 4,
+    "pops": 4,
+    "pending": 0,
+    "balance": 0,
+    "gluePushes": 4,
+    "monoPushes": 0,
+    "gluePops": 3,
+    "monoPops": 0,
+    "ownPops": 1,
+    "compensationPushes": 0
+   },
+   "liveReentries": 0,
+   "pass": true
+  }
+ ]
+}

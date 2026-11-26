@@ -50,6 +50,10 @@ node scripts/observe.mjs --url ... --poison              # long observation of a
 node scripts/diag-abort.mjs --url ...                    # deployed abort diagnostic with the isolate's trace (needs TRACE=1)
 node scripts/soak.mjs --local|--url ... --shape mixed|equal --bursts 1500   # round-3 C1 soak (K=16): lock stats, hold times, group sizes, incidents, pmset window
 node scripts/c2.mjs --url ... --control a|b|c            # round-3 C2 controls (a: RECYCLE=0, b: forced recycle, c: full path); then c2-analyze.mjs and c2-telemetry.mjs
+node scripts/stamp.mjs                                    # writes worker/build-info.generated.mjs (sha256 of host.mjs/index.mjs); rerun after any host change
+node scripts/fallback-test.mjs --out results/fallback-test-local.json   # local deterministic test of the scheduler fallback (refusals, ExitStatus, rethrow, keepalive balance)
+node scripts/c2-isolate-history.mjs <worker> <min> results/c2h-telemetry.json --out ...  # per-failure isolate history from Workers Logs
+scripts/run-c1-final.sh, run-c1-final-extra.sh, run-c2-final.sh   # review-fix soaks and C2 re-run on the hardened build (soak.mjs also takes --abort-rate, --stuck-rate, --k)
 node scripts/cold-check.mjs --url ...                    # cold-start probes after forced recycles
 python3 scripts/patch-sched-fallback.py <dir>            # the C2 fix as a patch (already applied to worker/)
 node scripts/stuck-deployed.mjs --url ... --attempts 10  # C2 reproduction: stuck holder on the deployed stateless Worker (deploy `mutexfifo` with S10_RECYCLE=1 first; see below)

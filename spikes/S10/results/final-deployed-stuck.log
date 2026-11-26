@@ -1,0 +1,102 @@
+equal deployed: 100/300 bursts, ok 100, requests 1588/1588, failures 0, isolates 10
+equal deployed: 200/300 bursts, ok 200, requests 3180/3180, failures 0, isolates 10
+equal deployed: 300/300 bursts, ok 300, requests 4764/4764, failures 0, isolates 10
+{
+ "label": "deployed equal K=16",
+ "mode": "mutexfifo",
+ "startedAt": "2026-11-26T12:47:42.184Z",
+ "endedAt": "2026-11-26T12:51:38.251Z",
+ "minutes": 3.9,
+ "bursts": 300,
+ "okBursts": 300,
+ "requests": 4764,
+ "requestsOk": 4764,
+ "restartsAfterIncident": 0,
+ "groupSizeHistogram": {
+  "1": 1382,
+  "2": 322,
+  "3": 61,
+  "4": 202,
+  "5": 223,
+  "6": 99,
+  "7": 9,
+  "8": 1
+ },
+ "maxGroup": 8,
+ "burstsWithGroupGE8": 1,
+ "isolatesSeen": 10,
+ "lockStatsSummedOverIsolatesSeen": {
+  "liveReentries": 0,
+  "holdTimeouts": 0,
+  "lockTimeouts": 0,
+  "orphans": 139,
+  "orphanReleases": 139,
+  "orphanCleared": 0,
+  "rescues": 117,
+  "reentries": 13260,
+  "suspectIsolates": 0,
+  "maxQueue": 8,
+  "incidents": 53
+ },
+ "schedulerFallback": {
+  "schedErrors": 15,
+  "fallbackFires": 15,
+  "fakeExitStatus": 0,
+  "rescuedReal": 102,
+  "rethrown": 0,
+  "doubleFireCompensated": 0
+ },
+ "keepaliveBalance": {
+  "pushes": 52576,
+  "pops": 52566,
+  "pending": 10,
+  "balanceSum": 0,
+  "balanceMin": 0,
+  "balanceMax": 0
+ },
+ "stuckInjection": {
+  "rate": 0.1,
+  "injected": 36,
+  "collateral": {
+   "error1102": 0,
+   "cfwSuspectOrLockTimeout": 0
+  }
+ },
+ "abort": {
+  "rate": 0,
+  "abortMs": [
+   20,
+   400
+  ],
+  "abortedRequests": 36,
+  "abortedButAnswered": 0
+ },
+ "build": {
+  "expected": "405eadbd5e1bb7fa",
+  "seenInResponses": {
+   "405eadbd5e1bb7fa": 4764
+  },
+  "allMatch": true
+ },
+ "holdMs": {
+  "histogram": {
+   "<50": 0,
+   "<100": 0,
+   "<150": 16726,
+   "<200": 0,
+   "<300": 0,
+   "<500": 0,
+   "<1000": 0,
+   "<3000": 0,
+   ">=3000": 0
+  },
+  "p50Bucket": "<150",
+  "p95Bucket": "<150",
+  "max": 102,
+  "exactLocal": null
+ },
+ "failures": 0,
+ "slowBursts": 0,
+ "pmsetSleepWakeInWindow": [],
+ "incidentsFile": "out/final-deployed-stuck.json.incidents.json"
+}

@@ -40,8 +40,8 @@ for (let n = 0; n < attempts; n++) {
   if (coLocated) {
     for (const w of [0, 2, 5, 10, 20]) {
       await sleep(w === 0 ? 0 : w * 1000 - (row.probes.length ? row.probes[row.probes.length - 1].afterSec * 1000 : 0));
-      const rs = await Promise.all(Array.from({ length: 6 }, () => c.get("/both?ms=20", { timeoutSec: 12 })));
-      row.probes.push({ afterSec: w, ok: rs.filter((r) => r.json?.sync === "ok" && r.json?.async === "ok").length, n: 6, bad: rs.filter((r) => !(r.json?.sync === "ok" && r.json?.async === "ok")).map((r) => (r.json ? `${r.json.sync}/${r.json.async}` : `${r.status} ${r.text ?? ""}`.slice(0, 40))) });
+      const rs = await Promise.all(Array.from({ length: 6 }, (_, j) => c.get(`/both?ms=20&rid=${b}-w${w}-${j}`, { timeoutSec: 12, headers: true })));
+      row.probes.push({ afterSec: w, ok: rs.filter((r) => r.json?.sync === "ok" && r.json?.async === "ok").length, n: 6, badRids: rs.map((r, j) => ({ r, j })).filter(({ r }) => !(r.json?.sync === "ok" && r.json?.async === "ok")).map(({ j }) => `${b}-w${w}-${j}`), bad: rs.filter((r) => !(r.json?.sync === "ok" && r.json?.async === "ok")).map((r) => (r.json ? `${r.json.sync}/${r.json.async}` : `${r.status} ${r.text ?? ""}`.slice(0, 40))) });
     }
   }
   rows.push(row);
