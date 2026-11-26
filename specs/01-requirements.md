@@ -282,7 +282,7 @@ As **Jo**, I want a small `Fetch` API over `globalThis.fetch` so that I can call
 
 As **Priya**, I want `WorkerContext.CancellationToken` bound to the request lifetime so that I stop work when the client disconnects.
 
-- The token is **guaranteed to be cancelled when the invocation ends**. It is also cancelled when the incoming `request.signal` fires on client disconnect (compat date ≥ 2026-11-17, `enable_request_signal`) **(verify: `request.signal` never fired in S10 §15, locally or deployed)**; passed through to `Fetch` and D1 where supported.
+- The token is **guaranteed to be cancelled when the invocation ends**. It is also cancelled when the incoming `request.signal` fires on client disconnect (compat date ≥ 2026-11-17, `enable_request_signal`) **(`request.signal` is not delivered under `cf dev`, P2 IMP-50, and never fired in S10 deployed: verify deployed)**; passed through to `Fetch` and D1 where supported.
 - Cancelled operations throw `OperationCanceledException`.
 
 ### US-HTTP-09 — Streaming bodies · **Could** (deferred, post-POC)
@@ -305,7 +305,7 @@ As **Jo**, I want WebSocket handling outside Durable Objects. Deferred: use hibe
 
 As **Priya**, I want `[CronTrigger("*/5 * * * *")]` so that I can run scheduled work.
 
-- Cloudflare 5-field expressions only; the analyzer flags Azure 6-field NCRONTAB (`CFW0004`). The **code fix** is tracked under US-GEN-03 (Should) and is **deferred in the POC** (02 §20.4); locally, cron is triggered through `/cdn-cgi/handler/scheduled?cron=<expr>` under `cf dev`.
+- Cloudflare 5-field expressions only; the analyzer flags Azure 6-field NCRONTAB (`CFW0004`) with a **code fix** (a zero seconds field is removed and `@daily`-style macros are rewritten to 5-field; **delivered**, 02 §9.4); locally, cron is triggered through `/cdn-cgi/handler/scheduled?cron=<expr>` under `cf dev`.
 - Cron triggers appear in the generated config fragment.
 - Handler receives scheduled time and cron string.
 
@@ -314,7 +314,7 @@ As **Priya**, I want `[CronTrigger("*/5 * * * *")]` so that I can run scheduled 
 As **Priya**, I want `[QueueConsumer("jobs")]` with a typed batch so that I process Queue messages ("Queue consumers" is Cloudflare vocabulary).
 
 - Parameters: `QueueBatch<T>` or single message `T`; per-message `Ack()`/`Retry(delay)`; batch `AckAll()`/`RetryAll()`.
-- Unhandled exception retries the batch per Queues semantics.
+- Unhandled exception retries the batch per Queues semantics; an explicit `Ack()` survives a later exception; a message body that cannot be decoded is logged, retried alone and excluded from the batch (the handler is skipped if none decode).
 - Trigger and consumer settings appear in the config fragment; attribute defaults follow Queues (`max_batch_size` 10 (max 100), `max_batch_timeout` 5 s (max 60), `max_retries` 3 (max 100)) and out-of-range values are rejected at build time.
 
 ### US-TRG-03 — Output bindings via return type · **Should**
@@ -1040,7 +1040,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-ENV-07 | `Queue<T>` renamed `QueueProducer<T>` |
 | US-SDK-02 | Documented `bin/worker/…` layout; Node packaging tools via `Exec`; `CFW2007` error (DEC-76) |
 | US-RT-01, US-DO-02, US-WF-02 | **v0.11 review fixes:** sync/async decided before routing (`Route`, manifest `async` flags); Workflow run ticket lent while parked on `step.*` calls and parked time excluded from the hold timeout (DEC-73) |
-| US-TRG-01, US-ENV-07 | **P2 implementation notes:** the `CFW0004` code fix is deferred (tracked under US-GEN-03); queue bodies are JSON-only |
+| US-TRG-01, US-ENV-07 | **P2 implementation notes:** the `CFW0004` code fix is **delivered** under US-TRG-01; queue bodies are JSON-only |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**. Musts only partly met in the POC (DocFX site, usability sessions, hosted CI pipelines, Windows and Linux legs) are listed in 02 §20.4.
 
