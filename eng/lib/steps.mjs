@@ -1,0 +1,69 @@
+// Step definitions shared by eng/ci.mjs and eng/test.mjs (DEC-79). Every step has a hard timeout.
+import { readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const MIN = 60 * 1000;
+
+/** @param {string} dir @returns {string[]} all .mjs files below dir */
+function mjsFiles(dir) {
+  /** @type {string[]} */
+  const out = [];
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry === "bin" || entry === "obj") continue;
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) out.push(...mjsFiles(path));
+    else if (entry.endsWith(".mjs")) out.push(path);
+  }
+  return out;
+}
+
+/** @typedef {{ name: string, cmd: string, args: string[], cwd: string, timeoutMs: number, env?: Record<string, string>, kind?: "dotnet-test" | "node-test" | "plain" }} Step */
+
+/** CI-0: static checks and the warnings-as-errors build of the shipped projects. */
+export function staticSteps() {
+  const files = ["src/Cloudflare.Workers.Sdk", "eng", "tests"].flatMap((d) => mjsFiles(join(root, d)));
+  return /** @type {Step[]} */ ([
+    ...files.map((f) => ({ name: `node --check ${f.slice(root.length + 1)}`, cmd: "node", args: ["--check", f], cwd: root, timeoutMs: MIN })),
+    ...["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Sdk"].map((p) => ({
+      name: `dotnet build ${p} (warnings as errors)`, cmd: "dotnet", args: ["build", `src/${p}/${p}.csproj`, "-c", "Release", "--nologo", "-warnaserror"], cwd: root, timeoutMs: 10 * MIN,
+    })),
+  ]);
+}
+
+/** CI-1: runtime and generator unit tests. */
+export function unitSteps() {
+  return /** @type {Step[]} */ ([
+    { name: "UT-HTTP-*, CT-FRAME, UT-FETCH: Cloudflare.Workers.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+    { name: "GT-HANDLER: Cloudflare.Workers.Generators.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Generators.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+  ]);
+}
+
+/** CI-2: pack, then the MSBuild SDK integration tests (MT-SDK-*, MT-LOADER-PATCH, MT-SIZE-GATE, MT-CONFIG-VERIFY). */
+export function sdkSteps() {
+  return /** @type {Step[]} */ ([
+    { name: "pack packages to artifacts/packages", cmd: "node", args: ["eng/pack.mjs"], cwd: root, timeoutMs: 15 * MIN },
+    { name: "MT-*: Sdk.IntegrationTests (real dotnet publish of fixtures)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Sdk.IntegrationTests"), timeoutMs: 40 * MIN, kind: "dotnet-test" },
+  ]);
+}
+
+/** CI-3: publish HelloWorker and run the workerd tests under `cf dev`. @param {{ bursts?: number }} [o] */
+export function workerdSteps(o = {}) {
+  return /** @type {Step[]} */ ([
+    { name: "dotnet publish samples/HelloWorker", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo"], cwd: join(root, "samples/HelloWorker"), timeoutMs: 15 * MIN },
+    {
+      name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,
+      env: { CFW_BURSTS: String(o.bursts ?? 50) }, kind: "node-test",
+    },
+  ]);
+}
+
+export const layers = {
+  static: staticSteps,
+  unit: unitSteps,
+  generator: () => unitSteps().slice(1),
+  sdk: sdkSteps,
+  workerd: workerdSteps,
+  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
+};

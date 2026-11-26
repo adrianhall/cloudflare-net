@@ -1,0 +1,9 @@
+{
+  "name": "workerd-integration-tests",
+  "private": true,
+  "type": "module",
+  "description": "Workerd integration tests (spec §14.7): publish a sample, run it under `cf dev` on a random port, exercise it over HTTP. Run with: node --test",
+  "scripts": {
+    "test": "node --test --test-timeout=900000"
+  }
+}
