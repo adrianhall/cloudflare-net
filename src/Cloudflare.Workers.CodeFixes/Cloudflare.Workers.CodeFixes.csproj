@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Cloudflare.Workers.CodeFixes</PackageId>
+    <Description>Code fixes for the Cloudflare.Workers analyzers. Delivered inside the Cloudflare.Workers package as an analyzer asset; never part of a Worker's runtime closure.</Description>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);RS2008</NoWarn>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Cloudflare.Workers.CodeFixes</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Compile-time only: the IDE host provides the Workspaces assemblies; nothing here is copied to a Worker. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

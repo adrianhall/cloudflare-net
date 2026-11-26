@@ -81,4 +81,37 @@ internal static class CronValidator
 
         return null;
     }
+
+    /// <summary>
+    /// The 5-field expression that does the same, for the mistakes with an exact equivalent, with the title of the code fix; <see langword="null"/> otherwise.
+    /// A 6-field NCRONTAB expression whose seconds field is <c>0</c> (or <c>00</c>) loses it; the macros the platform does not accept (<c>@hourly</c>, <c>@daily</c>,
+    /// <c>@midnight</c>, <c>@weekly</c>, <c>@monthly</c>, <c>@yearly</c>, <c>@annually</c>) become their 5-field spelling. Seconds other than 0 have no equivalent.
+    /// </summary>
+    internal static (string Fixed, string Title)? Suggest(string? expression)
+    {
+        if (string.IsNullOrWhiteSpace(expression)) return null;
+        var trimmed = expression!.Trim();
+        if (trimmed.StartsWith("@", StringComparison.Ordinal))
+        {
+            string? five = trimmed.ToLowerInvariant() switch
+            {
+                "@hourly" => "0 * * * *",
+                "@daily" or "@midnight" => "0 0 * * *",
+                "@weekly" => "0 0 * * SUN",
+                "@monthly" => "0 0 1 * *",
+                "@yearly" or "@annually" => "0 0 1 1 *",
+                _ => null,
+            };
+            return five is null ? null : (five, $"Replace '{trimmed}' with '{five}'");
+        }
+
+        var fields = trimmed.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+        if (fields.Length == 6 && (fields[0] == "0" || fields[0] == "00"))
+        {
+            var five = string.Join(" ", fields, 1, 5);
+            return Validate(five) is null ? (five, "Remove the seconds field") : null;
+        }
+
+        return null;
+    }
 }

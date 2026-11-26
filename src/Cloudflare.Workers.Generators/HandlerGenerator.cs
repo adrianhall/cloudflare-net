@@ -104,7 +104,13 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                     nonHttp = true;
                     cronSchedule = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
                     var problem = CronValidator.Validate(cronSchedule);
-                    if (problem is not null) diagnostics.Add(new DiagnosticSpec(Descriptors.Cron.Id, problem, LocationInfo.From(attr.ApplicationSyntaxReference?.GetSyntax(ct).GetLocation())));
+                    if (problem is not null)
+                    {
+                        // The diagnostic points at the string literal; a mistake with an exact 5-field equivalent carries it for the code fix (Cloudflare.Workers.CodeFixes).
+                        var literal = (attr.ApplicationSyntaxReference?.GetSyntax(ct) as AttributeSyntax)?.ArgumentList?.Arguments.FirstOrDefault()?.Expression;
+                        var suggestion = CronValidator.Suggest(cronSchedule);
+                        diagnostics.Add(new DiagnosticSpec(Descriptors.Cron.Id, problem, LocationInfo.From((literal ?? attr.ApplicationSyntaxReference?.GetSyntax(ct))?.GetLocation()), suggestion?.Fixed, suggestion?.Title));
+                    }
                 }
                 else if (attrName == "QueueConsumerAttribute")
                 {
@@ -402,7 +408,11 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             report(Diagnostic.Create(Descriptors.MissingTrigger, location, parts[0], parts[1]));
         }
         else if (d.Id == Descriptors.DoRpc.Id) report(Diagnostic.Create(Descriptors.DoRpc, location, d.Argument));
-        else if (d.Id == Descriptors.Cron.Id) report(Diagnostic.Create(Descriptors.Cron, location, d.Argument));
+        else if (d.Id == Descriptors.Cron.Id)
+        {
+            var properties = d.FixedValue is null ? ImmutableDictionary<string, string?>.Empty : ImmutableDictionary<string, string?>.Empty.Add("fix", d.FixedValue).Add("title", d.FixTitle);
+            report(Diagnostic.Create(Descriptors.Cron, location, properties, d.Argument));
+        }
         else if (d.Id == Descriptors.Env.Id) report(Diagnostic.Create(Descriptors.Env, location, d.Argument));
         else if (d.Id == Descriptors.NotPartialPublic.Id) report(Diagnostic.Create(Descriptors.NotPartialPublic, location, d.Argument));
         else if (d.Id == Descriptors.Services.Id) report(Diagnostic.Create(Descriptors.Services, location, d.Argument));

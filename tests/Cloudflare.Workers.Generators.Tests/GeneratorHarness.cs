@@ -18,6 +18,8 @@ internal static class GeneratorHarness
         return [.. refs];
     });
 
+    internal static ImmutableArray<MetadataReference> References => s_references.Value;
+
     internal static CSharpCompilation Compile(params string[] sources) =>
         CSharpCompilation.Create(
             "TestWorker",

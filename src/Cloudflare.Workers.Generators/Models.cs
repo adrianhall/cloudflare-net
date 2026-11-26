@@ -38,7 +38,7 @@ internal sealed record LocationInfo(string FilePath, TextSpan Span, LinePosition
     public Location ToLocation() => Location.Create(FilePath, Span, LineSpan);
 }
 
-internal sealed record DiagnosticSpec(string Id, string Argument, LocationInfo? Location);
+internal sealed record DiagnosticSpec(string Id, string Argument, LocationInfo? Location, string? FixedValue = null, string? FixTitle = null);
 
 internal sealed record RouteSpec(string Method, string Template, EquatableArray<SegmentSpec> Segments);
 

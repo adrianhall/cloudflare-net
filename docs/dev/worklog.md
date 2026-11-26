@@ -90,3 +90,7 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - **Verified:** full `node eng/ci.mjs` green (4.1 min): 25 eng/e2e, 135 runtime, 4 Orders, 27 Jobs, 14 UT-DO (Counter.Tests), 155 generator (23 new GT-DO/CFW0011 cases and snapshots), 30 SDK, 47 workerd (9 WT-ASYNC-NEST, 8 WT-DO). Tool tests: park (5), config (2 new). **Counter** sample: 3,670.8 KiB uncompressed (3.58 MiB), gzip 1,368.8 KiB, budget 9,216 KiB; ledger updated.
 - **Deviations:** `bindings.durableObject` only; `state: "created"` is not emitted (S5 shows storage alone suffices); `BlockConcurrencyWhileAsync` awaits its callback (DEC-74: nothing managed runs under the platform's `blockConcurrencyWhile`); unrelated requests do not run during a parked tree (they queue).
 
+## 2026-11-26 — CFW0004 code fix
+
+- Delivered the code fix (IMP-49): new project `Cloudflare.Workers.CodeFixes` with `CronCodeFixProvider`; the diagnostic carries the suggestion; packed into `Cloudflare.Workers` as a second analyzer asset (no new package dependency; the `Cloudflare.Workers` nuspec has none). 30 tests (AT-CFW0004): "Remove the seconds field" for `0 …`/`00 …` 6-field expressions, the seven macro forms, no fix for non-zero seconds, `@reboot`, `@every`, year fields and malformed input; the fixed source re-analyses without `CFW0004`. Generator tests 155 → 185. The spec and requirements still say "deferred in the POC" for this fix; they should be updated by the lead.
+

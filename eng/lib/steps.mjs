@@ -27,7 +27,7 @@ export function staticSteps() {
   return /** @type {Step[]} */ ([
     ...files.map((f) => ({ name: `node --check ${f.slice(root.length + 1)}`, cmd: "node", args: ["--check", f], cwd: root, timeoutMs: MIN })),
     { name: "eng helper tests (process groups, registry) and e2e library tests", cmd: "node", args: ["--test", "eng/test/*.test.mjs", "eng/e2e/test/*.test.mjs"], cwd: root, timeoutMs: 5 * MIN, kind: "node-test" },
-    ...["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Sdk"].map((p) => ({
+    ...["Cloudflare.Workers.Generators", "Cloudflare.Workers.CodeFixes", "Cloudflare.Workers", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Sdk"].map((p) => ({
       name: `dotnet build ${p} (warnings as errors)`, cmd: "dotnet", args: ["build", `src/${p}/${p}.csproj`, "-c", "Release", "--nologo", "-warnaserror"], cwd: root, timeoutMs: 10 * MIN,
     })),
   ]);

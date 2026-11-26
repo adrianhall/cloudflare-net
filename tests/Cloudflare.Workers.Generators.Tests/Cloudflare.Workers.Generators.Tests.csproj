@@ -11,10 +11,12 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/Cloudflare.Workers.Generators/Cloudflare.Workers.Generators.csproj" />
+    <ProjectReference Include="../../src/Cloudflare.Workers.CodeFixes/Cloudflare.Workers.CodeFixes.csproj" />
     <ProjectReference Include="../../src/Cloudflare.Workers/Cloudflare.Workers.csproj" />
   </ItemGroup>
 
