@@ -70,4 +70,12 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Info,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor Cron = new(
+        "CFW0004",
+        "6-field (NCRONTAB) cron or invalid 5-field expression",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
 }

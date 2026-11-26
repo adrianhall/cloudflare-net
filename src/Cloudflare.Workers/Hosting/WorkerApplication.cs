@@ -58,7 +58,7 @@ public sealed class ServiceRegistrations
         where TImplementation : class, TService => this;
 }
 
-/// <summary>Builds the Worker application (spec §7.1). Middleware arrives in a later chunk.</summary>
+/// <summary>Builds the Worker application (spec §7.1).</summary>
 public sealed class WorkerApplicationBuilder
 {
     internal WorkerApplicationBuilder()
@@ -71,9 +71,39 @@ public sealed class WorkerApplicationBuilder
     /// <summary>Gets the logging options.</summary>
     public LoggingOptions Logging { get; } = new();
 
+    /// <summary>
+    /// Adds a middleware to every trigger's pipeline, in call order. A marker like the service registrations: the generator reads the call and inlines the chain
+    /// (no list of delegates); the call must be unconditional and each middleware type registered once (<c>CFW0010</c>).
+    /// </summary>
+    /// <typeparam name="T">The middleware; its constructor takes services like a handler class does.</typeparam>
+    /// <returns>This builder.</returns>
+    public WorkerApplicationBuilder UseMiddleware<T>()
+        where T : class, IWorkerMiddleware => this;
+
+    /// <summary>Adds a middleware that only runs when <paramref name="predicate"/> is true for the invocation.</summary>
+    /// <typeparam name="T">The middleware.</typeparam>
+    /// <param name="predicate">Decides per invocation; it runs when <c>Program.cs</c> runs, so it must not capture per-request state.</param>
+    /// <returns>This builder.</returns>
+    public WorkerApplicationBuilder UseWhen<T>(Func<WorkerContext, bool> predicate)
+        where T : class, IWorkerMiddleware
+    {
+        ArgumentNullException.ThrowIfNull(predicate);
+        MiddlewarePredicate<T>.Predicate = predicate;
+        return this;
+    }
+
     /// <summary>Creates the application.</summary>
     /// <returns>The application.</returns>
     public WorkerApplication Build() => new();
+}
+
+/// <summary>The predicate of a <c>UseWhen&lt;T&gt;</c> registration. For generated code.</summary>
+/// <typeparam name="T">The middleware type.</typeparam>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class MiddlewarePredicate<T>
+{
+    /// <summary>Gets or sets the predicate; <see langword="null"/> means the middleware always runs.</summary>
+    public static Func<WorkerContext, bool>? Predicate { get; set; }
 }
 
 /// <summary>The Worker application created by <see cref="WorkerApplicationBuilder"/>.</summary>

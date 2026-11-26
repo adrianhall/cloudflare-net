@@ -83,6 +83,49 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         return string.Join(", ", allow);
     }
 
+    public void InvokeScheduled(int index, global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)
+    {
+        switch (index)
+        {
+            default: throw new global::System.InvalidOperationException("Handler index " + index + " is not a synchronous cron handler.");
+        }
+    }
+
+    public global::System.Threading.Tasks.Task InvokeScheduledAsync(int index, global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)
+    {
+        switch (index)
+        {
+            default: throw new global::System.InvalidOperationException("Handler index " + index + " is not an asynchronous cron handler.");
+        }
+    }
+
+    public byte[] InvokeQueue(int index, global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)
+    {
+        switch (index)
+        {
+            default: throw new global::System.InvalidOperationException("Handler index " + index + " is not a synchronous queue handler.");
+        }
+    }
+
+    public global::System.Threading.Tasks.Task<byte[]> InvokeQueueAsync(int index, global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)
+    {
+        switch (index)
+        {
+            default: throw new global::System.InvalidOperationException("Handler index " + index + " is not an asynchronous queue handler.");
+        }
+    }
+
+    public int[] FindScheduled(string cron)
+    {
+        var found = new global::System.Collections.Generic.List<int>();
+        return found.ToArray();
+    }
+
+    public int FindQueue(string queue)
+    {
+        return -1;
+    }
+
     private static bool Match_0(global::System.ReadOnlySpan<char> path)
     {
         var r = new global::Cloudflare.Workers.Internal.RouteSegments(path);
@@ -108,7 +151,8 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         context.SetHandler("Delay");
         Bind_0(global::System.MemoryExtensions.AsSpan(request.Path), out var v_ms);
         var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
-        return await handler.Delay(request, v_ms, context);
+        context.Response = await handler.Delay(request, v_ms, context);
+        return context.Response!;
     }
 
     private static bool Match_1(global::System.ReadOnlySpan<char> path)
@@ -136,7 +180,8 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         context.SetHandler("Hello");
         Bind_1(global::System.MemoryExtensions.AsSpan(request.Path), out var v_name);
         var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
-        return handler.Hello(request, v_name);
+        context.Response = handler.Hello(request, v_name);
+        return context.Response!;
     }
 
     private static bool Match_2(global::System.ReadOnlySpan<char> path)
@@ -169,7 +214,8 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         context.SetHandler("Opt");
         Bind_2(global::System.MemoryExtensions.AsSpan(request.Path), out var v_id);
         var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
-        return handler.Opt(request, v_id);
+        context.Response = handler.Opt(request, v_id);
+        return context.Response!;
     }
 
     private static bool Match_3(global::System.ReadOnlySpan<char> path)
@@ -197,7 +243,8 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         context.SetHandler("Files");
         Bind_3(global::System.MemoryExtensions.AsSpan(request.Path), out var v_path);
         var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
-        return handler.Files(request, v_path);
+        context.Response = handler.Files(request, v_path);
+        return context.Response!;
     }
 
     private static bool Match_4(global::System.ReadOnlySpan<char> path)
@@ -225,6 +272,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         context.SetHandler("Files");
         Bind_4(global::System.MemoryExtensions.AsSpan(request.Path), out var v_path);
         var handler = global::Cloudflare.Workers.Generated.ServiceFactory.Create_Demo_Handlers(context);
-        return handler.Files(request, v_path);
+        context.Response = handler.Files(request, v_path);
+        return context.Response!;
     }
 }

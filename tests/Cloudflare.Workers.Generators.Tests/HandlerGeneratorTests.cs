@@ -205,9 +205,9 @@ public class HandlerGeneratorTests
     }
 
     [Theory]
-    [InlineData("public int X([HttpRoute(\"GET\", \"a\")] WorkerRequest r) => 1;")]
+    [InlineData("public System.Action X([HttpRoute(\"GET\", \"a\")] WorkerRequest r) => null!;")]
     [InlineData("public WorkerResponse X([HttpRoute(\"GET\", \"a\")] string r) => null!;")]
-    [InlineData("public Task<int> X([HttpRoute(\"GET\", \"a\")] WorkerRequest r) => null!;")]
+    [InlineData("public Task<System.Action> X([HttpRoute(\"GET\", \"a\")] WorkerRequest r) => null!;")]
     public void CFW0090_for_bad_return_or_request_types(string method)
     {
         var result = GeneratorHarness.Run($$"""

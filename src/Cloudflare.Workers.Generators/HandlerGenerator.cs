@@ -30,8 +30,34 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             .WithTrackingName(TrackingNames.Handlers)
             .Collect();
 
-        var inputs = handlers.Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker"));
+        var inputs = handlers.Combine(MiddlewareProvider(context));
         context.RegisterSourceOutput(inputs, static (spc, input) => Emit(spc, input.Left, input.Right));
+    }
+
+    /// <summary>The <c>UseMiddleware&lt;T&gt;</c>/<c>UseWhen&lt;T&gt;</c> calls of the project, in source order (the pipeline order).</summary>
+    internal static IncrementalValueProvider<ImmutableArray<MiddlewareSpec>> MiddlewareProvider(IncrementalGeneratorInitializationContext context) =>
+        context.SyntaxProvider
+            .CreateSyntaxProvider(
+                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name: GenericNameSyntax g } } && g.Identifier.Text is "UseMiddleware" or "UseWhen",
+                static (ctx, ct) => ExtractMiddleware(ctx, ct))
+            .Where(static m => m is not null)
+            .Select(static (m, _) => m!)
+            .Collect()
+            .Select(static (all, _) => all.OrderBy(m => m.File, StringComparer.Ordinal).ThenBy(m => m.Position).ToImmutableArray());
+
+    private static MiddlewareSpec? ExtractMiddleware(GeneratorSyntaxContext ctx, CancellationToken ct)
+    {
+        var invocation = (InvocationExpressionSyntax)ctx.Node;
+        if (ctx.SemanticModel.GetSymbolInfo(invocation, ct).Symbol is not IMethodSymbol method || method.ContainingType.ToDisplayString() != "Cloudflare.Workers.WorkerApplicationBuilder") return null;
+        var type = method.TypeArguments[0].WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+        var conditional = false;
+        for (var n = invocation.Parent; n is not null; n = n.Parent)
+        {
+            if (n is IfStatementSyntax or ElseClauseSyntax or SwitchStatementSyntax or SwitchSectionSyntax or ForStatementSyntax or ForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax or TryStatementSyntax or ConditionalExpressionSyntax or LambdaExpressionSyntax or LocalFunctionStatementSyntax) conditional = true;
+        }
+
+        var (parameters, hasCtor) = ProgramGenerator.Constructor(method.TypeArguments[0]);
+        return new MiddlewareSpec(type, invocation.SyntaxTree.FilePath, invocation.SpanStart, conditional, LocationInfo.From(invocation.GetLocation()), parameters, hasCtor, method.TypeArguments[0].IsAbstract);
     }
 
     // ---------------------------------------------------------------- extraction
@@ -50,7 +76,9 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         // Triggers: parameters carrying [HttpRoute] / [CronTrigger] / [QueueConsumer].
         var routes = new List<RouteSpec>();
         var triggerCount = 0;
-        var unsupportedTrigger = false;
+        string? cronSchedule = null;
+        QueueSpec? queueSpec = null;
+        var nonHttp = false;
         foreach (var parameter in method.Parameters)
         {
             foreach (var attr in parameter.GetAttributes())
@@ -70,10 +98,19 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                         diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Invalid route template '{template}' on handler '{name}': {error}.", LocationInfo.From(attr.ApplicationSyntaxReference?.GetSyntax(ct).GetLocation())));
                     }
                 }
-                else if (attrName is "CronTriggerAttribute" or "QueueConsumerAttribute")
+                else if (attrName == "CronTriggerAttribute")
                 {
                     triggerCount++;
-                    unsupportedTrigger = true;
+                    nonHttp = true;
+                    cronSchedule = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
+                    var problem = CronValidator.Validate(cronSchedule);
+                    if (problem is not null) diagnostics.Add(new DiagnosticSpec(Descriptors.Cron.Id, problem, LocationInfo.From(attr.ApplicationSyntaxReference?.GetSyntax(ct).GetLocation())));
+                }
+                else if (attrName == "QueueConsumerAttribute")
+                {
+                    triggerCount++;
+                    nonHttp = true;
+                    queueSpec = ReadQueue(attr, name, diagnostics, LocationInfo.From(attr.ApplicationSyntaxReference?.GetSyntax(ct).GetLocation()));
                 }
             }
         }
@@ -83,16 +120,16 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         {
             diagnostics.Add(new DiagnosticSpec(Descriptors.MissingTrigger.Id, $"{name}|{parameterCountWithTrigger}", location));
         }
-        else if (unsupportedTrigger)
-        {
-            diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler '{name}': this trigger kind is not supported yet (only [HttpRoute] is).", location));
-        }
 
         // Return type.
-        var returnKind = ClassifyReturn(method.ReturnType);
-        if (returnKind == ReturnKind.Invalid)
+        var returnKind = ClassifyReturn(method.ReturnType, out var pocoType);
+        if (nonHttp && returnKind is not (ReturnKind.Void or ReturnKind.Task or ReturnKind.ValueTask))
         {
-            diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler '{name}' must return void, WorkerResponse, Task, Task<WorkerResponse>, ValueTask or ValueTask<WorkerResponse>.", location));
+            diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler '{name}' is a cron or queue handler and must return void, Task or ValueTask.", location));
+        }
+        else if (returnKind == ReturnKind.Invalid)
+        {
+            diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Handler '{name}' must return void, WorkerResponse, Task, Task<WorkerResponse>, ValueTask, ValueTask<WorkerResponse> or a type serialisable as JSON (or a Task/ValueTask of one).", location));
         }
 
         var type = method.ContainingType;
@@ -106,12 +143,31 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             var nullable = parameter.Type.NullableAnnotation == NullableAnnotation.Annotated || parameter.Type.OriginalDefinition.SpecialType == SpecialType.System_Nullable_T;
             if (isTrigger)
             {
-                if (display != "Cloudflare.Workers.WorkerRequest" && !unsupportedTrigger)
+                var triggerName = parameter.GetAttributes().First(a => a.AttributeClass?.Name is "HttpRouteAttribute" or "CronTriggerAttribute" or "QueueConsumerAttribute").AttributeClass!.Name;
+                if (triggerName == "CronTriggerAttribute")
                 {
-                    diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"The [HttpRoute] parameter '{parameter.Name}' of handler '{name}' must be a WorkerRequest.", location));
+                    if (display != "Cloudflare.Workers.CronContext") diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"The [CronTrigger] parameter '{parameter.Name}' of handler '{name}' must be a CronContext.", location));
+                    parameters.Add(new ParameterSpec(ParameterKind.Cron, parameter.Name, "cron", false));
                 }
-
-                parameters.Add(new ParameterSpec(ParameterKind.Request, parameter.Name, "request", false));
+                else if (triggerName == "QueueConsumerAttribute")
+                {
+                    var queueType = (parameter.Type as INamedTypeSymbol)?.OriginalDefinition.ToDisplayString();
+                    if (queueType is "Cloudflare.Workers.QueueBatch<T>" or "Cloudflare.Workers.QueueMessage<T>")
+                    {
+                        var body = ((INamedTypeSymbol)parameter.Type).TypeArguments[0].WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                        parameters.Add(new ParameterSpec(queueType.EndsWith("QueueBatch<T>", StringComparison.Ordinal) ? ParameterKind.QueueBatch : ParameterKind.QueueMessage, parameter.Name, body, false));
+                    }
+                    else
+                    {
+                        diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"The [QueueConsumer] parameter '{parameter.Name}' of handler '{name}' must be a QueueBatch<T> or a QueueMessage<T>.", location));
+                        parameters.Add(new ParameterSpec(ParameterKind.QueueBatch, parameter.Name, "object", false));
+                    }
+                }
+                else
+                {
+                    if (display != "Cloudflare.Workers.WorkerRequest") diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"The [HttpRoute] parameter '{parameter.Name}' of handler '{name}' must be a WorkerRequest.", location));
+                    parameters.Add(new ParameterSpec(ParameterKind.Request, parameter.Name, "request", false));
+                }
             }
             else if (display == "Cloudflare.Workers.WorkerContext") parameters.Add(new ParameterSpec(ParameterKind.Context, parameter.Name, "context", false));
             else if (display == "System.Threading.CancellationToken") parameters.Add(new ParameterSpec(ParameterKind.Cancellation, parameter.Name, "token", false));
@@ -127,6 +183,14 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                     "System.Guid" => "guid",
                     _ => "other:" + inner,
                 }, nullable));
+            }
+        }
+
+        if (nonHttp)
+        {
+            foreach (var p in parameters.Where(p => p.Kind == ParameterKind.RouteValue))
+            {
+                diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"Parameter '{p.Name}' of handler '{name}' cannot be bound: cron and queue handlers take only their trigger parameter, WorkerContext and CancellationToken.", location));
             }
         }
 
@@ -163,11 +227,40 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             returnKind,
             new EquatableArray<RouteSpec>(routes.ToArray()),
             new EquatableArray<ParameterSpec>(parameters.ToArray()),
-            new EquatableArray<DiagnosticSpec>(diagnostics.ToArray()));
+            new EquatableArray<DiagnosticSpec>(diagnostics.ToArray()),
+            cronSchedule,
+            queueSpec,
+            pocoType);
     }
 
-    private static ReturnKind ClassifyReturn(ITypeSymbol type)
+    private static QueueSpec ReadQueue(AttributeData attr, string handler, List<DiagnosticSpec> diagnostics, LocationInfo? location)
     {
+        var queue = (attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null) ?? string.Empty;
+        int batch = 10, timeout = 5, retries = 3;
+        string? dlq = null;
+        foreach (var named in attr.NamedArguments)
+        {
+            switch (named.Key)
+            {
+                case "MaxBatchSize": batch = (int)(named.Value.Value ?? 10); break;
+                case "MaxBatchTimeoutSeconds": timeout = (int)(named.Value.Value ?? 5); break;
+                case "MaxRetries": retries = (int)(named.Value.Value ?? 3); break;
+                case "DeadLetterQueue": dlq = named.Value.Value as string; break;
+            }
+        }
+
+        void Bad(string text) => diagnostics.Add(new DiagnosticSpec(Descriptors.CannotBind.Id, $"[QueueConsumer] of handler '{handler}': {text}.", location));
+        if (!System.Text.RegularExpressions.Regex.IsMatch(queue, "^[A-Za-z0-9][A-Za-z0-9_-]{0,62}$")) Bad($"the queue name '{queue}' must be 1 to 63 letters, digits, '-' or '_' and start with a letter or digit");
+        if (batch is < 1 or > 100) Bad($"MaxBatchSize {batch} must be 1 to 100");
+        if (timeout is < 0 or > 60) Bad($"MaxBatchTimeoutSeconds {timeout} must be 0 to 60");
+        if (retries is < 0 or > 100) Bad($"MaxRetries {retries} must be 0 to 100");
+        if (dlq is not null && (dlq.Length == 0 || dlq == queue)) Bad("DeadLetterQueue must name a different, non-empty queue");
+        return new QueueSpec(queue, batch, timeout, retries, dlq);
+    }
+
+    internal static ReturnKind ClassifyReturn(ITypeSymbol type, out string pocoType)
+    {
+        pocoType = string.Empty;
         var display = type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString();
         switch (display)
         {
@@ -178,7 +271,21 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             case "System.Threading.Tasks.Task<Cloudflare.Workers.WorkerResponse?>": return ReturnKind.TaskResponse;
             case "System.Threading.Tasks.ValueTask": return ReturnKind.ValueTask;
             case "System.Threading.Tasks.ValueTask<Cloudflare.Workers.WorkerResponse>": return ReturnKind.ValueTaskResponse;
-            default: return ReturnKind.Invalid;
+            default:
+                if (type is INamedTypeSymbol { IsGenericType: true } named && named.OriginalDefinition.ToDisplayString() is "System.Threading.Tasks.Task<TResult>" or "System.Threading.Tasks.ValueTask<TResult>")
+                {
+                    if (((INamedTypeSymbol)type).TypeArguments[0].TypeKind is not (TypeKind.Class or TypeKind.Struct or TypeKind.Interface or TypeKind.Array)) return ReturnKind.Invalid;
+                    pocoType = ((INamedTypeSymbol)type).TypeArguments[0].WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                    return type.OriginalDefinition.ToDisplayString() == "System.Threading.Tasks.Task<TResult>" ? ReturnKind.TaskPoco : ReturnKind.ValueTaskPoco;
+                }
+
+                if (type.TypeKind is TypeKind.Class or TypeKind.Struct or TypeKind.Interface or TypeKind.Array && type.SpecialType != SpecialType.System_Void)
+                {
+                    pocoType = type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+                    return ReturnKind.Poco;
+                }
+
+                return ReturnKind.Invalid;
         }
     }
 
@@ -186,11 +293,58 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
 
     internal sealed record RouteEntry(HandlerSpec Handler, RouteSpec Route, SegmentSpec[] Segments);
 
-    private static void Emit(SourceProductionContext context, ImmutableArray<HandlerSpec> handlers, string assemblyName)
+    private static void Emit(SourceProductionContext context, ImmutableArray<HandlerSpec> handlers, ImmutableArray<MiddlewareSpec> middlewareCalls)
     {
-        _ = assemblyName;
         var entries = BuildEntries(handlers, context.ReportDiagnostic);
-        if (entries.Count > 0) context.AddSource("CloudflareDispatcher.g.cs", EmitDispatcher(entries));
+        var (scheduled, queues) = BuildTriggers(handlers, context.ReportDiagnostic);
+        var middleware = Middleware(middlewareCalls, context.ReportDiagnostic);
+        if (entries.Count + scheduled.Count + queues.Count > 0) context.AddSource("CloudflareDispatcher.g.cs", EmitDispatcher(entries, scheduled, queues, middleware));
+    }
+
+    /// <summary>The middleware types in pipeline order. Conditional calls and duplicates are CFW0010 (reported once, by the dispatcher generator only).</summary>
+    internal static List<string> Middleware(ImmutableArray<MiddlewareSpec> calls, Action<Diagnostic>? report)
+    {
+        var types = new List<string>();
+        foreach (var call in calls)
+        {
+            if (call.Conditional)
+            {
+                report?.Invoke(Diagnostic.Create(Descriptors.Services, call.Location?.ToLocation(), $"The middleware registration of {call.Type.Replace("global::", string.Empty)} is conditional or in a loop/lambda and cannot be analysed at compile time; register it unconditionally (use UseWhen<T>(predicate) for a runtime condition)."));
+                continue;
+            }
+
+            if (types.Contains(call.Type))
+            {
+                report?.Invoke(Diagnostic.Create(Descriptors.Services, call.Location?.ToLocation(), $"The middleware {call.Type.Replace("global::", string.Empty)} is registered more than once."));
+                continue;
+            }
+
+            types.Add(call.Type);
+        }
+
+        return types;
+    }
+
+    /// <summary>Orders the cron and queue handlers (the indexes the manifest and the host use) and drops handlers with errors and second consumers of a queue.</summary>
+    internal static (List<HandlerSpec> Scheduled, List<HandlerSpec> Queues) BuildTriggers(ImmutableArray<HandlerSpec> handlers, Action<Diagnostic>? report)
+    {
+        var ordered = handlers.Where(h => !h.HasErrors).OrderBy(h => h.TypeName, StringComparer.Ordinal).ThenBy(h => h.MethodName, StringComparer.Ordinal).ToList();
+        var scheduled = ordered.Where(h => h.CronSchedule is not null).ToList();
+        var queues = new List<HandlerSpec>();
+        var seen = new Dictionary<string, HandlerSpec>(StringComparer.Ordinal);
+        foreach (var h in ordered.Where(h => h.Queue is not null))
+        {
+            if (seen.TryGetValue(h.Queue!.Queue, out var first))
+            {
+                report?.Invoke(Diagnostic.Create(Descriptors.CannotBind, null, $"Handlers '{first.HandlerName}' and '{h.HandlerName}' both consume queue '{h.Queue.Queue}'; a queue has one consumer."));
+                continue;
+            }
+
+            seen[h.Queue.Queue] = h;
+            queues.Add(h);
+        }
+
+        return (scheduled, queues);
     }
 
     /// <summary>
@@ -247,6 +401,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             var parts = d.Argument.Split('|');
             report(Diagnostic.Create(Descriptors.MissingTrigger, location, parts[0], parts[1]));
         }
+        else if (d.Id == Descriptors.Cron.Id) report(Diagnostic.Create(Descriptors.Cron, location, d.Argument));
         else if (d.Id == Descriptors.Env.Id) report(Diagnostic.Create(Descriptors.Env, location, d.Argument));
         else if (d.Id == Descriptors.NotPartialPublic.Id) report(Diagnostic.Create(Descriptors.NotPartialPublic, location, d.Argument));
         else if (d.Id == Descriptors.Services.Id) report(Diagnostic.Create(Descriptors.Services, location, d.Argument));
@@ -273,8 +428,9 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
 
     internal static string Lit(string value) => "\"" + value.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
-    private static string EmitDispatcher(List<RouteEntry> entries)
+    private static string EmitDispatcher(List<RouteEntry> entries, List<HandlerSpec> scheduled, List<HandlerSpec> queues, List<string> middleware)
     {
+        var forceAsync = middleware.Count > 0;
         var sb = new StringBuilder();
         sb.AppendLine("// <auto-generated/>");
         sb.AppendLine("#nullable enable");
@@ -298,7 +454,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         for (var i = 0; i < entries.Count; i++)
         {
             var e = entries[i];
-            var code = (i << 1) | (e.Handler.IsAsync ? 1 : 0);
+            var code = (i << 1) | (IsAsync(e.Handler, forceAsync) ? 1 : 0);
             sb.AppendLine($"        if (Match_{i}(span))");
             sb.AppendLine("        {");
             sb.AppendLine($"            if (string.Equals(method, {Lit(e.Route.Method)}, global::System.StringComparison.OrdinalIgnoreCase)) return {code};");
@@ -324,7 +480,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("        {");
         for (var i = 0; i < entries.Count; i++)
         {
-            if (!entries[i].Handler.IsAsync) sb.AppendLine($"            case {i}: return Invoke_{i}(context);");
+            if (!IsAsync(entries[i].Handler, forceAsync)) sb.AppendLine($"            case {i}: return Invoke_{i}(context);");
         }
 
         sb.AppendLine("            default: throw new global::System.InvalidOperationException(\"Route \" + route + \" is not a synchronous handler.\");");
@@ -339,7 +495,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("        {");
         for (var i = 0; i < entries.Count; i++)
         {
-            if (entries[i].Handler.IsAsync) sb.AppendLine($"            case {i}: return InvokeAsync_{i}(context);");
+            if (IsAsync(entries[i].Handler, forceAsync)) sb.AppendLine($"            case {i}: return InvokeAsync_{i}(context);");
         }
 
         sb.AppendLine("            default: throw new global::System.InvalidOperationException(\"Route \" + route + \" is not an asynchronous handler.\");");
@@ -361,6 +517,20 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("        return string.Join(\", \", allow);");
         sb.AppendLine("    }");
 
+        EmitTriggerSwitches(sb, scheduled, queues, forceAsync);
+        sb.AppendLine();
+        sb.AppendLine("    public int[] FindScheduled(string cron)");
+        sb.AppendLine("    {");
+        sb.AppendLine("        var found = new global::System.Collections.Generic.List<int>();");
+        for (var i = 0; i < scheduled.Count; i++) sb.AppendLine($"        if (cron == {Lit(scheduled[i].CronSchedule!)}) found.Add({(i << 1) | (IsAsync(scheduled[i], forceAsync) ? 1 : 0)});");
+        sb.AppendLine("        return found.ToArray();");
+        sb.AppendLine("    }");
+        sb.AppendLine();
+        sb.AppendLine("    public int FindQueue(string queue)");
+        sb.AppendLine("    {");
+        for (var i = 0; i < queues.Count; i++) sb.AppendLine($"        if (queue == {Lit(queues[i].Queue!.Queue)}) return {(i << 1) | (IsAsync(queues[i], forceAsync) ? 1 : 0)};");
+        sb.AppendLine("        return -1;");
+        sb.AppendLine("    }");
         for (var i = 0; i < entries.Count; i++)
         {
             sb.AppendLine();
@@ -368,11 +538,191 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
             sb.AppendLine();
             EmitMatch(sb, i, entries[i], bind: true);
             sb.AppendLine();
-            EmitInvoke(sb, i, entries[i]);
+            EmitInvoke(sb, i, entries[i], forceAsync, middleware);
+        }
+
+        for (var i = 0; i < scheduled.Count; i++)
+        {
+            sb.AppendLine();
+            EmitScheduled(sb, i, scheduled[i], forceAsync, middleware);
+        }
+
+        for (var i = 0; i < queues.Count; i++)
+        {
+            sb.AppendLine();
+            EmitQueue(sb, i, queues[i], forceAsync, middleware);
         }
 
         sb.AppendLine("}");
         return sb.ToString();
+    }
+
+    internal static bool IsAsync(HandlerSpec handler, bool forceAsync) => handler.IsAsync || forceAsync;
+
+    private static void EmitTriggerSwitches(StringBuilder sb, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync)
+    {
+        void Switch(string signature, string method, List<HandlerSpec> list, bool async, bool returns, string args)
+        {
+            sb.AppendLine();
+            sb.AppendLine($"    public {signature}");
+            sb.AppendLine("    {");
+            sb.AppendLine("        switch (index)");
+            sb.AppendLine("        {");
+            for (var i = 0; i < list.Count; i++)
+            {
+                if (IsAsync(list[i], forceAsync) == async) sb.AppendLine(returns ? $"            case {i}: return {method}_{i}({args});" : $"            case {i}: {method}_{i}({args}); return;");
+            }
+
+            sb.AppendLine($"            default: throw new global::System.InvalidOperationException(\"Handler index \" + index + \" is not {(async ? "an asynchronous" : "a synchronous")} {(method.Contains("Scheduled") ? "cron" : "queue")} handler.\");");
+            sb.AppendLine("        }");
+            sb.AppendLine("    }");
+        }
+
+        Switch("void InvokeScheduled(int index, global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)", "InvokeScheduled", scheduled, false, false, "context, cron");
+        Switch("global::System.Threading.Tasks.Task InvokeScheduledAsync(int index, global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)", "InvokeScheduledAsync", scheduled, true, true, "context, cron");
+        Switch("byte[] InvokeQueue(int index, global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)", "InvokeQueue", queues, false, true, "context, batchFrame");
+        Switch("global::System.Threading.Tasks.Task<byte[]> InvokeQueueAsync(int index, global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)", "InvokeQueueAsync", queues, true, true, "context, batchFrame");
+    }
+
+    private static void EmitChain(StringBuilder sb, List<string> middleware)
+    {
+        for (var k = middleware.Count - 1; k >= 0; k--)
+        {
+            sb.AppendLine($"        var next{k} = pipeline;");
+            sb.AppendLine($"        pipeline = ctx => (global::Cloudflare.Workers.MiddlewarePredicate<{middleware[k]}>.Predicate?.Invoke(ctx) ?? true) ? {ServiceFactoryName(middleware[k])}(ctx).InvokeAsync(ctx, next{k}) : next{k}(ctx);");
+        }
+    }
+
+    private static string HandlerTarget(HandlerSpec h, string c, StringBuilder sb, string indent)
+    {
+        if (h.IsStatic) return h.TypeName;
+        sb.AppendLine($"{indent}var handler = {ServiceFactoryName(h.TypeName)}({c});");
+        return "handler";
+    }
+
+    private static string Call(HandlerSpec h, string target, string c, string? messageVariable)
+    {
+        var args = new List<string>();
+        foreach (var p in h.Parameters)
+        {
+            switch (p.Kind)
+            {
+                case ParameterKind.Cron: args.Add("cron"); break;
+                case ParameterKind.QueueBatch: args.Add("batch"); break;
+                case ParameterKind.QueueMessage: args.Add(messageVariable ?? "message"); break;
+                case ParameterKind.Context: args.Add(c); break;
+                case ParameterKind.Cancellation: args.Add(c + ".CancellationToken"); break;
+            }
+        }
+
+        return $"{target}.{h.MethodName}({string.Join(", ", args)})";
+    }
+
+    private static void EmitScheduled(StringBuilder sb, int index, HandlerSpec h, bool forceAsync, List<string> middleware)
+    {
+        var isAsync = IsAsync(h, forceAsync);
+        sb.AppendLine(isAsync
+            ? $"    private static async global::System.Threading.Tasks.Task InvokeScheduledAsync_{index}(global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)"
+            : $"    private static void InvokeScheduled_{index}(global::Cloudflare.Workers.WorkerContext context, global::Cloudflare.Workers.CronContext cron)");
+        sb.AppendLine("    {");
+        sb.AppendLine($"        context.SetHandler({Lit(h.HandlerName)});");
+        if (middleware.Count == 0)
+        {
+            var target = HandlerTarget(h, "context", sb, "        ");
+            var call = Call(h, target, "context", null);
+            sb.AppendLine(h.Return is ReturnKind.Void ? $"        {call};" : $"        await {call};");
+        }
+        else
+        {
+            sb.AppendLine("        global::Cloudflare.Workers.WorkerDelegate pipeline = async ctx =>");
+            sb.AppendLine("        {");
+            var target = HandlerTarget(h, "ctx", sb, "            ");
+            var call = Call(h, target, "ctx", null);
+            sb.AppendLine(h.Return is ReturnKind.Void ? $"            {call};" : $"            await {call};");
+            sb.AppendLine("        };");
+            EmitChain(sb, middleware);
+            sb.AppendLine("        await pipeline(context);");
+        }
+
+        sb.AppendLine("    }");
+    }
+
+    private static void EmitQueue(StringBuilder sb, int index, HandlerSpec h, bool forceAsync, List<string> middleware)
+    {
+        var isAsync = IsAsync(h, forceAsync);
+        var single = h.Parameters.Any(p => p.Kind == ParameterKind.QueueMessage);
+        var body = h.Parameters.First(p => p.Kind is ParameterKind.QueueBatch or ParameterKind.QueueMessage).TypeKey;
+        var batchType = $"global::Cloudflare.Workers.QueueBatch<{body}>";
+        sb.AppendLine(isAsync
+            ? $"    private static async global::System.Threading.Tasks.Task<byte[]> InvokeQueueAsync_{index}(global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)"
+            : $"    private static byte[] InvokeQueue_{index}(global::Cloudflare.Workers.WorkerContext context, byte[] batchFrame)");
+        sb.AppendLine("    {");
+        sb.AppendLine($"        context.SetHandler({Lit(h.HandlerName)});");
+        sb.AppendLine($"        {batchType} batch;");
+        sb.AppendLine("        try");
+        sb.AppendLine("        {");
+        sb.AppendLine($"            batch = {batchType}.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<{body}>());");
+        sb.AppendLine("        }");
+        sb.AppendLine("        catch (global::System.Exception e)");
+        sb.AppendLine("        {");
+        sb.AppendLine("            context.LogFailure(e);");
+        sb.AppendLine("            return global::System.Text.Encoding.UTF8.GetBytes(\"error\");");
+        sb.AppendLine("        }");
+        sb.AppendLine();
+        sb.AppendLine("        var failed = false;");
+        // The terminal step: the handler once for the batch, or once per message with its own failure handling.
+        var awaitText = isAsync && h.Return is not ReturnKind.Void ? "await " : string.Empty;
+        string Terminal(string c, string indent)
+        {
+            var t = new StringBuilder();
+            var target = HandlerTarget(h, c, t, indent);
+            if (single)
+            {
+                t.AppendLine($"{indent}foreach (var message in batch.Messages)");
+                t.AppendLine($"{indent}{{");
+                t.AppendLine($"{indent}    try");
+                t.AppendLine($"{indent}    {{");
+                t.AppendLine($"{indent}        {awaitText}{Call(h, target, c, "message")};");
+                t.AppendLine($"{indent}        message.AckUnlessRetried();");
+                t.AppendLine($"{indent}    }}");
+                t.AppendLine($"{indent}    catch (global::System.Exception e)");
+                t.AppendLine($"{indent}    {{");
+                t.AppendLine($"{indent}        {c}.LogFailure(e);");
+                t.AppendLine($"{indent}        message.Retry();");
+                t.AppendLine($"{indent}    }}");
+                t.AppendLine($"{indent}}}");
+            }
+            else t.AppendLine($"{indent}{awaitText}{Call(h, target, c, null)};");
+            return t.ToString();
+        }
+
+        sb.AppendLine("        try");
+        sb.AppendLine("        {");
+        if (middleware.Count == 0)
+        {
+            sb.Append(Terminal("context", "            "));
+        }
+        else
+        {
+            sb.AppendLine("            global::Cloudflare.Workers.WorkerDelegate pipeline = async ctx =>");
+            sb.AppendLine("            {");
+            sb.Append(Terminal("ctx", "                "));
+            sb.AppendLine("            };");
+            var chain = new StringBuilder();
+            EmitChain(chain, middleware);
+            sb.Append(chain.ToString().Replace("\n        ", "\n            ").Insert(0, "    "));
+            sb.AppendLine("            await pipeline(context);");
+        }
+
+        sb.AppendLine("        }");
+        sb.AppendLine("        catch (global::System.Exception e)");
+        sb.AppendLine("        {");
+        sb.AppendLine("            failed = true;");
+        sb.AppendLine("            context.LogFailure(e);");
+        sb.AppendLine("        }");
+        sb.AppendLine();
+        sb.AppendLine("        return batch.Instructions(failed);");
+        sb.AppendLine("    }");
     }
 
     internal static string ServiceFactoryName(string typeName) => "global::Cloudflare.Workers.Generated.ServiceFactory.Create_" + Mangle(typeName);
@@ -487,11 +837,11 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("    }");
     }
 
-    private static void EmitInvoke(StringBuilder sb, int index, RouteEntry entry)
+    private static void EmitInvoke(StringBuilder sb, int index, RouteEntry entry, bool forceAsync, List<string> middleware)
     {
         var h = entry.Handler;
         var values = entry.Segments.Where(s => s.Kind != SegmentKind.Literal).ToList();
-        var isAsync = h.IsAsync;
+        var isAsync = IsAsync(h, forceAsync);
         sb.AppendLine(isAsync
             ? $"    private static async global::System.Threading.Tasks.Task<global::Cloudflare.Workers.WorkerResponse> InvokeAsync_{index}(global::Cloudflare.Workers.WorkerContext context)"
             : $"    private static global::Cloudflare.Workers.WorkerResponse Invoke_{index}(global::Cloudflare.Workers.WorkerContext context)");
@@ -502,45 +852,68 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         bindArgs.AddRange(values.Select(v => $"out var {Local(v)}"));
         if (values.Count > 0) sb.AppendLine($"        Bind_{index}({string.Join(", ", bindArgs)});");
 
-        var callArgs = new List<string>();
-        foreach (var p in h.Parameters)
+        // The statements that run the handler and store its response in <c>c.Response</c> (c is the context, or the lambda parameter inside a middleware chain).
+        void HandlerBody(string c, string indent, bool inLambda)
         {
-            switch (p.Kind)
+            var callArgs = new List<string>();
+            foreach (var p in h.Parameters)
             {
-                case ParameterKind.Request: callArgs.Add("request"); break;
-                case ParameterKind.Context: callArgs.Add("context"); break;
-                case ParameterKind.Cancellation: callArgs.Add("context.CancellationToken"); break;
+                switch (p.Kind)
+                {
+                    case ParameterKind.Request: callArgs.Add("request"); break;
+                    case ParameterKind.Context: callArgs.Add(c); break;
+                    case ParameterKind.Cancellation: callArgs.Add(c + ".CancellationToken"); break;
+                    default:
+                        var seg = values.First(s => string.Equals(s.Text, p.Name, StringComparison.OrdinalIgnoreCase));
+                        // A string parameter accepts any segment: take its text form.
+                        callArgs.Add(p.TypeKey == "string" && ClrType(seg).TrimEnd('?') != "string" ? Local(seg) + "?.ToString()" : Local(seg));
+                        break;
+                }
+            }
+
+            var target = HandlerTarget(h, c, sb, indent);
+            var call = $"{target}.{h.MethodName}({string.Join(", ", callArgs)})";
+            _ = inLambda;
+            switch (h.Return)
+            {
+                case ReturnKind.Response: sb.AppendLine($"{indent}{c}.Response = {call};"); break;
+                case ReturnKind.Void:
+                    sb.AppendLine($"{indent}{call};");
+                    sb.AppendLine($"{indent}{c}.Response = request.CreateResponse(global::System.Net.HttpStatusCode.NoContent);");
+                    break;
+                case ReturnKind.TaskResponse:
+                case ReturnKind.ValueTaskResponse: sb.AppendLine($"{indent}{c}.Response = await {call};"); break;
+                case ReturnKind.Poco:
+                case ReturnKind.TaskPoco:
+                case ReturnKind.ValueTaskPoco:
+                    // Return a POCO as JSON (spec §7.2): 200 with the source-generated serializer; the value null is a 204.
+                    sb.AppendLine($"{indent}var value = {(h.Return == ReturnKind.Poco ? string.Empty : "await ")}{call};");
+                    sb.AppendLine($"{indent}var response = request.CreateResponse();");
+                    sb.AppendLine($"{indent}if (value is null) response.StatusCode = global::System.Net.HttpStatusCode.NoContent;");
+                    sb.AppendLine($"{indent}else global::Cloudflare.Workers.Generated.WorkerJsonExtensions.WriteAsJson<{h.PocoType}>(response, value);");
+                    sb.AppendLine($"{indent}{c}.Response = response;");
+                    break;
                 default:
-                    var seg = values.First(s => string.Equals(s.Text, p.Name, StringComparison.OrdinalIgnoreCase));
-                    // A string parameter accepts any segment: take its text form.
-                    callArgs.Add(p.TypeKey == "string" && ClrType(seg).TrimEnd('?') != "string" ? Local(seg) + "?.ToString()" : Local(seg));
+                    sb.AppendLine($"{indent}await {call};");
+                    sb.AppendLine($"{indent}{c}.Response = request.CreateResponse(global::System.Net.HttpStatusCode.NoContent);");
                     break;
             }
         }
 
-        string target;
-        if (h.IsStatic) target = h.TypeName;
+        if (middleware.Count == 0)
+        {
+            HandlerBody("context", "        ", false);
+            sb.AppendLine("        return context.Response!;");
+        }
         else
         {
-            // Constructor injection is generated by ProgramGenerator (services, Env, ILogger<T>, IFetch, TimeProvider, WorkerContext).
-            sb.AppendLine($"        var handler = {ServiceFactoryName(h.TypeName)}(context);");
-            target = "handler";
-        }
-
-        var call = $"{target}.{h.MethodName}({string.Join(", ", callArgs)})";
-        switch (h.Return)
-        {
-            case ReturnKind.Response: sb.AppendLine($"        return {call};"); break;
-            case ReturnKind.Void:
-                sb.AppendLine($"        {call};");
-                sb.AppendLine("        return request.CreateResponse(global::System.Net.HttpStatusCode.NoContent);");
-                break;
-            case ReturnKind.TaskResponse:
-            case ReturnKind.ValueTaskResponse: sb.AppendLine($"        return await {call};"); break;
-            default:
-                sb.AppendLine($"        await {call};");
-                sb.AppendLine("        return request.CreateResponse(global::System.Net.HttpStatusCode.NoContent);");
-                break;
+            sb.AppendLine("        global::Cloudflare.Workers.WorkerDelegate pipeline = async ctx =>");
+            sb.AppendLine("        {");
+            HandlerBody("ctx", "            ", true);
+            sb.AppendLine("        };");
+            EmitChain(sb, middleware);
+            sb.AppendLine("        await pipeline(context);");
+            sb.AppendLine("        return context.Response ?? request.CreateResponse(global::System.Net.HttpStatusCode.NoContent);");
         }
 
         sb.AppendLine("    }");

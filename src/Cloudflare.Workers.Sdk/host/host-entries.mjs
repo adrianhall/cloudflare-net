@@ -92,3 +92,90 @@ export async function fetch(request, env, ctx) {
     release(ctxHandle);
   }
 }
+
+/**
+ * Worker `scheduled` entry: every handler registered for the cron expression runs in turn (each through run(): lock, linger). A failure is rethrown after
+ * the others ran, so the platform's retry policy applies.
+ * @param {{ cron: string, scheduledTime: number }} event
+ * @param {unknown} env
+ * @param {{ waitUntil(p: Promise<unknown>): void }} ctx
+ * @param {{ cron: string, index: number, async: boolean }[]} handlers
+ */
+export async function scheduled(event, env, ctx, handlers) {
+  const matching = handlers.filter((h) => h.cron === event.cron);
+  if (matching.length === 0) {
+    console.error(JSON.stringify({ level: "error", msg: `no cron handler for "${event.cron}"`, category: "Cloudflare.Workers.Host" }));
+    throw new Error(`cfw: no cron handler for "${event.cron}"`);
+  }
+  /** @type {unknown} */
+  let failure = null;
+  for (const h of matching) {
+    const id = `s${++nextInvocation}`;
+    const envHandle = register(env);
+    const ctxHandle = register(ctx);
+    try {
+      await run({
+        id,
+        ctxLike: ctx,
+        isAsync: h.async,
+        call: async (exports) => (h.async ? await exports.HandleScheduledAsync(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime) : exports.HandleScheduled(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime)),
+      });
+    } catch (e) {
+      failure ??= e;
+      if (!(e instanceof CfwError)) console.error(JSON.stringify({ cfw: "host-error", error: String(/** @type {any} */ (e)?.stack ?? e).slice(0, 2000) }));
+    } finally {
+      release(envHandle);
+      release(ctxHandle);
+    }
+  }
+  if (failure) throw failure;
+}
+
+/**
+ * Worker `queue` entry: the batch crosses as JSON, the answer is ack/retry instruction lines applied to the platform batch. An unhandled exception in .NET
+ * comes back as `error`: explicit acks are applied, then the invocation fails so the platform retries the rest of the batch.
+ * @param {{ queue: string, messages: any[], ackAll(): void, retryAll(o?: { delaySeconds?: number }): void }} batch
+ * @param {unknown} env
+ * @param {{ waitUntil(p: Promise<unknown>): void }} ctx
+ * @param {{ queue: string, index: number, async: boolean }[]} handlers
+ */
+export async function queue(batch, env, ctx, handlers) {
+  const handler = handlers.find((h) => h.queue === batch.queue);
+  if (!handler) {
+    console.error(JSON.stringify({ level: "error", msg: `no consumer for queue "${batch.queue}"`, category: "Cloudflare.Workers.Host" }));
+    throw new Error(`cfw: no consumer for queue "${batch.queue}"`);
+  }
+  const id = `q${++nextInvocation}`;
+  const frame = new TextEncoder().encode(
+    JSON.stringify({
+      queue: batch.queue,
+      messages: batch.messages.map((m) => ({ id: m.id, timestamp: m.timestamp instanceof Date ? m.timestamp.getTime() : Number(m.timestamp), attempts: m.attempts ?? 1, body: m.body === undefined ? null : m.body })),
+    }),
+  );
+  const envHandle = register(env);
+  const ctxHandle = register(ctx);
+  try {
+    const bytes = await run({
+      id,
+      ctxLike: ctx,
+      isAsync: handler.async,
+      call: async (exports) => (handler.async ? exports.TakeResult(await exports.HandleQueueAsync(handler.index, envHandle, ctxHandle, frame)) : exports.HandleQueue(handler.index, envHandle, ctxHandle, frame)),
+    });
+    const lines = new TextDecoder().decode(bytes).split("\n");
+    const seconds = (/** @type {string} */ text) => (text === "-" || text === undefined ? undefined : { delaySeconds: Number(text) });
+    for (const line of lines.slice(1)) {
+      const [op, a, b] = line.split("\t");
+      if (op === "ackAll") batch.ackAll();
+      else if (op === "retryAll") batch.retryAll(seconds(a));
+    }
+    for (const line of lines.slice(1)) {
+      const [op, a, b] = line.split("\t");
+      if (op === "ack") batch.messages[Number(a)].ack();
+      else if (op === "retry") batch.messages[Number(a)].retry(seconds(b));
+    }
+    if (lines[0] === "error") throw new Error("cfw: the queue consumer failed; the platform retries the unacknowledged messages");
+  } finally {
+    release(envHandle);
+    release(ctxHandle);
+  }
+}

@@ -38,6 +38,9 @@ public sealed class WorkerContext
     /// <summary>Gets the HTTP request, or <see langword="null"/> for non-HTTP triggers.</summary>
     public WorkerRequest? Request { get; }
 
+    /// <summary>Gets or sets the HTTP response. The handler's response is stored here before the middleware chain unwinds; a middleware may replace it or set it without calling <c>next</c>.</summary>
+    public WorkerResponse? Response { get; set; }
+
     /// <summary>Gets a value indicating whether this invocation is an HTTP request.</summary>
     public bool IsHttp => Request is not null;
 
@@ -65,6 +68,22 @@ public sealed class WorkerContext
     /// <param name="name">The handler name.</param>
     [EditorBrowsable(EditorBrowsableState.Never)]
     public void SetHandler(string name) => HandlerName = name;
+
+    /// <summary>Logs the exception of a failed handler as an error entry of this invocation. For generated code.</summary>
+    /// <param name="exception">The failure.</param>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public void LogFailure(Exception exception)
+    {
+        ArgumentNullException.ThrowIfNull(exception);
+        try
+        {
+            new Logger("Cloudflare.Workers.Host", this).Log(LogLevel.Error, default, exception, "Unhandled exception in handler {Handler}", [HandlerName]);
+        }
+        catch (InvalidOperationException)
+        {
+            // No host bridge (a desktop unit test without a TestHost).
+        }
+    }
 
     /// <summary>Gets a scoped service instance created earlier in this invocation. For generated code.</summary>
     /// <param name="slot">The service slot.</param>

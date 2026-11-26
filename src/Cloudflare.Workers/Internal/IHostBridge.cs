@@ -38,6 +38,14 @@ public interface IHostBridge
     /// <returns>The host result id.</returns>
     Task<int> D1StartAsync(int envHandle, string binding, byte[] request);
 
+    /// <summary>Starts a KV, R2 or Queues operation. The host answers with a result whose schema is a JSON head and whose bytes are the body (<see cref="TakeSchema"/>, <see cref="TakeBytes"/>).</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="kind">The binding kind: <c>kv</c>, <c>r2</c> or <c>queue</c>.</param>
+    /// <param name="binding">The env binding name.</param>
+    /// <param name="request">The request: <c>u32 headLength | head JSON | body</c> (little-endian).</param>
+    /// <returns>The host result id.</returns>
+    Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request);
+
     /// <summary>Pulls the schema frame of a result: its transport mode, per-result row and column counts, column kinds and meta.</summary>
     /// <param name="id">The result id.</param>
     /// <returns>The UTF-8 schema frame.</returns>

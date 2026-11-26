@@ -22,6 +22,8 @@ public static partial class Entry
 
     internal static bool IsRegistered => s_dispatcher is not null;
 
+    internal static IDispatcher Dispatcher => s_dispatcher ?? throw new InvalidOperationException("No dispatcher is registered: the user assembly's module initializer did not run.");
+
     /// <summary>Registers the generated dispatcher. Called by the generated <c>[ModuleInitializer]</c> of the user assembly.</summary>
     /// <param name="dispatcher">The dispatcher.</param>
     public static void Register(IDispatcher dispatcher)
@@ -69,6 +71,47 @@ public static partial class Entry
         var frame = await FetchPipeline.HandleAsync(s_dispatcher, route, envHandle, contextHandle, requestFrame).ConfigureAwait(false);
         return ResultStore.Put(frame);
     }
+
+    /// <summary>Runs a synchronous cron handler (no lock). A failure is logged and rethrown so the platform's retry policy applies.</summary>
+    /// <param name="index">The handler index from the manifest.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="contextHandle">The host handle of the execution context.</param>
+    /// <param name="cron">The cron expression that fired.</param>
+    /// <param name="scheduledTimeMs">The scheduled time in Unix milliseconds.</param>
+    [JSExport]
+    public static void HandleScheduled(int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs) =>
+        TriggerPipeline.Scheduled(s_dispatcher, index, envHandle, contextHandle, cron, scheduledTimeMs);
+
+    /// <summary>Runs an asynchronous cron handler. The host calls it under the per-isolate lock.</summary>
+    /// <param name="index">The handler index from the manifest.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="contextHandle">The host handle of the execution context.</param>
+    /// <param name="cron">The cron expression that fired.</param>
+    /// <param name="scheduledTimeMs">The scheduled time in Unix milliseconds.</param>
+    /// <returns>A task that faults when the handler failed.</returns>
+    [JSExport]
+    public static Task HandleScheduledAsync(int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs) =>
+        TriggerPipeline.ScheduledAsync(s_dispatcher, index, envHandle, contextHandle, cron, scheduledTimeMs);
+
+    /// <summary>Runs a synchronous queue consumer (no lock).</summary>
+    /// <param name="index">The handler index from the manifest.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="contextHandle">The host handle of the execution context.</param>
+    /// <param name="batchFrame">The batch frame: UTF-8 JSON.</param>
+    /// <returns>The ack/retry instruction lines.</returns>
+    [JSExport]
+    public static byte[] HandleQueue(int index, int envHandle, int contextHandle, byte[] batchFrame) =>
+        TriggerPipeline.Queue(s_dispatcher, index, envHandle, contextHandle, batchFrame);
+
+    /// <summary>Runs an asynchronous queue consumer. The host calls it under the per-isolate lock.</summary>
+    /// <param name="index">The handler index from the manifest.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="contextHandle">The host handle of the execution context.</param>
+    /// <param name="batchFrame">The batch frame: UTF-8 JSON.</param>
+    /// <returns>A result id; pull the instruction lines with <see cref="TakeResult"/>.</returns>
+    [JSExport]
+    public static async Task<int> HandleQueueAsync(int index, int envHandle, int contextHandle, byte[] batchFrame) =>
+        ResultStore.Put(await TriggerPipeline.QueueAsync(s_dispatcher, index, envHandle, contextHandle, batchFrame).ConfigureAwait(false));
 
     /// <summary>Pulls (and frees) a byte result produced by an asynchronous entry.</summary>
     /// <param name="id">The result id.</param>
@@ -149,6 +192,79 @@ internal static class FetchPipeline
 
     private static InvalidOperationException NoDispatcher() =>
         new("No dispatcher is registered: the user assembly's module initializer did not run.");
+}
+
+/// <summary>Cron and queue entries: a context without a request, the dispatcher, failure logging.</summary>
+internal static class TriggerPipeline
+{
+    private static WorkerContext Create(int envHandle, int contextHandle) => new(Entry.CreateEnv(envHandle), null, contextHandle);
+
+    private static IDispatcher Require(IDispatcher? dispatcher) =>
+        dispatcher ?? throw new InvalidOperationException("No dispatcher is registered: the user assembly's module initializer did not run.");
+
+    internal static void Scheduled(IDispatcher? dispatcher, int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs)
+    {
+        var context = Create(envHandle, contextHandle);
+        try
+        {
+            Require(dispatcher).InvokeScheduled(index, context, CronContext.Create(cron, scheduledTimeMs));
+        }
+        catch (Exception e)
+        {
+            LogFailure(e, context);
+            throw;
+        }
+        finally
+        {
+            context.End();
+        }
+    }
+
+    internal static async Task ScheduledAsync(IDispatcher? dispatcher, int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs)
+    {
+        var context = Create(envHandle, contextHandle);
+        try
+        {
+            await Require(dispatcher).InvokeScheduledAsync(index, context, CronContext.Create(cron, scheduledTimeMs)).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            LogFailure(e, context);
+            throw;
+        }
+        finally
+        {
+            context.End();
+        }
+    }
+
+    internal static byte[] Queue(IDispatcher? dispatcher, int index, int envHandle, int contextHandle, byte[] batchFrame)
+    {
+        var context = Create(envHandle, contextHandle);
+        try
+        {
+            return Require(dispatcher).InvokeQueue(index, context, batchFrame);
+        }
+        finally
+        {
+            context.End();
+        }
+    }
+
+    internal static async Task<byte[]> QueueAsync(IDispatcher? dispatcher, int index, int envHandle, int contextHandle, byte[] batchFrame)
+    {
+        var context = Create(envHandle, contextHandle);
+        try
+        {
+            return await Require(dispatcher).InvokeQueueAsync(index, context, batchFrame).ConfigureAwait(false);
+        }
+        finally
+        {
+            context.End();
+        }
+    }
+
+    internal static void LogFailure(Exception exception, WorkerContext context) => context.LogFailure(exception);
 }
 
 internal sealed class HostWorkerEnv(int handle) : WorkerEnv(handle);

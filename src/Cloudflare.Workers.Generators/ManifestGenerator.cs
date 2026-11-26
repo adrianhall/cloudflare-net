@@ -28,11 +28,17 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
         var envs = context.SyntaxProvider
             .ForAttributeWithMetadataName(EnvGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => EnvGenerator.Extract(ctx, ct))
             .Collect();
-        var inputs = handlers.Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker"));
-        context.RegisterSourceOutput(inputs, static (spc, input) => spc.AddSource("CloudflareManifest.g.cs", Render(input.Right, HandlerGenerator.BuildEntries(input.Left.Left, null), input.Left.Right)));
+        var inputs = handlers.Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker")).Combine(HandlerGenerator.MiddlewareProvider(context));
+        context.RegisterSourceOutput(inputs, static (spc, input) =>
+        {
+            var handlerList = input.Left.Left.Left;
+            var (scheduled, queues) = HandlerGenerator.BuildTriggers(handlerList, null);
+            var middleware = HandlerGenerator.Middleware(input.Right, null);
+            spc.AddSource("CloudflareManifest.g.cs", Render(input.Left.Right, HandlerGenerator.BuildEntries(handlerList, null), input.Left.Left.Right, scheduled, queues, middleware.Count > 0));
+        });
     }
 
-    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs)
+    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync)
     {
         // One manifest entry per (handler, route template); methods of the same template merge.
         var groups = entries
@@ -48,7 +54,30 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
             sb.Append("{\"name\":").Append(Json(first.Handler.HandlerName))
               .Append(",\"methods\":[").Append(string.Join(",", groups[i].Select(e => e.Route.Method).Distinct().OrderBy(m => m, StringComparer.Ordinal).Select(Json))).Append(']')
               .Append(",\"route\":").Append(Json(first.Route.Template))
-              .Append(",\"async\":").Append(first.Handler.IsAsync ? "true" : "false").Append('}');
+              .Append(",\"async\":").Append(HandlerGenerator.IsAsync(first.Handler, forceAsync) ? "true" : "false").Append('}');
+        }
+
+        sb.Append("],\"scheduled\":[");
+        for (var i = 0; i < scheduled.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append("{\"name\":").Append(Json(scheduled[i].HandlerName)).Append(",\"index\":").Append(i)
+              .Append(",\"cron\":").Append(Json(scheduled[i].CronSchedule!))
+              .Append(",\"async\":").Append(HandlerGenerator.IsAsync(scheduled[i], forceAsync) ? "true" : "false").Append('}');
+        }
+
+        sb.Append("],\"queues\":[");
+        for (var i = 0; i < queues.Count; i++)
+        {
+            var q = queues[i].Queue!;
+            if (i > 0) sb.Append(',');
+            sb.Append("{\"name\":").Append(Json(queues[i].HandlerName)).Append(",\"index\":").Append(i)
+              .Append(",\"queue\":").Append(Json(q.Queue))
+              .Append(",\"maxBatchSize\":").Append(q.MaxBatchSize)
+              .Append(",\"maxBatchTimeout\":").Append(q.MaxBatchTimeoutSeconds)
+              .Append(",\"maxRetries\":").Append(q.MaxRetries);
+            if (q.DeadLetterQueue is not null) sb.Append(",\"deadLetterQueue\":").Append(Json(q.DeadLetterQueue));
+            sb.Append(",\"async\":").Append(HandlerGenerator.IsAsync(queues[i], forceAsync) ? "true" : "false").Append('}');
         }
 
         sb.Append("],\"bindings\":[");
@@ -61,6 +90,9 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
             switch (p.Kind)
             {
                 case "d1": sb.Append(",\"type\":\"d1\",\"database\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "kv": sb.Append(",\"type\":\"kv\",\"namespace\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "r2": sb.Append(",\"type\":\"r2\",\"bucket\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "queue": sb.Append(",\"type\":\"queue\",\"queue\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "var":
                     sb.Append(",\"type\":\"var\"");
                     if (p.Default is not null) sb.Append(",\"default\":").Append(Json(p.Default));

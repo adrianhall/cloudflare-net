@@ -111,6 +111,45 @@ public sealed class TestHost : IDisposable
         return new TestResponse(decoded.Status, decoded.Headers, decoded.Body);
     }
 
+    /// <summary>Fires a cron event at every handler registered for the expression, as the platform does.</summary>
+    /// <param name="cron">The cron expression of a <c>[CronTrigger]</c>.</param>
+    /// <param name="scheduledTime">The scheduled time; defaults to now.</param>
+    /// <returns>The number of handlers that ran.</returns>
+    /// <exception cref="InvalidOperationException">No handler uses this expression.</exception>
+    public async Task<int> InvokeScheduledAsync(string cron, DateTimeOffset? scheduledTime = null)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var handlers = Entry.Dispatcher.FindScheduled(cron);
+        if (handlers.Length == 0) throw new InvalidOperationException($"No handler has the cron trigger '{cron}'.");
+        var ms = (scheduledTime ?? ServiceDefaults.TimeProvider.GetUtcNow()).ToUnixTimeMilliseconds();
+        foreach (var code in handlers)
+        {
+            if ((code & 1) == 1) await Entry.HandleScheduledAsync(code >> 1, _envHandle, 0, cron, ms).ConfigureAwait(false);
+            else Entry.HandleScheduled(code >> 1, _envHandle, 0, cron, ms);
+        }
+
+        return handlers.Length;
+    }
+
+    /// <summary>Delivers a batch to the consumer of a queue and reports what it decided.</summary>
+    /// <param name="queue">The queue name.</param>
+    /// <param name="bodiesJson">The message bodies as JSON text.</param>
+    /// <returns>The outcome.</returns>
+    /// <exception cref="InvalidOperationException">No handler consumes the queue.</exception>
+    public async Task<QueueOutcome> InvokeQueueAsync(string queue, params string[] bodiesJson)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var code = Entry.Dispatcher.FindQueue(queue);
+        if (code < 0) throw new InvalidOperationException($"No handler consumes the queue '{queue}'.");
+        var now = ServiceDefaults.TimeProvider.GetUtcNow().ToUnixTimeMilliseconds();
+        var messages = string.Join(",", bodiesJson.Select((b, i) => $"{{\"id\":\"msg-{i}\",\"timestamp\":{now},\"attempts\":1,\"body\":{b}}}"));
+        var frame = Encoding.UTF8.GetBytes($"{{\"queue\":{System.Text.Json.JsonSerializer.Serialize(queue)},\"messages\":[{messages}]}}");
+        var bytes = (code & 1) == 1
+            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame).ConfigureAwait(false))
+            : Entry.HandleQueue(code >> 1, _envHandle, 0, frame);
+        return QueueOutcome.Parse(Encoding.UTF8.GetString(bytes));
+    }
+
     /// <summary>Restores the previous host bridge and time provider.</summary>
     public void Dispose()
     {
@@ -132,4 +171,42 @@ public sealed class TestHost : IDisposable
         }
     }
 
+}
+
+/// <summary>What a queue consumer decided about a delivered batch.</summary>
+/// <param name="Failed">The handler threw (the platform would retry the unacknowledged messages).</param>
+/// <param name="AckedAll"><c>AckAll</c> was called.</param>
+/// <param name="RetriedAll"><c>RetryAll</c> was called.</param>
+/// <param name="Acked">Indexes of messages acknowledged one by one.</param>
+/// <param name="Retried">Indexes of messages retried one by one, with their delay (or <see langword="null"/>).</param>
+public sealed record QueueOutcome(bool Failed, bool AckedAll, bool RetriedAll, IReadOnlyList<int> Acked, IReadOnlyDictionary<int, TimeSpan?> Retried)
+{
+    /// <summary>Gets whether message <paramref name="index"/> ends up acknowledged by the platform's rules: explicit ack, or no retry and no failure.</summary>
+    /// <param name="index">The message index.</param>
+    /// <returns>True when acknowledged.</returns>
+    public bool IsAcked(int index) => Acked.Contains(index) || (!Failed && !RetriedAll && !Retried.ContainsKey(index)) || (AckedAll && !Retried.ContainsKey(index));
+
+    /// <summary>Parses the instruction lines the generated consumer returns to the host (<c>ok</c> or <c>error</c>, then one decision per line).</summary>
+    /// <param name="text">The instructions.</param>
+    /// <returns>The outcome.</returns>
+    public static QueueOutcome Parse(string text)
+    {
+        var lines = text.Split('\n');
+        var acked = new List<int>();
+        var retried = new Dictionary<int, TimeSpan?>();
+        bool ackAll = false, retryAll = false;
+        foreach (var line in lines.Skip(1))
+        {
+            var parts = line.Split('\t');
+            switch (parts[0])
+            {
+                case "ackAll": ackAll = true; break;
+                case "retryAll": retryAll = true; break;
+                case "ack": acked.Add(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)); break;
+                case "retry": retried[int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)] = parts[2] == "-" ? null : TimeSpan.FromSeconds(long.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture)); break;
+            }
+        }
+
+        return new QueueOutcome(lines[0] == "error", ackAll, retryAll, acked, retried);
+    }
 }

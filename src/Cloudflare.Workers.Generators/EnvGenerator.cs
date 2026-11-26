@@ -70,6 +70,21 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                         resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
                         expectedType = "Cloudflare.Workers.D1.D1Database";
                         break;
+                    case "Cloudflare.Workers.Bindings.KvNamespaceAttribute":
+                        kind = "kv";
+                        resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
+                        expectedType = "Cloudflare.Workers.Bindings.KvNamespace";
+                        break;
+                    case "Cloudflare.Workers.Bindings.R2BucketAttribute":
+                        kind = "r2";
+                        resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
+                        expectedType = "Cloudflare.Workers.Bindings.R2Bucket";
+                        break;
+                    case "Cloudflare.Workers.Bindings.QueueProducerAttribute":
+                        kind = "queue";
+                        resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
+                        expectedType = "Cloudflare.Workers.Bindings.QueueProducer<T>";
+                        break;
                     case "Cloudflare.Workers.Bindings.VarAttribute":
                         kind = "var";
                         positionalName = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
@@ -94,6 +109,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                 var propertyLocation = LocationInfo.From(property.Locations.FirstOrDefault());
                 var envName = nameOverride ?? positionalName ?? Names.UpperSnake(property.Name);
                 var typeName = property.Type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString();
+                if (kind == "queue" && property.Type is INamedTypeSymbol { IsGenericType: true } producer) typeName = producer.OriginalDefinition.ToDisplayString();
                 if (typeName != expectedType)
                 {
                     diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Property '{property.Name}' is declared with a [{attr.AttributeClass!.Name.Replace("Attribute", "")}] attribute and must have type {expectedType}.", propertyLocation));
@@ -167,6 +183,15 @@ internal sealed class EnvGenerator : IIncrementalGenerator
             {
                 case "d1":
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new global::Cloudflare.Workers.D1.D1Database(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
+                    break;
+                case "kv":
+                    sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new global::Cloudflare.Workers.Bindings.KvNamespace(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
+                    break;
+                case "r2":
+                    sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new global::Cloudflare.Workers.Bindings.R2Bucket(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
+                    break;
+                case "queue":
+                    sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new {p.TypeName}(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
                     break;
                 case "var":
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => GetVar({HandlerGenerator.Lit(p.EnvName)}, {(p.Default is null ? "null" : HandlerGenerator.Lit(p.Default))}); }}");

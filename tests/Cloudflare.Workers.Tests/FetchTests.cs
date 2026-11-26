@@ -28,6 +28,7 @@ internal sealed class FakeBridge : IHostBridge
     }
 
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => throw new NotSupportedException();
+    public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request) => throw new NotSupportedException();
 
     public byte[] TakeSchema(int id) => throw new NotSupportedException();
 

@@ -78,6 +78,31 @@ public sealed class TestHostBridge : IHostBridge
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => Task.FromResult(Database(envHandle, binding).Start(request));
 
     /// <inheritdoc/>
+    public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request)
+    {
+        var headLength = (int)System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(request);
+        using var document = JsonDocument.Parse(request.AsMemory(4, headLength));
+        var body = request[(4 + headLength)..];
+        var env = _envs[envHandle];
+        try
+        {
+            var (head, bytes) = kind switch
+            {
+                "kv" => (env.Kv.TryGetValue(binding, out var kv) ? kv : throw new InvalidOperationException($"The test environment has no KV namespace bound as '{binding}'.")).Handle(document.RootElement, body),
+                "r2" => (env.Buckets.TryGetValue(binding, out var r2) ? r2 : throw new InvalidOperationException($"The test environment has no R2 bucket bound as '{binding}'.")).Handle(document.RootElement, body),
+                "queue" => (env.Queues.TryGetValue(binding, out var q) ? q : throw new InvalidOperationException($"The test environment has no queue bound as '{binding}'.")).Handle(document.RootElement, body),
+                _ => throw new InvalidOperationException($"Unknown binding kind '{kind}'."),
+            };
+            return Task.FromResult(D1Fake.Store(new D1Fake.FakeResult { Schema = System.Text.Encoding.UTF8.GetBytes(head), Body = bytes }));
+        }
+        catch (InvalidOperationException e)
+        {
+            // Like the real host, a failure is an answer, not a rejection.
+            return Task.FromResult(D1Fake.Store(new D1Fake.FakeResult { Schema = System.Text.Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new Dictionary<string, string> { ["error"] = e.Message })), Body = [] }));
+        }
+    }
+
+    /// <inheritdoc/>
     public byte[] TakeSchema(int id) => D1Fake.Result(id).Schema;
 
     /// <inheritdoc/>

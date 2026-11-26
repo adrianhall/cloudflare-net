@@ -27,7 +27,7 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
     {
         var uses = context.SyntaxProvider
             .CreateSyntaxProvider(
-                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ReadFromJsonAsync" or "WriteAsJson" or "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync" } },
+                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ReadFromJsonAsync" or "WriteAsJson" or "SendAsync" or "SendBatchAsync" or "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync" } },
                 static (ctx, ct) => ExtractUse(ctx, ct))
             .Where(static u => u is not null)
             .Select(static (u, _) => u!)
@@ -39,7 +39,30 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             .Where(static c => c is not null)
             .Select(static (c, _) => c!)
             .Collect();
-        context.RegisterSourceOutput(uses.Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
+        // Types that handlers return (as JSON) or consume (queue bodies) are used by generated code, so they need a context too.
+        var handlerUses = context.SyntaxProvider
+            .ForAttributeWithMetadataName("Cloudflare.Workers.CloudflareWorkerAttribute", static (node, _) => node is MethodDeclarationSyntax, static (ctx, _) => HandlerUses(ctx))
+            .Collect()
+            .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
+        context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
+    }
+
+    private static JsonUse[] HandlerUses(GeneratorAttributeSyntaxContext ctx)
+    {
+        var method = (IMethodSymbol)ctx.TargetSymbol;
+        var location = LocationInfo.From(method.Locations.FirstOrDefault());
+        var found = new List<JsonUse>();
+        var returns = HandlerGenerator.ClassifyReturn(method.ReturnType, out var poco);
+        if (returns is ReturnKind.Poco or ReturnKind.TaskPoco or ReturnKind.ValueTaskPoco) found.Add(new JsonUse(poco, "return", true, location));
+        foreach (var p in method.Parameters)
+        {
+            if (p.Type is INamedTypeSymbol { IsGenericType: true } named && named.OriginalDefinition.ToDisplayString() is "Cloudflare.Workers.QueueBatch<T>" or "Cloudflare.Workers.QueueMessage<T>")
+            {
+                found.Add(new JsonUse(named.TypeArguments[0].WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), "queue consumer", named.TypeArguments[0].TypeKind != TypeKind.TypeParameter, location));
+            }
+        }
+
+        return found.ToArray();
     }
 
     private static JsonUse? ExtractUse(GeneratorSyntaxContext ctx, CancellationToken ct)
@@ -48,6 +71,16 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         var location = LocationInfo.From(invocation.GetLocation());
         var memberName = ((MemberAccessExpressionSyntax)invocation.Expression).Name;
         var info = ctx.SemanticModel.GetSymbolInfo(invocation, ct);
+        if (memberName.Identifier.Text is "SendAsync" or "SendBatchAsync")
+        {
+            var receiver = ctx.SemanticModel.GetTypeInfo(((MemberAccessExpressionSyntax)invocation.Expression).Expression, ct).Type as INamedTypeSymbol;
+            if (receiver is not { IsGenericType: true } || receiver.OriginalDefinition.ToDisplayString() != "Cloudflare.Workers.Bindings.QueueProducer<T>") return null;
+            if (info.Symbol is IMethodSymbol bound && bound.Parameters.Any(p => p.Type.Name == "JsonTypeInfo")) return null;
+            var arg = receiver.TypeArguments[0];
+            if (arg.TypeKind == TypeKind.Error) return null;
+            return new JsonUse(arg.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), "queue producer", arg.TypeKind != TypeKind.TypeParameter, location);
+        }
+
         if (memberName.Identifier.Text is "ReadFromJsonAsync" or "WriteAsJson")
         {
             if (info.Symbol is not null) return null; // bound to the library's instance method with a JsonTypeInfo
@@ -113,7 +146,7 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             }
             else if (!use.Resolvable)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type argument of {use.Method} must be a concrete type known at compile time."));
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type of {use.Method} must be a concrete type known at compile time."));
             }
             else if (!owners.ContainsKey(use.TypeName))
             {
@@ -132,7 +165,7 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         sb.AppendLine("/// <summary>Reads and writes JSON through the source-generated contexts of this project.</summary>");
         sb.AppendLine("public static class WorkerJsonExtensions");
         sb.AppendLine("{");
-        sb.AppendLine("    private static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> Info<T>()");
+        sb.AppendLine("    internal static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> Info<T>()");
         sb.AppendLine("    {");
         foreach (var type in owners.Keys.OrderBy(k => k, StringComparer.Ordinal))
         {
@@ -148,6 +181,12 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         sb.AppendLine();
         sb.AppendLine("    /// <summary>Serializes a value as the JSON body with the project's source-generated JSON metadata.</summary>");
         sb.AppendLine("    public static void WriteAsJson<T>(this global::Cloudflare.Workers.WorkerResponse response, T value, global::System.Net.HttpStatusCode? status = null) => response.WriteAsJson(value, Info<T>(), status);");
+        sb.AppendLine();
+        sb.AppendLine("    /// <summary>Sends a message with the project's source-generated JSON metadata.</summary>");
+        sb.AppendLine("    public static global::System.Threading.Tasks.ValueTask SendAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, T message, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendAsync(message, Info<T>(), options, ct);");
+        sb.AppendLine();
+        sb.AppendLine("    /// <summary>Sends a batch of messages with the project's source-generated JSON metadata.</summary>");
+        sb.AppendLine("    public static global::System.Threading.Tasks.ValueTask SendBatchAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, global::System.Collections.Generic.IEnumerable<T> messages, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendBatchAsync(messages, Info<T>(), options, ct);");
         sb.AppendLine("}");
         context.AddSource("WorkerJson.g.cs", sb.ToString());
     }

@@ -334,7 +334,135 @@ async function d1Start(envHandle, binding, requestBytes) {
   }
 }
 
+// ---- KV, R2 and Queues: one import, the operation is in the head (`u32 headLength | head JSON | body`) ----
+/** @param {Uint8Array} request @returns {{ head: any, body: Uint8Array }} */
+function splitBindingRequest(request) {
+  const headLength = new DataView(request.buffer, request.byteOffset, request.byteLength).getUint32(0, true);
+  const head = JSON.parse(new TextDecoder().decode(request.subarray(4, 4 + headLength)));
+  return { head, body: request.subarray(4 + headLength) };
+}
+
+/** @param {any} head @param {Uint8Array} [body] */
+function bindingResult(head, body = new Uint8Array(0)) {
+  return putResult({ kind: "d1", schema: encoder.encode(JSON.stringify(head)), body, columns: [] });
+}
+
+/** @param {any} o an R2Object */
+function r2Info(o) {
+  return { key: o.key, size: o.size, etag: o.etag ?? "", uploaded: o.uploaded instanceof Date ? o.uploaded.getTime() : Number(o.uploaded ?? 0), contentType: o.httpMetadata?.contentType ?? null, customMetadata: o.customMetadata ?? {} };
+}
+
+/** @param {ArrayBuffer} buffer */
+const bytesOf = (buffer) => new Uint8Array(buffer);
+
+/** @param {any} kv @param {any} head @param {Uint8Array} body */
+async function kvOperation(kv, head, body) {
+  switch (head.op) {
+    case "get": {
+      const value = await kv.get(head.key, "arrayBuffer");
+      return value === null ? bindingResult({ found: false }) : bindingResult({ found: true }, bytesOf(value));
+    }
+    case "getWithMetadata": {
+      const { value, metadata } = await kv.getWithMetadata(head.key, "arrayBuffer");
+      return value === null ? bindingResult({ found: false }) : bindingResult({ found: true, metadata: metadata ?? null }, bytesOf(value));
+    }
+    case "put": {
+      /** @type {any} */
+      const options = {};
+      if (head.expirationTtl !== undefined) options.expirationTtl = head.expirationTtl;
+      if (head.expiration !== undefined) options.expiration = head.expiration;
+      if (head.metadata !== undefined) options.metadata = head.metadata;
+      await kv.put(head.key, body.slice().buffer, options);
+      return bindingResult({ ok: true });
+    }
+    case "delete":
+      await kv.delete(head.key);
+      return bindingResult({ ok: true });
+    case "list": {
+      const r = await kv.list({ prefix: head.prefix, limit: head.limit, cursor: head.cursor });
+      return bindingResult({ keys: r.keys.map((/** @type {any} */ k) => ({ name: k.name, expiration: k.expiration ?? null, metadata: k.metadata ?? null })), list_complete: r.list_complete, cursor: r.cursor ?? null });
+    }
+    default:
+      throw new Error(`unknown kv operation ${head.op}`);
+  }
+}
+
+/** @param {any} r2 @param {any} head @param {Uint8Array} body */
+async function r2Operation(r2, head, body) {
+  switch (head.op) {
+    case "get": {
+      const o = await r2.get(head.key);
+      return o === null ? bindingResult({ found: false }) : bindingResult({ found: true, object: r2Info(o) }, bytesOf(await o.arrayBuffer()));
+    }
+    case "head": {
+      const o = await r2.head(head.key);
+      return o === null ? bindingResult({ found: false }) : bindingResult({ found: true, object: r2Info(o) });
+    }
+    case "put": {
+      /** @type {any} */
+      const options = {};
+      if (head.contentType) options.httpMetadata = { contentType: head.contentType };
+      if (head.customMetadata) options.customMetadata = head.customMetadata;
+      return bindingResult({ object: r2Info(await r2.put(head.key, body.slice().buffer, options)) });
+    }
+    case "delete":
+      await r2.delete(head.key);
+      return bindingResult({ ok: true });
+    case "list": {
+      const r = await r2.list({ prefix: head.prefix, limit: head.limit, cursor: head.cursor, delimiter: head.delimiter, include: ["httpMetadata", "customMetadata"] });
+      return bindingResult({ objects: r.objects.map(r2Info), truncated: r.truncated, cursor: r.cursor ?? null, delimitedPrefixes: r.delimitedPrefixes ?? [] });
+    }
+    default:
+      throw new Error(`unknown r2 operation ${head.op}`);
+  }
+}
+
+/** @param {any} queue @param {any} head @param {Uint8Array} body */
+async function queueOperation(queue, head, body) {
+  const decoder = new TextDecoder();
+  /** @type {any} */
+  const options = head.delaySeconds === undefined ? undefined : { delaySeconds: head.delaySeconds };
+  if (head.op === "send") {
+    await queue.send(JSON.parse(decoder.decode(body)), { contentType: "json", ...options });
+    return bindingResult({ ok: true });
+  }
+  if (head.op === "sendBatch") {
+    let offset = 0;
+    const messages = head.lengths.map((/** @type {number} */ length) => {
+      const text = decoder.decode(body.subarray(offset, offset + length));
+      offset += length;
+      return { body: JSON.parse(text), contentType: "json" };
+    });
+    await queue.sendBatch(messages, options);
+    return bindingResult({ ok: true });
+  }
+  throw new Error(`unknown queue operation ${head.op}`);
+}
+
+/**
+ * Runs a KV, R2 or Queues operation. Failures never reject: they become `{"error": …}` so .NET can raise a BindingException.
+ * @param {number} envHandle
+ * @param {string} kind
+ * @param {string} binding
+ * @param {Uint8Array} request
+ * @returns {Promise<number>}
+ */
+async function bindingStart(envHandle, kind, binding, request) {
+  try {
+    const target = /** @type {any} */ (lookup(envHandle))?.[binding];
+    if (!target) throw new Error(`the ${kind} binding ${binding} is not available in this environment`);
+    const { head, body } = splitBindingRequest(request);
+    if (kind === "kv") return await kvOperation(target, head, body);
+    if (kind === "r2") return await r2Operation(target, head, body);
+    if (kind === "queue") return await queueOperation(target, head, body);
+    throw new Error(`unknown binding kind ${kind}`);
+  } catch (e) {
+    return bindingResult({ error: field(/** @type {any} */ (e)?.message ?? e) });
+  }
+}
+
 export const hostImports = {
+  bindingStart,
   fetchStart,
   fetchAbort,
   envGetString,

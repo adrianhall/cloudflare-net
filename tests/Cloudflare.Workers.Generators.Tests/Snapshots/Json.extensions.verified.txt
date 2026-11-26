@@ -6,7 +6,7 @@ namespace Cloudflare.Workers.Generated;
 /// <summary>Reads and writes JSON through the source-generated contexts of this project.</summary>
 public static class WorkerJsonExtensions
 {
-    private static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> Info<T>()
+    internal static global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> Info<T>()
     {
         if (typeof(T) == typeof(global::Demo.Order)) return (global::System.Text.Json.Serialization.Metadata.JsonTypeInfo<T>)((global::System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver)global::Demo.AppJson.Default).GetTypeInfo(typeof(global::Demo.Order), global::Demo.AppJson.Default.Options)!;
         throw new global::System.InvalidOperationException("No JsonSerializerContext of this project covers " + typeof(T) + ".");
@@ -17,4 +17,10 @@ public static class WorkerJsonExtensions
 
     /// <summary>Serializes a value as the JSON body with the project's source-generated JSON metadata.</summary>
     public static void WriteAsJson<T>(this global::Cloudflare.Workers.WorkerResponse response, T value, global::System.Net.HttpStatusCode? status = null) => response.WriteAsJson(value, Info<T>(), status);
+
+    /// <summary>Sends a message with the project's source-generated JSON metadata.</summary>
+    public static global::System.Threading.Tasks.ValueTask SendAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, T message, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendAsync(message, Info<T>(), options, ct);
+
+    /// <summary>Sends a batch of messages with the project's source-generated JSON metadata.</summary>
+    public static global::System.Threading.Tasks.ValueTask SendBatchAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, global::System.Collections.Generic.IEnumerable<T> messages, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendBatchAsync(messages, Info<T>(), options, ct);
 }

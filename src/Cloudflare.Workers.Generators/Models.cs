@@ -10,6 +10,9 @@ internal enum ParameterKind
     Context,
     Cancellation,
     RouteValue,
+    Cron,
+    QueueBatch,
+    QueueMessage,
 }
 
 internal enum ReturnKind
@@ -21,6 +24,9 @@ internal enum ReturnKind
     TaskResponse,
     ValueTask,
     ValueTaskResponse,
+    Poco,
+    TaskPoco,
+    ValueTaskPoco,
 }
 
 /// <summary>A source location that can be compared and cached.</summary>
@@ -38,6 +44,8 @@ internal sealed record RouteSpec(string Method, string Template, EquatableArray<
 
 internal sealed record ParameterSpec(ParameterKind Kind, string Name, string TypeKey, bool IsNullable);
 
+internal sealed record QueueSpec(string Queue, int MaxBatchSize, int MaxBatchTimeoutSeconds, int MaxRetries, string? DeadLetterQueue);
+
 internal sealed record HandlerSpec(
     string TypeName,
     string MethodName,
@@ -46,9 +54,15 @@ internal sealed record HandlerSpec(
     ReturnKind Return,
     EquatableArray<RouteSpec> Routes,
     EquatableArray<ParameterSpec> Parameters,
-    EquatableArray<DiagnosticSpec> Diagnostics)
+    EquatableArray<DiagnosticSpec> Diagnostics,
+    string? CronSchedule,
+    QueueSpec? Queue,
+    string PocoType)
 {
-    public bool IsAsync => Return is ReturnKind.Task or ReturnKind.TaskResponse or ReturnKind.ValueTask or ReturnKind.ValueTaskResponse;
+    public bool IsAsync => Return is ReturnKind.Task or ReturnKind.TaskResponse or ReturnKind.ValueTask or ReturnKind.ValueTaskResponse or ReturnKind.TaskPoco or ReturnKind.ValueTaskPoco;
 
     public bool HasErrors => Diagnostics.Length > 0;
 }
+
+/// <summary>A <c>UseMiddleware&lt;T&gt;</c> or <c>UseWhen&lt;T&gt;</c> call.</summary>
+internal sealed record MiddlewareSpec(string Type, string File, int Position, bool Conditional, LocationInfo? Location, EquatableArray<CtorParam> Parameters, bool HasConstructor, bool IsAbstract);

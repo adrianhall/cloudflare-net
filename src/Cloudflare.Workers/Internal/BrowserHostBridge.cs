@@ -25,6 +25,9 @@ internal static partial class HostImports
     [JSImport("d1Start", "cfw")]
     internal static partial Task<int> D1Start(int envHandle, string binding, byte[] request);
 
+    [JSImport("bindingStart", "cfw")]
+    internal static partial Task<int> BindingStart(int envHandle, string kind, string binding, byte[] request);
+
     [JSImport("takeSchema", "cfw")]
     internal static partial byte[] TakeSchema(int id);
 
@@ -58,6 +61,8 @@ internal sealed class BrowserHostBridge : IHostBridge
     public void Log(Logging.LogLevel level, string line) => HostImports.Log((int)level, line);
 
     public Task<int> D1StartAsync(int envHandle, string binding, byte[] request) => HostImports.D1Start(envHandle, binding, request);
+
+    public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request) => HostImports.BindingStart(envHandle, kind, binding, request);
 
     public byte[] TakeSchema(int id) => HostImports.TakeSchema(id);
 

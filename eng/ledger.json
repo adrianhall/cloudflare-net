@@ -3,14 +3,19 @@
   "tolerance": 0.25,
   "samples": {
     "HelloWorker": {
-      "totalBytes": 2831219,
-      "gzipBytes": 1067537,
-      "brotliBytes": 993005
+      "totalBytes": 2830894,
+      "gzipBytes": 1067408,
+      "brotliBytes": 992869
     },
     "Orders": {
-      "totalBytes": 3516971,
-      "gzipBytes": 1310963,
-      "brotliBytes": 1217314
+      "totalBytes": 3517108,
+      "gzipBytes": 1311008,
+      "brotliBytes": 1217341
+    },
+    "Jobs": {
+      "totalBytes": 3541503,
+      "gzipBytes": 1316472,
+      "brotliBytes": 1224660
     }
   },
   "assemblies": {
@@ -18,11 +23,13 @@
       "reason": "the runtime library",
       "samples": [
         "HelloWorker",
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
         "HelloWorker": 40448,
-        "Orders": 68608
+        "Orders": 68608,
+        "Jobs": 78848
       }
     },
     "HelloWorker": {
@@ -47,87 +54,132 @@
       "reason": "the BCL core (trimmed)",
       "samples": [
         "HelloWorker",
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
         "HelloWorker": 1025024,
-        "Orders": 1357824
+        "Orders": 1357824,
+        "Jobs": 1288192
       }
     },
     "System.Runtime.InteropServices.JavaScript": {
       "reason": "JSImport/JSExport interop with the host",
       "samples": [
         "HelloWorker",
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
         "HelloWorker": 36352,
-        "Orders": 36864
+        "Orders": 36864,
+        "Jobs": 36352
       }
     },
     "System.Net.Primitives": {
       "reason": "HttpStatusCode and friends",
       "samples": [
         "HelloWorker",
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
         "HelloWorker": 7680,
-        "Orders": 7680
+        "Orders": 7680,
+        "Jobs": 7680
       }
     },
     "System.Private.Uri": {
       "reason": "Uri parsing for routes and fetch",
       "samples": [
-        "HelloWorker"
+        "HelloWorker",
+        "Jobs"
       ],
       "measured": {
-        "HelloWorker": 9728
+        "HelloWorker": 9728,
+        "Jobs": 9728
       }
     },
     "System.Text.Json": {
       "reason": "source-generated JSON (DEC-11); reflection stays disabled",
       "samples": [
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
-        "Orders": 223744
+        "Orders": 223744,
+        "Jobs": 231936
       }
     },
     "System.Text.Encodings.Web": {
       "reason": "dependency of System.Text.Json",
       "samples": [
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
-        "Orders": 29696
+        "Orders": 29696,
+        "Jobs": 29696
       }
     },
     "System.IO.Pipelines": {
       "reason": "dependency of System.Text.Json (async streaming)",
       "samples": [
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
-        "Orders": 6144
+        "Orders": 6144,
+        "Jobs": 6144
       }
     },
     "System.Memory": {
       "reason": "dependency of System.Text.Json (type forwards)",
       "samples": [
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
-        "Orders": 15872
+        "Orders": 15872,
+        "Jobs": 15872
       }
     },
     "System.Linq": {
       "reason": "LINQ used by the Orders sample and the D1 layer",
       "samples": [
-        "Orders"
+        "Orders",
+        "Jobs"
       ],
       "measured": {
-        "Orders": 9728
+        "Orders": 9728,
+        "Jobs": 10240
+      }
+    },
+    "Jobs": {
+      "reason": "the sample itself",
+      "samples": [
+        "Jobs"
+      ],
+      "measured": {
+        "Jobs": 97792
+      }
+    },
+    "System.Collections": {
+      "reason": "type-forwarding facade (7.5 KB) referenced by the Jobs sample's KV/queue code and the generated middleware chain; reviewed, no extra implementation ships",
+      "samples": [
+        "Jobs"
+      ],
+      "measured": {
+        "Jobs": 7680
+      }
+    },
+    "System.Security.Cryptography": {
+      "reason": "type-forwarding facade (7 KB) referenced from the BCL by the Jobs sample; reviewed, no cryptography implementation ships",
+      "samples": [
+        "Jobs"
+      ],
+      "measured": {
+        "Jobs": 7168
       }
     }
   }

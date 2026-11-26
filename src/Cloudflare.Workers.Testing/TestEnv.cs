@@ -7,6 +7,12 @@ public sealed class TestEnv
 
     internal Dictionary<string, D1Fake> Databases { get; } = new(StringComparer.Ordinal);
 
+    internal Dictionary<string, KvFake> Kv { get; } = new(StringComparer.Ordinal);
+
+    internal Dictionary<string, R2Fake> Buckets { get; } = new(StringComparer.Ordinal);
+
+    internal Dictionary<string, QueueFake> Queues { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Creates an empty environment.</summary>
     /// <returns>The environment.</returns>
     public static TestEnv Create() => new();
@@ -34,6 +40,36 @@ public sealed class TestEnv
     public TestEnv WithD1(string binding, D1Fake database)
     {
         Databases[binding] = database;
+        return this;
+    }
+
+    /// <summary>Binds a KV fake under an env binding name.</summary>
+    /// <param name="binding">The env binding name (for example <c>CACHE</c>).</param>
+    /// <param name="namespaceFake">The fake.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithKv(string binding, KvFake namespaceFake)
+    {
+        Kv[binding] = namespaceFake;
+        return this;
+    }
+
+    /// <summary>Binds an R2 fake under an env binding name.</summary>
+    /// <param name="binding">The env binding name (for example <c>UPLOADS</c>).</param>
+    /// <param name="bucket">The fake.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithR2(string binding, R2Fake bucket)
+    {
+        Buckets[binding] = bucket;
+        return this;
+    }
+
+    /// <summary>Binds a queue producer fake under an env binding name.</summary>
+    /// <param name="binding">The env binding name (for example <c>JOBS</c>).</param>
+    /// <param name="queue">The fake.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithQueue(string binding, QueueFake queue)
+    {
+        Queues[binding] = queue;
         return this;
     }
 }

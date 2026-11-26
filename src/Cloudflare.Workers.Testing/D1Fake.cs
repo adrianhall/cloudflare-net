@@ -112,7 +112,7 @@ public sealed class D1Fake : IDisposable
 
     internal static void Release(int id) => s_results.Remove(id);
 
-    private static int Store(FakeResult result)
+    internal static int Store(FakeResult result)
     {
         s_results[++s_nextId] = result;
         return s_nextId;

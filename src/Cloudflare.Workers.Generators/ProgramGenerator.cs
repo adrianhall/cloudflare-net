@@ -48,7 +48,9 @@ internal sealed class ProgramGenerator : IIncrementalGenerator
         var env = context.SyntaxProvider
             .ForAttributeWithMetadataName(EnvGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, _) => ((INamedTypeSymbol)ctx.TargetSymbol).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat))
             .Collect();
-        var inputs = registrations.Combine(handlers).Combine(env);
+        var middleware = HandlerGenerator.MiddlewareProvider(context);
+        var handlersAndMiddleware = handlers.Combine(middleware).Select(static (x, _) => x.Left.AddRange(x.Right.Select(m => new HandlerClass(m.Type, m.Parameters, m.HasConstructor, m.IsAbstract, m.Location))));
+        var inputs = registrations.Combine(handlersAndMiddleware).Combine(env);
         context.RegisterSourceOutput(inputs, static (spc, input) => Emit(spc, input.Left.Left, input.Left.Right, input.Right));
     }
 
@@ -80,7 +82,7 @@ internal sealed class ProgramGenerator : IIncrementalGenerator
         return new HandlerClass(Fq(type), parameters, hasCtor, type.IsAbstract, LocationInfo.From(type.Locations.FirstOrDefault()));
     }
 
-    private static (EquatableArray<CtorParam>, bool) Constructor(ITypeSymbol type)
+    internal static (EquatableArray<CtorParam>, bool) Constructor(ITypeSymbol type)
     {
         if (type is not INamedTypeSymbol named) return (default, false);
         var ctor = named.InstanceConstructors

@@ -26,4 +26,41 @@ public interface IDispatcher
     /// <param name="context">The invocation context.</param>
     /// <returns>The response.</returns>
     Task<WorkerResponse> InvokeAsync(int route, WorkerContext context);
+
+    /// <summary>Runs a synchronous cron handler.</summary>
+    /// <param name="index">The handler index from the manifest's <c>scheduled</c> entry.</param>
+    /// <param name="context">The invocation context.</param>
+    /// <param name="cron">The cron event.</param>
+    void InvokeScheduled(int index, WorkerContext context, CronContext cron);
+
+    /// <summary>Runs an asynchronous cron handler.</summary>
+    /// <param name="index">The handler index from the manifest's <c>scheduled</c> entry.</param>
+    /// <param name="context">The invocation context.</param>
+    /// <param name="cron">The cron event.</param>
+    /// <returns>A task that completes with the handler.</returns>
+    Task InvokeScheduledAsync(int index, WorkerContext context, CronContext cron);
+
+    /// <summary>Runs a synchronous queue consumer.</summary>
+    /// <param name="index">The handler index from the manifest's <c>queues</c> entry.</param>
+    /// <param name="context">The invocation context.</param>
+    /// <param name="batchFrame">The host's batch frame.</param>
+    /// <returns>The ack/retry instructions.</returns>
+    byte[] InvokeQueue(int index, WorkerContext context, byte[] batchFrame);
+
+    /// <summary>Runs an asynchronous queue consumer.</summary>
+    /// <param name="index">The handler index from the manifest's <c>queues</c> entry.</param>
+    /// <param name="context">The invocation context.</param>
+    /// <param name="batchFrame">The host's batch frame.</param>
+    /// <returns>The ack/retry instructions.</returns>
+    Task<byte[]> InvokeQueueAsync(int index, WorkerContext context, byte[] batchFrame);
+
+    /// <summary>Finds the cron handlers of an expression (the host's tables do the same from the manifest; the test kit uses this).</summary>
+    /// <param name="cron">The cron expression.</param>
+    /// <returns><c>(index &lt;&lt; 1) | asyncBit</c> per handler.</returns>
+    int[] FindScheduled(string cron);
+
+    /// <summary>Finds the consumer of a queue.</summary>
+    /// <param name="queue">The queue name.</param>
+    /// <returns><c>(index &lt;&lt; 1) | asyncBit</c>, or -1 when no handler consumes the queue.</returns>
+    int FindQueue(string queue);
 }
