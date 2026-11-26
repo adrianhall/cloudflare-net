@@ -92,15 +92,10 @@ export function countMatches(text, pattern) {
   return text.split(pattern).length - 1;
 }
 
-/** True if `count` satisfies `expected`: an exact number, or `[min, max]` (version-tolerant patches, see spikes/S11). */
-export function countOk(count, expected) {
-  return Array.isArray(expected) ? count >= expected[0] && count <= expected[1] : count === expected;
-}
-
-/** Replace all matches of `p.pattern` in `text`; the match count must satisfy `expected` (default `p.expected`). */
+/** Replace all matches of `p.pattern` in `text`; the match count must equal `expected` (default `p.expected`). */
 export function applyPatch(text, p, expected = p.expected) {
   const count = countMatches(text, p.pattern);
-  if (!countOk(count, expected)) throw new Error(`patch ${p.id} on ${p.file}: expected ${Array.isArray(expected) ? expected.join("–") : expected} match(es), found ${count}`);
+  if (count !== expected) throw new Error(`patch ${p.id} on ${p.file}: expected ${expected} match(es), found ${count}`);
   if (p.pattern instanceof RegExp) {
     const re = new RegExp(p.pattern.source, p.pattern.flags.includes("g") ? p.pattern.flags : p.pattern.flags + "g");
     return { text: text.replace(re, p.replacement), count };

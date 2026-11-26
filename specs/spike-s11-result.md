@@ -1,21 +1,25 @@
-# Spike S11: loader-patch fragility across runtime versions: result
+# Spike S11: loader-patch fragility across runtime versions: result *(rev. 2, after review)*
 
-Status: **complete** (local only; no deploys, no cloud commands, no downloads). Spec: DEC-64 (mandatory loader patch step), DEC-48 (relinked glue), S10's scheduler-hook assertions (A1–A6). Code: `spikes/S11/` (kept), plus a small refactor in `spikes/S1/` and `spikes/shared/`. Raw data: `spikes/S11/results/` (`targets.json`, `functional.json`, `diff-metrics.json`).
+Status: **complete** (local only; no deploys, no cloud commands, no downloads). Spec: DEC-64 (mandatory loader patch step), DEC-48 (relinked glue), DEC-69 (S10's scheduler hook, assertions A1–A6), TR-1, `CFW2008`/`CFW2011`. Code: `spikes/S11/` (kept), plus a refactor in `spikes/S1/` and `spikes/shared/` (evidence in §3). Raw data: `spikes/S11/results/` (`targets.json`, `functional.json`, `diff-metrics.json`, `s1-refactor-equivalence.json`).
 
-## 0. Spike definition
+Rev. 2 changes (review round 1): diagnostics reconciled with `02` (no new IDs); the P2 silent break is now caught by a static capture lint and the untested-version policy is stated; the servicing-neutrality claim is qualified; adapted assertions use **exact counts per tested version** (ranges removed); S1-refactor evidence is tracked; A5/A6 adapted for prebuilt glue; headings follow the other spike docs.
+
+## The three headings
 
 - **What the spike will build:** a dry-run harness, `spikes/S11/`, that applies the DEC-64 loader patch set (S1's P1–P6 and B1, as implemented in `spikes/S1/scripts/stage.mjs`), S10's scheduler-hook layout assertions A1–A6 (`spikes/S10/scripts/assert-runtime.mjs`) and the `cfw-scan` allow-list counts (`spikes/shared/cli/cfw-scan.mjs`) to the browser-wasm runtime-pack JS files of every .NET version available locally. It records the expected and actual match count per patch, per file and per version.
-- **What it will show us:** how many patches and assertions survive a runtime version change, what kind of change breaks them (minifier renames, reordered code, or logic changes), and how hard each break is to adapt. This gives a measured basis for choosing between in-place patching, in-place patching with a tested-version list and a CI canary, or pinning and shipping pre-patched files.
+- **What the spike will show us:** how many patches and assertions survive a runtime version change, what kind of change breaks them (minifier renames, reordered code, or logic changes), and how hard each break is to adapt. This gives a measured basis for choosing between in-place patching, in-place patching with a tested-version list and a CI canary, or pinning and shipping pre-patched files.
 - **Why we need this spike:** DEC-64 makes the patch step mandatory, and so far it has only been tested against 11.0.0. If patches break on every servicing release, users can't publish until we ship an SDK update, and the distribution model has to change before implementation starts.
 
 ## 1. Summary
 
-- **Servicing releases did not break anything; a major version did.** The two .NET 10 packs found (10.0.9 and 10.0.14, five servicing releases apart) have runtime JS that is identical except for an embedded git hash (and the version string in `dotnet.runtime.js`): every patch count, assertion and scan result is identical between them. Between 10.0.14 and 11.0.0 the files differ materially (`dotnet.js` 37,898 → 36,540 B, `dotnet.runtime.js` 198,480 → 197,545 B, prebuilt glue 145,050 → 121,713 B).
-- **Against .NET 10 the original DEC-64 patch set fails the build (as designed) and would also have failed to protect us:** of P1–P6, P1, P3, P5 and P6 fail their counts, P2 *passes its count but its replacement is wrong* (a silent break: first request returns 500), and only P4 is correct. Counting matches alone is not a sufficient safety net.
-- **One break is not detected by any count:** the .NET 10 `dotnet.runtime.js` itself contains two literal Node-only `import("process")` calls (11.0.0 has none). No original patch targets that file for them; the build passes the counts and then fails in Wrangler's bundler ("Could not resolve process"). `cfw-scan` has no rule that would flag it.
-- **The breaks were cheap to adapt:** a version-tolerant patch set (captured identifiers, count ranges, post-conditions, one new patch) passes all of P1–P6 on 10.0.9, 10.0.14 and 11.0.0, B1 passes everywhere, and the staged worker serves hello and async interop under `cf dev` for .NET 10.0.9, 10.0.14 and 11.0.0 (HTTP 200). On 11.0.0 the adapted set yields the same output as the original (modulo one renamed local) and also serves 200.
-- **S10's assertions A1–A4 (scheduler layout in `dotnet.runtime.js`) held on every single-thread Mono pack; A5/A6 (Emscripten glue) hold only on the relinked 11.0.0 glue**, not on any prebuilt glue, including 11.0.0's: they match the unminified relink output.
-- **Recommendation:** in-place patching, written as version-tolerant patterns with post-conditions and a semantic guard, plus a **tested-version list** (untested `major.minor` fails with a diagnostic, an untested servicing release proceeds only if every assertion passes) and a **CI canary** that runs this harness plus the functional check against the newest packs. Do not move to pre-patched files now (§10).
+- **A major version broke the patch set; the one servicing pair we could test did not.** The two .NET 10 packs found (10.0.9 and 10.0.14, five servicing releases apart, **one pair within one major**) have runtime JS identical except for an embedded git hash (and the version string in `dotnet.runtime.js`): every patch count, assertion and scan result is identical between them. That is one data point, not evidence that servicing releases are generally neutral. Between 10.0.14 and 11.0.0 the files differ materially (`dotnet.js` 37,898 → 36,540 B, `dotnet.runtime.js` 198,480 → 197,545 B, prebuilt glue 145,050 → 121,713 B).
+- **Against .NET 10 the original DEC-64 patch set fails the build (as designed) and would also have failed to protect us:** of P1–P6, P1, P3, P5 and P6 fail their counts, P2 *passes its count but its replacement is wrong* (first request returns 500), and only P4 is correct. Counting matches alone is not a sufficient safety net.
+- **A static check catches that class without running anything.** The *capture lint* (a replacement may only contain 1–2-character identifiers that come from capture groups) fails S1's original P2 (`n`, `e`, `o` hard-coded) and P3 (`a`) and passes every adapted patch (§5).
+- **One break is not detected by any count:** the .NET 10 `dotnet.runtime.js` itself contains two literal Node-only `import("process")` calls (11.0.0 has none). Only Wrangler's bundler found it; the post-condition "no literal Node import() left in any patched file" and a new `cfw-scan` rule catch it (§8).
+- **The breaks were cheap to adapt:** the adapted set (captured identifiers, **exact counts per tested version**, post-conditions, one new patch) passes P1–P6 on 10.0.9, 10.0.14 and 11.0.0, B1 passes everywhere, and the staged worker serves hello and async interop under `cf dev` for .NET 10.0.9, 10.0.14 and 11.0.0 (HTTP 200). On 11.0.0 the adapted set yields the same output as the original (modulo one renamed local).
+- **B1 caveat:** the ".NET 10" B1 inputs were generated by **SDK 11.0.100** (the only SDK installed) with the 10.x runtime pack. B1 against a real SDK 10 output is untested.
+- **S10's A1–A4 held on every single-thread Mono pack. A5/A6 as S10 wrote them hold only on the unminified relinked 11.0.0 glue, but shape-tolerant versions pass on all four targets**, including the prebuilt glue of the DEC-48 ICU path (§9).
+- **Recommendation:** in-place patching, with version-tolerant patterns, exact counts per tested version, post-conditions, a CI-run capture lint, a **tested-version list that extends `CFW2008`** (untested `major.minor` = error with an override; untested servicing release = warning, proceeds only if its counts equal the tested baseline) and a **canary that runs the functional smoke test**, folded into TR-1's existing servicing check. Do not move to pre-patched files now (§10).
 
 ## 2. Environment and inputs
 
@@ -39,20 +43,20 @@ Targets (a target = the three JS files S1's stage step patches, as `stage.mjs` w
 ## 3. Method
 
 1. Everything runs on copies under `spikes/S11/out/` (git-ignored); packs are only read. `scripts/build-inputs.mjs` publishes a tiny project once per version to obtain the SDK-generated bundler-friendly `dotnet.js` (B1 input) and, for 11.0.0, the relinked glue.
-2. **S1's patch set is imported, not copied.** `stage.mjs` was a script with side effects, so the patch table was refactored into `spikes/S1/scripts/patches.mjs` (data: id, file, pattern, replacement, expected count, kind, `when`) which `stage.mjs` now consumes. **S1 behaviour is unchanged**: staging with six different flag sets (`--config Release`, `--audit`, `--keep-node-imports --audit`, `--config Debug --raw-runtime`, `--webcil`, `--icu-shard EFIGS`) produced byte-identical `worker/dotnet` trees with the old and new `stage.mjs` (hashes compared); S1's `npm run build` (clean, scan: 0 findings, 11 accepted) and `npm run scan:bundle` still pass. Two optional S1 additions support S11: `stage.mjs --patches <module>` (default unchanged) and a range form `[min, max]` for `expected`; `HelloWorker.csproj` accepts `-p:S1Tfm=net10.0 -p:S1Runtime=<ver>` (defaults unchanged). The staged assembly and `boot.generated.mjs` differ from a pre-refactor build only because the git commit embedded in the assembly's informational version changed.
-3. **S10 is read, not modified.** `assert-runtime.mjs` is an executable with side effects, so `lib.mjs` parses its `expect("file","id","pattern",count)` lines (and records the source line) and evaluates the same patterns, exactly as S10 does, on the *patched* copy.
-4. **`cfw-scan`** is reused through a new exported `scanPaths()` (the CLI's output is unchanged: compared byte-for-byte on `worker/` in text and JSON). S1's pinned allow list is applied to the copies.
-5. A dry run applies each patch in stage order and applies only patches whose count is acceptable, so one failure does not hide later ones; failures carry an old snippet (11.0.0) and a new snippet (the version under test).
-6. **Counts are not enough**, so a *functional check* was added: stage S1's worker from each version's `HelloWorker` publish with a given patch set, start `cf dev` on a private port, request hello, async-import and bytes routes, and stop only the process group that was started.
+2. **S1's patch set is imported, not copied.** `stage.mjs` was a script with side effects, so the patch table was refactored into `spikes/S1/scripts/patches.mjs` (data: id, file, pattern, replacement, exact expected count, kind, `when`) which `stage.mjs` now consumes; `cfw-scan` exports `scanPaths()`. Optional S1 additions: `stage.mjs --patches <module>`, and `HelloWorker.csproj` accepts `-p:S1Tfm=net10.0 -p:S1Runtime=<ver>` (defaults unchanged). A first draft added a `[min,max]` range form for counts; **it was removed again** (review item 5): S1's counts are exact numbers.
+3. **The refactor is proven behaviour-preserving by a tracked script**, `scripts/verify-s1-refactor.mjs` (result `results/s1-refactor-equivalence.json`). It stages S1 from throw-away copies under `out/s1-equivalence/` (pre-refactor sources via `git archive` of the parent of the commit that added `patches.mjs`; current sources copied from the working tree; the main checkout's `worker/dotnet` is never touched) for six flag sets with identical publish inputs, hashes every staged file, and compares the `cfw-scan` text and JSON output. Observed: **all six flag sets IDENTICAL** (10–11 staged files each, same tree hash and same scan text/JSON hash on both sides; scans: release 0 findings / 11 accepted, `--audit` 2 / 6, Debug raw-runtime 5 / 11, webcil 0 / 11, ICU 0 / 11), and S1's `npm run build` on the current tree: exit 0, `cfw-scan: 9 file(s) scanned, 0 finding(s), 11 accepted (reviewed)`, build OK.
+4. **S10 is read, not modified.** `assert-runtime.mjs` is an executable with side effects, so `lib.mjs` parses its `expect("file","id","pattern",count)` lines (recording the source line) and evaluates the same patterns on the *patched* copy, as S10 does.
+5. A dry run applies each patch in stage order and applies only patches whose count is acceptable, so one failure does not hide later ones; failures carry an old snippet (11.0.0) and a new snippet.
+6. **Counts are not enough**, so a *functional check* stages S1's worker from each version's `HelloWorker` publish with a given patch set, starts `cf dev` on a private port (8793), requests hello, async-import and bytes routes, and stops only the process group it started.
 
 ## 4. Version × patch table
 
-Counts are actual/expected matches of the **original** S1 pattern in the file named. "Silent break" = the count matches but the replacement is wrong (§5).
+Counts are actual/expected matches of the **original** S1 pattern in the file named (expected = 11.0.0's count).
 
 | Patch (file) | 10.0.9 | 10.0.14 | 11.0.0 prebuilt glue | 11.0.0 relinked glue |
 |---|---|---|---|---|
 | P1 probe → `WebAssembly.validate` (`dotnet.js`) | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 | ok 1/1 |
-| P2 native wasm must be a Module (`dotnet.js`) | **silent break** 1/1 | **silent break** 1/1 | ok 1/1 | ok 1/1 |
+| P2 native wasm must be a Module (`dotnet.js`) | ok 1/1 (**count passes, replacement wrong**, §5) | ok 1/1 (same) | ok 1/1 | ok 1/1 |
 | P3 `new Function("proxy",…)` (`dotnet.runtime.js`) | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 | ok 1/1 |
 | P4 jiterpreter `new WebAssembly.Module(` (`dotnet.runtime.js`) | ok 3/3 | ok 3/3 | ok 3/3 | ok 3/3 |
 | P5 Node `import()` in loader (`dotnet.js`) | **FAIL** 2/4 | **FAIL** 2/4 | ok 4/4 | ok 4/4 |
@@ -64,19 +68,20 @@ Counts are actual/expected matches of the **original** S1 pattern in the file na
 | A2 single native timer slot (`dotnet.runtime.js`) | ok | ok | ok | ok |
 | A3 background-exec flag (`dotnet.runtime.js`) | ok | ok | ok | ok |
 | A4 three `safeSetTimeout` sites (`dotnet.runtime.js`) | ok 3/3 | ok 3/3 | ok 3/3 | ok 3/3 |
-| A5 glue exports `safeSetTimeout` (`dotnet.native.js`) | **FAIL** 0/1 | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 |
-| A6 `safeSetTimeout` body (`dotnet.native.js`) | **FAIL** 0/1 | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 |
+| A5 glue exports `safeSetTimeout`, as S10 wrote it (`dotnet.native.js`) | **FAIL** 0/1 | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 |
+| A6 `safeSetTimeout` body, as S10 wrote it (`dotnet.native.js`) | **FAIL** 0/1 | **FAIL** 0/1 | **FAIL** 0/1 | ok 1/1 |
+| A5 / A6 **adapted** (§9) | ok / ok | ok / ok | ok / ok | ok / ok |
 
-Pass counts (original patch set; P1–P6 count passes include P2's silent break):
+Pass counts (original patch set):
 
-| Target | P1–P6 count passes | P1–P6 actually correct | B1 | A1–A6 |
+| Target | P1–P6 count passes | P1–P6 actually correct | B1 | A1–A6 as written by S10 |
 |---|---|---|---|---|
 | 10.0.9 prebuilt glue | 2/6 (P2, P4) | 1/6 (P4) | pass | 4/6 (A1–A4) |
 | 10.0.14 prebuilt glue | 2/6 (P2, P4) | 1/6 (P4) | pass | 4/6 (A1–A4) |
 | 11.0.0 prebuilt glue | 6/6 | 6/6 | pass | 4/6 (A1–A4) |
 | 11.0.0 relinked glue | 6/6 | 6/6 | pass | 6/6 |
 
-Informational packs (not targets): the 11.0.0 Mono multithread pack passes P1–P8 but fails A1–A6 (the runtime layout differs; A4 finds 5 `safeSetTimeout` sites, not 3); the 11.0.0 CoreCLR pack fails P2, P3, P4, P5, P7 and all of A1–A6 (different runtime, different loader). Both confirm the patch set is runtime-flavour-specific.
+Informational packs (not targets): the 11.0.0 Mono multithread pack passes P1–P8 but fails A1–A4 (the runtime layout differs; A4 finds 5 `safeSetTimeout` sites, not 3); the 11.0.0 CoreCLR pack fails P2, P3, P4, P5, P7 and A1–A4 (different runtime and loader). Both confirm the patch set is runtime-flavour-specific.
 
 ### How different are the files? (`results/diff-metrics.json`)
 
@@ -86,56 +91,76 @@ Informational packs (not targets): the 11.0.0 Mono multithread pack passes P1–
 | 10.0.14 → 11.0.0 | 37,898 → 36,540 B, different | 198,480 → 197,545 B, different | 145,050 → 121,713 B, different |
 | 11.0.0 prebuilt → relinked | identical | identical | 121,713 → 187,455 B (relink output is unminified) |
 
-## 5. Break classification (10.x vs 11.0.0)
+## 5. Break classification (10.x vs 11.0.0) and the P2 silent break
 
 | Patch | Class | Old snippet (11.0.0) | New snippet (10.0.14) | Adaptation effort |
 |---|---|---|---|---|
-| P1 | **logic change** (code removed) | `e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("AGFz…"),e=>e.codePoint…` | the probes are `async()=>WebAssembly.validate(new Uint8Array([0,97,115,…]))`; no byte-compile exists | trivial: the patch is unnecessary on 10; allow count 0 and assert the post-condition "no `new WebAssembly.Module(` left in `dotnet.js`" |
-| P2 | **rename → silent break** | `const o=await e.pendingDownloadInternal.response,…;if("function"==typeof WebAssembly.compileStreaming&&…)n=await WebAssembly.compileStreaming(o)` (replacement hard-codes `o.arrayBuffer()`) | response variable is `t` (`const t=await e.pendingDownloadInternal.response,o=t.headers…`), `o` is the content-type string | small: capture the response variable (`compileStreaming\((\w+)\)`) |
+| P1 | **logic change** (code removed) | `e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("AGFz…"),e=>e.codePoint…` | the probes are `async()=>WebAssembly.validate(new Uint8Array([0,97,115,…]))`; no byte-compile exists | trivial: exact count 0 on 10.x; the post-condition "no `new WebAssembly.Module(` left in `dotnet.js`" carries the guarantee |
+| P2 | **rename → silent break** | `const o=await e.pendingDownloadInternal.response,…;if("function"==typeof WebAssembly.compileStreaming&&…)n=await WebAssembly.compileStreaming(o)` (replacement hard-codes `o.arrayBuffer()`) | response variable is `t` (`const t=await e.pendingDownloadInternal.response,o=t.headers&&t.headers.get?t.headers.get("Content-Type"):void 0`): `o` holds the Content-Type header value, which is **`undefined`** for a `buffer` asset | small: capture the response variable (`compileStreaming\((\w+)\)`) |
 | P3 | **rename** | `new Function("proxy",a)(r)` | `new Function("proxy",s)(r)` | trivial: capture the argument |
 | P4 | none | `new WebAssembly.Module(` ×3 | same | none (the pattern names no minified identifier) |
-| P5 | **logic change** | `import(…"process")`, `"fs"`, `"url"` (4 sites) | `"process"` ×2 and `"module"` ×1 (3 sites); no `fs`/`url` | small: add `module`, allow a count range, assert "no literal webpackIgnore `import()` left" |
-| P5b (new) | **new construct in another file** | `dotnet.runtime.js`: none | `dotnet.runtime.js`: `(await import(/*! webpackIgnore: true */"process")).argv…` and `et.process=await import(/*! webpackIgnore: true */"process")` | small to write; **only found because Wrangler failed**, no count or scan rule covered it |
+| P5 | **logic change** | `import(…"process")`, `"fs"`, `"url"` (4 sites) | `"process"` ×2 and `"module"` ×1 (3 sites); no `fs`/`url` | small: add `module`, exact count per version |
+| P5b (new) | **new construct in another file** | `dotnet.runtime.js`: none | `dotnet.runtime.js`: `(await import(/*! webpackIgnore: true */"process")).argv…` and `et.process=await import(/*! webpackIgnore: true */"process")` | small to write; **only found because Wrangler failed**: no count or scan rule covered it |
 | P6 | **logic change** (specifier) | `await import("node:module")` | `await import("module")` followed by `createRequire`, `require("fs")`, `require("path")` | trivial: accept both specifiers |
 | P7 (diagnostic) | **reorder/removal** | `…,Se=!Me&&!Ee,Ue="/";let Pe={}…` | `…,Ie=!ke&&!Se;let Ue={}…` (the `Ue="/"` constant is gone) | small: insert after the end of whatever statement declares the flag |
 | P8 (diagnostic) | none | `var ENVIRONMENT_IS_SHELL = …;` | same (Emscripten names are stable) | none |
-| A5/A6 | **not a version change: glue shape** | unminified relink glue: `Module['safeSetTimeout'] = safeSetTimeout;` | prebuilt glue is minified (same on 11.0.0 prebuilt) | not adapted: they describe the relinked glue; the S10 hook would need a second pattern if prebuilt glue must be supported |
+| A5/A6 | **not a version change: glue shape** | unminified relink glue: `Module['safeSetTimeout'] = safeSetTimeout;` | prebuilt glue is minified: `Module["safeSetTimeout"]=safeSetTimeout;` (same on 11.0.0 prebuilt) | adapted (§9) |
 
-Classes in total: **2 renames** (P2, P3), **3 logic changes** (P1, P5, P6), **1 reorder/removal** (P7), **1 new site not covered by any patch** (P5b), **0 files moved or removed**. None of the breaks are minifier renames *between servicing releases*; all are 10→11 changes in the loader's own code.
+Classes in total: **2 renames** (P2, P3), **3 logic changes** (P1, P5, P6), **1 reorder/removal** (P7), **1 new site not covered by any patch** (P5b), **0 files moved or removed**. None of the breaks is a minifier rename *between servicing releases*; all are 10→11 changes in the loader's own code.
 
-### The silent break (P2)
+### The silent break (P2) and the check that catches it without running anything
 
-With the original P2 the count is 1/1 on 10.x, so S1's strict stage step passes. The staged worker then fails at the first request. Measured with `scripts/mixed-original-p2.mjs` (adapted set except P2 original), 10.0.9 and 10.0.14: hello and async-import both **HTTP 500** (`TypeError: Cannot read properties of undefined (reading 'arrayBuffer')`; the async-import route then reports `Runtime module already loaded`). Exact-count assertions detect *absence or multiplicity* of a pattern, not the correctness of an identifier hard-coded in the replacement.
+**Provenance of the "silent break" label.** The first version of the dry run printed P2 as a plain `ok 1/1` on 10.x, the same as any passing patch. The `silent break` label (a per-patch guard that compares the variable `compileStreaming()` receives with the hard-coded `o`) was **written after** I had seen the staged worker return HTTP 500 (`run.mjs`, field `postHocSemanticGuard`, `addedAfterObservation: true`). It documents the failure; it is not a prediction. The check below does not depend on the observation.
 
-## 6. Adapted patterns
+**What happens at run time.** With the original P2 the count is 1/1 on 10.x, so S1's strict stage step passes. The staged worker then fails at the first request. Measured with `scripts/mixed-original-p2.mjs` (adapted set except P2 original), on 10.0.9 and 10.0.14: hello and async-import both **HTTP 500** (`TypeError: Cannot read properties of undefined (reading 'arrayBuffer')`; the async-import route then reports `Runtime module already loaded`). `o` is the Content-Type value, and the loader's buffer-asset shim returns `undefined` for headers, so `o.arrayBuffer()` throws.
 
-`spikes/S11/scripts/adapted.mjs` (same ids; also usable from S1 with `stage.mjs --patches ../S11/scripts/adapted.mjs`):
+**The static check (post-condition on the patch table): capture lint** (`scripts/lint.mjs`; unit tests in `test/policy.test.mjs`): a replacement may contain 1–2-character (minifier-looking) identifiers only as capture references (`$1`). Anything else is a hard-coded minifier choice. It needs no runtime pack and no run. Observed:
 
-| Patch | Adapted pattern / change | 10.0.9 | 10.0.14 | 11.0.0 relinked | Unambiguous on 11.0.0? |
-|---|---|---|---|---|---|
-| P1 | same pattern, count `[0,1]`; post-condition | ok 0 | ok 0 | ok 1 | yes (1 match, same output) |
-| P2 | `let (\w+);if\("function"==typeof WebAssembly\.compileStreaming&&"application\/wasm"===\w+\)\1=await WebAssembly\.compileStreaming\((\w+)\);else\{.*?WebAssembly\.compile\(\w+\)\}` → `let $1;{const cfwBuf=await $2.arrayBuffer();…$1=cfwBuf}` | ok 1 | ok 1 | ok 1 | yes (1 match; output identical to the original's after renaming the local `cfwBuf`→`e`) |
-| P3 | `new Function\("proxy",(\w+)\)` → `cfwNoCompile("proxy",$1)` | ok 1 | ok 1 | ok 1 | yes (byte-identical output) |
-| P5 | `import\(/\*! webpackIgnore: true \*/"(process\|fs\|url\|module)"\)`, count `[1,10]` | ok 3 | ok 3 | ok 4 | yes (4 matches, byte-identical output) |
-| P5b (new) | same literal-import pattern in `dotnet.runtime.js`, count `[0,10]`, self-contained throwing replacement | ok 2 | ok 2 | ok 0 | yes (0 matches: no change) |
-| P6 | `await import\(['"](?:node:)?module['"]\)` | ok 1 | ok 1 | ok 1 | yes (byte-identical output) |
-| P7 | `(\w+)=!(\w+)&&!(\w+)((?:,[^;]*?)?;)` → keep the tail, append the diagnostic after the statement end | ok 1 | ok 1 | ok 1 | yes (byte-identical output) |
+| Patch set, patch | 10.0.9 | 10.0.14 | 11.0.0 |
+|---|---|---|---|
+| S1 original **P2** (hard-coded `n`, `e`, `o`) | **FAIL** | **FAIL** | **FAIL** (correct there only because the minifier happened to name the variable `o`) |
+| S1 original **P3** (hard-coded `a`) | **FAIL** | **FAIL** | **FAIL** |
+| every other original patch (P1, P4–P8, P9) | pass | pass | pass |
+| **adapted P2** (captures `$1`, `$2`; local named `cfwBuf`) | pass | pass | pass |
+| all adapted patches | pass | pass | pass |
 
-Post-conditions (forbidden constructs absent after patching: byte-compile in loader, literal Node `import()` in loader and runtime, `new Function` / `new WebAssembly.Module(` in runtime, Node `import("module")` in glue): **pass on all four targets** with the adapted set. "No literal Node `import()` left in `dotnet.runtime.js`" is the post-condition that would have caught the P5b gap without Wrangler.
+The lint is version-independent by construction, so it also flags the original P2 on 11.0.0; that is intended (the original is fragile, not wrong there). It runs in the SDK's own CI (MT-LOADER-PATCH) on the patch table, so a table with a hard-coded identifier never ships; it is not something a user's build needs to run. In `results/functional.json` each patch set carries its lint failures next to its run result: original → P2 and P3 flagged (and the stage step fails at P1 on 10.x); adapted → none flagged (hello 200); adapted-with-original-P2 → P2 flagged *and* hello 500: the lint rejects exactly the set that breaks.
+
+Limits of the lint: it catches hard-coded identifiers, not every semantic change. A runtime change that keeps shapes and counts but alters behaviour needs the functional smoke test (§10).
+
+## 6. Adapted patterns: exact counts per tested version
+
+`spikes/S11/scripts/adapted.mjs` (same ids; usable from S1 with `S11_RUNTIME_VERSION=<ver> node scripts/stage.mjs --patches ../S11/scripts/adapted.mjs`). **No ranges**: each tested version asserts an exact count (table below); a `0` means the construct does not exist in that version and the assertion still fails if it appears.
+
+| Patch | 10.0.9 | 10.0.14 | 11.0.0 |
+|---|---:|---:|---:|
+| P1 `new WebAssembly.Module(Uint8Array.from(atob(…)))` probe | 0 | 0 | 1 |
+| P2 (captured identifiers) | 1 | 1 | 1 |
+| P3 (captured argument) | 1 | 1 | 1 |
+| P4 | 3 | 3 | 3 |
+| P5 literal Node `import()` in loader (`process\|fs\|url\|module`) | 3 | 3 | 4 |
+| P5b literal Node `import()` in runtime (new, self-contained replacement) | 2 | 2 | 0 |
+| P6 `import("(node:)?module")` | 1 | 1 | 1 |
+| P7 (diagnostic, insert after the declaring statement) | 1 | 1 | 1 |
+| P8 (diagnostic) | 1 | 1 | 1 |
+
+(The audit-only P9 sites: 4 + 1 on every version.) Post-conditions after patching (no byte-compile / `compileStreaming` in the loader, no literal Node `import()` in loader or runtime, no `new Function` or `new WebAssembly.Module(` in the runtime, no Node `import("module")` in the glue): **pass on all four targets**. B1 is unchanged.
+
+**No assertion that cannot fail.** A mutation test appends one extra site of each patch's construct to the file and re-evaluates: **11 of 11 assertions detect it on each of 10.0.9, 10.0.14 and 11.0.0** (including the two zero-count assertions P1-on-10.x and P5b-on-11.0.0). P5b used to be a range `[0,10]` that could never fail; it is now an exact count.
 
 ### Functional check (`results/functional.json`; `cf dev`, private port, hello + async-import + bytes)
 
-| Runtime | Original set | Adapted set | Adapted set with original P2 |
+| Runtime | Original set | Adapted set (exact counts for that version) | Adapted set with original P2 |
 |---|---|---|---|
 | 10.0.9 | stage fails at P1 ("expected 1 match(es), found 0") | **stage ok; hello 200 (".NET 10.0.9"), async-import 200, bytes 200** | stage ok; hello 500, async-import 500 |
 | 10.0.14 | stage fails at P1 | **stage ok; hello 200 (".NET 10.0.14"), async-import 200, bytes 200** | stage ok; hello 500, async-import 500 |
 | 11.0.0 (relinked) | stage ok; hello 200, async-import 200 | stage ok; hello 200, async-import 200, bytes 200 | stage ok; hello 200 |
 
-(The original set's staging stops at the first failing patch, P1; the full list of failing counts is §4.) The 10.x workers use the **prebuilt** 10 glue, since no .NET 10 `wasm-tools` is installed.
+The 10.x workers use the **prebuilt** 10 glue (no .NET 10 `wasm-tools`). S1's own `patches.mjs` still contains the original patterns; the adapted set is a proposal.
 
 ## 7. B1 (boot config)
 
-Where the boot config lives: **inlined in the SDK-generated `_framework/dotnet.js`**, between `/*json-start*/` and `/*json-end*/`, next to the `import` list of the bundler-friendly build (`WasmBundlerFriendlyBootConfig=true`), in all three versions; it is not a separate file. The runtime pack's own `dotnet.js` is a template with the markers `/*! bundlerFriendlyImports */` and `/*! dotnetBootConfig */`, present in 10.0.9, 10.0.14 and 11.0.0 alike. B1 (`"resolvedUrl": X` → `buffer: X, resolvedUrl: "bundle://X"`) applies on all three: markers found, 5 asset entries (`resolvedUrl`) in each, no entry left untransformed, resource keys identical in shape.
+The boot config lives **inlined in the SDK-generated `_framework/dotnet.js`**, between `/*json-start*/` and `/*json-end*/`, next to the `import` list of the bundler-friendly build (`WasmBundlerFriendlyBootConfig=true`), in all three versions; it is not a separate file. The runtime pack's own `dotnet.js` is a template with the markers `/*! bundlerFriendlyImports */` and `/*! dotnetBootConfig */` in 10.0.9, 10.0.14 and 11.0.0 alike. B1 (`"resolvedUrl": X` → `buffer: X, resolvedUrl: "bundle://X"`) applies on all three: markers found, 5 asset entries in each, none left untransformed, same resource keys. The count here (5) is derived from the file (the number of asset entries), so B1 asserts "every entry transformed" rather than a fixed number.
 
 **Caveat:** the generated file depends on the *SDK*, not the runtime pack. Only SDK 11.0.100 is installed, so the "10.x" B1 inputs are SDK 11 generating config for a 10.x runtime pack (a combination users of SDK 10 would not have). B1 against a real SDK 10 output is **untested**.
 
@@ -154,55 +179,73 @@ Findings with no allow list, and with S1's pinned allow list (`spikes/S1/cfw-sca
 
 (The 9 accepted per 11.0.0 target are the loader/runtime/glue entries; the allow list's two `prelude.mjs` entries are only scanned in S1's own tree.)
 
-What remains on 10.x after the *adapted* patches, i.e. why the allow list does not pass there as is:
-- `dotnet.js`: **6** non-literal `import()` sites against a pin of 4: .NET 10's loader has two more, `(await import(I(n))).config` for loading a config module (two call sites); new code; believed unreachable because our boot config is an object, but that path was not exercised.
+What remains on 10.x after the *adapted* patches, i.e. why S1's allow list does not pass there as is:
+- `dotnet.js`: **6** non-literal `import()` sites against a pin of 4: .NET 10's loader has two more, `(await import(I(n))).config` for loading a config module (two call sites); new code, believed unreachable because our boot config is an object, but that path was not exercised.
 - `dotnet.native.js`: `instantiateStreaming` appears **2×** (feature test and call) against a pin of 1.
-- `dotnet.native.js`: the `convertJsFunctionToWasm` site is `new WebAssembly.Module(new Uint8Array(bytes))`; the allow entry's `contains` text `new WebAssembly.Module(bytes)` does not match it (**0 vs 1**), and the site is reported unaccounted. The allow-list `contains` is also source-text based, so it is as fragile as the patches.
+- `dotnet.native.js`: the `convertJsFunctionToWasm` site is `new WebAssembly.Module(new Uint8Array(bytes))`; the allow entry's `contains` text `new WebAssembly.Module(bytes)` does not match it (**0 vs 1**), and the site is reported unaccounted. The `contains` match is source-text based, so it is as fragile as the patches.
 - **Gap:** no scan rule flags the literal Node-builtin `import()` calls that Wrangler rejects. After the *original* patches on 10.x two such calls remain in `dotnet.runtime.js` and the scan reports nothing about them.
 
-## 9. `dotnet.native.js` glue (DEC-48)
+## 9. `dotnet.native.js` glue, DEC-48 and A5/A6
 
-- Tested: the **prebuilt** glue of 10.0.9, 10.0.14 and 11.0.0, and the **relinked** 11.0.0 glue. P6/P8 pass on both 11.0.0 glues; A5/A6 pass only on the relinked one (the prebuilt glue is minified).
+- Tested: the **prebuilt** glue of 10.0.9, 10.0.14 and 11.0.0, and the **relinked** 11.0.0 glue. P6/P8 pass on both 11.0.0 glues.
 - **Not tested: the relinked glue of .NET 10.** No .NET 10 `wasm-tools` workload is installed (`dotnet workload list` shows 11.0.100 only; nothing was installed), so the SDK built the 10.x outputs with the prebuilt runtime ("Publishing without optimizations"). A relinked 10.x glue would be a third file shape; assume P6, P8 and A5/A6 need re-checking.
-- Implication: a user without `wasm-tools` gets prebuilt glue, on which S10's A5/A6 fail even on 11.0.0 (S1 found the P6/P8 patterns also had to accept both glue shapes). The assertion set needs a decision: require `wasm-tools` (DEC-48's recommendation) or carry two patterns per assertion.
+- **A5/A6 conflict with DEC-48's ICU path, and a fix that works.** S10's A5/A6 (`spikes/S10/scripts/assert-runtime.mjs`, the `expect(...)` calls at lines 38–41) describe the unminified relinked glue and fail on every prebuilt glue, including 11.0.0's, which is what the DEC-48 ICU / no-relink path uses; that path would always fail `CFW2011` once the DEC-69 hooks exist. The two layouts differ only in whitespace and quote style: minified `Module["safeSetTimeout"]=safeSetTimeout;` and `…callUserCallback(func)},timeout)};` against `Module['safeSetTimeout'] = safeSetTimeout;` and `…callUserCallback(func);`. Adapted patterns (`spikes/S11/scripts/assertions-adapted.mjs`: optional whitespace, either quote style, optional `;`) **pass on all four single-thread targets (10.0.9, 10.0.14, 11.0.0 prebuilt, 11.0.0 relinked)** with exactly 1 match each. Negative controls: removing the `runtimeKeepalivePush();` call or renaming the export drops the count to 0 on the relinked, the 11.0.0 prebuilt and the 10.0.14 glue.
+- So **no DEC-48 amendment is needed for A5/A6**; the proposal is to replace S10's A5/A6 patterns with the adapted ones (S10 itself was not touched). **Limits:** these are layout assertions; S10's host behaviour (the DEC-69 lock hooks, rescue, linger) was **not run on prebuilt glue or on .NET 10**, so "the ICU path works with DEC-69" remains untested (§11).
 
 ## 10. What this means for the distribution model
 
-Evidence: servicing releases are patch-neutral (10.0.9 ≡ 10.0.14 for our purposes); a major version breaks 5 of 6 required patches (one of them silently) and adds an uncovered site; adapting took small, mechanical changes that then worked on all three versions and in workerd.
+Evidence: one servicing pair (10.0.9 ≡ 10.0.14 for our purposes); a major version breaks 5 of 6 required patches (one silently) and adds an uncovered site; adapting took small, mechanical changes that then worked on all three versions and in workerd. **The servicing result is a single pair within one major (n = 1): it supports "a servicing release is not necessarily a break", not "servicing releases are safe".**
 
 | Option | Verdict |
 |---|---|
-| **In place only** (patch at build, assert counts, fail on mismatch) | Not enough as built: counts passed on a wrong patch (P2) and missed a site (P5b). Needs the hardening below. Servicing releases are safe, so users are not blocked every month. |
-| **In place + tested-version list + CI canary (recommended)** | Matches the evidence. Majors need a deliberate SDK release (they break patches), servicing releases mostly do not. The canary makes the break visible before users hit it. |
-| **Pin and ship pre-patched files** | Not justified now: servicing releases do not break the patches, so pinning buys little, and it would mean redistributing modified Microsoft files and rebuilding per release. Keep as the escape hatch if the canary shows a servicing release breaking patches (decision rule: two servicing breaks within a release cycle). |
+| **In place only** (patch at build, assert counts, fail on mismatch) | Not enough as built: counts passed on a wrong patch (P2) and missed a site (P5b). Needs the hardening below. |
+| **In place + tested-version list + CI canary (recommended)** | Matches the evidence. Majors need a deliberate SDK release (they break patches); servicing releases are handled by the policy below, and the canary makes a break visible before users hit it. |
+| **Pin and ship pre-patched files** | Not justified now: servicing JS was unchanged in the one pair we have, so pinning buys little, and it would mean redistributing modified Microsoft files and rebuilding per release. It stays the escape hatch. **The trigger is a judgement call, not a derived number:** if the canary shows **two** servicing releases breaking the patch set within a release cycle (no data supports "two"; we observed zero breaks in one pair), move to pre-patched files. |
+
+### Untested-version policy (chosen)
+
+| Runtime pack version | SDK behaviour | Diagnostic |
+|---|---|---|
+| In the tested list | counts must equal that version's row; post-conditions must hold | none; any mismatch = `CFW2011` (error) |
+| **Untested servicing release** of a tested `major.minor` | **proceed with a warning** if every count equals the newest tested servicing row of that `major.minor` **and** every post-condition holds; any difference fails | `CFW2008` **warning**; mismatch `CFW2011` (error) |
+| **Untested `major.minor`** | **fail**, unless `CloudflareAllowUntestedRuntime=true` (then counts are not asserted, post-conditions still are, and a warning is emitted) | `CFW2008` **error** (override: warning; a failed post-condition still `CFW2011`) |
+
+Justification. Servicing releases carry security fixes; a policy that fails every unlisted servicing release would stop users publishing until we ship an SDK update, which is the failure this spike was meant to rule out. Silent breaks (the P2 class) are the risk of letting them through, so they are addressed where they can be: the capture lint (CI of the SDK, §5) makes hard-coded-identifier patches impossible to ship; exact counts against the baseline row plus post-conditions catch structural drift in the user's build; and the **canary runs the functional smoke test** (stage the worker from the new pack and request hello and an async route in `cf dev`), not only the assertions, on every new servicing pack before the tested list is extended, so that normally the list contains a release before users receive it. **Residual risk** that no build-time check removes: a servicing release that keeps all shapes and counts but changes behaviour; only the smoke test sees that, and it is not run in the user's build (cost); the quick-start/CI template runs hello after publish, and the warning text says so. If the canary ever finds a servicing release that passes counts and post-conditions but fails the smoke test, the policy tightens to "untested servicing = error".
+
+The dry run exercises every row (`results/targets.json`, `policyScenarios`; 6 unit tests in `test/policy.test.mjs`): 10.0.14 on the list → proceed; 10.0.14 treated as untested (list = 10.0.9, 11.0.0) → proceed with `CFW2008` warning (counts equal the 10.0.9 baseline); 11.0.0 treated as an untested major.minor → `CFW2008` error, and with the override → warning; 10.0.14's counts judged against the 11.0.0 row (a servicing release that changed the loader) → `CFW2011` naming P1, P5, P5b; a leftover Node `import()` in the runtime → `CFW2011`; S1's original table → `CFW2011` (capture lint: P2, P3).
 
 Hardening required for "in place":
-1. **No hard-coded minified identifiers in replacements**: capture them from the match (P2, P3). Lint: a replacement may only contain identifiers that come from capture groups or from our own `cfw*` helpers.
-2. **Assert post-conditions, not only counts**: after patching, forbidden constructs must be absent (byte-compile, `new Function`, `new WebAssembly.Module(`, literal Node `import()` in *any* of the three files). This is what catches P5b.
-3. **Counts as ranges per tested version** where the number legitimately differs (P1 0–1, P5 1–10), with the post-condition carrying the real guarantee.
-4. **A functional smoke test per tested version** (stage + `cf dev` hello/async), because a correct-looking count can still produce a broken Worker.
-5. **Tested-version list** compiled into the SDK. Untested `major.minor` → build error with a named diagnostic (opt-out property); untested servicing release of a tested major.minor → proceed if every assertion and post-condition passes, with an informational message.
-6. **Canary job** (CI, with network): resolve the newest browser-wasm pack of each supported major plus the next preview, run S11's harness (patches, A1–A6, scan, functional), fail with the patch id.
+1. **No hard-coded minified identifiers in replacements** (capture them): enforced by the capture lint in SDK CI.
+2. **Assert post-conditions as well as counts**: forbidden constructs absent in all three files, including literal Node `import()` in the runtime (catches P5b).
+3. **Exact counts per tested version** (a table), never ranges.
+4. **A functional smoke test per tested version**, because a correct-looking count can still produce a broken Worker.
+5. **The tested-version list and the policy above.**
+6. **A canary** that runs this harness plus the smoke test on the newest packs (§12).
 
 ## 11. Open items / not tested
 
 - **.NET 10 `wasm-tools`/relinked glue and an SDK 10** were not available; the relinked 10.x glue and a genuine SDK-10 boot config are untested (§7, §9).
-- Only **two** .NET 10 servicing versions and one major step (10→11) exist locally; "servicing releases are patch-neutral" rests on one pair five releases apart. Previews/RCs of 11 and 12 were not available (nothing downloaded), so the distance a *minor* servicing change can cause remains unmeasured beyond that pair.
-- The functional check covers hello, async interop and bytes in `cf dev` only; **S10's scheduler hook (host side) was not run on .NET 10**, only its layout assertions (A1–A4 pass there).
+- Only **two** .NET 10 servicing versions and one major step (10→11) exist locally; the servicing evidence is one pair (§10). Previews/RCs of 11 and 12 were not available, so the distance a *minor* servicing change can cause remains unmeasured.
+- The functional check covers hello, async interop and bytes in `cf dev` only; **S10's scheduler hook (host side) was not run on .NET 10 or on prebuilt glue**, only its layout assertions (A1–A4 as written, A5/A6 adapted).
 - Nothing was deployed: the 10.x workers were not deployed to Cloudflare, so deploy-time validation (codegen, 10021) for 10.x is untested.
-- The adapted set is a proposal in `spikes/S11/scripts/adapted.mjs`; **S1's own `patches.mjs` still contains the original patterns** (not adopted, so S1's recorded results stay valid).
+- The adapted set is a proposal in `spikes/S11/scripts/adapted.mjs`; **S1's own `patches.mjs` still contains the original patterns**, so S1's recorded results stay valid.
+- The "untested servicing → warning" policy rests on n = 1 and a judgement about the cost of blocking; it should be revisited with canary data.
 - A process note: a cleanup command in this spike used a broad `pkill -f "workerd serve"` once before it was replaced by a process-group kill of only the started `cf dev`; processes of other agents' local dev servers running at that moment may have been terminated. The harness now never kills by name.
 
 ## 12. Proposed spec changes
 
-1. **DEC-64 (loader patch step): amend.** Current: the patch step is mandatory and asserts exact match counts. Proposed: (a) replacements must not hard-code minified identifiers (capture them); (b) the step asserts **post-conditions** (forbidden constructs absent in `dotnet.js`, `dotnet.runtime.js` and `dotnet.native.js`) as well as counts, counts may be ranges per tested version; (c) a **tested-version list** ships with the SDK: untested `major.minor` fails the build (diagnostic below, opt-out `CloudflareAllowUntestedRuntime`), an untested servicing release proceeds when all assertions pass; (d) each tested version has a functional smoke test (`WT-LOADER-FUNCTIONAL`). Evidence: §4–§6 (P2 silent break; P5b uncovered; servicing releases identical).
-2. **§12: add "S11 — Loader-patch fragility across runtime versions"** with the §0 definition; exit criteria: patch/assertion/scan results per local runtime pack documented; failures classified; one adapted set proven on every local Mono pack including a functional check; distribution model chosen (here: in place + tested-version list + CI canary). Status: complete, see `spike-s11-result.md`.
-3. **New diagnostics** (numbers after the existing CFW2011-class): **CFW2012 "untested runtime pack"** (pack version not in the tested list; error for untested `major.minor`, info for untested servicing); **CFW2013 "loader patch mismatch"** (names patch id, file, expected vs actual count or the failed post-condition; same class as S10's CFW2011 assertion failures); **`cfw-scan` rule `node-builtin-import`** flagging a literal `import("process"|"fs"|"url"|"module"|"node:*")` in any output file when Node compat is off (the rule that would have caught P5b).
-4. **CI canary test `CT-RUNTIME-CANARY`**: a scheduled job that restores the newest `Microsoft.NETCore.App.Runtime.Mono.browser-wasm` per supported major (and the next preview), runs the S11 harness (patches, A1–A6, scan, functional) and fails with the offending patch id; the decision rule for moving to pre-patched files (two servicing breaks in a release cycle) is recorded with it.
-5. **S10 assertions A5/A6 and DEC-48:** record that A5/A6 describe the *relinked* glue and fail on any prebuilt glue (including 11.0.0's); either make `wasm-tools` a documented prerequisite (as DEC-48 already recommends) or give A5/A6 a second pattern for minified glue.
-6. **`cfw-scan` allow list (S1 / spec ledger):** `contains` is source text and counts are per file, so both break across minifier shapes and versions (§8); proposed: allow entries are keyed by tested runtime version (or by a context hash), and the scan reports the runtime version it assumed.
-7. **Supported runtime versions (§1/§2):** state that the patch set and assertions are validated for the listed `major.minor` only; .NET 10 packs were shown to work with the adapted set (hello, interop, in `cf dev`) but are not a supported target.
+Diagnostic numbering checked against `02` §9.1 (`CFW2001`–`CFW2012`, `CFW3001`–`CFW3003` in use; next free `CFW2013`). **No new diagnostic IDs are needed**: `CFW2008` is `CFW2008` extended, patch/post-condition failures are `CFW2011`, and the new scan rule is a `CFW2004` finding. (`CFW2012` is the AOT hint and is untouched.)
+
+1. **DEC-64 (loader patch set): amend explicitly.** Current: "Each patch asserts its exact match count; a failed assertion is build error `CFW2011`". Proposed: (a) each patch asserts its **exact count per tested runtime version**, from a table keyed by runtime-pack version (a `0` is a valid exact count); **ranges are not allowed**; (b) after patching, **post-conditions** assert that forbidden constructs are absent in `dotnet.js`, `dotnet.runtime.js` and `dotnet.native.js` (byte-compile, `new Function`, `new WebAssembly.Module(`, literal Node `import()` in loader and runtime, Node `import("module")` in the glue), failures are `CFW2011` naming the post-condition; (c) replacements may not contain hard-coded minified identifiers (**capture lint**, enforced in the SDK's own CI under MT-LOADER-PATCH, failure `CFW2011`-class CI error); (d) patch **P5b** (literal Node `import()` in `dotnet.runtime.js`) joins the set, and P1 is "exact count 0 on .NET 10"; (e) untested versions follow the policy of §10; (f) each tested version has a functional smoke test in CI. Evidence: §4–§6, §10.
+2. **`CFW2008` (02 §9.1, "Unexpected runtime-pack version"): extend, not replace.** It becomes the tested-version pre-check: **Error** for a runtime-pack `major.minor` not in the tested list (opt-out `CloudflareAllowUntestedRuntime=true`, which downgrades it to a warning and skips count assertions but keeps post-conditions fatal), **Warning** for an untested servicing release whose counts equal the newest tested servicing row of its `major.minor` and whose post-conditions hold. `CFW2011` keeps patch-count, post-condition and A1–A6 failures (and the capture-lint CI failure); no `CFW2013` is introduced.
+3. **TR-1 (02 §12A, "Runtime pack update breaks the loader patch set"): extend** instead of adding a test ID: status "Mitigated (S1), measured (S11)": a major version broke 5 of 6 required patches (one silently) and added an uncovered site; one tested servicing pair was patch-neutral. Mitigations now: exact counts per tested version, post-conditions, capture lint, tested-version list (`CFW2008`), and the existing "CI against .NET servicing previews" is specified as running the S11 harness **plus the functional smoke test** (stage the worker from the new pack, `cf dev`, hello and an async route). The monthly servicing runtime-pack check (02 §15 "Servicing") and the SDK matrix row "next preview (allowed-failure)" (02 §14.12) carry the same job; no separate `CT-RUNTIME-CANARY` is added. The "two servicing breaks in a release cycle → ship pre-patched files" rule is recorded as a **judgement call** (no data).
+4. **MT-LOADER-PATCH (02 §14.6):** extend with the post-conditions, the exact-per-version count table (a fixture for an untested servicing release proceeds with a `CFW2008` warning only when counts equal the baseline), the capture lint (fails S1's original P2/P3, passes the adapted set), and the A5/A6 shape-tolerant patterns.
+5. **§12: add "S11 — Loader-patch fragility across runtime versions"** with the three headings above; exit criteria: patch/assertion/scan results per local runtime pack documented; failures classified; an adapted set proven on every local Mono pack including a functional check; an untested-version policy and distribution model chosen (here: in place + tested list + canary). Status: complete, see `spike-s11-result.md`.
+6. **§6.1 rule 1 (cfw-scan rejects …): amend.** Add a scan rule `node-builtin-import`: a literal `import("process"|"fs"|"url"|"module"|"node:*")` in the output folder or Wrangler bundle is rejected when Node compat is off (reported as `CFW2004`, whose wording widens from "runtime code generation" to "forbidden construct in output; list in §6.1 rule 1"). It is the rule that would have caught P5b without Wrangler. Evidence: §5, §8.
+7. **DEC-69 / DEC-64 A5/A6 and DEC-48:** replace S10's A5/A6 patterns with the shape-tolerant ones (`spikes/S11/scripts/assertions-adapted.mjs`; S10 `assert-runtime.mjs` lines 38–41 are the originals). With them the prebuilt-glue (ICU, no relink) path no longer fails `CFW2011` on 11.0.0, so DEC-48 need not make the relink mandatory for this reason. **Stated limitation for DEC-48's ICU path:** the DEC-69 host's behaviour on prebuilt glue has not been run (A5/A6 are layout assertions), so the ICU path is "supported when A5/A6 (adapted) pass; DEC-69 behaviour untested on prebuilt glue". If S10 later shows the hooks need the relinked glue, DEC-69 should require the relinked runtime and DEC-48's prebuilt/ICU path becomes unsupported.
+8. **`cfw-scan` allow list (S1 / 02 ledger):** `contains` is source text and counts are per file, so both break across minifier shapes and versions (§8). Proposed: allow entries are keyed by tested runtime version (or by a context hash), and the scan reports the runtime version it assumed.
+9. **Supported runtime versions:** state that the patch set and assertions are validated for the listed `major.minor` only; .NET 10 packs were shown to work with the adapted set (hello, interop, in `cf dev`) but are not a supported target.
 
 ## 13. Reproduce
 
-See `spikes/S11/README.md`. Short form: `node scripts/build-inputs.mjs && node scripts/run.mjs && node scripts/diff-metrics.mjs`, then the HelloWorker net10 publishes and `node scripts/functional-all.mjs`.
+See `spikes/S11/README.md`. Short form: `node scripts/build-inputs.mjs && node scripts/run.mjs && node scripts/diff-metrics.mjs`, the HelloWorker net10 publishes and `node scripts/functional-all.mjs`; `node scripts/verify-s1-refactor.mjs` for the S1 equivalence; `node --test test/` for the lint and policy tests.

@@ -1,0 +1,198 @@
+{
+  "preRefactorRev": "a60e487b79e0ccfbc5a6621680eadcaaf95be2ca",
+  "currentRev": "285fbecd879b2ad241a6ca3c40ccc3a32c8cc7c7",
+  "currentTreeDirtyForTheseFiles": true,
+  "sourceHashes": {
+    "pre": {
+      "spikes/S1/scripts/stage.mjs": "55bb7da1cb4a",
+      "spikes/S1/scripts/patches.mjs": null,
+      "spikes/shared/cli/cfw-scan.mjs": "a26c3e4e458b"
+    },
+    "current": {
+      "spikes/S1/scripts/stage.mjs": "8f994aea6920",
+      "spikes/S1/scripts/patches.mjs": "209ba1dbeefe",
+      "spikes/shared/cli/cfw-scan.mjs": "39b12e613dd8"
+    }
+  },
+  "sets": [
+    {
+      "set": "release (default)",
+      "flags": [
+        "--config",
+        "Release"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "badd226369539125",
+        "scanExit": 0,
+        "scanTextSha": "fdfd8350d2192597",
+        "scanJsonSha": "4a41cf6e7771c93e",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "badd226369539125",
+        "scanExit": 0,
+        "scanTextSha": "fdfd8350d2192597",
+        "scanJsonSha": "4a41cf6e7771c93e",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      }
+    },
+    {
+      "set": "--audit",
+      "flags": [
+        "--audit"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "05ca9a8393436893",
+        "scanExit": 1,
+        "scanTextSha": "5beb17e576aa0edf",
+        "scanJsonSha": "307a5909ef955c66",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 2 finding(s), 6 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "05ca9a8393436893",
+        "scanExit": 1,
+        "scanTextSha": "5beb17e576aa0edf",
+        "scanJsonSha": "307a5909ef955c66",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 2 finding(s), 6 accepted (reviewed)"
+      }
+    },
+    {
+      "set": "--keep-node-imports --audit",
+      "flags": [
+        "--keep-node-imports",
+        "--audit"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "901f3345c270177a",
+        "scanExit": 1,
+        "scanTextSha": "5beb17e576aa0edf",
+        "scanJsonSha": "307a5909ef955c66",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 2 finding(s), 6 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 10,
+        "treeSha": "901f3345c270177a",
+        "scanExit": 1,
+        "scanTextSha": "5beb17e576aa0edf",
+        "scanJsonSha": "307a5909ef955c66",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 2 finding(s), 6 accepted (reviewed)"
+      }
+    },
+    {
+      "set": "--config Debug --raw-runtime",
+      "flags": [
+        "--config",
+        "Debug",
+        "--raw-runtime"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "133843e0ad55a81e",
+        "scanExit": 1,
+        "scanTextSha": "f4a73f20b275e5e9",
+        "scanJsonSha": "fee847eab90f4e8b",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 5 finding(s), 11 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "133843e0ad55a81e",
+        "scanExit": 1,
+        "scanTextSha": "f4a73f20b275e5e9",
+        "scanJsonSha": "fee847eab90f4e8b",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 5 finding(s), 11 accepted (reviewed)"
+      }
+    },
+    {
+      "set": "--webcil",
+      "flags": [
+        "--webcil"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "a0739fb83973d32e",
+        "scanExit": 0,
+        "scanTextSha": "2f74d7c699f42c9c",
+        "scanJsonSha": "33e3eb44b958b467",
+        "scanSummary": "cfw-scan: 9 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "a0739fb83973d32e",
+        "scanExit": 0,
+        "scanTextSha": "2f74d7c699f42c9c",
+        "scanJsonSha": "33e3eb44b958b467",
+        "scanSummary": "cfw-scan: 9 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      }
+    },
+    {
+      "set": "--icu-shard EFIGS",
+      "flags": [
+        "--icu-shard",
+        "EFIGS"
+      ],
+      "equal": true,
+      "differingFiles": [],
+      "pre": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "d69e10a383295d7b",
+        "scanExit": 0,
+        "scanTextSha": "fcdb2ed62d1f9a5f",
+        "scanJsonSha": "ce8f89be404ef078",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      },
+      "current": {
+        "stageExit": 0,
+        "stageError": null,
+        "fileCount": 11,
+        "treeSha": "d69e10a383295d7b",
+        "scanExit": 0,
+        "scanTextSha": "fcdb2ed62d1f9a5f",
+        "scanJsonSha": "ce8f89be404ef078",
+        "scanSummary": "cfw-scan: 8 file(s) scanned, 0 finding(s), 11 accepted (reviewed)"
+      }
+    }
+  ],
+  "allEqual": true,
+  "s1NpmRunBuild": {
+    "exit": 0,
+    "scanLine": "cfw-scan: 9 file(s) scanned, 0 finding(s), 11 accepted (reviewed)",
+    "ok": true
+  }
+}

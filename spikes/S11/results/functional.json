@@ -2,12 +2,17 @@
   {
     "version": "10.0.9",
     "patchSet": "original",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]",
+      "P3-runtime-new-Function [a]"
+    ],
     "stageExit": 1,
     "stageError": "Error: patch P1-probe-validate on dotnet.js: expected 1 match(es), found 0"
   },
   {
     "version": "10.0.9",
     "patchSet": "adapted",
+    "captureLintFailures": [],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -32,6 +37,9 @@
   {
     "version": "10.0.9",
     "patchSet": "adapted-with-original-P2",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]"
+    ],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -40,32 +48,37 @@
       "ready": true,
       "hello": {
         "status": 500,
-        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:978:31 "
+        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-UuZhi6/index.js:978:31 "
       },
       "asyncImport": {
         "status": 500,
-        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-UuZhi6/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
       },
       "bytes": {
         "status": 500,
-        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-UuZhi6/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
       },
       "devLogErrors": [
-        "Error: The service was stopped",
-        "at emitErrorNT (node:internal/streams/destroy:170:8)",
-        "at emitErrorCloseNT (node:internal/streams/destroy:129:3)"
+        "✘ [ERROR] MONO_WASM: instantiate_wasm_module() failed TypeError: Cannot read properties of undefined (reading 'arrayBuffer')",
+        "Error: The service is no longer running",
+        "at emitErrorNT (node:internal/streams/destroy:170:8)"
       ]
     }
   },
   {
     "version": "10.0.14",
     "patchSet": "original",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]",
+      "P3-runtime-new-Function [a]"
+    ],
     "stageExit": 1,
     "stageError": "Error: patch P1-probe-validate on dotnet.js: expected 1 match(es), found 0"
   },
   {
     "version": "10.0.14",
     "patchSet": "adapted",
+    "captureLintFailures": [],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -90,6 +103,9 @@
   {
     "version": "10.0.14",
     "patchSet": "adapted-with-original-P2",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]"
+    ],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -98,15 +114,15 @@
       "ready": true,
       "hello": {
         "status": 500,
-        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:978:31 "
+        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-MRjYAf/index.js:978:31 "
       },
       "asyncImport": {
         "status": 500,
-        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-MRjYAf/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
       },
       "bytes": {
         "status": 500,
-        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-MRjYAf/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
       },
       "devLogErrors": [
         "✘ [ERROR] MONO_WASM: instantiate_wasm_module() failed TypeError: Cannot read properties of undefined (reading 'arrayBuffer')",
@@ -118,6 +134,10 @@
   {
     "version": "11.0.0",
     "patchSet": "original",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]",
+      "P3-runtime-new-Function [a]"
+    ],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -142,6 +162,7 @@
   {
     "version": "11.0.0",
     "patchSet": "adapted",
+    "captureLintFailures": [],
     "stageExit": 0,
     "stageError": null,
     "probe": {
@@ -166,6 +187,9 @@
   {
     "version": "11.0.0",
     "patchSet": "adapted-with-original-P2",
+    "captureLintFailures": [
+      "P2-native-wasm-is-module [n,e,o]"
+    ],
     "stageExit": 0,
     "stageError": null,
     "probe": {

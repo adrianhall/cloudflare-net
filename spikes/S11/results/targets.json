@@ -1,261 +1,74 @@
-[
-  {
-    "id": "10.0.9 prebuilt glue",
-    "version": "10.0.9",
-    "flavour": "Mono single-thread (DEC-01/02 target)",
-    "glue": "prebuilt",
-    "informational": false,
-    "missing": [],
-    "provenance": {
-      "dotnet.js": "identical to the runtime pack file",
-      "dotnet.runtime.js": "identical to the runtime pack file"
+{
+  "tested": [
+    "10.0.9",
+    "10.0.14",
+    "11.0.0"
+  ],
+  "expectedCounts": {
+    "11.0.0": {
+      "P1-probe-validate": 1,
+      "P2-native-wasm-is-module": 1,
+      "P3-runtime-new-Function": 1,
+      "P4-jiterpreter-new-Module": 3,
+      "P5-loader-node-imports": 4,
+      "P5b-runtime-node-imports": 0,
+      "P6-native-node-module": 1,
+      "P7-diag-loader-env": 1,
+      "P8-diag-emscripten-env": 1,
+      "P9-audit-import": 4,
+      "P9-audit-import-runtime": 1
     },
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "endlyImports */ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob(\"AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL\"),e=>e.codePoint",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "SILENT-BREAK (count ok, replacement wrong)",
-        "inDefaultStage": true,
-        "semanticGuard": {
-          "replacementAssumes": "o",
-          "responseVariableInThisRuntime": "t",
-          "ok": false
-        }
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 2,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
-        "newSnippet": "()=>{try{await async function(){try{const e=await import(/*! webpackIgnore: true */\"process\"),t=e=>new Promise(((t,o)=>{e.on(\"error\",o),e.end(\"\",\"utf8\",t)})),o=",
-        "anchorMatches": 3
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
-        "newSnippet": ",Ce=De&&!Oe,ke=\"object\"==typeof window||De&&!Se,Ie=!ke&&!Se;let Ue={},Pe={},Me={},Le={},Ne={},$e=!1;const ze={},We={config:ze},Fe={mono:{},binding:{},internal:N",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
-        "newSnippet": "nDeclaration}; return fn.apply(proxy, [${o}]);`,a=new Function(\"proxy\",s)(r);if(void 0===a)return{type:\"undefined\"};if(Object(a)!==a)return\"object\"==typeof a&&n",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "f(ENVIRONMENT_IS_NODE){const{createRequire}=await import(\"node:module\");var require=createRequire(import.meta.url)}if(_nativeModuleLoaded)throw new Error(\"Nativ",
-        "newSnippet": "IS_NODE){const{createRequire:createRequire}=await import(\"module\");var require=createRequire(import.meta.url);var fs=require(\"fs\");var nodePath=require(\"path\");",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "pass",
-      "imports": 7,
-      "assets": 5,
-      "resourceKeys": [
-        "jsModuleNative",
-        "jsModuleRuntime",
-        "wasmNative",
-        "coreAssembly",
-        "assembly"
-      ],
-      "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
-      "markers": {
-        "json": true,
-        "imports": 7
-      },
-      "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack)"
+    "10.0.9": {
+      "P1-probe-validate": 0,
+      "P2-native-wasm-is-module": 1,
+      "P3-runtime-new-Function": 1,
+      "P4-jiterpreter-new-Module": 3,
+      "P5-loader-node-imports": 3,
+      "P5b-runtime-node-imports": 2,
+      "P6-native-node-module": 1,
+      "P7-diag-loader-env": 1,
+      "P8-diag-emscripten-env": 1,
+      "P9-audit-import": 4,
+      "P9-audit-import-runtime": 1
     },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+    "10.0.14": {
+      "P1-probe-validate": 0,
+      "P2-native-wasm-is-module": 1,
+      "P3-runtime-new-Function": 1,
+      "P4-jiterpreter-new-Module": 3,
+      "P5-loader-node-imports": 3,
+      "P5b-runtime-node-imports": 2,
+      "P6-native-node-module": 1,
+      "P7-diag-loader-env": 1,
+      "P8-diag-emscripten-env": 1,
+      "P9-audit-import": 4,
+      "P9-audit-import-runtime": 1
+    }
+  },
+  "targets": [
+    {
+      "id": "10.0.9 prebuilt glue",
+      "version": "10.0.9",
+      "flavour": "Mono single-thread (DEC-01/02 target)",
+      "glue": "prebuilt",
+      "informational": false,
+      "missing": [],
+      "provenance": {
+        "dotnet.js": "identical to the runtime pack file",
+        "dotnet.runtime.js": "identical to the runtime pack file"
       },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 21,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.js compileStreaming": 2,
-          "dotnet.js new-WebAssembly.Module": 1,
-          "dotnet.js WebAssembly.compile": 1,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js new-WebAssembly.Module": 3,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
-        },
-        "withS1AllowList": {
-          "findings": 13,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 10
-        }
-      },
-      "patched": {
-        "findingsNoAllowList": 14,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
-        },
-        "withS1AllowList": {
-          "findings": 6,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 3
-        }
-      }
-    },
-    "adapted": {
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 0,
-          "status": "pass",
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "endlyImports */ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob(\"AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL\"),e=>e.codePoint",
+          "newSnippet": null,
+          "anchorMatches": 0
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -265,93 +78,87 @@
           "actual": 1,
           "status": "pass",
           "inDefaultStage": true,
-          "adapted": true
+          "postHocSemanticGuard": {
+            "addedAfterObservation": true,
+            "replacementAssumes": "o",
+            "responseVariableInThisRuntime": "t",
+            "replacementWouldBeRight": false
+          }
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
-          "actual": 3,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P7-diag-loader-env",
-          "file": "dotnet.js",
-          "kind": "diagnostic",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P9-audit-import",
-          "file": "dotnet.js",
-          "kind": "audit",
           "expected": 4,
-          "actual": 4,
-          "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P3-runtime-new-Function",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P4-jiterpreter-new-Module",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": 3,
-          "actual": 3,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
-        },
-        {
-          "id": "P9-audit-import-runtime",
-          "file": "dotnet.runtime.js",
-          "kind": "audit",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
           "actual": 2,
-          "status": "pass",
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
+          "newSnippet": "()=>{try{await async function(){try{const e=await import(/*! webpackIgnore: true */\"process\"),t=e=>new Promise(((t,o)=>{e.on(\"error\",o),e.end(\"\",\"utf8\",t)})),o=",
+          "anchorMatches": 3
+        },
+        {
+          "id": "P7-diag-loader-env",
+          "file": "dotnet.js",
+          "kind": "diagnostic",
+          "expected": 1,
+          "actual": 0,
+          "status": "FAIL",
+          "inDefaultStage": true,
+          "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
+          "newSnippet": ",Ce=De&&!Oe,ke=\"object\"==typeof window||De&&!Se,Ie=!ke&&!Se;let Ue={},Pe={},Me={},Le={},Ne={},$e=!1;const ze={},We={config:ze},Fe={mono:{},binding:{},internal:N",
+          "anchorMatches": 1
+        },
+        {
+          "id": "P9-audit-import",
+          "file": "dotnet.js",
+          "kind": "audit",
+          "expected": 4,
+          "actual": 4,
+          "status": "pass",
+          "inDefaultStage": false
+        },
+        {
+          "id": "P3-runtime-new-Function",
+          "file": "dotnet.runtime.js",
+          "kind": "required",
+          "expected": 1,
+          "actual": 0,
+          "status": "FAIL",
+          "inDefaultStage": true,
+          "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
+          "newSnippet": "nDeclaration}; return fn.apply(proxy, [${o}]);`,a=new Function(\"proxy\",s)(r);if(void 0===a)return{type:\"undefined\"};if(Object(a)!==a)return\"object\"==typeof a&&n",
+          "anchorMatches": 1
+        },
+        {
+          "id": "P4-jiterpreter-new-Module",
+          "file": "dotnet.runtime.js",
+          "kind": "required",
+          "expected": 3,
+          "actual": 3,
+          "status": "pass",
+          "inDefaultStage": true
+        },
+        {
+          "id": "P9-audit-import-runtime",
+          "file": "dotnet.runtime.js",
+          "kind": "audit",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
           "file": "dotnet.native.js",
           "kind": "required",
           "expected": 1,
-          "actual": 1,
-          "status": "pass",
+          "actual": 0,
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "f(ENVIRONMENT_IS_NODE){const{createRequire}=await import(\"node:module\");var require=createRequire(import.meta.url)}if(_nativeModuleLoaded)throw new Error(\"Nativ",
+          "newSnippet": "IS_NODE){const{createRequire:createRequire}=await import(\"module\");var require=createRequire(import.meta.url);var fs=require(\"fs\");var nodePath=require(\"path\");",
+          "anchorMatches": 1
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -360,48 +167,23 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "pass",
+        "imports": 7,
+        "assets": 5,
+        "resourceKeys": [
+          "jsModuleNative",
+          "jsModuleRuntime",
+          "wasmNative",
+          "coreAssembly",
+          "assembly"
+        ],
+        "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
+        "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack, NOT an SDK 10 output)"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -452,305 +234,355 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 12,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 21,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.js compileStreaming": 2,
+            "dotnet.js new-WebAssembly.Module": 1,
+            "dotnet.js WebAssembly.compile": 1,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js new-WebAssembly.Module": 3,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 13,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 10
+          }
         },
-        "withS1AllowList": {
-          "findings": 4,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+        "patched": {
+          "findingsNoAllowList": 14,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 6,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 3
+          }
+        }
+      },
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 2,
+            "actual": 2,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
           ],
-          "unaccountedFindings": 1
-        }
-      },
-      "identicalTo11Output": {
-        "dotnet.js": null,
-        "dotnet.runtime.js": null,
-        "dotnet.native.js": null
-      }
-    },
-    "files": {
-      "dotnet.js": {
-        "bytes": 37898,
-        "sha": "c9a0da014b"
-      },
-      "dotnet.runtime.js": {
-        "bytes": 198479,
-        "sha": "ee2deeb1f4"
-      },
-      "dotnet.native.js": {
-        "bytes": 145050,
-        "sha": "924a79c17d"
-      }
-    }
-  },
-  {
-    "id": "10.0.14 prebuilt glue",
-    "version": "10.0.14",
-    "flavour": "Mono single-thread (DEC-01/02 target)",
-    "glue": "prebuilt",
-    "informational": false,
-    "missing": [],
-    "provenance": {
-      "dotnet.js": "identical to the runtime pack file",
-      "dotnet.runtime.js": "identical to the runtime pack file"
-    },
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "endlyImports */ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob(\"AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL\"),e=>e.codePoint",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "SILENT-BREAK (count ok, replacement wrong)",
-        "inDefaultStage": true,
-        "semanticGuard": {
-          "replacementAssumes": "o",
-          "responseVariableInThisRuntime": "t",
-          "ok": false
-        }
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 2,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
-        "newSnippet": "()=>{try{await async function(){try{const e=await import(/*! webpackIgnore: true */\"process\"),t=e=>new Promise(((t,o)=>{e.on(\"error\",o),e.end(\"\",\"utf8\",t)})),o=",
-        "anchorMatches": 3
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
-        "newSnippet": ",Ce=De&&!Oe,ke=\"object\"==typeof window||De&&!Se,Ie=!ke&&!Se;let Ue={},Pe={},Me={},Le={},Ne={},$e=!1;const ze={},We={config:ze},Fe={mono:{},binding:{},internal:N",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
-        "newSnippet": "nDeclaration}; return fn.apply(proxy, [${o}]);`,a=new Function(\"proxy\",s)(r);if(void 0===a)return{type:\"undefined\"};if(Object(a)!==a)return\"object\"==typeof a&&n",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "f(ENVIRONMENT_IS_NODE){const{createRequire}=await import(\"node:module\");var require=createRequire(import.meta.url)}if(_nativeModuleLoaded)throw new Error(\"Nativ",
-        "newSnippet": "IS_NODE){const{createRequire:createRequire}=await import(\"module\");var require=createRequire(import.meta.url);var fs=require(\"fs\");var nodePath=require(\"path\");",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "pass",
-      "imports": 7,
-      "assets": 5,
-      "resourceKeys": [
-        "jsModuleNative",
-        "jsModuleRuntime",
-        "wasmNative",
-        "coreAssembly",
-        "assembly"
-      ],
-      "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
-      "markers": {
-        "json": true,
-        "imports": 7
-      },
-      "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack)"
-    },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
-      },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 21,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.js compileStreaming": 2,
-          "dotnet.js new-WebAssembly.Module": 1,
-          "dotnet.js WebAssembly.compile": 1,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js new-WebAssembly.Module": 3,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
         },
-        "withS1AllowList": {
-          "findings": 13,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 10
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "10.0.9",
+          "action": "proceed",
+          "diagnostic": null,
+          "reasons": []
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 12,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 4,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 1
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": null,
+          "dotnet.runtime.js": null,
+          "dotnet.native.js": null
         }
       },
-      "patched": {
-        "findingsNoAllowList": 14,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "files": {
+        "dotnet.js": {
+          "bytes": 37898,
+          "sha": "c9a0da014b"
         },
-        "withS1AllowList": {
-          "findings": 6,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 3
+        "dotnet.runtime.js": {
+          "bytes": 198479,
+          "sha": "ee2deeb1f4"
+        },
+        "dotnet.native.js": {
+          "bytes": 145050,
+          "sha": "924a79c17d"
         }
       }
     },
-    "adapted": {
+    {
+      "id": "10.0.14 prebuilt glue",
+      "version": "10.0.14",
+      "flavour": "Mono single-thread (DEC-01/02 target)",
+      "glue": "prebuilt",
+      "informational": false,
+      "missing": [],
+      "provenance": {
+        "dotnet.js": "identical to the runtime pack file",
+        "dotnet.runtime.js": "identical to the runtime pack file"
+      },
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 0,
-          "status": "pass",
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "endlyImports */ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob(\"AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL\"),e=>e.codePoint",
+          "newSnippet": null,
+          "anchorMatches": 0
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -760,93 +592,87 @@
           "actual": 1,
           "status": "pass",
           "inDefaultStage": true,
-          "adapted": true
+          "postHocSemanticGuard": {
+            "addedAfterObservation": true,
+            "replacementAssumes": "o",
+            "responseVariableInThisRuntime": "t",
+            "replacementWouldBeRight": false
+          }
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
-          "actual": 3,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P7-diag-loader-env",
-          "file": "dotnet.js",
-          "kind": "diagnostic",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P9-audit-import",
-          "file": "dotnet.js",
-          "kind": "audit",
           "expected": 4,
-          "actual": 4,
-          "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P3-runtime-new-Function",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
-        },
-        {
-          "id": "P4-jiterpreter-new-Module",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": 3,
-          "actual": 3,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
-        },
-        {
-          "id": "P9-audit-import-runtime",
-          "file": "dotnet.runtime.js",
-          "kind": "audit",
-          "expected": 1,
-          "actual": 1,
-          "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
           "actual": 2,
-          "status": "pass",
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
+          "newSnippet": "()=>{try{await async function(){try{const e=await import(/*! webpackIgnore: true */\"process\"),t=e=>new Promise(((t,o)=>{e.on(\"error\",o),e.end(\"\",\"utf8\",t)})),o=",
+          "anchorMatches": 3
+        },
+        {
+          "id": "P7-diag-loader-env",
+          "file": "dotnet.js",
+          "kind": "diagnostic",
+          "expected": 1,
+          "actual": 0,
+          "status": "FAIL",
+          "inDefaultStage": true,
+          "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
+          "newSnippet": ",Ce=De&&!Oe,ke=\"object\"==typeof window||De&&!Se,Ie=!ke&&!Se;let Ue={},Pe={},Me={},Le={},Ne={},$e=!1;const ze={},We={config:ze},Fe={mono:{},binding:{},internal:N",
+          "anchorMatches": 1
+        },
+        {
+          "id": "P9-audit-import",
+          "file": "dotnet.js",
+          "kind": "audit",
+          "expected": 4,
+          "actual": 4,
+          "status": "pass",
+          "inDefaultStage": false
+        },
+        {
+          "id": "P3-runtime-new-Function",
+          "file": "dotnet.runtime.js",
+          "kind": "required",
+          "expected": 1,
+          "actual": 0,
+          "status": "FAIL",
+          "inDefaultStage": true,
+          "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
+          "newSnippet": "nDeclaration}; return fn.apply(proxy, [${o}]);`,a=new Function(\"proxy\",s)(r);if(void 0===a)return{type:\"undefined\"};if(Object(a)!==a)return\"object\"==typeof a&&n",
+          "anchorMatches": 1
+        },
+        {
+          "id": "P4-jiterpreter-new-Module",
+          "file": "dotnet.runtime.js",
+          "kind": "required",
+          "expected": 3,
+          "actual": 3,
+          "status": "pass",
+          "inDefaultStage": true
+        },
+        {
+          "id": "P9-audit-import-runtime",
+          "file": "dotnet.runtime.js",
+          "kind": "audit",
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
           "file": "dotnet.native.js",
           "kind": "required",
           "expected": 1,
-          "actual": 1,
-          "status": "pass",
+          "actual": 0,
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "f(ENVIRONMENT_IS_NODE){const{createRequire}=await import(\"node:module\");var require=createRequire(import.meta.url)}if(_nativeModuleLoaded)throw new Error(\"Nativ",
+          "newSnippet": "IS_NODE){const{createRequire:createRequire}=await import(\"module\");var require=createRequire(import.meta.url);var fs=require(\"fs\");var nodePath=require(\"path\");",
+          "anchorMatches": 1
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -855,48 +681,23 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "pass",
+        "imports": 7,
+        "assets": 5,
+        "resourceKeys": [
+          "jsModuleNative",
+          "jsModuleRuntime",
+          "wasmNative",
+          "coreAssembly",
+          "assembly"
+        ],
+        "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
+        "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack, NOT an SDK 10 output)"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -947,280 +748,352 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 12,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 6,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 2,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 21,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.js compileStreaming": 2,
+            "dotnet.js new-WebAssembly.Module": 1,
+            "dotnet.js WebAssembly.compile": 1,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js new-WebAssembly.Module": 3,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 13,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 10
+          }
         },
-        "withS1AllowList": {
-          "findings": 4,
-          "accepted": 11,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+        "patched": {
+          "findingsNoAllowList": 14,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 6,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 3
+          }
+        }
+      },
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 2,
+            "actual": 2,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
           ],
-          "unaccountedFindings": 1
-        }
-      },
-      "identicalTo11Output": {
-        "dotnet.js": null,
-        "dotnet.runtime.js": null,
-        "dotnet.native.js": null
-      }
-    },
-    "files": {
-      "dotnet.js": {
-        "bytes": 37898,
-        "sha": "84978337f9"
-      },
-      "dotnet.runtime.js": {
-        "bytes": 198480,
-        "sha": "ff774183db"
-      },
-      "dotnet.native.js": {
-        "bytes": 145050,
-        "sha": "099d085599"
-      }
-    }
-  },
-  {
-    "id": "11.0.0 prebuilt glue",
-    "version": "11.0.0",
-    "flavour": "Mono single-thread (DEC-01/02 target)",
-    "glue": "prebuilt",
-    "informational": false,
-    "missing": [],
-    "provenance": {
-      "dotnet.js": "identical to the runtime pack file",
-      "dotnet.runtime.js": "identical to the runtime pack file"
-    },
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true,
-        "semanticGuard": {
-          "replacementAssumes": "o",
-          "responseVariableInThisRuntime": "o",
-          "ok": true
-        }
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "pass",
-      "imports": 7,
-      "assets": 5,
-      "resourceKeys": [
-        "jsModuleNative",
-        "jsModuleRuntime",
-        "wasmNative",
-        "coreAssembly",
-        "assembly"
-      ],
-      "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
-      "markers": {
-        "json": true,
-        "imports": 7
-      },
-      "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack)"
-    },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
-      },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 19,
-        "byRule": {
-          "dotnet.js new-WebAssembly.Module": 2,
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.js compileStreaming": 2,
-          "dotnet.js WebAssembly.compile": 1,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js new-WebAssembly.Module": 3,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
         },
-        "withS1AllowList": {
-          "findings": 10,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 10
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "10.0.14",
+          "action": "proceed",
+          "diagnostic": null,
+          "reasons": []
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 12,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 6,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 2,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 4,
+            "accepted": 11,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 6 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 2 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 1
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": null,
+          "dotnet.runtime.js": null,
+          "dotnet.native.js": null
         }
       },
-      "patched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "files": {
+        "dotnet.js": {
+          "bytes": 37898,
+          "sha": "84978337f9"
         },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
+        "dotnet.runtime.js": {
+          "bytes": 198480,
+          "sha": "ff774183db"
+        },
+        "dotnet.native.js": {
+          "bytes": 145050,
+          "sha": "099d085599"
         }
       }
     },
-    "adapted": {
+    {
+      "id": "11.0.0 prebuilt glue",
+      "version": "11.0.0",
+      "flavour": "Mono single-thread (DEC-01/02 target)",
+      "glue": "prebuilt",
+      "informational": false,
+      "missing": [],
+      "provenance": {
+        "dotnet.js": "identical to the runtime pack file",
+        "dotnet.runtime.js": "identical to the runtime pack file"
+      },
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -1230,20 +1103,21 @@
           "actual": 1,
           "status": "pass",
           "inDefaultStage": true,
-          "adapted": true
+          "postHocSemanticGuard": {
+            "addedAfterObservation": true,
+            "replacementAssumes": "o",
+            "responseVariableInThisRuntime": "o",
+            "replacementWouldBeRight": true
+          }
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
+          "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P7-diag-loader-env",
@@ -1252,8 +1126,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import",
@@ -1262,8 +1135,7 @@
           "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
+          "inDefaultStage": false
         },
         {
           "id": "P3-runtime-new-Function",
@@ -1272,8 +1144,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P4-jiterpreter-new-Module",
@@ -1282,8 +1153,7 @@
           "expected": 3,
           "actual": 3,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import-runtime",
@@ -1292,21 +1162,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
-          "actual": 0,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
@@ -1315,8 +1171,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -1325,48 +1180,23 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "pass",
+        "imports": 7,
+        "assets": 5,
+        "resourceKeys": [
+          "jsModuleNative",
+          "jsModuleRuntime",
+          "wasmNative",
+          "coreAssembly",
+          "assembly"
+        ],
+        "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
+        "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack, NOT an SDK 10 output)"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -1417,276 +1247,338 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 19,
+          "byRule": {
+            "dotnet.js new-WebAssembly.Module": 2,
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.js compileStreaming": 2,
+            "dotnet.js WebAssembly.compile": 1,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js new-WebAssembly.Module": 3,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 10,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 10
+          }
         },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
+        "patched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
         }
       },
-      "identicalTo11Output": {
-        "dotnet.js": true,
-        "dotnet.runtime.js": true,
-        "dotnet.native.js": true
-      }
-    },
-    "files": {
-      "dotnet.js": {
-        "bytes": 36540,
-        "sha": "0ff0464347"
-      },
-      "dotnet.runtime.js": {
-        "bytes": 197545,
-        "sha": "16c75d28b0"
-      },
-      "dotnet.native.js": {
-        "bytes": 121713,
-        "sha": "0865cee702"
-      }
-    }
-  },
-  {
-    "id": "11.0.0 relinked glue",
-    "version": "11.0.0",
-    "flavour": "Mono single-thread (DEC-01/02 target)",
-    "glue": "relinked",
-    "informational": false,
-    "missing": [],
-    "provenance": {
-      "dotnet.js": "identical to the runtime pack file",
-      "dotnet.runtime.js": "identical to the runtime pack file"
-    },
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true,
-        "semanticGuard": {
-          "replacementAssumes": "o",
-          "responseVariableInThisRuntime": "o",
-          "ok": true
-        }
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "pass",
-      "imports": 7,
-      "assets": 5,
-      "resourceKeys": [
-        "jsModuleNative",
-        "jsModuleRuntime",
-        "wasmNative",
-        "coreAssembly",
-        "assembly"
-      ],
-      "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
-      "markers": {
-        "json": true,
-        "imports": 7
-      },
-      "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack)"
-    },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
-      },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 19,
-        "byRule": {
-          "dotnet.js new-WebAssembly.Module": 2,
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.js compileStreaming": 2,
-          "dotnet.js WebAssembly.compile": 1,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js new-WebAssembly.Module": 3,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
+          ],
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
         },
-        "withS1AllowList": {
-          "findings": 10,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 10
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "11.0.0",
+          "action": "proceed",
+          "diagnostic": null,
+          "reasons": []
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": true,
+          "dotnet.runtime.js": true,
+          "dotnet.native.js": true
         }
       },
-      "patched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "files": {
+        "dotnet.js": {
+          "bytes": 36540,
+          "sha": "0ff0464347"
         },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
+        "dotnet.runtime.js": {
+          "bytes": 197545,
+          "sha": "16c75d28b0"
+        },
+        "dotnet.native.js": {
+          "bytes": 121713,
+          "sha": "0865cee702"
         }
       }
     },
-    "adapted": {
+    {
+      "id": "11.0.0 relinked glue",
+      "version": "11.0.0",
+      "flavour": "Mono single-thread (DEC-01/02 target)",
+      "glue": "relinked",
+      "informational": false,
+      "missing": [],
+      "provenance": {
+        "dotnet.js": "identical to the runtime pack file",
+        "dotnet.runtime.js": "identical to the runtime pack file"
+      },
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -1696,20 +1588,21 @@
           "actual": 1,
           "status": "pass",
           "inDefaultStage": true,
-          "adapted": true
+          "postHocSemanticGuard": {
+            "addedAfterObservation": true,
+            "replacementAssumes": "o",
+            "responseVariableInThisRuntime": "o",
+            "replacementWouldBeRight": true
+          }
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
+          "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P7-diag-loader-env",
@@ -1718,8 +1611,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import",
@@ -1728,8 +1620,7 @@
           "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
+          "inDefaultStage": false
         },
         {
           "id": "P3-runtime-new-Function",
@@ -1738,8 +1629,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P4-jiterpreter-new-Module",
@@ -1748,8 +1638,7 @@
           "expected": 3,
           "actual": 3,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import-runtime",
@@ -1758,21 +1647,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
-          "actual": 0,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
@@ -1781,8 +1656,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -1791,48 +1665,23 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "pass",
+        "imports": 7,
+        "assets": 5,
+        "resourceKeys": [
+          "jsModuleNative",
+          "jsModuleRuntime",
+          "wasmNative",
+          "coreAssembly",
+          "assembly"
+        ],
+        "bootConfigLocation": "inlined into the SDK-generated _framework/dotnet.js between /*json-start*/ and /*json-end*/ (not a separate file)",
+        "generator": "SDK 11.0.100 (the only SDK installed; for 10.x it is SDK 11 + the 10.x runtime pack, NOT an SDK 10 output)"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -1883,259 +1732,335 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 19,
+          "byRule": {
+            "dotnet.js new-WebAssembly.Module": 2,
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.js compileStreaming": 2,
+            "dotnet.js WebAssembly.compile": 1,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js new-WebAssembly.Module": 3,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 10,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 10
+          }
         },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
+        "patched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
         }
       },
-      "identicalTo11Output": {
-        "dotnet.js": true,
-        "dotnet.runtime.js": true,
-        "dotnet.native.js": true
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
+          ],
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
+        },
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "11.0.0",
+          "action": "proceed",
+          "diagnostic": null,
+          "reasons": []
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": true,
+          "dotnet.runtime.js": true,
+          "dotnet.native.js": true
+        }
+      },
+      "files": {
+        "dotnet.js": {
+          "bytes": 36540,
+          "sha": "0ff0464347"
+        },
+        "dotnet.runtime.js": {
+          "bytes": 197545,
+          "sha": "16c75d28b0"
+        },
+        "dotnet.native.js": {
+          "bytes": 187455,
+          "sha": "914598253b"
+        }
       }
     },
-    "files": {
-      "dotnet.js": {
-        "bytes": 36540,
-        "sha": "0ff0464347"
-      },
-      "dotnet.runtime.js": {
-        "bytes": 197545,
-        "sha": "16c75d28b0"
-      },
-      "dotnet.native.js": {
-        "bytes": 187455,
-        "sha": "914598253b"
-      }
-    }
-  },
-  {
-    "id": "11.0.0 Mono multithread pack",
-    "version": "11.0.0",
-    "flavour": "11.0.0 Mono multithread pack",
-    "glue": "prebuilt",
-    "informational": true,
-    "missing": [],
-    "provenance": {},
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true,
-        "semanticGuard": {
-          "replacementAssumes": "o",
-          "responseVariableInThisRuntime": "o",
-          "ok": true
-        }
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 4,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 3,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "n/a",
-      "note": "no SDK-generated config for this pack"
-    },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
-      },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 5,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 19,
-        "byRule": {
-          "dotnet.js new-WebAssembly.Module": 2,
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.js compileStreaming": 2,
-          "dotnet.js WebAssembly.compile": 1,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js new-Function": 1,
-          "dotnet.runtime.js Function-call": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js new-WebAssembly.Module": 3,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
-        },
-        "withS1AllowList": {
-          "findings": 10,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 10
-        }
-      },
-      "patched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
-        },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
-        }
-      }
-    },
-    "adapted": {
+    {
+      "id": "11.0.0 Mono multithread pack",
+      "version": "11.0.0",
+      "flavour": "11.0.0 Mono multithread pack",
+      "glue": "prebuilt",
+      "informational": true,
+      "missing": [],
+      "provenance": {},
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -2145,20 +2070,21 @@
           "actual": 1,
           "status": "pass",
           "inDefaultStage": true,
-          "adapted": true
+          "postHocSemanticGuard": {
+            "addedAfterObservation": true,
+            "replacementAssumes": "o",
+            "responseVariableInThisRuntime": "o",
+            "replacementWouldBeRight": true
+          }
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
+          "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P7-diag-loader-env",
@@ -2167,8 +2093,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import",
@@ -2177,8 +2102,7 @@
           "expected": 4,
           "actual": 4,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
+          "inDefaultStage": false
         },
         {
           "id": "P3-runtime-new-Function",
@@ -2187,8 +2111,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P4-jiterpreter-new-Module",
@@ -2197,8 +2120,7 @@
           "expected": 3,
           "actual": 3,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         },
         {
           "id": "P9-audit-import-runtime",
@@ -2207,21 +2129,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
-          "actual": 0,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
@@ -2230,8 +2138,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -2240,48 +2147,13 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "n/a",
+        "note": "no SDK-generated config for this pack"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -2332,275 +2204,335 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 9,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 4,
-          "dotnet.native.js WebAssembly.instantiate": 1,
-          "dotnet.native.js instantiateStreaming": 1,
-          "dotnet.native.js new-WebAssembly.Module": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1,
-          "dotnet.runtime.js WebAssembly.instantiate": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 19,
+          "byRule": {
+            "dotnet.js new-WebAssembly.Module": 2,
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.js compileStreaming": 2,
+            "dotnet.js WebAssembly.compile": 1,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js new-Function": 1,
+            "dotnet.runtime.js Function-call": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js new-WebAssembly.Module": 3,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 10,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 10
+          }
         },
-        "withS1AllowList": {
-          "findings": 0,
-          "accepted": 9,
-          "countMismatches": [],
-          "unaccountedFindings": 0
+        "patched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
         }
       },
-      "identicalTo11Output": {
-        "dotnet.js": true,
-        "dotnet.runtime.js": true,
-        "dotnet.native.js": true
-      }
-    },
-    "files": {
-      "dotnet.js": {
-        "bytes": 38616,
-        "sha": "cc6cd2a485"
-      },
-      "dotnet.runtime.js": {
-        "bytes": 212839,
-        "sha": "a360a8263d"
-      },
-      "dotnet.native.js": {
-        "bytes": 143393,
-        "sha": "25f370934d"
-      }
-    }
-  },
-  {
-    "id": "11.0.0 CoreCLR pack",
-    "version": "11.0.0",
-    "flavour": "11.0.0 CoreCLR pack",
-    "glue": "prebuilt",
-    "informational": true,
-    "missing": [],
-    "provenance": {},
-    "patches": [
-      {
-        "id": "P1-probe-validate",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P2-native-wasm-is-module",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "\"):void 0;let n;if(\"function\"==typeof WebAssembly.compileStreaming&&\"application/wasm\"===t)n=await WebAssembly.compileStreaming(o);else{Me&&\"application/wasm\"!=",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P5-loader-node-imports",
-        "file": "dotnet.js",
-        "kind": "required",
-        "expected": 4,
-        "actual": 1,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
-        "newSnippet": "p&&(await async function(){return p&&!H&&(H=await import(/*! webpackIgnore: true */\"fs\")),H}(),await async function(){return p&&!K&&(K=await import(/*! webpackI",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P7-diag-loader-env",
-        "file": "dotnet.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
-        "newSnippet": "f importScripts,g=\"object\"==typeof window||b&&!p,y=!g&&!p,v=\"/\",w={};function R(){return w}function A(){if(!w.mainAssemblyName)throw new Error(\"Loader configura",
-        "anchorMatches": 1
-      },
-      {
-        "id": "P9-audit-import",
-        "file": "dotnet.js",
-        "kind": "audit",
-        "expected": 4,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": false,
-        "oldSnippet11": "to import '${t}' for ${e}`),e.moduleExports=await import(/*! webpackIgnore: true */t)}ke.libraryInitializers.push({scriptName:o,exports:e.moduleExports})}catch(",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P3-runtime-new-Function",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P4-jiterpreter-new-Module",
-        "file": "dotnet.runtime.js",
-        "kind": "required",
-        "expected": 3,
-        "actual": 0,
-        "status": "FAIL",
-        "inDefaultStage": true,
-        "oldSnippet11": ");const r=n.getArrayView();qn(6,r.length);const o=new WebAssembly.Module(r),i=n.getWasmImports(),c=new WebAssembly.Instance(o,i);for(let t=0;t<e.length;t++){con",
-        "newSnippet": null,
-        "anchorMatches": 0
-      },
-      {
-        "id": "P9-audit-import-runtime",
-        "file": "dotnet.runtime.js",
-        "kind": "audit",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": false
-      },
-      {
-        "id": "P6-native-node-module",
-        "file": "dotnet.native.js",
-        "kind": "required",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      },
-      {
-        "id": "P8-diag-emscripten-env",
-        "file": "dotnet.native.js",
-        "kind": "diagnostic",
-        "expected": 1,
-        "actual": 1,
-        "status": "pass",
-        "inDefaultStage": true
-      }
-    ],
-    "b1": {
-      "status": "n/a",
-      "note": "no SDK-generated config for this pack"
-    },
-    "assertions": [
-      {
-        "id": "A1-timer-tick-function",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:18"
-      },
-      {
-        "id": "A2-timer-slot",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:20"
-      },
-      {
-        "id": "A3-background-flag",
-        "file": "dotnet.runtime.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:22"
-      },
-      {
-        "id": "A4-safeSetTimeout-sites",
-        "file": "dotnet.runtime.js",
-        "expected": 3,
-        "actual": 2,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:24"
-      },
-      {
-        "id": "A5-module-export",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:26"
-      },
-      {
-        "id": "A6-safeSetTimeout-body",
-        "file": "dotnet.native.js",
-        "expected": 1,
-        "actual": 0,
-        "status": "FAIL",
-        "source": "spikes/S10/scripts/assert-runtime.mjs:28"
-      }
-    ],
-    "scan": {
-      "raw": {
-        "findingsNoAllowList": 11,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 1,
-          "dotnet.js new-WebAssembly.Module": 1,
-          "dotnet.native.js WebAssembly.instantiate": 3,
-          "dotnet.native.js instantiateStreaming": 4,
-          "dotnet.native.js WebAssembly.compile": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1
-        },
-        "withS1AllowList": {
-          "findings": 8,
-          "accepted": 7,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
-            "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 4,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 3,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
           ],
-          "unaccountedFindings": 4
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
+        },
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 5,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "11.0.0",
+          "action": "proceed",
+          "diagnostic": null,
+          "reasons": []
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 9,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 4,
+            "dotnet.native.js WebAssembly.instantiate": 1,
+            "dotnet.native.js instantiateStreaming": 1,
+            "dotnet.native.js new-WebAssembly.Module": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1,
+            "dotnet.runtime.js WebAssembly.instantiate": 1
+          },
+          "withS1AllowList": {
+            "findings": 0,
+            "accepted": 9,
+            "countMismatches": [],
+            "unaccountedFindings": 0
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": true,
+          "dotnet.runtime.js": true,
+          "dotnet.native.js": true
         }
       },
-      "patched": {
-        "findingsNoAllowList": 10,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 1,
-          "dotnet.native.js WebAssembly.instantiate": 3,
-          "dotnet.native.js instantiateStreaming": 4,
-          "dotnet.native.js WebAssembly.compile": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1
+      "files": {
+        "dotnet.js": {
+          "bytes": 38616,
+          "sha": "cc6cd2a485"
         },
-        "withS1AllowList": {
-          "findings": 7,
-          "accepted": 7,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
-            "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 3
+        "dotnet.runtime.js": {
+          "bytes": 212839,
+          "sha": "a360a8263d"
+        },
+        "dotnet.native.js": {
+          "bytes": 143393,
+          "sha": "25f370934d"
         }
       }
     },
-    "adapted": {
+    {
+      "id": "11.0.0 CoreCLR pack",
+      "version": "11.0.0",
+      "flavour": "11.0.0 CoreCLR pack",
+      "glue": "prebuilt",
+      "informational": true,
+      "missing": [],
+      "provenance": {},
       "patches": [
         {
           "id": "P1-probe-validate",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            0,
-            1
-          ],
+          "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P2-native-wasm-is-module",
@@ -2612,31 +2544,31 @@
           "inDefaultStage": true,
           "oldSnippet11": "\"):void 0;let n;if(\"function\"==typeof WebAssembly.compileStreaming&&\"application/wasm\"===t)n=await WebAssembly.compileStreaming(o);else{Me&&\"application/wasm\"!=",
           "newSnippet": null,
-          "anchorMatches": 0,
-          "adapted": true
+          "anchorMatches": 0
         },
         {
           "id": "P5-loader-node-imports",
           "file": "dotnet.js",
           "kind": "required",
-          "expected": [
-            1,
-            10
-          ],
+          "expected": 4,
           "actual": 1,
-          "status": "pass",
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
+          "newSnippet": "p&&(await async function(){return p&&!H&&(H=await import(/*! webpackIgnore: true */\"fs\")),H}(),await async function(){return p&&!K&&(K=await import(/*! webpackI",
+          "anchorMatches": 1
         },
         {
           "id": "P7-diag-loader-env",
           "file": "dotnet.js",
           "kind": "diagnostic",
           "expected": 1,
-          "actual": 1,
-          "status": "pass",
+          "actual": 0,
+          "status": "FAIL",
           "inDefaultStage": true,
-          "adapted": true
+          "oldSnippet11": ",Ce=je&&!De,Me=\"object\"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue=\"/\";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},int",
+          "newSnippet": "f importScripts,g=\"object\"==typeof window||b&&!p,y=!g&&!p,v=\"/\",w={};function R(){return w}function A(){if(!w.mainAssemblyName)throw new Error(\"Loader configura",
+          "anchorMatches": 1
         },
         {
           "id": "P9-audit-import",
@@ -2648,8 +2580,7 @@
           "inDefaultStage": false,
           "oldSnippet11": "to import '${t}' for ${e}`),e.moduleExports=await import(/*! webpackIgnore: true */t)}ke.libraryInitializers.push({scriptName:o,exports:e.moduleExports})}catch(",
           "newSnippet": null,
-          "anchorMatches": 0,
-          "adapted": false
+          "anchorMatches": 0
         },
         {
           "id": "P3-runtime-new-Function",
@@ -2661,8 +2592,7 @@
           "inDefaultStage": true,
           "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
           "newSnippet": null,
-          "anchorMatches": 0,
-          "adapted": true
+          "anchorMatches": 0
         },
         {
           "id": "P4-jiterpreter-new-Module",
@@ -2674,8 +2604,7 @@
           "inDefaultStage": true,
           "oldSnippet11": ");const r=n.getArrayView();qn(6,r.length);const o=new WebAssembly.Module(r),i=n.getWasmImports(),c=new WebAssembly.Instance(o,i);for(let t=0;t<e.length;t++){con",
           "newSnippet": null,
-          "anchorMatches": 0,
-          "adapted": false
+          "anchorMatches": 0
         },
         {
           "id": "P9-audit-import-runtime",
@@ -2684,21 +2613,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": false,
-          "adapted": false
-        },
-        {
-          "id": "P5b-runtime-node-imports",
-          "file": "dotnet.runtime.js",
-          "kind": "required",
-          "expected": [
-            0,
-            10
-          ],
-          "actual": 0,
-          "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": false
         },
         {
           "id": "P6-native-node-module",
@@ -2707,8 +2622,7 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": true
+          "inDefaultStage": true
         },
         {
           "id": "P8-diag-emscripten-env",
@@ -2717,48 +2631,13 @@
           "expected": 1,
           "actual": 1,
           "status": "pass",
-          "inDefaultStage": true,
-          "adapted": false
+          "inDefaultStage": true
         }
       ],
-      "postConditions": [
-        {
-          "id": "no byte-compile in loader",
-          "file": "dotnet.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in loader",
-          "file": "dotnet.js",
-          "remaining": 3,
-          "status": "FAIL"
-        },
-        {
-          "id": "no new Function in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no literal Node import() in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no new WebAssembly.Module in runtime",
-          "file": "dotnet.runtime.js",
-          "remaining": 0,
-          "status": "pass"
-        },
-        {
-          "id": "no Node import() in glue",
-          "file": "dotnet.native.js",
-          "remaining": 0,
-          "status": "pass"
-        }
-      ],
+      "b1": {
+        "status": "n/a",
+        "note": "no SDK-generated config for this pack"
+      },
       "assertions": [
         {
           "id": "A1-timer-tick-function",
@@ -2809,46 +2688,452 @@
           "source": "spikes/S10/scripts/assert-runtime.mjs:28"
         }
       ],
-      "scanPatched": {
-        "findingsNoAllowList": 10,
-        "byRule": {
-          "dotnet.js dynamic-import-nonliteral": 1,
-          "dotnet.native.js WebAssembly.instantiate": 3,
-          "dotnet.native.js instantiateStreaming": 4,
-          "dotnet.native.js WebAssembly.compile": 1,
-          "dotnet.runtime.js dynamic-import-nonliteral": 1
+      "scan": {
+        "raw": {
+          "findingsNoAllowList": 11,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 1,
+            "dotnet.js new-WebAssembly.Module": 1,
+            "dotnet.native.js WebAssembly.instantiate": 3,
+            "dotnet.native.js instantiateStreaming": 4,
+            "dotnet.native.js WebAssembly.compile": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1
+          },
+          "withS1AllowList": {
+            "findings": 8,
+            "accepted": 7,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
+              "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 4
+          }
         },
-        "withS1AllowList": {
-          "findings": 7,
-          "accepted": 7,
-          "countMismatches": [
-            "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
-            "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
-            "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
-            "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
-          ],
-          "unaccountedFindings": 3
+        "patched": {
+          "findingsNoAllowList": 10,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 1,
+            "dotnet.native.js WebAssembly.instantiate": 3,
+            "dotnet.native.js instantiateStreaming": 4,
+            "dotnet.native.js WebAssembly.compile": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1
+          },
+          "withS1AllowList": {
+            "findings": 7,
+            "accepted": 7,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
+              "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 3
+          }
         }
       },
-      "identicalTo11Output": {
-        "dotnet.js": false,
-        "dotnet.runtime.js": true,
-        "dotnet.native.js": true
-      }
-    },
-    "files": {
-      "dotnet.js": {
-        "bytes": 33464,
-        "sha": "1c0c2f7e4f"
+      "adapted": {
+        "patches": [
+          {
+            "id": "P1-probe-validate",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "inDefaultStage": true,
+            "oldSnippet11": "\"):void 0;let n;if(\"function\"==typeof WebAssembly.compileStreaming&&\"application/wasm\"===t)n=await WebAssembly.compileStreaming(o);else{Me&&\"application/wasm\"!=",
+            "newSnippet": null,
+            "anchorMatches": 0
+          },
+          {
+            "id": "P5-loader-node-imports",
+            "file": "dotnet.js",
+            "kind": "required",
+            "expected": 4,
+            "actual": 1,
+            "status": "FAIL",
+            "inDefaultStage": true,
+            "oldSnippet11": "255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */\"process\"),o=14;if(e.versions.node.split(\".\")[0]<o)throw new Error(`NodeJS at",
+            "newSnippet": "p&&(await async function(){return p&&!H&&(H=await import(/*! webpackIgnore: true */\"fs\")),H}(),await async function(){return p&&!K&&(K=await import(/*! webpackI",
+            "anchorMatches": 1
+          },
+          {
+            "id": "P7-diag-loader-env",
+            "file": "dotnet.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P9-audit-import",
+            "file": "dotnet.js",
+            "kind": "audit",
+            "expected": 4,
+            "actual": 0,
+            "status": "FAIL",
+            "inDefaultStage": false,
+            "oldSnippet11": "to import '${t}' for ${e}`),e.moduleExports=await import(/*! webpackIgnore: true */t)}ke.libraryInitializers.push({scriptName:o,exports:e.moduleExports})}catch(",
+            "newSnippet": null,
+            "anchorMatches": 0
+          },
+          {
+            "id": "P3-runtime-new-Function",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "inDefaultStage": true,
+            "oldSnippet11": "nDeclaration}; return fn.apply(proxy, [${o}]);`,s=new Function(\"proxy\",a)(r);if(void 0===s)return{type:\"undefined\"};if(Object(s)!==s)return\"object\"==typeof s&&n",
+            "newSnippet": null,
+            "anchorMatches": 0
+          },
+          {
+            "id": "P4-jiterpreter-new-Module",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 3,
+            "actual": 0,
+            "status": "FAIL",
+            "inDefaultStage": true,
+            "oldSnippet11": ");const r=n.getArrayView();qn(6,r.length);const o=new WebAssembly.Module(r),i=n.getWasmImports(),c=new WebAssembly.Instance(o,i);for(let t=0;t<e.length;t++){con",
+            "newSnippet": null,
+            "anchorMatches": 0
+          },
+          {
+            "id": "P9-audit-import-runtime",
+            "file": "dotnet.runtime.js",
+            "kind": "audit",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": false
+          },
+          {
+            "id": "P5b-runtime-node-imports",
+            "file": "dotnet.runtime.js",
+            "kind": "required",
+            "expected": 0,
+            "actual": 0,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P6-native-node-module",
+            "file": "dotnet.native.js",
+            "kind": "required",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          },
+          {
+            "id": "P8-diag-emscripten-env",
+            "file": "dotnet.native.js",
+            "kind": "diagnostic",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "inDefaultStage": true
+          }
+        ],
+        "postConditions": [
+          {
+            "id": "no byte-compile in loader",
+            "file": "dotnet.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in loader",
+            "file": "dotnet.js",
+            "remaining": 4,
+            "status": "FAIL"
+          },
+          {
+            "id": "no new Function in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no literal Node import() in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no new WebAssembly.Module in runtime",
+            "file": "dotnet.runtime.js",
+            "remaining": 0,
+            "status": "pass"
+          },
+          {
+            "id": "no Node import() in glue",
+            "file": "dotnet.native.js",
+            "remaining": 0,
+            "status": "pass"
+          }
+        ],
+        "captureLint": {
+          "original": [
+            {
+              "id": "P2-native-wasm-is-module",
+              "hardCoded": [
+                "n",
+                "e",
+                "o"
+              ]
+            },
+            {
+              "id": "P3-runtime-new-Function",
+              "hardCoded": [
+                "a"
+              ]
+            }
+          ],
+          "adaptedFailures": [],
+          "originalP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "FAIL",
+            "hardCoded": [
+              "n",
+              "e",
+              "o"
+            ]
+          },
+          "adaptedP2": {
+            "id": "P2-native-wasm-is-module",
+            "file": "dotnet.js",
+            "status": "pass",
+            "hardCoded": []
+          }
+        },
+        "assertions": [
+          {
+            "id": "A1-timer-tick-function",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:18"
+          },
+          {
+            "id": "A2-timer-slot",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:20"
+          },
+          {
+            "id": "A3-background-flag",
+            "file": "dotnet.runtime.js",
+            "expected": 1,
+            "actual": 0,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:22"
+          },
+          {
+            "id": "A4-safeSetTimeout-sites",
+            "file": "dotnet.runtime.js",
+            "expected": 3,
+            "actual": 2,
+            "status": "FAIL",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:24"
+          },
+          {
+            "id": "A5-module-export",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          },
+          {
+            "id": "A6-safeSetTimeout-body",
+            "file": "dotnet.native.js",
+            "expected": 1,
+            "actual": 1,
+            "status": "pass",
+            "source": "spikes/S10/scripts/assert-runtime.mjs:38-41 (original); adapted in spikes/S11/scripts/assertions-adapted.mjs"
+          }
+        ],
+        "policy": {
+          "status": "tested",
+          "baseline": "11.0.0",
+          "action": "fail",
+          "diagnostic": "CFW2011",
+          "reasons": [
+            "post-condition: no literal Node import() in loader",
+            "count: P2-native-wasm-is-module expected 1, found 0; P3-runtime-new-Function expected 1, found 0; P4-jiterpreter-new-Module expected 3, found 0; P5-loader-node-imports expected 4, found 1; P9-audit-import expected 4, found 0"
+          ]
+        },
+        "scanPatched": {
+          "findingsNoAllowList": 10,
+          "byRule": {
+            "dotnet.js dynamic-import-nonliteral": 1,
+            "dotnet.native.js WebAssembly.instantiate": 3,
+            "dotnet.native.js instantiateStreaming": 4,
+            "dotnet.native.js WebAssembly.compile": 1,
+            "dotnet.runtime.js dynamic-import-nonliteral": 1
+          },
+          "withS1AllowList": {
+            "findings": 7,
+            "accepted": 7,
+            "countMismatches": [
+              "allow entry [dynamic-import-nonliteral] \"import(\" pins 4 site(s) but 1 matched",
+              "allow entry [instantiateStreaming] \"instantiateStreaming\" pins 1 site(s) but 4 matched",
+              "allow entry [new-WebAssembly.Module] \"new WebAssembly.Module(bytes)\" pins 1 site(s) but 0 matched",
+              "allow entry [WebAssembly.instantiate] \"WebAssembly.instantiate(\" pins 1 site(s) but 0 matched"
+            ],
+            "unaccountedFindings": 3
+          }
+        },
+        "identicalTo11Output": {
+          "dotnet.js": false,
+          "dotnet.runtime.js": true,
+          "dotnet.native.js": true
+        }
       },
-      "dotnet.runtime.js": {
-        "bytes": 49175,
-        "sha": "074b8c1ff8"
-      },
-      "dotnet.native.js": {
-        "bytes": 118676,
-        "sha": "c64bd61776"
+      "files": {
+        "dotnet.js": {
+          "bytes": 33464,
+          "sha": "1c0c2f7e4f"
+        },
+        "dotnet.runtime.js": {
+          "bytes": 49175,
+          "sha": "074b8c1ff8"
+        },
+        "dotnet.native.js": {
+          "bytes": 118676,
+          "sha": "c64bd61776"
+        }
       }
     }
-  }
-]
+  ],
+  "policyScenarios": [
+    {
+      "name": "10.0.14 on the tested list",
+      "status": "tested",
+      "baseline": "10.0.14",
+      "action": "proceed",
+      "diagnostic": null,
+      "reasons": []
+    },
+    {
+      "name": "10.0.14 treated as an UNTESTED servicing release (tested list = 10.0.9, 11.0.0)",
+      "status": "untested-servicing",
+      "baseline": "10.0.9",
+      "action": "proceed-with-warning",
+      "diagnostic": "CFW2008 (warning)",
+      "reasons": [
+        "untested servicing release; counts equal the 10.0.9 baseline"
+      ]
+    },
+    {
+      "name": "11.0.0 treated as an UNTESTED major.minor (tested list = 10.0.x only)",
+      "status": "untested-major-minor",
+      "baseline": null,
+      "action": "fail",
+      "diagnostic": "CFW2008 (error)",
+      "reasons": [
+        "runtime pack major.minor is not in the tested list"
+      ]
+    },
+    {
+      "name": "same, with CloudflareAllowUntestedRuntime=true",
+      "status": "untested-major-minor",
+      "baseline": null,
+      "action": "proceed-with-warning",
+      "diagnostic": "CFW2008 (warning)",
+      "reasons": [
+        "untested major.minor accepted by CloudflareAllowUntestedRuntime; counts not asserted"
+      ]
+    },
+    {
+      "name": "hypothetical servicing release that changed the loader (10.0.14 counts judged against the 11.0.0 row)",
+      "status": "tested",
+      "baseline": "11.0.0",
+      "action": "fail",
+      "diagnostic": "CFW2011",
+      "reasons": [
+        "count: P1-probe-validate expected 1, found 0; P5-loader-node-imports expected 4, found 3; P5b-runtime-node-imports expected 0, found 2"
+      ]
+    },
+    {
+      "name": "hypothetical servicing release whose patched output still contains a forbidden construct",
+      "status": "tested",
+      "baseline": "10.0.14",
+      "action": "fail",
+      "diagnostic": "CFW2011",
+      "reasons": [
+        "post-condition: no literal Node import() in runtime"
+      ]
+    },
+    {
+      "name": "S1's ORIGINAL patch table (capture lint)",
+      "status": "tested",
+      "baseline": "11.0.0",
+      "action": "fail",
+      "diagnostic": "CFW2011",
+      "reasons": [
+        "capture lint: P2-native-wasm-is-module, P3-runtime-new-Function"
+      ]
+    }
+  ],
+  "mutationTest": [
+    {
+      "version": "10.0.9",
+      "assertionsMutated": 11,
+      "detectedByExactCount": 11
+    },
+    {
+      "version": "10.0.14",
+      "assertionsMutated": 11,
+      "detectedByExactCount": 11
+    },
+    {
+      "version": "11.0.0",
+      "assertionsMutated": 11,
+      "detectedByExactCount": 11
+    }
+  ],
+  "adaptedGlueAssertionMutation": [
+    {
+      "target": "11.0.0 relinked glue",
+      "a5OnOriginal": 1,
+      "a5OnMutated": 0,
+      "a6OnOriginal": 1,
+      "a6OnMutated": 0
+    },
+    {
+      "target": "11.0.0 prebuilt glue",
+      "a5OnOriginal": 1,
+      "a5OnMutated": 0,
+      "a6OnOriginal": 1,
+      "a6OnMutated": 0
+    },
+    {
+      "target": "10.0.14 prebuilt glue",
+      "a5OnOriginal": 1,
+      "a5OnMutated": 0,
+      "a6OnOriginal": 1,
+      "a6OnMutated": 0
+    }
+  ]
+}
