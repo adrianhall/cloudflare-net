@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk.WebAssembly">
 
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <!-- S1Tfm / S1Runtime: spikes/S11 builds this project against the .NET 10 runtime packs (default: net11.0, unchanged) -->
+    <TargetFramework Condition="'$(S1Tfm)' == ''">net11.0</TargetFramework>
+    <TargetFramework Condition="'$(S1Tfm)' != ''">$(S1Tfm)</TargetFramework>
+    <RuntimeFrameworkVersion Condition="'$(S1Runtime)' != ''">$(S1Runtime)</RuntimeFrameworkVersion>
     <OutputType>Exe</OutputType>
     <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
     <Nullable>enable</Nullable>

@@ -144,11 +144,54 @@ export function scanSource(original) {
   return out.sort((a, b) => a.line - b.line || a.col - b.col);
 }
 
+/**
+ * Scans files/directories and applies a count-pinned allow list. Exported so other harnesses (spikes/S11) reuse the
+ * exact scanner and allow-list semantics.
+ * @param {string[]} paths files or directories (relative paths are shown relative to `cwd`)
+ * @param {{allow?: Set<string>, allowEntries?: Array<{file:string, rule:string, contains:string, count:number, reason?:string}>, cwd?: string}} [opts]
+ * @returns {{files:number, findings:object[], accepted:object[], entryCounts:Array<{entry:object, matched:number, fileScanned:boolean}>}}
+ */
+export function scanPaths(paths, { allow = new Set(), allowEntries = [], cwd = process.cwd() } = {}) {
+  const findings = [];
+  const accepted = [];
+  const scannedFiles = [];
+  const matchedPerEntry = new Map(allowEntries.map((a) => [a, 0]));
+  let files = 0;
+  for (const root of paths) {
+    for (const f of walk(root)) {
+      if (!SCAN_EXT.has(extname(f))) continue;
+      files++;
+      scannedFiles.push(relative(cwd, f));
+      const text = readFileSync(f, "utf8");
+      for (const x of scanSource(text)) {
+        if (allow.has(x.rule)) continue;
+        const rel = relative(cwd, f);
+        const hit = allowEntries.find((a) => a.rule === x.rule && rel.endsWith(a.file) && x.snippet.includes(a.contains));
+        if (hit) {
+          matchedPerEntry.set(hit, matchedPerEntry.get(hit) + 1);
+          accepted.push({ file: rel, ...x, reason: hit.reason });
+        } else findings.push({ file: rel, ...x });
+      }
+    }
+  }
+  // Pinned counts: an entry whose file was scanned must match exactly `count` sites. A second site of the same kind
+  // (or a vanished one) is a finding, so the allow list cannot silently cover new code.
+  const entryCounts = [];
+  for (const [a, n] of matchedPerEntry) {
+    const fileScanned = scannedFiles.some((f) => f.endsWith(a.file));
+    entryCounts.push({ entry: a, matched: n, fileScanned });
+    if (fileScanned && n !== a.count) {
+      findings.push({ file: a.file, line: 0, col: 0, rule: "allow-list-count", snippet: `allow entry [${a.rule}] "${a.contains}" pins ${a.count} site(s) but ${n} matched` });
+    }
+  }
+  return { files, findings, accepted, entryCounts };
+}
+
 function main(argv) {
   const paths = [];
   let json = false;
   const allow = new Set();
-  const allowEntries = []; // [{file, rule, contains, reason}] reviewed-and-accepted findings
+  const allowEntries = []; // [{file, rule, contains, count, reason}] reviewed-and-accepted findings
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--json") json = true;
     else if (argv[i] === "--allow") argv[++i]?.split(",").forEach((r) => allow.add(r));
@@ -165,36 +208,7 @@ function main(argv) {
       return 2;
     }
   }
-  const findings = [];
-  const accepted = [];
-  const scannedFiles = [];
-  const matchedPerEntry = new Map(allowEntries.map((a) => [a, 0]));
-  let files = 0;
-  for (const root of paths) {
-    for (const f of walk(root)) {
-      if (!SCAN_EXT.has(extname(f))) continue;
-      files++;
-      scannedFiles.push(relative(process.cwd(), f));
-      const text = readFileSync(f, "utf8");
-      for (const x of scanSource(text)) {
-        if (allow.has(x.rule)) continue;
-        const rel = relative(process.cwd(), f);
-        const hit = allowEntries.find((a) => a.rule === x.rule && rel.endsWith(a.file) && x.snippet.includes(a.contains));
-        if (hit) {
-          matchedPerEntry.set(hit, matchedPerEntry.get(hit) + 1);
-          accepted.push({ file: rel, ...x, reason: hit.reason });
-        }
-        else findings.push({ file: rel, ...x });
-      }
-    }
-  }
-  // Pinned counts: an entry whose file was scanned must match exactly `count` sites. A second site of the same kind
-  // (or a vanished one) is a finding, so the allow list cannot silently cover new code.
-  for (const [a, n] of matchedPerEntry) {
-    if (scannedFiles.some((f) => f.endsWith(a.file)) && n !== a.count) {
-      findings.push({ file: a.file, line: 0, col: 0, rule: "allow-list-count", snippet: `allow entry [${a.rule}] "${a.contains}" pins ${a.count} site(s) but ${n} matched` });
-    }
-  }
+  const { files, findings, accepted } = scanPaths(paths, { allow, allowEntries });
   if (json) console.log(JSON.stringify({ files, findings, accepted }, null, 2));
   else {
     for (const x of findings) console.log(`${x.file}:${x.line}:${x.col}  [${x.rule}]  ${x.snippet}`);

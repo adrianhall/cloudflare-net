@@ -1,0 +1,190 @@
+[
+  {
+    "version": "10.0.9",
+    "patchSet": "original",
+    "stageExit": 1,
+    "stageError": "Error: patch P1-probe-validate on dotnet.js: expected 1 match(es), found 0"
+  },
+  {
+    "version": "10.0.9",
+    "patchSet": "adapted",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "10.0.9 + adapted",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 200,
+        "body": "Hello, workerd, from .NET 10.0.9 (browser-wasm); sum of squares 1..1000 = 333833500 "
+      },
+      "asyncImport": {
+        "status": 200,
+        "body": "C# awaited JS promise (5 ms) -> payload-from-js "
+      },
+      "bytes": {
+        "status": 200,
+        "body": "input 2 bytes: [111,107] xor 0x2a (C# byte[] out): [69,65] type=Uint8Array xor again == input: true js checksum of 2 bytes = 218; segment filled by JS = [0,0,64,65,66,67,0,0] "
+      },
+      "devLogErrors": []
+    }
+  },
+  {
+    "version": "10.0.9",
+    "patchSet": "adapted-with-original-P2",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "10.0.9 + adapted-with-original-P2",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 500,
+        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:978:31 "
+      },
+      "asyncImport": {
+        "status": 500,
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+      },
+      "bytes": {
+        "status": 500,
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-7OvMgl/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+      },
+      "devLogErrors": [
+        "Error: The service was stopped",
+        "at emitErrorNT (node:internal/streams/destroy:170:8)",
+        "at emitErrorCloseNT (node:internal/streams/destroy:129:3)"
+      ]
+    }
+  },
+  {
+    "version": "10.0.14",
+    "patchSet": "original",
+    "stageExit": 1,
+    "stageError": "Error: patch P1-probe-validate on dotnet.js: expected 1 match(es), found 0"
+  },
+  {
+    "version": "10.0.14",
+    "patchSet": "adapted",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "10.0.14 + adapted",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 200,
+        "body": "Hello, workerd, from .NET 10.0.14 (browser-wasm); sum of squares 1..1000 = 333833500 "
+      },
+      "asyncImport": {
+        "status": 200,
+        "body": "C# awaited JS promise (5 ms) -> payload-from-js "
+      },
+      "bytes": {
+        "status": 200,
+        "body": "input 2 bytes: [111,107] xor 0x2a (C# byte[] out): [69,65] type=Uint8Array xor again == input: true js checksum of 2 bytes = 218; segment filled by JS = [0,0,64,65,66,67,0,0] "
+      },
+      "devLogErrors": []
+    }
+  },
+  {
+    "version": "10.0.14",
+    "patchSet": "adapted-with-original-P2",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "10.0.14 + adapted-with-original-P2",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 500,
+        "body": "ERROR TypeError: Cannot read properties of undefined (reading 'arrayBuffer') at file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:978:31 "
+      },
+      "asyncImport": {
+        "status": 500,
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+      },
+      "bytes": {
+        "status": 500,
+        "body": "ERROR Error: Runtime module already loaded at ft (file://<repo>/spikes/S1/.wrangler/tmp/dev-wPINvQ/index.js:1854:18) at ut (file://<repo>/spikes/S1/.wrangler/tmp/de"
+      },
+      "devLogErrors": [
+        "✘ [ERROR] MONO_WASM: instantiate_wasm_module() failed TypeError: Cannot read properties of undefined (reading 'arrayBuffer')",
+        "Error: The service is no longer running",
+        "at emitErrorNT (node:internal/streams/destroy:170:8)"
+      ]
+    }
+  },
+  {
+    "version": "11.0.0",
+    "patchSet": "original",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "11.0.0 + original",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 200,
+        "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500 "
+      },
+      "asyncImport": {
+        "status": 200,
+        "body": "C# awaited JS promise (5 ms) -> payload-from-js "
+      },
+      "bytes": {
+        "status": 200,
+        "body": "input 2 bytes: [111,107] xor 0x2a (C# byte[] out): [69,65] type=Uint8Array xor again == input: true js checksum of 2 bytes = 218; segment filled by JS = [0,0,64,65,66,67,0,0] "
+      },
+      "devLogErrors": []
+    }
+  },
+  {
+    "version": "11.0.0",
+    "patchSet": "adapted",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "11.0.0 + adapted",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 200,
+        "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500 "
+      },
+      "asyncImport": {
+        "status": 200,
+        "body": "C# awaited JS promise (5 ms) -> payload-from-js "
+      },
+      "bytes": {
+        "status": 200,
+        "body": "input 2 bytes: [111,107] xor 0x2a (C# byte[] out): [69,65] type=Uint8Array xor again == input: true js checksum of 2 bytes = 218; segment filled by JS = [0,0,64,65,66,67,0,0] "
+      },
+      "devLogErrors": []
+    }
+  },
+  {
+    "version": "11.0.0",
+    "patchSet": "adapted-with-original-P2",
+    "stageExit": 0,
+    "stageError": null,
+    "probe": {
+      "label": "11.0.0 + adapted-with-original-P2",
+      "port": "8793",
+      "ready": true,
+      "hello": {
+        "status": 200,
+        "body": "Hello, workerd, from .NET 11.0.0 (browser-wasm); sum of squares 1..1000 = 333833500 "
+      },
+      "asyncImport": {
+        "status": 200,
+        "body": "C# awaited JS promise (5 ms) -> payload-from-js "
+      },
+      "bytes": {
+        "status": 200,
+        "body": "input 2 bytes: [111,107] xor 0x2a (C# byte[] out): [69,65] type=Uint8Array xor again == input: true js checksum of 2 bytes = 218; segment filled by JS = [0,0,64,65,66,67,0,0] "
+      },
+      "devLogErrors": []
+    }
+  }
+]

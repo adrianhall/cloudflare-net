@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- S11: produces the SDK-generated bundler-friendly dotnet.js (the B1 input) for a given target framework / runtime pack
+       version, with the same relevant switches as spikes/S1. Parameters: -p:S11Tfm=net10.0 -p:S11Runtime=10.0.14 -->
+  <PropertyGroup>
+    <TargetFramework>$(S11Tfm)</TargetFramework>
+    <RuntimeFrameworkVersion Condition="'$(S11Runtime)' != ''">$(S11Runtime)</RuntimeFrameworkVersion>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+</Project>
