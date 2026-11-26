@@ -26,7 +26,7 @@ public class PublishTests(PublishedHelloFixture hello)
         var w = hello.WorkerDir;
         foreach (var file in new[]
         {
-            "worker.mjs", "host.mjs", "host-entries.mjs", "host-imports.mjs", "host-config.generated.mjs", "build-info.generated.mjs",
+            "worker.mjs", "host.mjs", "host-entries.mjs", "host-imports.mjs", "host-scheduler.mjs", "host-config.generated.mjs", "build-info.generated.mjs",
             "dotnet/dotnet.js", "dotnet/dotnet.runtime.js", "dotnet/dotnet.native.js", "dotnet/dotnet.native.wasm", "dotnet/boot.generated.mjs", "dotnet/stage-manifest.json",
             "dotnet/managed/System.Private.CoreLib.bin", "dotnet/managed/Cloudflare.Workers.bin", "dotnet/managed/Fixture.bin",
         })
@@ -36,6 +36,7 @@ public class PublishTests(PublishedHelloFixture hello)
 
         // Assemblies are .bin Data modules (DEC-29); nothing else ships: no dll, symbols, maps or precompressed copies.
         var all = System.IO.Directory.GetFiles(w, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(w, f)).ToList();
+        Assert.DoesNotContain(all, f => f.Contains("host-test-hooks"));
         Assert.DoesNotContain(all, f => f.EndsWith(".dll") || f.EndsWith(".pdb") || f.EndsWith(".map") || f.EndsWith(".gz") || f.EndsWith(".br"));
         foreach (var file in new[] { "size-report.json", "size-report.md", "tools/verify-stamp.mjs", "tools/cfw-scan.mjs" })
         {
@@ -130,6 +131,30 @@ public class PublishFailureTests(PublishedHelloFixture hello)
         Assert.DoesNotContain("CFW2001", off.Output);
 
         // Leave the fixture in its published state for the other tests.
+        Assert.True(hello.Project.Dotnet("publish", "-c", "Release", "--nologo").Succeeded);
+    }
+
+    [Fact]
+    public void An_untested_servicing_runtime_publishes_with_a_CFW2008_warning_and_scans_against_the_baseline_list()
+    {
+        var result = hello.Project.Dotnet("publish", "-c", "Release", "--nologo", "-p:CloudflareRuntimeVersionLabel=11.0.3");
+        Assert.True(result.Succeeded, result.Output);
+        Assert.Contains("warning CFW2008", result.Output);
+        Assert.Contains("0 finding(s)", result.Output);
+        Assert.True(hello.Project.Dotnet("publish", "-c", "Release", "--nologo").Succeeded);
+    }
+
+    [Fact]
+    public void An_untested_major_minor_is_a_CFW2008_error_unless_the_override_is_set_and_then_the_nearest_list_applies()
+    {
+        var refused = hello.Project.Dotnet("publish", "-c", "Release", "--nologo", "-p:CloudflareRuntimeVersionLabel=12.0.0");
+        Assert.False(refused.Succeeded);
+        Assert.Contains("error CFW2008", refused.Output);
+
+        var allowed = hello.Project.Dotnet("publish", "-c", "Release", "--nologo", "-p:CloudflareRuntimeVersionLabel=12.0.0", "-p:CloudflareAllowUntestedRuntime=true");
+        Assert.True(allowed.Succeeded, allowed.Output);
+        Assert.Contains("warning CFW2008", allowed.Output);
+        Assert.Contains("using the allow list of 11.0.0", allowed.Output);
         Assert.True(hello.Project.Dotnet("publish", "-c", "Release", "--nologo").Succeeded);
     }
 

@@ -70,6 +70,8 @@
     <CloudflareConfigFragmentPath Condition="'$(CloudflareConfigFragmentPath)' == ''">cloudflare.dotnet.ts</CloudflareConfigFragmentPath>
     <CloudflareVerifyGeneratedConfig Condition="'$(CloudflareVerifyGeneratedConfig)' == '' and ('$(ContinuousIntegrationBuild)' == 'true' or '$(CI)' == 'true')">true</CloudflareVerifyGeneratedConfig>
     <CloudflareVerifyGeneratedConfig Condition="'$(CloudflareVerifyGeneratedConfig)' == ''">false</CloudflareVerifyGeneratedConfig>
+    <!-- Test builds only: adds the guarded host-test-hooks.mjs (lock summary, lock off). Never deploy such a build (verify-stamp refuses it, CFW2014). -->
+    <CloudflareTestHooks Condition="'$(CloudflareTestHooks)' == ''">false</CloudflareTestHooks>
     <CloudflareNodePath Condition="'$(CloudflareNodePath)' == ''">node</CloudflareNodePath>
     <CloudflareWorkerDir Condition="'$(CloudflareWorkerDir)' == ''">$(MSBuildProjectDirectory)/bin/worker</CloudflareWorkerDir>
   </PropertyGroup>

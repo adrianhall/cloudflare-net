@@ -6,10 +6,11 @@
 // Findings are printed in the canonical MSBuild format as CFW2004 errors. Self-contained: publish copies it (with data/) to
 // bin/worker.reports/tools/ for the template's `cf build` bundle scan.
 //
-// Usage: cfw-scan <dir-or-file>... [--json] [--allow <ruleId>[,<ruleId>...]] [--allow-file <file>] [--runtime <version>]
+// Usage: cfw-scan <dir-or-file>... [--json] [--allow <ruleId>[,<ruleId>...]] [--allow-file <file>] [--runtime <version>] [--allow-untested]
 // Exit code: 0 = no findings, 1 = findings, 2 = usage error.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, extname, relative } from "node:path";
+import { classifyRuntime, nearestTested } from "./runtime-version.mjs";
 
 /** Rules: id, regex (global), description. Order matters only for output. */
 export const RULES = [
@@ -196,6 +197,7 @@ function main(argv) {
   const paths = [];
   let json = false;
   let runtime = null;
+  let allowUntested = false;
   const allow = new Set();
   const allowEntries = []; // [{file, rule, contains, count, reason}] reviewed-and-accepted findings
   let allowFile = null;
@@ -204,14 +206,33 @@ function main(argv) {
     else if (argv[i] === "--allow") argv[++i]?.split(",").forEach((r) => allow.add(r));
     else if (argv[i] === "--allow-file") allowFile = argv[++i];
     else if (argv[i] === "--runtime") runtime = argv[++i];
+    else if (argv[i] === "--allow-untested") allowUntested = true;
     else paths.push(argv[i]);
   }
+  // The allow list resolves through the same baseline as the patch counts (data/tested-runtimes.json, runtime-version.mjs):
+  //  tested               its own list;
+  //  untested servicing   the list of the newest tested servicing row of its major.minor (counts must match: a mismatch is an error);
+  //  untested major.minor an error (CFW2008) unless --allow-untested: then the nearest tested version's list is used, count mismatches
+  //                       become warnings, and any new unreviewed finding is still a CFW2004 error.
+  let warnOnCountMismatch = false;
   if (!allowFile && runtime) {
-    const candidate = join(dirname(fileURLToPath(import.meta.url)), "data", `scan-allow.${runtime}.json`);
-    if (existsSync(candidate)) allowFile = candidate;
-    else {
-      console.error(`cfw-scan: error CFW2004: no reviewed allow list for runtime ${runtime} (${candidate}); every finding counts`);
+    const dataDir = join(dirname(fileURLToPath(import.meta.url)), "data");
+    const testedFile = join(dataDir, "tested-runtimes.json");
+    const tested = existsSync(testedFile) ? JSON.parse(readFileSync(testedFile, "utf8")).tested : [];
+    const cls = classifyRuntime(runtime, tested);
+    let listVersion = cls.baseline;
+    if (cls.status === "untested-major-minor") {
+      if (!allowUntested) {
+        console.error(`cfw-scan: error CFW2008: runtime ${runtime} is not in the tested list (${tested.join(", ")}); there is no reviewed allow list for it (set CloudflareAllowUntestedRuntime=true to scan against the nearest tested list)`);
+        return 1;
+      }
+      listVersion = nearestTested(runtime, tested);
+      warnOnCountMismatch = true;
+      console.log(`cfw-scan: warning CFW2008: runtime ${runtime} is untested; using the allow list of ${listVersion}, count mismatches are warnings`);
     }
+    const candidate = join(dataDir, `scan-allow.${listVersion}.json`);
+    if (listVersion && existsSync(candidate)) allowFile = candidate;
+    else console.error(`cfw-scan: error CFW2004: no reviewed allow list for runtime ${runtime} (${candidate}); every finding counts`);
   }
   if (allowFile) allowEntries.push(...JSON.parse(readFileSync(allowFile, "utf8")).filter((e) => e.file));
   if (paths.length === 0) {
@@ -224,11 +245,16 @@ function main(argv) {
       return 2;
     }
   }
-  const { files, findings, accepted } = scanPaths(paths, { allow, allowEntries });
-  if (json) console.log(JSON.stringify({ runtime, files, findings, accepted }, null, 2));
+  const scanned = scanPaths(paths, { allow, allowEntries });
+  const { files, accepted } = scanned;
+  // Under the untested-runtime override a changed count of a reviewed site is a warning; a site that matches no entry stays an error.
+  const countWarnings = warnOnCountMismatch ? scanned.findings.filter((f) => f.rule === "allow-list-count") : [];
+  const findings = warnOnCountMismatch ? scanned.findings.filter((f) => f.rule !== "allow-list-count") : scanned.findings;
+  if (json) console.log(JSON.stringify({ runtime, files, findings, countWarnings, accepted }, null, 2));
   else {
+    for (const x of countWarnings) console.log(`${x.file}(${x.line},${x.col}): warning CFW2004: [${x.rule}] ${x.snippet}`);
     for (const x of findings) console.error(`${x.file}(${x.line},${x.col}): error CFW2004: [${x.rule}] ${x.snippet}`);
-    console.log(`cfw-scan: runtime ${runtime ?? "(none)"}: ${files} file(s) scanned, ${findings.length} finding(s), ${accepted.length} accepted (reviewed)`);
+    console.log(`cfw-scan: runtime ${runtime ?? "(none)"}: ${files} file(s) scanned, ${findings.length} finding(s), ${countWarnings.length} count warning(s), ${accepted.length} accepted (reviewed)`);
   }
   return findings.length === 0 ? 0 : 1;
 }

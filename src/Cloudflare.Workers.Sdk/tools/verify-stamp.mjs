@@ -6,7 +6,7 @@
 // The stamp hashes every .mjs/.js file of the folder except the stamp file itself, in sorted order; .wasm and .bin payloads are covered
 // by Wrangler's own content hashing.
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,6 +42,10 @@ export function computeStamp(workerDir) {
  * @returns {{ ok: boolean, sha: string, message: string }}
  */
 export function verifyStamp(workerDir) {
+  // A folder built with CloudflareTestHooks=true must never be deployed (CFW2014): the hook module can switch the call lock off.
+  if (existsSync(join(workerDir, "host-test-hooks.mjs"))) {
+    return { ok: false, sha: "", message: `${workerDir} contains host-test-hooks.mjs: it was built with CloudflareTestHooks=true and must not be deployed (CFW2014); rebuild without it` };
+  }
   const { sha, content } = computeStamp(workerDir);
   let have = "";
   try {
@@ -66,7 +70,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   if (write) console.log(`stamped ${dir}: ${writeStamp(dir)}`);
   else {
     const r = verifyStamp(dir);
-    (r.ok ? console.log : console.error)(r.ok ? r.message : `verify-stamp: error CFW2011: ${r.message}`);
+    (r.ok ? console.log : console.error)(r.ok ? r.message : `verify-stamp: error ${r.message.includes("CFW2014") ? "CFW2014" : "CFW2011"}: ${r.message}`);
     process.exit(r.ok ? 0 : 1);
   }
 }

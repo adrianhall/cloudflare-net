@@ -55,7 +55,7 @@ export function buildReport(o) {
     };
   });
   const sum = (/** @type {typeof files} */ fs, /** @type {"bytes" | "gzip" | "brotli"} */ k) => fs.reduce((n, f) => n + f[k], 0);
-  const hostFiles = files.filter((f) => ["host.mjs", "host-entries.mjs", "host-imports.mjs", "worker.mjs"].includes(f.path));
+  const hostFiles = files.filter((f) => ["host.mjs", "host-entries.mjs", "host-imports.mjs", "host-scheduler.mjs", "worker.mjs"].includes(f.path));
   const total = sum(files, "bytes");
   /** @type {{ code: string, message: string }[]} */
   const violations = [];
@@ -114,6 +114,7 @@ function main() {
   writeFileSync(join(reportsDir, "size-report.md"), renderMarkdown(report, baseline));
   cpSync(join(here, "verify-stamp.mjs"), join(reportsDir, "tools/verify-stamp.mjs"));
   cpSync(join(here, "cfw-scan.mjs"), join(reportsDir, "tools/cfw-scan.mjs"));
+  cpSync(join(here, "runtime-version.mjs"), join(reportsDir, "tools/runtime-version.mjs"));
   cpSync(join(here, "data"), join(reportsDir, "tools/data"), { recursive: true });
 
   console.log(`cfw-report: ${report.files.length} files, ${kib(report.total.bytes)} KiB uncompressed (${(report.total.bytes / 1048576).toFixed(2)} MiB), gzip ${kib(report.total.gzip)} KiB, host JS ${kib(report.host.bytes)} KiB, budget ${report.budget.kb} KiB (${budgetMode}), ${report.aot ? "AOT" : "JIT"}`);

@@ -5,7 +5,7 @@
 //   --mode worker     writes <worker-dir>/worker.mjs from host/worker.template.mjs and the manifest
 // The manifest is the JSON between /*cfw-manifest-start*/ and /*cfw-manifest-end*/ in CloudflareManifest.g.cs, found under --manifest-root.
 // Usage: node cfw-config.mjs --mode fragment|worker --manifest-root <dir> --project-dir <dir> --worker-dir <dir>
-//          [--fragment cloudflare.dotnet.ts] [--template <file>] [--assembly-name <name>] [--verify]
+//          [--fragment cloudflare.dotnet.ts] [--template <file>] [--verify]
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (!argv[i].startsWith("--")) continue;
     const key = argv[i].slice(2);
-    out[key] = key === "verify" ? true : argv[++i];
+    out[key] = key === "verify" || key === "test-hooks" ? true : argv[++i];
   }
   return out;
 }
@@ -78,11 +78,15 @@ export function renderFragment(manifest, entrypoint) {
  * @param {string} template
  * @param {any} manifest
  */
-export function renderWorker(template, manifest) {
+export function renderWorker(template, manifest, { testHooks = false } = {}) {
   void manifest; // P1: HTTP only; DO and Workflow classes are generated from the manifest in later phases
-  const defaultExport = ["export default {", "  fetch: (request, env, ctx) => hostFetch(request, env, ctx),", "};"].join("\n");
+  // A test-hooks build (never deployed: verify-stamp refuses it) answers /__cfw/* itself before the host sees the request.
+  const fetchLine = testHooks
+    ? "  fetch: (request, env, ctx) => testFetch(request) ?? hostFetch(request, env, ctx),"
+    : "  fetch: (request, env, ctx) => hostFetch(request, env, ctx),";
+  const defaultExport = ["export default {", fetchLine, "};"].join("\n");
   const replacements = new Map([
-    ["/*@cfw:imports*/", ""],
+    ["/*@cfw:imports*/", testHooks ? 'import { testFetch } from "./host-test-hooks.mjs";' : ""],
     ["/*@cfw:do-classes*/", ""],
     ["/*@cfw:workflow-classes*/", ""],
     ["/*@cfw:default-export*/", defaultExport],
@@ -109,10 +113,14 @@ function main() {
   const projectDir = resolve(String(a["project-dir"] ?? "."));
   const workerDir = resolve(String(a["worker-dir"] ?? join(projectDir, "bin/worker")));
   const manifestFile = findManifestFile(resolve(String(a["manifest-root"] ?? "")));
+  // The generator always writes the manifest (an empty one when there are no handlers), so a missing file means the generator did not run
+  // for this project (analyzers disabled, EmitCompilerGeneratedFiles off, a wrong path): an error, never an empty Worker (review fix).
+  if (!manifestFile) {
+    error("CFW2013", `no CloudflareManifest.g.cs under ${resolve(String(a["manifest-root"] ?? ""))}: the Cloudflare.Workers generator did not run for this project (is the Cloudflare.Workers analyzer disabled, or EmitCompilerGeneratedFiles/CompilerGeneratedFilesOutputPath overridden?)`, resolve(String(a["manifest-root"] ?? "")));
+    return 1;
+  }
   /** @type {any} */
-  let manifest;
-  if (manifestFile) manifest = readManifest(manifestFile);
-  else manifest = { version: 1, worker: String(a["assembly-name"] ?? "Worker"), http: [] };
+  const manifest = readManifest(manifestFile);
 
   if (mode === "fragment") {
     const fragmentPath = resolve(projectDir, String(a.fragment ?? "cloudflare.dotnet.ts"));
@@ -132,7 +140,7 @@ function main() {
   if (mode === "worker") {
     const templatePath = resolve(String(a.template));
     mkdirSync(workerDir, { recursive: true });
-    writeIfChanged(join(workerDir, "worker.mjs"), renderWorker(readFileSync(templatePath, "utf8"), manifest));
+    writeIfChanged(join(workerDir, "worker.mjs"), renderWorker(readFileSync(templatePath, "utf8"), manifest, { testHooks: a["test-hooks"] === true }));
     return 0;
   }
   error("CFW2011", "cfw-config: --mode must be fragment or worker");

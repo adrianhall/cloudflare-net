@@ -179,3 +179,33 @@ describe("capture lint (DEC-64 (c))", () => {
     assert.deepEqual(patches.hardCodedShortIdentifiers('let $1;{const cfwBuf=await $2.arrayBuffer();throw new Error("a b c")}'), []);
   });
 });
+
+describe("captured identifiers (S11: a hard-coded minified name passed its count and broke the first request)", () => {
+  // Shapes of the 11.0.0 loader, with every minified identifier renamed: the patched output must use the fixture's own names.
+  const loader = [
+    'let QQ;if("function"==typeof WebAssembly.compileStreaming&&"application/wasm"===tt)QQ=await WebAssembly.compileStreaming(RR);',
+    'else{Me&&"application/wasm"!==tt&&v("falling back");const ee=await RR.arrayBuffer();QQ=Se?await Promise.resolve(new WebAssembly.Module(ee)):await WebAssembly.compile(ee)}',
+  ].join("");
+  const p2 = patches.PATCHES.find((p) => p.id === "P2");
+  const p3 = patches.PATCHES.find((p) => p.id === "P3");
+
+  test("P2 reads the response variable and assigns the result variable of the fixture", () => {
+    const r = patches.applyPatch(`${loader};next()`, p2, 1);
+    assert.equal(r.ok, true);
+    assert.match(r.text, /^let QQ;\{const cfwBuf=await RR\.arrayBuffer\(\);/);
+    assert.match(r.text, /QQ=cfwBuf\};next\(\)$/);
+    // The S1 hard-coded names (`o`, `n`, `e`) must not appear.
+    assert.doesNotMatch(r.text, /await o\.arrayBuffer|\bn=e\b|let n;/);
+  });
+
+  test("P3 keeps the fixture's argument name", () => {
+    const r = patches.applyPatch('s=new Function("proxy",zq)(r)', p3, 1);
+    assert.equal(r.text, 's=cfwNoCompile("proxy",zq)(r)');
+  });
+
+  test("P5 and P5b keep the Node specifier of the match", () => {
+    const p5 = patches.PATCHES.find((p) => p.id === "P5");
+    assert.equal(patches.applyPatch('x=import(/*! webpackIgnore: true */"fs")', p5, 1).text, 'x=cfwNoNode("fs")');
+  });
+});
+

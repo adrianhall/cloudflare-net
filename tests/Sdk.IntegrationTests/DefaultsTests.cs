@@ -15,7 +15,7 @@ public class DefaultsTests
         "GenerateDocumentationFile", "Nullable", "ImplicitUsings", "LangVersion", "EnableTrimAnalyzer", "EnableAotAnalyzer", "OutputType", "AllowUnsafeBlocks",
         "EmitCompilerGeneratedFiles", "CloudflareAot", "CloudflareAotHint", "CloudflareSizeBudgetKB", "CloudflareSizeBudgetMode", "CloudflareGcNurseryMB",
         "CloudflareLockTimeoutMs", "CloudflareHoldTimeoutMs", "CloudflareAllowUntestedRuntime", "CloudflareMaxBodyBytes", "CloudflareDetailedErrors",
-        "CloudflareConfigFragmentPath", "CloudflareVerifyGeneratedConfig", "CloudflareWorkerDir", "CloudflarePublish", "CloudflareSdkVersion", "CompilerGeneratedFilesOutputPath",
+        "CloudflareConfigFragmentPath", "CloudflareVerifyGeneratedConfig", "CloudflareWorkerDir", "CloudflareTestHooks", "CloudflarePublish", "CloudflareSdkVersion", "CompilerGeneratedFilesOutputPath",
     ];
 
     private static Dictionary<string, string> Evaluate(FixtureProject project, params string[] extra)
@@ -45,7 +45,7 @@ public class DefaultsTests
             ["AllowUnsafeBlocks"] = "true", ["EmitCompilerGeneratedFiles"] = "true", ["CloudflareAot"] = "false", ["CloudflareAotHint"] = "true",
             ["CloudflareSizeBudgetKB"] = "16384", ["CloudflareSizeBudgetMode"] = "Error", ["CloudflareGcNurseryMB"] = "2", ["CloudflareLockTimeoutMs"] = "30000",
             ["CloudflareHoldTimeoutMs"] = "60000", ["CloudflareAllowUntestedRuntime"] = "false", ["CloudflareMaxBodyBytes"] = "4194304", ["CloudflareDetailedErrors"] = "false",
-            ["CloudflareConfigFragmentPath"] = "cloudflare.dotnet.ts", ["CloudflareVerifyGeneratedConfig"] = "false", ["CloudflarePublish"] = "true", ["CloudflareSdkVersion"] = Repo.Version,
+            ["CloudflareConfigFragmentPath"] = "cloudflare.dotnet.ts", ["CloudflareTestHooks"] = "false", ["CloudflareVerifyGeneratedConfig"] = "false", ["CloudflarePublish"] = "true", ["CloudflareSdkVersion"] = Repo.Version,
         };
         foreach (var (name, value) in expected) Assert.Equal(value, p[name]);
         Assert.Equal(project.Path_("bin", "worker"), p["CloudflareWorkerDir"]);

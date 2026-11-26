@@ -36,3 +36,7 @@
     verify: custom domain cfw-e2e-0gytp680-hello.cfapps.uk: gone (domains 0 listed over 1 page(s))
     ```
     Only the shared service token `cfnet-spikes` remains (kept by design).
+
+## 2026-11-26 — P1 review fixes
+
+Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeout` (new `host-scheduler.mjs`, 9 unit tests), untested-runtime scan baseline (8 end-to-end stage+scan tests, 2 publish tests with `CloudflareRuntimeVersionLabel`), process-group registry and pack cleanup (3 tests), simultaneous WT-ASYNC-PAR with lock-summary assertions and a lock-off negative control (guarded test hooks), capture test with renamed identifiers, `startError` cleared on retry (not unit-tested: `host.mjs` imports the loader), `/delay` clamp, `CFW2013`. `node eng/ci.mjs` green in 2.9 min: 14 eng/e2e, 75 runtime, 38 generator, 27 SDK (incl. the node tool tests), 16 workerd.

@@ -113,24 +113,7 @@ export function applyPatch(text, patch, expected) {
   return { text: text.split(patch.pattern).join(patch.replacement), count, ok: true };
 }
 
-/**
- * Classifies a runtime-pack version against the tested list (S11 §10).
- *  - tested: the exact version has its own row.
- *  - untested-servicing: same major.minor as a tested version; the newest tested row of that major.minor is the baseline.
- *  - untested-major-minor: no tested version with this major.minor; no count row exists.
- * @param {string} version
- * @param {string[]} tested
- */
-export function classifyRuntime(version, tested) {
-  if (tested.includes(version)) return { status: "tested", baseline: version };
-  const majorMinor = (/** @type {string} */ v) => v.split(".").slice(0, 2).join(".");
-  const sameLine = tested.filter((t) => majorMinor(t) === majorMinor(version));
-  if (sameLine.length) {
-    const patch = (/** @type {string} */ v) => Number(v.split(".")[2]);
-    return { status: "untested-servicing", baseline: sameLine.sort((a, b) => patch(a) - patch(b)).at(-1) ?? null };
-  }
-  return { status: "untested-major-minor", baseline: null };
-}
+export { classifyRuntime } from "./runtime-version.mjs";
 
 // ---- capture lint (DEC-64 (c)) ----
 const SHORT_OK = new Set(["if", "in", "of", "do"]); // 2-letter JS keywords

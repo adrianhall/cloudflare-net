@@ -48,7 +48,7 @@
       <_CfwVerifyArg Condition="'$(CloudflareVerifyGeneratedConfig)' == 'true'">--verify</_CfwVerifyArg>
     </PropertyGroup>
     <Exec Condition="'$(_CloudflareNodeOk)' == 'true'" WorkingDirectory="$(MSBuildProjectDirectory)"
-          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode fragment --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --fragment &quot;$(CloudflareConfigFragmentPath)&quot; --assembly-name &quot;$(AssemblyName)&quot; $(_CfwVerifyArg)" />
+          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode fragment --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --fragment &quot;$(CloudflareConfigFragmentPath)&quot; $(_CfwVerifyArg)" />
   </Target>
 
   <!-- ===== CloudflarePackageWorker: after Publish (CloudflarePublish only; spec §9.1 steps 1-4, 6a) ===== -->
@@ -62,22 +62,27 @@
     <PropertyGroup>
       <_CfwRuntimeVersion>%(_CfwRuntimePack.NuGetPackageVersion)</_CfwRuntimeVersion>
       <_CfwRuntimeVersion Condition="'$(_CfwRuntimeVersion)' == ''">$(BundledNETCoreAppPackageVersion)</_CfwRuntimeVersion>
+      <!-- Test seam for the CFW2008 policy (MT-LOADER-PATCH): label the runtime pack as another version. Not a user property. -->
+      <_CfwRuntimeVersion Condition="'$(CloudflareRuntimeVersionLabel)' != ''">$(CloudflareRuntimeVersionLabel)</_CfwRuntimeVersion>
+      <_CfwScanArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">--allow-untested</_CfwScanArgs>
       <_CfwStageArgs>--publish-dir &quot;$(PublishDir)&quot; --out &quot;$(CloudflareWorkerDir)&quot; --runtime-version &quot;$(_CfwRuntimeVersion)&quot; --host-dir &quot;$(_CloudflareHostDir)&quot;</_CfwStageArgs>
       <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">$(_CfwStageArgs) --allow-untested</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareDetailedErrors)' == 'true'">$(_CfwStageArgs) --detailed-errors</_CfwStageArgs>
+      <_CfwStageArgs Condition="'$(CloudflareTestHooks)' == 'true'">$(_CfwStageArgs) --test-hooks</_CfwStageArgs>
+      <_CfwWorkerArgs Condition="'$(CloudflareTestHooks)' == 'true'">--test-hooks</_CfwWorkerArgs>
     </PropertyGroup>
 
     <!-- 1-3: patch set P1-P6/P5b + B1 with exact counts (CFW2011, CFW2008), post-conditions, assertions A1-A9, .bin rename, boot config -->
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-stage.mjs&quot; $(_CfwStageArgs)" />
     <!-- 4: worker.mjs from the manifest -->
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)"
-          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode worker --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --template &quot;$(_CloudflareHostDir)worker.template.mjs&quot; --assembly-name &quot;$(AssemblyName)&quot;" />
+          Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode worker --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --template &quot;$(_CloudflareHostDir)worker.template.mjs&quot; $(_CfwWorkerArgs)" />
     <!-- 6a: build stamp over every script of the folder (DEC-69) -->
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-stamp.mjs&quot; &quot;$(CloudflareWorkerDir)&quot;" />
     <!-- 2: strict cfw-scan with the reviewed allow list of this runtime version (CFW2004) -->
-    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-scan.mjs&quot; &quot;$(CloudflareWorkerDir)&quot; --runtime &quot;$(_CfwRuntimeVersion)&quot;" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-scan.mjs&quot; &quot;$(CloudflareWorkerDir)&quot; --runtime &quot;$(_CfwRuntimeVersion)&quot; $(_CfwScanArgs)" />
   </Target>
 
   <!-- ===== CloudflareSizeGate: size report and budget gate (spec §9.1 steps 5-6, CFW2001) ===== -->

@@ -1,0 +1,4 @@
+# MSBuild response file for every build of this repo: no lingering MSBuild nodes or Roslyn servers. A re-packed SDK is then always
+# seen by the next build, and nothing machine-wide has to be shut down (other agents' builds share this machine).
+-nodeReuse:false
+-p:UseSharedCompilation=false

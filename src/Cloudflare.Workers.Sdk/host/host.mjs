@@ -10,9 +10,9 @@ import bootConfig from "./dotnet/boot.generated.mjs";
 import buildInfo from "./build-info.generated.mjs";
 import config from "./host-config.generated.mjs";
 import { hostImports } from "./host-imports.mjs";
+import { installSchedulerHook, lingerUntilIdle, monoEntries, rescueOverdue, schedState } from "./host-scheduler.mjs";
 
 /** @typedef {{ waitUntil(p: Promise<unknown>): void }} CtxLike */
-/** @typedef {{ kind: string, func: Function, due: number, fake: boolean, state: { rescued: boolean } }} MonoEntry */
 
 /** A failure the host maps to an HTTP status and an `X-CFW-Reason` header (503 lock-timeout / runtime-suspect, 500 runtime-dead). */
 export class CfwError extends Error {
@@ -59,147 +59,12 @@ async function start() {
     .create();
   api.setModuleImports("cfw", hostImports);
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).
-  installSchedulerHook(api.Module);
+  installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
   await api.runMain();
+  isolate.startError = undefined; // a successful retry returns runtimeState() to ok
   console.log(JSON.stringify({ cfw: "started", build: buildInfo.sha, aot: config.aot }));
   return { api, exports: assemblyExports.Cloudflare.Workers.Internal.Entry };
-}
-
-// ---- scheduler fallback (DEC-69) ----
-/** Mono's pending timeouts, by handle. Cancelled ones (their request context ended) never fire and are rescued by hand. */
-/** @type {Map<unknown, MonoEntry>} */
-const monoEntries = new Map();
-let lastMonoActivity = 0;
-let fakeHandles = 0;
-/** @type {((e: MonoEntry) => void) | null} */
-let fireFake = null;
-/** @type {((e: MonoEntry) => void) | null} */
-let fireRescuedReal = null;
-
-/** The exact refusal workerd gives for a timer armed outside any request context. Anything else is not ours to swallow. */
-const GLOBAL_SCOPE_REFUSAL = "Disallowed operation called within global scope";
-/** @param {any} err */
-const isGlobalScopeRefusal = (err) => err instanceof Error && typeof err.message === "string" && err.message.startsWith(GLOBAL_SCOPE_REFUSAL);
-/** @param {any} e */
-const isExitStatus = (e) => e?.name === "ExitStatus";
-
-/** @param {any} Module */
-function installSchedulerHook(Module) {
-  if (typeof Module.safeSetTimeout !== "function") throw new Error("CFW2011-class failure: Module.safeSetTimeout missing (runtime layout changed)");
-  for (const name of ["runtimeKeepalivePush", "runtimeKeepalivePop", "maybeExit"]) {
-    if (typeof Module[name] !== "function") throw new Error(`CFW2011-class failure: the runtime glue does not export Module.${name} (assertion A7-A9)`);
-  }
-  const origSet = Module.safeSetTimeout.bind(Module);
-  const kaPush = Module.runtimeKeepalivePush.bind(Module);
-  const kaPop = Module.runtimeKeepalivePop.bind(Module);
-  const maybeExit = Module.maybeExit.bind(Module);
-  const origClear = globalThis.clearTimeout.bind(globalThis);
-
-  /**
-   * What the glue's callUserCallback does, for callbacks the host fires itself: run, treat ExitStatus / "unwind" as handled,
-   * rethrow anything else, then maybeExit(). A thrown ExitStatus is logged: the runtime exited while a fallback ran (DEC-68).
-   * @param {() => unknown} fn
-   * @param {string} what
-   */
-  const callUserCallbackLike = (fn, what) => {
-    try {
-      return fn();
-    } catch (e) {
-      if (isExitStatus(e) || e === "unwind") {
-        if (isExitStatus(e)) console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status: /** @type {any} */ (e).status, isolate: isolateId() }));
-        return;
-      }
-      throw e;
-    } finally {
-      try {
-        maybeExit();
-      } catch {
-        // the glue swallows this too
-      }
-    }
-  };
-  fireFake = (e) => {
-    lastMonoActivity = performance.now();
-    kaPop(); // the +1 the glue made before its setTimeout threw is released now, as the glue releases it at a real fire
-    callUserCallbackLike(() => e.func(), "fake-fire");
-  };
-  fireRescuedReal = (e) => {
-    e.state.rescued = true; // the cancelled real timeout will not fire; if it was merely late it must not pop a second time
-    kaPop();
-    callUserCallbackLike(() => e.func(), "rescued-real");
-  };
-
-  globalThis.clearTimeout = (h) => {
-    if (monoEntries.delete(h)) lastMonoActivity = performance.now();
-    return origClear(h);
-  };
-
-  /**
-   * @param {Function} func
-   * @param {number} ms
-   */
-  Module.safeSetTimeout = (func, ms) => {
-    // The timer callback is a named function of dotnet.runtime.js (assertion A1); the background job is a minified local.
-    const kind = func.name === "mono_wasm_schedule_timer_tick" ? "timer" : "bg";
-    lastMonoActivity = performance.now();
-    /** @type {unknown} */
-    let handle;
-    let fake = false;
-    const state = { rescued: false };
-    const onFire = () => {
-      if (state.rescued) {
-        // The host already ran this callback (it looked cancelled) and popped for it; the glue popped again just before calling us.
-        kaPush();
-        return;
-      }
-      lastMonoActivity = performance.now();
-      monoEntries.delete(handle);
-      func();
-    };
-    try {
-      handle = origSet(onFire, ms);
-    } catch (err) {
-      if (!isGlobalScopeRefusal(err)) {
-        kaPop(); // release the push the glue made before its setTimeout threw, let the error through unchanged
-        throw err;
-      }
-      // A timeout armed from a continuation that belongs to no request: workerd refuses it, Mono thinks it scheduled one. The glue's +1
-      // stays as the keepalive of this pending (fake) entry until it fires or Mono clears it.
-      handle = `cfwfake${++fakeHandles}`;
-      fake = true;
-    }
-    monoEntries.set(handle, { kind, func, due: performance.now() + ms, fake, state });
-    return handle;
-  };
-}
-
-/**
- * Mono timeouts that workerd cancelled never fire and never clear: Mono's "already scheduled" state then stays set and every later
- * async continuation hangs. An overdue entry is therefore run by hand from the current (live) context; a fake entry when it is due.
- */
-function rescueOverdue() {
-  const now = performance.now();
-  for (const [h, e] of monoEntries) {
-    if (now - e.due < (e.fake ? 0 : GAP.overdueMs)) continue;
-    monoEntries.delete(h);
-    lockState.rescues++;
-    try {
-      if (e.fake) fireFake?.(e);
-      else fireRescuedReal?.(e);
-    } catch {
-      // a failing Mono callback is the managed call's problem, not the lock's
-    }
-  }
-}
-
-/** Idle-aware linger (DEC-65): at least one macrotask, then until no Mono entry is pending, at most 200 turns. */
-async function lingerUntilIdle() {
-  for (let i = 0; i < 200; i++) {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    rescueOverdue();
-    if (monoEntries.size === 0) return;
-  }
 }
 
 // ---- per-isolate FIFO call lock (mutexfifo, DEC-69) ----
@@ -207,8 +72,22 @@ async function lingerUntilIdle() {
  * @typedef {{ id: string, n: number, t0: number, seen: number, lastPoll: number, hbHolder: Holder | null, hbSeen: number, silentMs: number, gone: boolean, dropped: boolean }} Ticket
  * @typedef {{ id: string, since: number, seen: number, orphan: boolean, done: boolean }} Holder
  */
-/** @type {{ held: Holder | null, queue: Ticket[], seq: number, suspect: { reason: string } | null, dead: boolean, recycled: boolean, rescues: number, lockTimeouts: number, holdTimeouts: number, orphans: number }} */
-const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, rescues: 0, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
+/** @type {{ held: Holder | null, queue: Ticket[], seq: number, suspect: { reason: string } | null, dead: boolean, recycled: boolean, lockTimeouts: number, holdTimeouts: number, orphans: number }} */
+const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
+// Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
+// and the number of async managed calls in flight (always <= 1 while the lock is on).
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0 };
+
+/**
+ * Seam for the guarded test-hook module (host-test-hooks.mjs). That module is copied into a Worker folder only by a build with
+ * CloudflareTestHooks=true, and verify-stamp refuses to deploy a folder that contains it; production builds never import it.
+ */
+export const testHooks = { disableLock: false };
+
+/** Resets the peak counters (test hooks). */
+export function resetPeaks() {
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0 });
+}
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
 /** @param {string} reason */
@@ -237,6 +116,7 @@ async function acquire(id, signal) {
   /** @type {Ticket} */
   const ticket = { id, n: ++lockState.seq, t0: start, seen: start, lastPoll: start, hbHolder: null, hbSeen: 0, silentMs: 0, gone: false, dropped: false };
   lockState.queue.push(ticket);
+  peaks.maxQueue = Math.max(peaks.maxQueue, lockState.queue.length);
   const onAbort = () => {
     ticket.gone = true;
     removeTicket(ticket);
@@ -278,7 +158,7 @@ async function acquire(id, signal) {
           lockState.orphans++;
         }
       }
-      if (h && h.orphan && monoEntries.size === 0 && now - lastMonoActivity > GAP.drainGraceMs) {
+      if (h && h.orphan && monoEntries.size === 0 && now - schedState.lastMonoActivity > GAP.drainGraceMs) {
         // Mono has finished as far as the host can tell: the orphan's work is done. (An orphan waiting on a JS promise shows no Mono
         // entries and is released early; DEC-69 limitation.)
         lockState.held = null;
@@ -292,6 +172,9 @@ async function acquire(id, signal) {
       if (!lockState.held && lockState.queue[0] === ticket) {
         lockState.queue.shift();
         lockState.held = { id, since: now, seen: now, orphan: false, done: false };
+        peaks.acquisitions++;
+        if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
+        peaks.lastTicket = ticket.n;
         return ticket;
       }
       if (now - ticket.t0 > config.lockTimeoutMs) {
@@ -365,26 +248,34 @@ export async function run({ id, ctxLike, isAsync, call, signal }) {
     const rt = await ensureRuntime();
     async = typeof isAsync === "function" ? isAsync(rt.exports) : isAsync;
     if (!async) return await call(rt.exports);
-    try {
-      await acquire(id, signal);
-    } catch (e) {
-      needRecycle = !!lockState.suspect;
-      throw e;
+    const locked = !testHooks.disableLock;
+    if (locked) {
+      try {
+        await acquire(id, signal);
+      } catch (e) {
+        needRecycle = !!lockState.suspect;
+        throw e;
+      }
     }
+    peaks.maxActive = Math.max(peaks.maxActive, ++peaks.active);
     /** @type {Promise<T>} */
     let p;
     try {
       p = Promise.resolve(call(rt.exports));
     } catch (e) {
-      releaseLock(id);
+      peaks.active--;
+      if (locked) releaseLock(id);
       throw e;
     }
-    startHeartbeat(/** @type {Holder} */ (lockState.held));
-    p.then(() => releaseLock(id), () => releaseLock(id)); // fast path; if the request was cancelled this never runs (the orphan rule covers it)
+    if (locked) {
+      startHeartbeat(/** @type {Holder} */ (lockState.held));
+      p.then(() => releaseLock(id), () => releaseLock(id)); // fast path; if the request was cancelled this never runs (the orphan rule covers it)
+    }
     try {
       return await p;
     } finally {
-      releaseLock(id);
+      peaks.active--;
+      if (locked) releaseLock(id);
     }
   } catch (e) {
     if (!(e instanceof CfwError) && isDeadRuntimeError(e)) {
@@ -407,5 +298,5 @@ export function runtimeState() {
 
 /** Compact lock counters and the build stamp, for logs and error details. */
 export function lockSummary() {
-  return { build: buildInfo.sha, state: runtimeState(), rescues: lockState.rescues, lockTimeouts: lockState.lockTimeouts, holdTimeouts: lockState.holdTimeouts, orphans: lockState.orphans, queued: lockState.queue.length };
+  return { build: buildInfo.sha, state: runtimeState(), rescues: schedState.rescues, lockTimeouts: lockState.lockTimeouts, holdTimeouts: lockState.holdTimeouts, orphans: lockState.orphans, queued: lockState.queue.length, ...peaks };
 }

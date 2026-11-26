@@ -1,5 +1,8 @@
 // Runs steps with per-step hard timeouts and prints a summary with the test counts the steps report.
-import { listProcesses, runCommand } from "./proc.mjs";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { PGID_FILE_ENV, killRegisteredGroups, listProcesses, runCommand } from "./proc.mjs";
 
 /** @param {string} output @param {string} kind */
 function testCounts(output, kind) {
@@ -29,7 +32,22 @@ export async function runSteps(stageName, steps, o = {}) {
   for (const step of steps) {
     const started = Date.now();
     console.log(`\n--- ${step.name}\n$ ${step.cmd} ${step.args.join(" ")}   (cwd ${step.cwd}, timeout ${step.timeoutMs / 1000}s)`);
-    const r = await runCommand(step.cmd, step.args, { cwd: step.cwd, timeoutMs: step.timeoutMs, env: step.env });
+    // Every process group a test starts with startProcess registers itself here; they are killed by PID when the step ends or times out,
+    // not only the step's own group.
+    const registryDir = mkdtempSync(join(tmpdir(), "cfw-pgids-"));
+    const registry = join(registryDir, "groups.txt");
+    const onSignal = () => {
+      killRegisteredGroups(registry);
+      process.exit(130);
+    };
+    process.once("SIGINT", onSignal);
+    process.once("SIGTERM", onSignal);
+    const r = await runCommand(step.cmd, step.args, { cwd: step.cwd, timeoutMs: step.timeoutMs, env: { ...step.env, [PGID_FILE_ENV]: registry } });
+    const leaked = killRegisteredGroups(registry);
+    process.off("SIGINT", onSignal);
+    process.off("SIGTERM", onSignal);
+    rmSync(registryDir, { recursive: true, force: true });
+    if (leaked.length) console.log(`note: killed ${leaked.length} process group(s) that the step left running: ${leaked.join(", ")}`);
     const seconds = ((Date.now() - started) / 1000).toFixed(1);
     const passed = r.code === 0 && !r.timedOut;
     if (!passed || !o.quietPass) console.log(r.output.length > 6000 && passed ? r.output.slice(-3000) : r.output);

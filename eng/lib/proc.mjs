@@ -1,6 +1,43 @@
 // Process helpers with hard timeouts. Every child is started in its own process group (detached) and is killed by PID
 // (the whole group), never by name.
 import { spawn, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+
+/**
+ * Environment variable naming a file that collects the process groups started by `startProcess` (one PID per line). The CI runner sets it
+ * for every step and kills every registered group when the step ends or times out, so a test that starts `cf dev` cannot leak it even if
+ * the test process itself is killed.
+ */
+export const PGID_FILE_ENV = "CFW_PGID_FILE";
+
+/** @param {number | undefined} pid */
+function registerGroup(pid) {
+  const file = process.env[PGID_FILE_ENV];
+  if (file && pid) appendFileSync(file, `${pid}\n`);
+}
+
+/** True while a process group (started with detached:true) still has members. @param {number} pid */
+function groupAlive(pid) {
+  try {
+    process.kill(-pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Kills every process group registered in `file` by PID. Returns the groups that were still alive (leaks).
+ * @param {string} file
+ * @returns {number[]}
+ */
+export function killRegisteredGroups(file) {
+  if (!existsSync(file)) return [];
+  const pids = [...new Set(readFileSync(file, "utf8").split("\n").map(Number).filter((n) => Number.isInteger(n) && n > 1))];
+  const alive = pids.filter(groupAlive);
+  for (const pid of alive) killTree(pid);
+  return alive;
+}
 
 /**
  * Runs a command to completion with a hard timeout; on timeout the whole process group is killed.
@@ -12,6 +49,7 @@ import { spawn, spawnSync } from "node:child_process";
 export function runCommand(cmd, args, { cwd, timeoutMs, env, echo = false }) {
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    registerGroup(child.pid);
     let output = "";
     let timedOut = false;
     const onData = (/** @type {Buffer} */ d) => {
@@ -55,6 +93,7 @@ export function killTree(pid) {
  */
 export function startProcess(cmd, args, { cwd, env } = {}) {
   const child = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+  registerGroup(child.pid);
   let output = "";
   /** @type {Set<() => void>} */
   const listeners = new Set();

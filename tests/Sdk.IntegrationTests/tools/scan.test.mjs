@@ -85,7 +85,8 @@ describe("CLI", () => {
       assert.equal(bad.status, 1);
       assert.match(bad.stderr, /x\.mjs\(1,1\): error CFW2004: \[eval\]/);
       const unknown = spawnSync("node", [join(toolsDir, "cfw-scan.mjs"), t.dir, "--runtime", "99.0.0"], { encoding: "utf8", timeout: 30000 });
-      assert.match(unknown.stderr, /no reviewed allow list for runtime 99\.0\.0/);
+      assert.match(unknown.stderr, /error CFW2008: runtime 99\.0\.0 is not in the tested list/);
+      assert.equal(unknown.status, 1);
       assert.equal(spawnSync("node", [join(toolsDir, "cfw-scan.mjs")], { encoding: "utf8", timeout: 30000 }).status, 2);
     } finally {
       t.remove();

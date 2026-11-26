@@ -9,6 +9,8 @@ public class HelloHandlers
 {
     // Counts handler entries in this isolate. Because async calls run one at a time (DEC-69, FIFO), the order of these numbers is
     // the order in which the host lock was granted; the workerd tests read it from the x-start-order header.
+    private const int MaxDelayMs = 10_000;
+
     private static int s_started;
 
     // Per-isolate identity for the deployed tests: a fresh isolate starts a fresh .NET runtime, so the first request has s_requests == 1
@@ -30,6 +32,15 @@ public class HelloHandlers
     [CloudflareWorker("Delay")]
     public async Task<WorkerResponse> Delay([HttpRoute("GET", "delay/{ms:int}")] WorkerRequest req, int ms)
     {
+        // The delay is bounded so a request cannot hold the per-isolate call lock for long: negative is a client error, large values are clamped.
+        if (ms < 0)
+        {
+            var bad = req.CreateResponse(HttpStatusCode.BadRequest);
+            bad.WriteString("ms must be 0 or greater");
+            return bad;
+        }
+
+        ms = Math.Min(ms, MaxDelayMs);
         var order = ++s_started;
         await Task.Delay(ms);
         var res = req.CreateResponse(HttpStatusCode.OK);

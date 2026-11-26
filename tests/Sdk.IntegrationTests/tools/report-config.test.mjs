@@ -119,10 +119,16 @@ describe("cfw-config", () => {
     assert.throws(() => config.renderWorker("export default {};", {}), /placeholder/);
   });
 
-  test("the CLI writes the fragment, verifies it (CFW2009) and falls back to an empty manifest", () => {
+  test("the CLI writes the fragment, verifies it (CFW2009), and a missing manifest is CFW2013", () => {
     const t = tempDir();
     try {
       const run = (/** @type {string[]} */ extra) => spawnSync("node", [join(toolsDir, "cfw-config.mjs"), "--mode", "fragment", "--manifest-root", join(t.dir, "obj"), "--project-dir", t.dir, "--worker-dir", join(t.dir, "bin/worker"), ...extra], { encoding: "utf8", timeout: 30000 });
+      const missing = run([]);
+      assert.equal(missing.status, 1);
+      assert.match(missing.stderr, /error CFW2013: no CloudflareManifest\.g\.cs/);
+      assert.equal(readFileSyncOrNull(join(t.dir, "cloudflare.dotnet.ts")), null, "nothing is written without a manifest");
+      mkdirSync(join(t.dir, "obj/gen"), { recursive: true });
+      writeFileSync(join(t.dir, "obj/gen/CloudflareManifest.g.cs"), manifestText('{"version":1,"worker":"W","http":[]}'));
       assert.equal(run([]).status, 0);
       const fragment = readFileSync(join(t.dir, "cloudflare.dotnet.ts"), "utf8");
       assert.equal(run(["--verify"]).status, 0);
@@ -132,6 +138,43 @@ describe("cfw-config", () => {
       assert.match(stale.stderr, /error CFW2009/);
       assert.equal(run([]).status, 0);
       assert.equal(readFileSync(join(t.dir, "cloudflare.dotnet.ts"), "utf8"), fragment);
+    } finally {
+      t.remove();
+    }
+  });
+});
+
+function readFileSyncOrNull(/** @type {string} */ path) {
+  try {
+    return readFileSync(path, "utf8");
+  } catch {
+    return null;
+  }
+}
+
+describe("guarded test hooks (never shipped)", () => {
+  test("a test-hooks worker.mjs routes /__cfw/* to the hook module first; the normal one does not mention it", () => {
+    const template = readFileSync(join(hostDir, "worker.template.mjs"), "utf8");
+    const withHooks = config.renderWorker(template, {}, { testHooks: true });
+    assert.match(withHooks, /import \{ testFetch \} from "\.\/host-test-hooks\.mjs";/);
+    assert.match(withHooks, /testFetch\(request\) \?\? hostFetch\(request, env, ctx\)/);
+    assert.doesNotMatch(config.renderWorker(template, {}), /testFetch|host-test-hooks/);
+  });
+
+  test("verify-stamp refuses a folder that contains the hook module (CFW2014), even with a valid stamp", () => {
+    const t = tempDir();
+    try {
+      writeFileSync(join(t.dir, "host.mjs"), "a");
+      stamp.writeStamp(t.dir);
+      assert.equal(stamp.verifyStamp(t.dir).ok, true);
+      writeFileSync(join(t.dir, "host-test-hooks.mjs"), "export {};");
+      stamp.writeStamp(t.dir);
+      const r = stamp.verifyStamp(t.dir);
+      assert.equal(r.ok, false);
+      assert.match(r.message, /CFW2014/);
+      const cli = spawnSync("node", [join(toolsDir, "verify-stamp.mjs"), t.dir], { encoding: "utf8", timeout: 30000 });
+      assert.equal(cli.status, 1);
+      assert.match(cli.stderr, /error CFW2014/);
     } finally {
       t.remove();
     }

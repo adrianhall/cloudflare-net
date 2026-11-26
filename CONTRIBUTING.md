@@ -21,7 +21,7 @@ This repo avoids that:
 
 1. `nuget.config` points `globalPackagesFolder` at `artifacts/nuget-cache` (repo-local, git-ignored), never at `~/.nuget/packages`.
 2. `node eng/pack.mjs` packs `Cloudflare.Workers.Generators`, `Cloudflare.Workers` and `Cloudflare.Workers.Sdk` into `artifacts/packages` and deletes
-   only the `cloudflare.workers*` folders from that repo-local cache, then shuts down MSBuild node reuse (which caches resolved SDK files).
+   only the `cloudflare.workers*` folders from that repo-local cache. `Directory.Build.rsp` turns MSBuild node reuse and the shared compiler server off for every build in this repo, so no lingering process caches the old SDK; nothing machine-wide (`dotnet build-server shutdown`) is ever needed or run, because other people's builds share the machine.
 3. The next `dotnet build`/`dotnet publish` of a sample restores the fresh bits.
 
 So after changing anything under `src/`: `node eng/pack.mjs`, then build the sample. The version (`0.1.0-dev.1`) is one value in `Directory.Build.props`;
@@ -42,7 +42,7 @@ So after changing anything under `src/`: `node eng/pack.mjs`, then build the sam
 sets the bursts per cell of WT-ASYNC-PAR. Generator snapshots are updated with `CFW_UPDATE_SNAPSHOTS=1 dotnet test` in the generator test project; review the diff.
 
 Rules for tests that start processes: every external process has a hard timeout; on timeout the whole process tree **you started** is killed **by PID**
-(`eng/lib/proc.mjs`, `ProcessRunner.cs`). Never kill by process name (`pkill workerd` hits other people's work), and never leave `cf dev`, `workerd` or `node` running.
+(`eng/lib/proc.mjs`, `ProcessRunner.cs`). Groups started with `startProcess` register themselves (`CFW_PGID_FILE`) and `eng/ci.mjs` kills every registered group when a step ends or times out. Never kill by process name (`pkill workerd` hits other people's work), and never leave `cf dev`, `workerd` or `node` running.
 
 ## Changing the loader patch set
 

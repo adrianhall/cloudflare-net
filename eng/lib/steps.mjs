@@ -26,6 +26,7 @@ export function staticSteps() {
   const files = ["src/Cloudflare.Workers.Sdk", "eng", "tests"].flatMap((d) => mjsFiles(join(root, d)));
   return /** @type {Step[]} */ ([
     ...files.map((f) => ({ name: `node --check ${f.slice(root.length + 1)}`, cmd: "node", args: ["--check", f], cwd: root, timeoutMs: MIN })),
+    { name: "eng helper tests (process groups, registry) and e2e library tests", cmd: "node", args: ["--test", "eng/test/*.test.mjs", "eng/e2e/test/*.test.mjs"], cwd: root, timeoutMs: 5 * MIN, kind: "node-test" },
     ...["Cloudflare.Workers.Generators", "Cloudflare.Workers", "Cloudflare.Workers.Sdk"].map((p) => ({
       name: `dotnet build ${p} (warnings as errors)`, cmd: "dotnet", args: ["build", `src/${p}/${p}.csproj`, "-c", "Release", "--nologo", "-warnaserror"], cwd: root, timeoutMs: 10 * MIN,
     })),
@@ -51,7 +52,7 @@ export function sdkSteps() {
 /** CI-3: publish HelloWorker and run the workerd tests under `cf dev`. @param {{ bursts?: number }} [o] */
 export function workerdSteps(o = {}) {
   return /** @type {Step[]} */ ([
-    { name: "dotnet publish samples/HelloWorker", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo"], cwd: join(root, "samples/HelloWorker"), timeoutMs: 15 * MIN },
+    { name: "dotnet publish samples/HelloWorker (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/HelloWorker"), timeoutMs: 15 * MIN },
     {
       name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,
       env: { CFW_BURSTS: String(o.bursts ?? 50) }, kind: "node-test",

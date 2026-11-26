@@ -1,0 +1,150 @@
+// @ts-check
+// Scheduler fallback and linger of the host (DEC-69, DEC-65). Separate from host.mjs, which imports the .NET loader and cannot be loaded by
+// a plain Node test: this file has no imports, so the clearTimeout / refusal / rescue logic is unit-tested directly.
+
+/** @typedef {{ kind: string, func: Function, due: number, fake: boolean, state: { rescued: boolean } }} MonoEntry */
+
+/** Mono's pending timeouts, by handle. Cancelled ones (their request context ended) never fire and are rescued by hand. @type {Map<unknown, MonoEntry>} */
+export const monoEntries = new Map();
+export const schedState = { lastMonoActivity: 0, rescues: 0, fakeHandles: 0, overdueMs: 250 };
+/** @type {((e: MonoEntry) => void) | null} */
+let fireFake = null;
+/** @type {((e: MonoEntry) => void) | null} */
+let fireRescuedReal = null;
+
+/** The exact refusal workerd gives for a timer armed outside any request context. Anything else is not ours to swallow. */
+const GLOBAL_SCOPE_REFUSAL = "Disallowed operation called within global scope";
+/** @param {any} err */
+const isGlobalScopeRefusal = (err) => err instanceof Error && typeof err.message === "string" && err.message.startsWith(GLOBAL_SCOPE_REFUSAL);
+/** @param {any} e */
+const isExitStatus = (e) => e?.name === "ExitStatus";
+
+/**
+ * Wraps the glue's `safeSetTimeout` and `clearTimeout` (assertions A5-A9 guarantee the exports).
+ * @param {any} Module the Emscripten module
+ * @param {{ overdueMs?: number, onExitStatus?: (what: string, status: unknown) => void }} [options]
+ */
+export function installSchedulerHook(Module, options = {}) {
+  if (typeof Module.safeSetTimeout !== "function") throw new Error("CFW2011-class failure: Module.safeSetTimeout missing (runtime layout changed)");
+  for (const name of ["runtimeKeepalivePush", "runtimeKeepalivePop", "maybeExit"]) {
+    if (typeof Module[name] !== "function") throw new Error(`CFW2011-class failure: the runtime glue does not export Module.${name} (assertion A7-A9)`);
+  }
+  const origSet = Module.safeSetTimeout.bind(Module);
+  const kaPush = Module.runtimeKeepalivePush.bind(Module);
+  const kaPop = Module.runtimeKeepalivePop.bind(Module);
+  const maybeExit = Module.maybeExit.bind(Module);
+  const origClear = globalThis.clearTimeout.bind(globalThis);
+
+  /**
+   * What the glue's callUserCallback does, for callbacks the host fires itself: run, treat ExitStatus / "unwind" as handled, rethrow anything
+   * else, then maybeExit(). A thrown ExitStatus is reported: the runtime exited while a fallback ran (DEC-68).
+   * @param {() => unknown} fn
+   * @param {string} what
+   */
+  const callUserCallbackLike = (fn, what) => {
+    try {
+      return fn();
+    } catch (e) {
+      if (isExitStatus(e) || e === "unwind") {
+        if (isExitStatus(e)) options.onExitStatus?.(what, /** @type {any} */ (e).status);
+        return;
+      }
+      throw e;
+    } finally {
+      try {
+        maybeExit();
+      } catch {
+        // the glue swallows this too
+      }
+    }
+  };
+  fireFake = (e) => {
+    schedState.lastMonoActivity = performance.now();
+    kaPop(); // the +1 the glue made before its setTimeout threw is released now, as the glue releases it at a real fire
+    callUserCallbackLike(() => e.func(), "fake-fire");
+  };
+  fireRescuedReal = (e) => {
+    e.state.rescued = true; // the cancelled real timeout will not fire; if it was merely late it must not pop a second time
+    kaPop();
+    callUserCallbackLike(() => e.func(), "rescued-real");
+  };
+
+  globalThis.clearTimeout = (h) => {
+    const entry = monoEntries.get(h);
+    if (entry) {
+      monoEntries.delete(h);
+      schedState.lastMonoActivity = performance.now();
+      // A fake handle was never a real timer: never pass it to the original clearTimeout.
+      if (entry.fake) return;
+    }
+    return origClear(h);
+  };
+
+  /**
+   * @param {Function} func
+   * @param {number} ms
+   */
+  Module.safeSetTimeout = (func, ms) => {
+    // The timer callback is a named function of dotnet.runtime.js (assertion A1); the background job is a minified local.
+    const kind = func.name === "mono_wasm_schedule_timer_tick" ? "timer" : "bg";
+    schedState.lastMonoActivity = performance.now();
+    /** @type {unknown} */
+    let handle;
+    let fake = false;
+    const state = { rescued: false };
+    const onFire = () => {
+      if (state.rescued) {
+        // The host already ran this callback (it looked cancelled) and popped for it; the glue popped again just before calling us.
+        kaPush();
+        return;
+      }
+      schedState.lastMonoActivity = performance.now();
+      monoEntries.delete(handle);
+      func();
+    };
+    try {
+      handle = origSet(onFire, ms);
+    } catch (err) {
+      if (!isGlobalScopeRefusal(err)) {
+        kaPop(); // release the push the glue made before its setTimeout threw, let the error through unchanged
+        throw err;
+      }
+      // A timeout armed from a continuation that belongs to no request: workerd refuses it, Mono thinks it scheduled one. The glue's +1
+      // stays as the keepalive of this pending (fake) entry until it fires or Mono clears it.
+      handle = `cfwfake${++schedState.fakeHandles}`;
+      fake = true;
+    }
+    monoEntries.set(handle, { kind, func, due: performance.now() + ms, fake, state });
+    return handle;
+  };
+  schedState.overdueMs = options.overdueMs ?? 250;
+}
+
+/**
+ * Mono timeouts that workerd cancelled never fire and never clear: Mono's "already scheduled" state then stays set and every later
+ * async continuation hangs. An overdue entry is therefore run by hand from the current (live) context; a fake entry when it is due.
+ */
+export function rescueOverdue() {
+  const now = performance.now();
+  const overdueMs = schedState.overdueMs;
+  for (const [h, e] of monoEntries) {
+    if (now - e.due < (e.fake ? 0 : overdueMs)) continue;
+    monoEntries.delete(h);
+    schedState.rescues++;
+    try {
+      if (e.fake) fireFake?.(e);
+      else fireRescuedReal?.(e);
+    } catch {
+      // a failing Mono callback is the managed call's problem, not the lock's
+    }
+  }
+}
+
+/** Idle-aware linger (DEC-65): at least one macrotask, then until no Mono entry is pending, at most 200 turns. */
+export async function lingerUntilIdle() {
+  for (let i = 0; i < 200; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    rescueOverdue();
+    if (monoEntries.size === 0) return;
+  }
+}

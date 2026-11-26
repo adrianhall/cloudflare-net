@@ -20,6 +20,7 @@
     <None Include="build/**" Pack="true" PackagePath="build" />
     <None Include="tools/**" Pack="true" PackagePath="tools" />
     <None Include="host/**" Pack="true" PackagePath="host" />
+    <None Include="host-test/**" Pack="true" PackagePath="host-test" />
   </ItemGroup>
 
   <!-- Sdk.version.props carries the package version so the SDK can check that Cloudflare.Workers has the same one (CFW2006). -->
