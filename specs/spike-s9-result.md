@@ -206,7 +206,7 @@ Only one Worker was deployed in S9: `cfnet-s9` (no variants). It was deployed tw
 
 $ cf workers delete cfnet-s9 --force
 
-$ /Users/ahall/gitlab/cloudflare-net/spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file /Users/ahall/gitlab/cloudflare-net/.env --yes
+$ spikes/shared/node_modules/.bin/cf-access-policy remove -c access.config.ts --env-file <repo>/.env --yes
 delete    application cfnet-s9
 delete    policy cfnet-s9-admin
 delete    policy cfnet-s9-service
