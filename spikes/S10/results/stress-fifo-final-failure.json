@@ -1,0 +1,41 @@
+{
+ "burst": 98,
+ "responses": [
+  {
+   "status": 0,
+   "ms": 1022170,
+   "text": ""
+  },
+  {
+   "status": 0,
+   "ms": 1022030,
+   "text": ""
+  },
+  {
+   "status": 0,
+   "ms": 1022044,
+   "text": ""
+  }
+ ],
+ "isolateInfo": {
+  "requests": 1781,
+  "failedCalls": 1,
+  "lock": {
+   "held": null,
+   "queue": 0,
+   "suspect": null,
+   "stats": {
+    "maxQueue": 7,
+    "lockTimeouts": 1,
+    "holdTimeouts": 0,
+    "abortedWaiters": 0,
+    "staleDropped": 0,
+    "rescues": 1,
+    "suspectRejects": 0,
+    "orphans": 1,
+    "orphanReleases": 1
+   }
+  }
+ },
+ "note": "trace buffer (4000 events) was full before the failure (5825 events dropped), so no events are kept; lock stats show lockTimeouts 1, orphans 1, orphanReleases 1, rescues 1"
+}

@@ -1,0 +1,4 @@
+mutexfifo worker equal K=4: bursts ok 20/20 (of 20); requests ok 80/80; recovered 20/20; async p50/p95 369.5/601.05 ms; isolates 1; FIFO violations 0/20
+mutexfifo worker equal K=8: bursts ok 20/20 (of 20); requests ok 160/160; recovered 20/20; async p50/p95 664.5/1183.2 ms; isolates 1; FIFO violations 0/20
+mutexfifo do-rpc equal K=4: bursts ok 20/20 (of 20); requests ok 80/80; recovered 20/20; async p50/p95 379.5/609.15 ms; isolates 1; FIFO violations 0/20
+mutexfifo do-rpc equal K=8: bursts ok 20/20 (of 20); requests ok 160/160; recovered 20/20; async p50/p95 672.5/1190.3 ms; isolates 1; FIFO violations 0/20

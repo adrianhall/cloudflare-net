@@ -1,0 +1,1785 @@
+{
+ "when": "2026-11-25T23:19:41.685Z",
+ "mode": "mutexfifo",
+ "local": false,
+ "rows": [
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 308,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 510,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 310,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 528,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3f5f5162",
+      "b5227ef4",
+      "ff5c46d4",
+      "67ab8848"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "67ab8848",
+      "b5227ef4",
+      "b1f606da"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "5f848f12",
+      "baae36dc",
+      "67ab8848",
+      "b5227ef4"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "b5227ef4",
+      "5f848f12",
+      "67ab8848",
+      "3f5f5162"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 504,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 306,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 307,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 306,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 536,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "37346d53",
+      "67ab8848",
+      "b5227ef4"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "3f5f5162",
+      "67ab8848",
+      "37346d53"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "67ab8848",
+      "b5227ef4",
+      "5f848f12",
+      "37346d53"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "67ab8848",
+      "ca47ba78",
+      "37346d53"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 324,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 324,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 324,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 324,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 358,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b1f606da",
+      "67ab8848",
+      "b5227ef4",
+      "3f5f5162",
+      "baae36dc"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3f5f5162",
+      "b5227ef4",
+      "67ab8848",
+      "37346d53"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "67ab8848",
+      "b5227ef4",
+      "ff5c46d4",
+      "baae36dc",
+      "b1f606da"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "b1f606da",
+      "67ab8848",
+      "5f848f12"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 175,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "5f848f12",
+      "37346d53",
+      "67ab8848"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "67ab8848",
+      "ff5c46d4"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "67ab8848",
+      "b5227ef4",
+      "ff5c46d4",
+      "baae36dc",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "67ab8848",
+      "baae36dc",
+      "5f848f12",
+      "37346d53",
+      "3f5f5162"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 178,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "b5227ef4",
+      "37346d53",
+      "3f5f5162",
+      "67ab8848"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "b5227ef4",
+      "3f5f5162"
+     ],
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "3ca51d4d",
+      "b5227ef4",
+      "3f5f5162"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "3ca51d4d",
+      "ff5c46d4",
+      "3f5f5162",
+      "b1f606da"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 155,
+     "err": ""
+    }
+   ],
+   "wallMs": 171,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "5f848f12",
+      "3ca51d4d",
+      "ff5c46d4",
+      "2d5105a1"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "3ca51d4d",
+      "ff5c46d4",
+      "3f5f5162"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "b1f606da",
+      "3ca51d4d",
+      "37346d53"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "b5227ef4",
+      "baae36dc",
+      "3ca51d4d",
+      "37346d53",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 104,
+     "err": ""
+    },
+    {
+     "status": 503,
+     "ms": 7306,
+     "err": "error code: 1102"
+    }
+   ],
+   "wallMs": 7442,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "3f5f5162",
+      "5f848f12"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "f92eac36",
+      "3ca51d4d",
+      "3f5f5162",
+      "37346d53",
+      "baae36dc"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "baae36dc",
+      "3f5f5162",
+      "37346d53",
+      "f92eac36"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "b1f606da",
+      "ca47ba78",
+      "3f5f5162",
+      "5f848f12",
+      "3ca51d4d",
+      "f92eac36"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 104,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 206,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 348,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "3f5f5162",
+      "37346d53",
+      "f92eac36"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "5f848f12",
+      "ca47ba78",
+      "f92eac36",
+      "3ca51d4d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "3f5f5162",
+      "f92eac36",
+      "3ca51d4d",
+      "b1f606da",
+      "baae36dc"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "5f848f12",
+      "ff5c46d4"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 105,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 230,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 389,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "5f848f12"
+     ],
+     "bad": [
+      "ok/timeout",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "baae36dc",
+      "3ca51d4d",
+      "ca47ba78",
+      "b1f606da"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "5f848f12",
+      "3ca51d4d",
+      "f92eac36",
+      "baae36dc",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "f92eac36",
+      "ff5c46d4",
+      "ca47ba78"
+     ],
+     "bad": [
+      "503 error code: 1102"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 599,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 709,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 598,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 746,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "f18d76ad",
+      "3ca51d4d",
+      "a4562fdd",
+      "f92eac36",
+      "baae36dc"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "b1f606da",
+      "f92eac36",
+      "3ca51d4d",
+      "ca47ba78",
+      "5f848f12"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "ff5c46d4",
+      "ca47ba78"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "a4562fdd",
+      "baae36dc"
+     ],
+     "bad": [
+      "503 error code: 1102"
+     ]
+    }
+   ],
+   "verdict": "degrades"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 15005,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1095,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 596,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 15042,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "2d5105a1",
+      "3ca51d4d",
+      "f92eac36",
+      "f18d76ad"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "3ca51d4d",
+      "f92eac36",
+      "baae36dc",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "f92eac36",
+      "3ca51d4d",
+      "a4562fdd"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "b0736e69",
+      "ca47ba78",
+      "a4562fdd",
+      "f92eac36"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 15007,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 15007,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 685,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 15046,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "f92eac36",
+      "5bda4bf9",
+      "8e09217b"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "f92eac36",
+      "8e09217b",
+      "ca47ba78",
+      "f18d76ad"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "f18d76ad",
+      "8e09217b",
+      "f92eac36",
+      "5bda4bf9"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "5bda4bf9",
+      "b1f606da",
+      "f92eac36"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 604,
+     "arrived": 1
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    }
+   ],
+   "wallMs": 618,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 6,
+     "isolates": [
+      "ece98595",
+      "f92eac36",
+      "5bda4bf9"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "ece98595",
+      "f92eac36",
+      "b0736e69",
+      "baae36dc"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "b0736e69",
+      "f92eac36",
+      "5bda4bf9",
+      "ece98595",
+      "a4562fdd"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "ece98595",
+      "f92eac36",
+      "f18d76ad",
+      "b0736e69"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 503,
+     "ms": 5824,
+     "err": "error code: 1102"
+    },
+    {
+     "status": 0,
+     "ms": 159,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 5856,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "a4562fdd",
+      "b1f606da",
+      "a10cddb2"
+     ],
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "b0736e69",
+      "e09a64ed",
+      "a10cddb2",
+      "5bda4bf9",
+      "baae36dc",
+      "ca47ba78"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "b0736e69",
+      "e09a64ed",
+      "a10cddb2",
+      "a4562fdd"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "e09a64ed",
+      "b0736e69",
+      "5bda4bf9",
+      "a10cddb2",
+      "a4562fdd"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 597,
+     "arrived": 2
+    },
+    {
+     "status": 0,
+     "ms": 155,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    }
+   ],
+   "wallMs": 615,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "b0736e69",
+      "e09a64ed",
+      "a10cddb2",
+      "b1f606da",
+      "baae36dc"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "a10cddb2",
+      "a4562fdd",
+      "e09a64ed"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "503 error code: 1102",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "a10cddb2",
+      "ca47ba78",
+      "e09a64ed",
+      "baae36dc",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "f18d76ad",
+      "0500fa80",
+      "a10cddb2",
+      "e09a64ed",
+      "ca47ba78"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 159,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 179,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "a10cddb2",
+      "ca47ba78",
+      "e09a64ed",
+      "baae36dc",
+      "b1f606da",
+      "a4562fdd"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "baae36dc",
+      "b1f606da",
+      "a4562fdd",
+      "e09a64ed"
+     ],
+     "bad": [
+      "ok/timeout",
+      "503 error code: 1102",
+      "503 error code: 1102",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "e09a64ed",
+      "df346ba3",
+      "0500fa80",
+      "b1f606da"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "e09a64ed",
+      "baae36dc",
+      "a4562fdd",
+      "df346ba3"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    }
+   ],
+   "wallMs": 174,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 6,
+     "isolates": [
+      "b1f606da",
+      "09ec0771",
+      "ca47ba78",
+      "df346ba3"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "503 error code: 1102",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "03f93aa2",
+      "09ec0771",
+      "ca47ba78",
+      "da2a9b03",
+      "df346ba3"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "df346ba3",
+      "b1f606da",
+      "a4562fdd",
+      "da2a9b03",
+      "09ec0771"
+     ],
+     "bad": [
+      "ok/timeout",
+      "503 error code: 1102",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 2,
+     "n": 6,
+     "isolates": [
+      "b1f606da",
+      "a4562fdd",
+      "03f93aa2",
+      "df346ba3",
+      "09ec0771"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    }
+   ],
+   "wallMs": 197,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "3cf4c9a2",
+      "da2a9b03",
+      "ca47ba78",
+      "68a1e80d",
+      "03f93aa2",
+      "a20cee06"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "3cf4c9a2",
+      "68a1e80d",
+      "a20cee06",
+      "5bda4bf9",
+      "03f93aa2"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 3,
+     "n": 6,
+     "isolates": [
+      "3cf4c9a2",
+      "a20cee06",
+      "5bda4bf9",
+      "68a1e80d"
+     ],
+     "bad": [
+      "ok/timeout",
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "a20cee06",
+      "ca47ba78",
+      "a4562fdd"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 503,
+     "ms": 231,
+     "err": "error code: 1102"
+    },
+    {
+     "status": 200,
+     "ms": 163,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 241,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 148,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 3954,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ca47ba78",
+      "775fad1d",
+      "a20cee06",
+      "03f93aa2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "775fad1d",
+      "4c2f1b03",
+      "a20cee06"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 5,
+     "n": 6,
+     "isolates": [
+      "da2a9b03",
+      "a20cee06",
+      "775fad1d",
+      "5bda4bf9"
+     ],
+     "bad": [
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a20cee06",
+      "775fad1d",
+      "03f93aa2",
+      "4a76f38b"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 500,
+     "ms": 90,
+     "err": "error code: 1101"
+    },
+    {
+     "status": 503,
+     "ms": 1692,
+     "err": "error code: 1102"
+    },
+    {
+     "status": 200,
+     "ms": 182,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 170,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 5424,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "5bda4bf9",
+      "da2a9b03",
+      "bca7ed3c",
+      "775fad1d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "775fad1d",
+      "bca7ed3c",
+      "da2a9b03",
+      "03f93aa2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "4a76f38b",
+      "bca7ed3c",
+      "775fad1d",
+      "33b9d46c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "33b9d46c",
+      "775fad1d",
+      "da2a9b03",
+      "bca7ed3c"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 500,
+     "ms": 97,
+     "err": "error code: 1101"
+    },
+    {
+     "status": 503,
+     "ms": 1724,
+     "err": "error code: 1102"
+    },
+    {
+     "status": 200,
+     "ms": 155,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 182,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5451,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "8b6948d9",
+      "da2a9b03",
+      "775fad1d",
+      "03f93aa2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "775fad1d",
+      "03f93aa2",
+      "33b9d46c",
+      "da2a9b03",
+      "5bda4bf9"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "775fad1d",
+      "03f93aa2",
+      "8b6948d9",
+      "4c2f1b03"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "775fad1d",
+      "8b6948d9",
+      "4a76f38b",
+      "ca47ba78"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const env = process.argv[2] ?? "local";
-const modes = ["pump", "mutex", "mutexpoll", "mutexlinger", "keepalive", "ctx", "gate"];
+const modes = ["pump", "mutex", "mutexpoll", "mutexlinger", "mutexfifo", "keepalive", "ctx", "gate"];
 const files = modes.filter((m) => readdirSync("out").includes(`matrix-${env}-${m}.json`));
 const data = Object.fromEntries(files.map((m) => [m, JSON.parse(readFileSync(`out/matrix-${env}-${m}.json`, "utf8"))]));
 // Some local runs were split per target (ctx: worker first, then do-rpc); merge `<mode>-worker` into `<mode>`.

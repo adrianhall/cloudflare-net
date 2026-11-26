@@ -1,0 +1,261 @@
+{
+  "when": "2026-11-25T23:24:03.682Z",
+  "mode": "mutexfifo",
+  "route": "fetch",
+  "tag": "",
+  "base": "local cf dev",
+  "bursts": 1,
+  "runId": "zqen2",
+  "results": [
+    {
+      "target": "worker",
+      "shape": "equal",
+      "k": 2,
+      "warmStatus": 200,
+      "bursts": 1,
+      "countedBursts": 1,
+      "okBursts": 1,
+      "reqOk": 2,
+      "reqTotal": 2,
+      "failTexts": {},
+      "recoveredBursts": 1,
+      "wedgedProbes": 0,
+      "isolates": [
+        "6cb8c4cb"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 2,
+        "min": 48,
+        "p50": 68.5,
+        "p95": 86.95,
+        "max": 89,
+        "mean": 68.5
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 2,
+        "min": -52,
+        "p50": -31.5,
+        "p95": -13.05,
+        "max": -11,
+        "mean": -31.5
+      },
+      "fifoChecked": 1
+    },
+    {
+      "target": "do-rpc",
+      "shape": "equal",
+      "k": 2,
+      "warmStatus": 200,
+      "bursts": 1,
+      "countedBursts": 1,
+      "okBursts": 1,
+      "reqOk": 2,
+      "reqTotal": 2,
+      "failTexts": {},
+      "recoveredBursts": 1,
+      "wedgedProbes": 0,
+      "isolates": [
+        "d5f20f0c"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 2,
+        "min": 49,
+        "p50": 71.5,
+        "p95": 91.75,
+        "max": 94,
+        "mean": 71.5
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 2,
+        "min": -51,
+        "p50": -28.5,
+        "p95": -8.25,
+        "max": -6,
+        "mean": -28.5
+      },
+      "fifoChecked": 1
+    }
+  ],
+  "throughput": [
+    {
+      "target": "worker",
+      "kind": "async",
+      "concurrency": 1,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 3.87,
+      "reqPerSec": 15.5,
+      "latency": {
+        "n": 60,
+        "min": 41,
+        "p50": 45,
+        "p95": 63.05,
+        "max": 76,
+        "mean": 47.32
+      }
+    },
+    {
+      "target": "worker",
+      "kind": "async",
+      "concurrency": 4,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 2.78,
+      "reqPerSec": 21.6,
+      "latency": {
+        "n": 60,
+        "min": 43,
+        "p50": 171,
+        "p95": 199.2,
+        "max": 211,
+        "mean": 169.58
+      }
+    },
+    {
+      "target": "worker",
+      "kind": "async",
+      "concurrency": 16,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 2.77,
+      "reqPerSec": 21.7,
+      "latency": {
+        "n": 60,
+        "min": 46,
+        "p50": 699.5,
+        "p95": 770.45,
+        "max": 785,
+        "mean": 631.82
+      }
+    },
+    {
+      "target": "worker",
+      "kind": "sync",
+      "concurrency": 16,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 0.2,
+      "reqPerSec": 297,
+      "latency": {
+        "n": 60,
+        "min": 1,
+        "p50": 1.5,
+        "p95": 3.05,
+        "max": 7,
+        "mean": 1.7
+      }
+    },
+    {
+      "target": "do-rpc",
+      "kind": "async",
+      "concurrency": 1,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 4.03,
+      "reqPerSec": 14.9,
+      "latency": {
+        "n": 60,
+        "min": 43,
+        "p50": 47,
+        "p95": 65.3,
+        "max": 79,
+        "mean": 49.43
+      }
+    },
+    {
+      "target": "do-rpc",
+      "kind": "async",
+      "concurrency": 4,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 2.94,
+      "reqPerSec": 20.4,
+      "latency": {
+        "n": 60,
+        "min": 45,
+        "p50": 187.5,
+        "p95": 205.2,
+        "max": 217,
+        "mean": 181.08
+      }
+    },
+    {
+      "target": "do-rpc",
+      "kind": "async",
+      "concurrency": 16,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 3.03,
+      "reqPerSec": 19.8,
+      "latency": {
+        "n": 60,
+        "min": 54,
+        "p50": 804.5,
+        "p95": 829.1,
+        "max": 833,
+        "mean": 700.65
+      }
+    },
+    {
+      "target": "do-rpc",
+      "kind": "sync",
+      "concurrency": 16,
+      "n": 60,
+      "ok": 60,
+      "fail": 0,
+      "seconds": 0.21,
+      "reqPerSec": 281.8,
+      "latency": {
+        "n": 60,
+        "min": 2,
+        "p50": 2,
+        "p95": 4,
+        "max": 7,
+        "mean": 2.43
+      }
+    }
+  ]
+}

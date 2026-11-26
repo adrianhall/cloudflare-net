@@ -9,5 +9,6 @@ rm -rf "$D"; mkdir -p "$D"
 cp -R worker spike.json cloudflare.config.ts access.config.ts package.json "$D"/
 ln -s "$PWD/node_modules" "$D/node_modules"
 cd "$D" || exit 1
-export SPIKE_WORKER="cfnet-s10-$MODE" S10_MODE="$MODE" S10_TRACE="${2:-0}"
+# S10_AS=<mode> deploys that mode under the worker name cfnet-s10-<name> (e.g. S10_AS=mutexfifo scripts/deploy-mode.sh fifotrace)
+export SPIKE_WORKER="cfnet-s10-$MODE" S10_MODE="${S10_AS:-$MODE}" S10_TRACE="${2:-${S10_TRACE:-0}}"
 npx spike deploy

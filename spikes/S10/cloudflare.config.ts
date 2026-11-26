@@ -13,11 +13,13 @@ export default defineConfig({
     workersDev: false,
     previewUrls: false,
     domains: [spikeHostname(NAME)],
-    // S10_MODE selects the host-level fix under test (worker/host.mjs): pump | mutex | mutex-all | ctx | gate.
+    // S10_MODE selects the host-level fix under test (worker/host.mjs): pump | mutex | mutexpoll | mutexlinger | mutexfifo | mutexfifo-all | keepalive | ctx | gate.
     // S10_TRACE=1 records every Mono timer schedule/clear/fire with the owning request (root-cause evidence).
     env: {
       MODE: bindings.text(process.env.S10_MODE ?? "pump"),
       TRACE: bindings.text(process.env.S10_TRACE ?? "0"),
+      // S10_RECYCLE=1: a suspect runtime ends its isolate after the response (S8 JS-allocation trick); off locally (no memory limit to hit).
+      RECYCLE: bindings.text(process.env.S10_RECYCLE ?? "0"),
       HOST: bindings.durableObject({ worker: NAME, exportName: "Host" }),
     },
     exports: { Host: exports.durableObject({ storage: "sqlite" }) },

@@ -1,0 +1,220 @@
+{
+  "when": "2026-11-25T23:21:40.234Z",
+  "mode": "mutexfifo",
+  "route": "fetch",
+  "tag": "",
+  "base": "local cf dev",
+  "bursts": 20,
+  "runId": "gb4qp",
+  "results": [
+    {
+      "target": "worker",
+      "shape": "equal",
+      "k": 4,
+      "warmStatus": 200,
+      "bursts": 20,
+      "countedBursts": 20,
+      "okBursts": 20,
+      "reqOk": 80,
+      "reqTotal": 80,
+      "failTexts": {},
+      "recoveredBursts": 20,
+      "wedgedProbes": 0,
+      "isolates": [
+        "059f86f2"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 80,
+        "min": 43,
+        "p50": 120,
+        "p95": 188.3,
+        "max": 205,
+        "mean": 116.45
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 80,
+        "min": -57,
+        "p50": 20,
+        "p95": 88.3,
+        "max": 105,
+        "mean": 16.45
+      },
+      "fifoChecked": 20
+    },
+    {
+      "target": "worker",
+      "shape": "equal",
+      "k": 8,
+      "warmStatus": 200,
+      "bursts": 20,
+      "countedBursts": 20,
+      "okBursts": 20,
+      "reqOk": 160,
+      "reqTotal": 160,
+      "failTexts": {},
+      "recoveredBursts": 20,
+      "wedgedProbes": 0,
+      "isolates": [
+        "584a78d6"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 160,
+        "min": 45,
+        "p50": 224,
+        "p95": 396.1,
+        "max": 430,
+        "mean": 221.42
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 160,
+        "min": -55,
+        "p50": 124,
+        "p95": 296.1,
+        "max": 330,
+        "mean": 121.42
+      },
+      "fifoChecked": 20
+    },
+    {
+      "target": "do-rpc",
+      "shape": "equal",
+      "k": 4,
+      "warmStatus": 200,
+      "bursts": 20,
+      "countedBursts": 20,
+      "okBursts": 20,
+      "reqOk": 80,
+      "reqTotal": 80,
+      "failTexts": {},
+      "recoveredBursts": 20,
+      "wedgedProbes": 0,
+      "isolates": [
+        "74a4114b"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 80,
+        "min": 45,
+        "p50": 124,
+        "p95": 198.45,
+        "max": 218,
+        "mean": 120.28
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 80,
+        "min": -55,
+        "p50": 24,
+        "p95": 98.45,
+        "max": 118,
+        "mean": 20.27
+      },
+      "fifoChecked": 20
+    },
+    {
+      "target": "do-rpc",
+      "shape": "equal",
+      "k": 8,
+      "warmStatus": 200,
+      "bursts": 20,
+      "countedBursts": 20,
+      "okBursts": 20,
+      "reqOk": 160,
+      "reqTotal": 160,
+      "failTexts": {},
+      "recoveredBursts": 20,
+      "wedgedProbes": 0,
+      "isolates": [
+        "40234655"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 160,
+        "min": 44,
+        "p50": 209.5,
+        "p95": 377.15,
+        "max": 1335,
+        "mean": 220.16
+      },
+      "latencySync": {
+        "n": 0,
+        "min": null,
+        "p50": null,
+        "p95": null,
+        "max": null,
+        "mean": null
+      },
+      "overheadAsync": {
+        "n": 160,
+        "min": -56,
+        "p50": 109.5,
+        "p95": 277.15,
+        "max": 1235,
+        "mean": 120.16
+      },
+      "fifoChecked": 20
+    }
+  ],
+  "throughput": []
+}

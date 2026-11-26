@@ -1,0 +1,10 @@
+mutexfifo worker equal K=2: bursts ok 1/1 (of 1); requests ok 2/2; recovered 1/1; async p50/p95 68.5/86.95 ms; isolates 1; FIFO violations 0/1
+mutexfifo do-rpc equal K=2: bursts ok 1/1 (of 1); requests ok 2/2; recovered 1/1; async p50/p95 71.5/91.75 ms; isolates 1; FIFO violations 0/1
+mutexfifo throughput worker async C=1: 15.5 req/s ok 60 fail 0 p50/p95 45/63.05 ms
+mutexfifo throughput worker async C=4: 21.6 req/s ok 60 fail 0 p50/p95 171/199.2 ms
+mutexfifo throughput worker async C=16: 21.7 req/s ok 60 fail 0 p50/p95 699.5/770.45 ms
+mutexfifo throughput worker sync C=16: 297 req/s ok 60 fail 0 p50/p95 1.5/3.05 ms
+mutexfifo throughput do-rpc async C=1: 14.9 req/s ok 60 fail 0 p50/p95 47/65.3 ms
+mutexfifo throughput do-rpc async C=4: 20.4 req/s ok 60 fail 0 p50/p95 187.5/205.2 ms
+mutexfifo throughput do-rpc async C=16: 19.8 req/s ok 60 fail 0 p50/p95 804.5/829.1 ms
+mutexfifo throughput do-rpc sync C=16: 281.8 req/s ok 60 fail 0 p50/p95 2/4 ms

@@ -1,0 +1,31 @@
+{
+ "when": "2026-11-25T23:30:34.634Z",
+ "local": false,
+ "ms": 150,
+ "rows": [
+  {
+   "kind": "foreign",
+   "target": "worker",
+   "k": 4,
+   "reps": 40,
+   "requests": 160,
+   "ok": 160,
+   "creatorOk": 48,
+   "waiterOk": 112,
+   "failed": 0,
+   "expectedWaitersProvenByArrivals": 112
+  },
+  {
+   "kind": "local",
+   "target": "worker",
+   "k": 4,
+   "reps": 40,
+   "requests": 160,
+   "ok": 46,
+   "creatorOk": 46,
+   "waiterOk": 0,
+   "failed": 114,
+   "expectedWaitersProvenByArrivals": 114
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+mutexfifo do-rpc equal K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 161/219.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc equal K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 268/432 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc equal K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 475/852.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc equal K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 927/1704.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc mixed K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 107/109 ms; isolates 1
+mutexfifo do-rpc mixed K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 143/211.1 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc mixed K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 257.5/421 ms; isolates 1; FIFO violations 0/50
+mutexfifo do-rpc mixed K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 466/837 ms; isolates 1; FIFO violations 0/50
+mutexfifo throughput do-rpc async C=1: 12.3 req/s ok 120 fail 0 p50/p95 59/62 ms
+mutexfifo throughput do-rpc async C=4: 17.8 req/s ok 120 fail 0 p50/p95 215/219 ms
+mutexfifo throughput do-rpc async C=16: 16.2 req/s ok 120 fail 0 p50/p95 985/994 ms
+mutexfifo throughput do-rpc sync C=16: 315.5 req/s ok 120 fail 0 p50/p95 2/3 ms

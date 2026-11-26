@@ -1,0 +1,12 @@
+pump worker overlap-only#0: burst [200,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker overlap-only#1: burst [200,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker single-abort#0: burst [0] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker single-abort#1: burst [0] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker owner-abort-seq#0: burst [0,200] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker owner-abort-seq#1: burst [0,200] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker holder-abort#0: burst [0,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker holder-abort#1: burst [0,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker waiters-abort#0: burst [200,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 0/1 0/1 0/1 0/1 => WEDGED
+pump worker waiters-abort#1: burst [200,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 0/1 0/1 0/1 0/1 => WEDGED
+pump worker all-abort#0: burst [500(Error: The Workers runtime c),0,500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy
+pump worker all-abort#1: burst [0,500(Error: The Workers runtime c),500(Error: The Workers runtime c),500(Error: The Workers runtime c)] probes 1/1 1/1 1/1 1/1 => healthy

@@ -1,0 +1,16 @@
+mutexfifo worker equal K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 160/215 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker equal K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 260/426 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker equal K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 473.5/843.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker equal K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 890/1666 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker mixed K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 108/109 ms; isolates 1
+mutexfifo worker mixed K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 153.5/212 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker mixed K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 253.5/416.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker mixed K=16: bursts ok 37/50 (of 50); requests ok 612/800; recovered 37/50; async p50/p95 417/823 ms; isolates 1; FIFO violations 0/38; fails {"":11,"Error: The Workers runtime canceled this request because it detected that your Worker's co":1,"CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w677 held the loc":176}
+mutexfifo worker uneven K=2: bursts ok 50/50 (of 50); requests ok 100/100; recovered 50/50; async p50/p95 121.5/234.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker uneven K=4: bursts ok 50/50 (of 50); requests ok 200/200; recovered 50/50; async p50/p95 329/657 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker uneven K=8: bursts ok 50/50 (of 50); requests ok 400/400; recovered 50/50; async p50/p95 579/1501 ms; isolates 1; FIFO violations 0/50
+mutexfifo worker uneven K=16: bursts ok 50/50 (of 50); requests ok 800/800; recovered 50/50; async p50/p95 1252/3185.05 ms; isolates 1; FIFO violations 0/50
+mutexfifo throughput worker async C=1: 12.8 req/s ok 120 fail 0 p50/p95 58/60 ms
+mutexfifo throughput worker async C=4: 18.1 req/s ok 120 fail 0 p50/p95 210/214 ms
+mutexfifo throughput worker async C=16: 18.2 req/s ok 120 fail 0 p50/p95 866/875 ms
+mutexfifo throughput worker sync C=16: 287.5 req/s ok 120 fail 0 p50/p95 2/4 ms

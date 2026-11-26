@@ -1,0 +1,1339 @@
+{
+ "when": "2026-11-25T23:53:16.883Z",
+ "mode": "mutexfifo",
+ "local": false,
+ "rows": [
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 866,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 490,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 680,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 309,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 905,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "fcc7a431"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "fcc7a431"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "fcc7a431"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "fcc7a431"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 298,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 483,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 855,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 675,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 894,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b3f947e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b3f947e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b3f947e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b3f947e8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 292,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 663,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 843,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 480,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 866,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "03bdc3c8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "03bdc3c8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "03bdc3c8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "03bdc3c8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    }
+   ],
+   "wallMs": 170,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "19b307e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "19b307e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "19b307e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "19b307e8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 197,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a8fbfe68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a8fbfe68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a8fbfe68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a8fbfe68"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 194,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4bb33614"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4bb33614"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4bb33614"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "4bb33614"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 103,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 477,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 635,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "dd9b9b1d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "dd9b9b1d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "dd9b9b1d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "dd9b9b1d"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 105,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 448,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 601,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a4476e39"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a4476e39"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a4476e39"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a4476e39"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "owner-abort-seq",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 102,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 488,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 632,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8d70950c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8d70950c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8d70950c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8d70950c"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 624,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1555,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1073,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 1594,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b5c9f188"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b5c9f188"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b5c9f188"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b5c9f188"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1088,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1535,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2018,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2057,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8c0181fe"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8c0181fe"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8c0181fe"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "8c0181fe"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 715,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2043,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1119,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2083,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "657e0ca7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "657e0ca7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "657e0ca7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "657e0ca7"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 1173,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 1237,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "796672a5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "796672a5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "796672a5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "796672a5"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 590,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 623,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9d8c7ee7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9d8c7ee7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9d8c7ee7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9d8c7ee7"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "waiters-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 2059,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    }
+   ],
+   "wallMs": 2094,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0b88e15f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0b88e15f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0b88e15f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0b88e15f"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 162,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 162,
+     "err": ""
+    }
+   ],
+   "wallMs": 196,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e2e25dd7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e2e25dd7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e2e25dd7"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e2e25dd7"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 175,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3d466178"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3d466178"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3d466178"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3d466178"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 195,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2e44c8cd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2e44c8cd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2e44c8cd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2e44c8cd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1006,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1933,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1933,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 290,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5798,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "12574f9a"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "12574f9a"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "12574f9a"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "12574f9a"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1003,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1733,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1733,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 338,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5611,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6e88344"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6e88344"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6e88344"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6e88344"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1007,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 1705,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 500,
+     "ms": 1704,
+     "err": "Durable Object's isolate exceeded its memory limit and was reset."
+    },
+    {
+     "status": 200,
+     "ms": 315,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 5576,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5a2aa958"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5a2aa958"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5a2aa958"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5a2aa958"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}

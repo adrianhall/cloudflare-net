@@ -1,0 +1,64 @@
+{
+  "when": "2026-11-26T00:25:52.085Z",
+  "mode": "mutexfifo-all",
+  "route": "async",
+  "tag": "",
+  "base": "local cf dev",
+  "bursts": 300,
+  "runId": "j41uk",
+  "results": [
+    {
+      "target": "worker",
+      "shape": "mixed",
+      "k": 16,
+      "warmStatus": 200,
+      "bursts": 300,
+      "countedBursts": 300,
+      "okBursts": 300,
+      "reqOk": 4800,
+      "reqTotal": 4800,
+      "failTexts": {},
+      "recoveredBursts": 300,
+      "wedgedProbes": 0,
+      "isolates": [
+        "f09bcd88"
+      ],
+      "grp": {
+        "sizes": {},
+        "maxGroup": 0,
+        "groups": 0,
+        "inGroups": 0,
+        "okInGroups": 0,
+        "unattributedFails": 0,
+        "groupBursts": 0,
+        "groupBurstsOk": 0
+      },
+      "latencyAsync": {
+        "n": 2400,
+        "min": 104,
+        "p50": 462.5,
+        "p95": 825,
+        "max": 848,
+        "mean": 461.75
+      },
+      "latencySync": {
+        "n": 2400,
+        "min": 92,
+        "p50": 422,
+        "p95": 825,
+        "max": 846,
+        "mean": 454.59
+      },
+      "overheadAsync": {
+        "n": 2400,
+        "min": 4,
+        "p50": 362.5,
+        "p95": 725,
+        "max": 748,
+        "mean": 361.75
+      },
+      "fifoChecked": 300
+    }
+  ],
+  "throughput": []
+}

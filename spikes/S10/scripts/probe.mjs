@@ -3,7 +3,7 @@ import { startDev, stopDev } from "./devserver.mjs";
 const [mode = "pump", k = "3", route = "async", ms = "200"] = process.argv.slice(2);
 const d = await startDev({ mode, trace: process.env.TR ?? "1", port: 8810 });
 try {
-  const get = async (p) => { const t = performance.now(); try { const r = await fetch(d.base + p, { signal: AbortSignal.timeout(15000) }); return { s: r.status, ms: Math.round(performance.now() - t), b: (await r.text()).slice(0, 160).trim() }; } catch (e) { return { s: 0, b: String(e) }; } };
+  const get = async (p) => { const t = performance.now(); try { const r = await fetch(d.base + p + (p.includes('?') ? (process.env.XQ ?? '') : ''), { signal: AbortSignal.timeout(15000) }); return { s: r.status, ms: Math.round(performance.now() - t), b: (await r.text()).slice(0, 160).trim() }; } catch (e) { return { s: 0, b: String(e) }; } };
   console.log("warm", await get(`/${route}?ms=${ms}&kick=${process.env.KICK ?? 0}`));
   await get("/trace?clear=1");
   const res = await Promise.all(Array.from({ length: Number(k) }, () => get(`/${route}?ms=${ms}`)));

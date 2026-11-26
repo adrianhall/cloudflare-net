@@ -1,0 +1,267 @@
+{
+ "when": "2026-11-25T23:56:31.326Z",
+ "rows": [
+  {
+   "attempt": 0,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 154,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 147,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 1,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 500,
+     "ms": 3011,
+     "reason": "error code: 1101"
+    },
+    {
+     "status": 200,
+     "ms": 151,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 2,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 166,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 166,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 3,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 277,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 1081,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 20,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    }
+   ]
+  },
+  {
+   "attempt": 4,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 153,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 193,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    },
+    {
+     "afterSec": 10,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    }
+   ]
+  },
+  {
+   "attempt": 5,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 165,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 1070,
+     "arrived": 2
+    }
+   ],
+   "coLocated": true,
+   "probes": [
+    {
+     "afterSec": 0,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 2,
+     "ok": 5,
+     "n": 6,
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 5,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "ok/timeout",
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterSec": 10,
+     "ok": 4,
+     "n": 6,
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterSec": 20,
+     "ok": 6,
+     "n": 6,
+     "bad": []
+    }
+   ]
+  },
+  {
+   "attempt": 6,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 500,
+     "ms": 2986,
+     "reason": "error code: 1101"
+    },
+    {
+     "status": 200,
+     "ms": 170,
+     "arrived": 1
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  },
+  {
+   "attempt": 7,
+   "stuckStatus": 0,
+   "normal": [
+    {
+     "status": 200,
+     "ms": 160,
+     "arrived": 1
+    },
+    {
+     "status": 500,
+     "ms": 2163,
+     "reason": "error code: 1101"
+    }
+   ],
+   "coLocated": false,
+   "probes": []
+  }
+ ]
+}

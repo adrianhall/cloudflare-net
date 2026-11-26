@@ -1,0 +1,10 @@
+pump worker equal K=2: bursts ok 1/1 (of 1); requests ok 2/2; recovered 1/1; async p50/p95 66/86.7 ms; isolates 1
+pump do-rpc equal K=2: bursts ok 1/1 (of 1); requests ok 2/2; recovered 1/1; async p50/p95 81.5/108.95 ms; isolates 1
+pump throughput worker async C=1: 14.6 req/s ok 60 fail 0 p50/p95 46/61.05 ms
+pump throughput worker async C=4: 5.4 req/s ok 5 fail 55 p50/p95 85/99.2 ms
+pump throughput worker async C=16: 38 req/s ok 14 fail 46 p50/p95 128/138 ms
+pump throughput worker sync C=16: 325.5 req/s ok 60 fail 0 p50/p95 1/2.1 ms
+pump throughput do-rpc async C=1: 14 req/s ok 60 fail 0 p50/p95 47/58.15 ms
+pump throughput do-rpc async C=4: 62.6 req/s ok 60 fail 0 p50/p95 47.5/71.2 ms
+pump throughput do-rpc async C=16: 166.9 req/s ok 60 fail 0 p50/p95 51.5/142.2 ms
+pump throughput do-rpc sync C=16: 290.6 req/s ok 60 fail 0 p50/p95 2/3 ms

@@ -17,6 +17,8 @@ const bursts = Number(arg("bursts", 50));
 const shapes = arg("shapes", "equal,uneven,mixed").split(",");
 const targets = arg("targets", "worker,do-rpc,do-fetch").split(",");
 const port = Number(arg("port", 8810));
+const route = arg("route", "async"); // managed route used for the "async" requests: async (Task.Delay + JS timer), fetch (C# awaits a host fetch)
+const tag = arg("tag", ""); // appended to the mode in the DO names and the output label
 const runId = Math.random().toString(36).slice(2, 7);
 const local = args.includes("--local");
 
@@ -28,7 +30,7 @@ let client;
 async function connect(fresh = false) {
   if (local) {
     if (dev && fresh) stopDev(dev);
-    if (!dev || fresh) dev = await startDev({ mode, trace: "0", port });
+    if (!dev || fresh) dev = await startDev({ mode, trace: arg("trace", "0"), port });
     base = dev.base;
   }
   client = await makeClient(base);
@@ -36,9 +38,10 @@ async function connect(fresh = false) {
 await connect();
 
 function path(target, kind, ms, b, doName) {
-  const q = `ms=${ms}&b=${b}`;
-  if (target === "worker") return `/${kind}?${q}`;
-  return `/do/${doName}/${kind}?${q}&via=${target === "do-rpc" ? "rpc" : "fetch"}`;
+  const q = `ms=${ms}&b=${b}${arg("xq", "")}`; // --xq "&lt=3000&ht=3000": extra query (lock timeouts) for every request
+  const k = kind === "async" ? route : kind;
+  if (target === "worker") return `/${k}?${q}`;
+  return `/do/${doName}/${k}?${q}&via=${target === "do-rpc" ? "rpc" : "fetch"}`;
 }
 
 function shapeRequests(shape, k) {
@@ -51,16 +54,17 @@ function shapeRequests(shape, k) {
   return reqs;
 }
 
-const out = { when: new Date().toISOString(), mode, base: local ? "local cf dev" : base, bursts, runId, results: [], throughput: [] };
+const out = { when: new Date().toISOString(), mode, route, tag, base: local ? "local cf dev" : base, bursts, runId, results: [], throughput: [] };
 const sleep = (t) => new Promise((r) => setTimeout(r, t));
 
 for (const target of targets) {
   for (const shape of shapes) {
     for (const k of ks) {
-      const doName = `s10-${mode}-${runId}-${target}-${shape}-${k}`;
+      const doName = `s10-${mode}${tag}-${runId}-${target}-${shape}-${k}`;
       if (local) await connect(true); // every cell gets a fresh cf dev: locally the Worker and its DOs share one isolate, so a wedge would leak into the next cell
+      if (arg("pre", "")) await client.get(target === "worker" ? `${arg("pre")}` : `/do/${doName}${arg("pre")}${arg("pre").includes("?") ? "&" : "?"}via=fetch`); // e.g. --pre "/config?io=fetch"
       const warm = await client.get(path(target, "async", 20, "warm", doName)); // start the runtime before the first burst (cold concurrent start is measured separately)
-      const row = { target, shape, k, warmStatus: warm.status, bursts: 0, countedBursts: 0, okBursts: 0, reqOk: 0, reqTotal: 0, failTexts: {}, recoveredBursts: 0, wedgedProbes: 0, isolates: new Set(), grp: { groups: 0, inGroups: 0, okInGroups: 0, unattributedFails: 0, groupBursts: 0, groupBurstsOk: 0 }, latencyAsync: [], latencySync: [], overheadAsync: [] };
+      const row = { target, shape, k, warmStatus: warm.status, bursts: 0, countedBursts: 0, okBursts: 0, reqOk: 0, reqTotal: 0, failTexts: {}, recoveredBursts: 0, wedgedProbes: 0, isolates: new Set(), grp: { sizes: {}, maxGroup: 0, groups: 0, inGroups: 0, okInGroups: 0, unattributedFails: 0, groupBursts: 0, groupBurstsOk: 0 }, latencyAsync: [], latencySync: [], overheadAsync: [] };
       for (let n = 0; n < bursts; n++) {
         if (local && n >= early && row.okBursts === 0) { row.stoppedEarly = n; break; }
         const b = `${runId}-${target}-${shape}-${k}-${n}`;
@@ -75,12 +79,24 @@ for (const target of targets) {
           const by = new Map();
           for (const r of oks) if (r.json?.isolate) by.set(r.json.isolate, { m: Math.max(by.get(r.json.isolate)?.m ?? 0, r.json.arrived ?? 1), ok: (by.get(r.json.isolate)?.ok ?? 0) + 1 });
           const big = [...by.values()].filter((g) => g.m >= 2);
+          for (const g of by.values()) { row.grp.sizes[g.m] = (row.grp.sizes[g.m] ?? 0) + 1; row.grp.maxGroup = Math.max(row.grp.maxGroup, g.m); }
           row.grp.groups += big.length;
           row.grp.inGroups += big.reduce((a, g) => a + g.m, 0);
           row.grp.okInGroups += big.reduce((a, g) => a + g.ok, 0);
           const explained = [...by.values()].reduce((a, g) => a + g.m, 0);
           row.grp.unattributedFails += Math.max(0, res.length - explained);
           if (big.length) { row.grp.groupBursts++; if (big.every((g) => g.ok === g.m)) row.grp.groupBurstsOk++; }
+        }
+        // FIFO check (lock modes): within one isolate, the order in which the lock was acquired follows the arrival ticket.
+        {
+          const byIso = new Map();
+          for (const r of oks) if (r.json?.ticket != null) byIso.set(r.json.isolate, [...(byIso.get(r.json.isolate) ?? []), r.json]);
+          for (const list of byIso.values()) {
+            if (list.length < 2) continue;
+            list.sort((a, b) => a.ticket - b.ticket);
+            row.fifoChecked = (row.fifoChecked ?? 0) + 1;
+            if (list.some((x, i) => i > 0 && x.acquireOrder < list[i - 1].acquireOrder)) row.fifoViolations = (row.fifoViolations ?? 0) + 1;
+          }
         }
         // A burst counts when all K are proven on one isolate (always true for a DO name).
         const proven = target !== "worker" || local || oks.some((r) => r.json?.arrived === k);
@@ -100,6 +116,11 @@ for (const target of targets) {
             } else row.latencySync.push(r.ms);
           });
         }
+        if (local && arg("trace", "0") !== "0" && oks.length < res.length) {
+          // keep the trace of the first failing burst (trace buffer is per isolate; local cells have a fresh one)
+          const tr = await (await fetch(`${base}/trace`)).json().catch(() => null);
+          if (tr) { writeFileSync(`out/matrix-failtrace-${mode}-${target}-${shape}-${k}.json`, JSON.stringify({ burst: n, responses: res.map((r) => ({ status: r.status, ms: r.ms, text: r.text, json: r.json })), trace: tr }, null, 1)); row.failTraceSaved = true; break; }
+        }
         // recovery probe
         const ps = await client.get(path(target, "sync", 0, `${b}-ps`, doName), { timeoutSec: TMO });
         const pa = await client.get(path(target, "async", 20, `${b}-pa`, doName), { timeoutSec: TMO });
@@ -112,7 +133,7 @@ for (const target of targets) {
       row.latencySync = summarize(row.latencySync);
       row.overheadAsync = summarize(row.overheadAsync);
       out.results.push(row);
-      console.log(`${mode} ${target} ${shape} K=${k}: bursts ok ${row.okBursts}/${row.countedBursts} (of ${row.bursts}${row.stoppedEarly ? ", stopped early" : ""}); requests ok ${row.reqOk}/${row.reqTotal}; recovered ${row.recoveredBursts}/${row.bursts}; async p50/p95 ${row.latencyAsync.p50}/${row.latencyAsync.p95} ms; isolates ${row.isolates.length}${local || target !== "worker" ? "" : `; overlap groups ${row.grp.groups} (${row.grp.okInGroups}/${row.grp.inGroups} ok), unexplained fails ${row.grp.unattributedFails}`}${Object.keys(row.failTexts).length ? "; fails " + JSON.stringify(row.failTexts) : ""}`);
+      console.log(`${mode} ${target} ${shape} K=${k}: bursts ok ${row.okBursts}/${row.countedBursts} (of ${row.bursts}${row.stoppedEarly ? ", stopped early" : ""}); requests ok ${row.reqOk}/${row.reqTotal}; recovered ${row.recoveredBursts}/${row.bursts}; async p50/p95 ${row.latencyAsync.p50}/${row.latencyAsync.p95} ms; isolates ${row.isolates.length}${row.fifoChecked ? `; FIFO violations ${row.fifoViolations ?? 0}/${row.fifoChecked}` : ""}${local || target !== "worker" ? "" : `; overlap groups ${row.grp.groups} (${row.grp.okInGroups}/${row.grp.inGroups} ok, max ${row.grp.maxGroup}, sizes ${JSON.stringify(row.grp.sizes)}), unexplained fails ${row.grp.unattributedFails}`}${Object.keys(row.failTexts).length ? "; fails " + JSON.stringify(row.failTexts) : ""}`);
     }
   }
 }

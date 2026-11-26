@@ -1,0 +1,708 @@
+{
+ "when": "2026-11-25T23:30:53.457Z",
+ "mode": "mutexfifo",
+ "route": "async",
+ "tag": "",
+ "base": "local cf dev",
+ "bursts": 50,
+ "runId": "7mal4",
+ "results": [
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "e11f6dfb"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 105,
+    "p50": 159.5,
+    "p95": 214,
+    "max": 215,
+    "mean": 159.7
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 5,
+    "p50": 59.5,
+    "p95": 114,
+    "max": 115,
+    "mean": 59.7
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "da7fb2da"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 104,
+    "p50": 261.5,
+    "p95": 424,
+    "max": 428,
+    "mean": 264.6
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 4,
+    "p50": 161.5,
+    "p95": 324,
+    "max": 328,
+    "mean": 164.6
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "fcae3f94"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 105,
+    "p50": 471,
+    "p95": 841,
+    "max": 847,
+    "mean": 473.26
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 5,
+    "p50": 371,
+    "p95": 741,
+    "max": 747,
+    "mean": 373.26
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "equal",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "5a39bfbd"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 105,
+    "p50": 890.5,
+    "p95": 1664,
+    "max": 1684,
+    "mean": 888.82
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 5,
+    "p50": 790.5,
+    "p95": 1564,
+    "max": 1584,
+    "mean": 788.82
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "a57bf0aa"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 50,
+    "min": 105,
+    "p50": 107,
+    "p95": 108,
+    "max": 108,
+    "mean": 106.68
+   },
+   "latencySync": {
+    "n": 50,
+    "min": 1,
+    "p50": 1,
+    "p95": 2,
+    "max": 4,
+    "mean": 1.48
+   },
+   "overheadAsync": {
+    "n": 50,
+    "min": 5,
+    "p50": 7,
+    "p95": 8,
+    "max": 8,
+    "mean": 6.68
+   }
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "05778a60"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 104,
+    "p50": 154,
+    "p95": 212,
+    "max": 214,
+    "mean": 156.7
+   },
+   "latencySync": {
+    "n": 100,
+    "min": 1,
+    "p50": 2,
+    "p95": 3.05,
+    "max": 4,
+    "mean": 2.39
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 4,
+    "p50": 54,
+    "p95": 112,
+    "max": 114,
+    "mean": 56.7
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "3215d142"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 104,
+    "p50": 252.5,
+    "p95": 413,
+    "max": 418,
+    "mean": 256.12
+   },
+   "latencySync": {
+    "n": 200,
+    "min": 1,
+    "p50": 2,
+    "p95": 4,
+    "max": 7,
+    "mean": 2.65
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 4,
+    "p50": 152.5,
+    "p95": 313,
+    "max": 318,
+    "mean": 156.12
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "mixed",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "75595b43"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 104,
+    "p50": 453.5,
+    "p95": 821,
+    "max": 825,
+    "mean": 459.27
+   },
+   "latencySync": {
+    "n": 400,
+    "min": 1,
+    "p50": 3,
+    "p95": 5,
+    "max": 10,
+    "mean": 3.12
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 4,
+    "p50": 353.5,
+    "p95": 721,
+    "max": 725,
+    "mean": 359.27
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 2,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 100,
+   "reqTotal": 100,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "675bf263"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 100,
+    "min": 14,
+    "p50": 121.5,
+    "p95": 232,
+    "max": 235,
+    "mean": 122.37
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 100,
+    "min": 4,
+    "p50": 11.5,
+    "p95": 22,
+    "max": 25,
+    "mean": 12.37
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 4,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 200,
+   "reqTotal": 200,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "ca808663"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 200,
+    "min": 14,
+    "p50": 332.5,
+    "p95": 651.05,
+    "max": 661,
+    "mean": 317.59
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 200,
+    "min": 4,
+    "p50": 73,
+    "p95": 442.05,
+    "max": 540,
+    "mean": 157.59
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 8,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 400,
+   "reqTotal": 400,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "c3b2ab09"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 400,
+    "min": 14,
+    "p50": 581.5,
+    "p95": 1500,
+    "max": 1508,
+    "mean": 648.94
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 400,
+    "min": 4,
+    "p50": 366,
+    "p95": 1240.2,
+    "max": 1385,
+    "mean": 464.19
+   },
+   "fifoChecked": 50
+  },
+  {
+   "target": "worker",
+   "shape": "uneven",
+   "k": 16,
+   "warmStatus": 200,
+   "bursts": 50,
+   "countedBursts": 50,
+   "okBursts": 50,
+   "reqOk": 800,
+   "reqTotal": 800,
+   "failTexts": {},
+   "recoveredBursts": 50,
+   "wedgedProbes": 0,
+   "isolates": [
+    "998c1f59"
+   ],
+   "grp": {
+    "sizes": {},
+    "maxGroup": 0,
+    "groups": 0,
+    "inGroups": 0,
+    "okInGroups": 0,
+    "unattributedFails": 0,
+    "groupBursts": 0,
+    "groupBurstsOk": 0
+   },
+   "latencyAsync": {
+    "n": 800,
+    "min": 14,
+    "p50": 1327.5,
+    "p95": 3186,
+    "max": 3198,
+    "mean": 1403.88
+   },
+   "latencySync": {
+    "n": 0,
+    "min": null,
+    "p50": null,
+    "p95": null,
+    "max": null,
+    "mean": null
+   },
+   "overheadAsync": {
+    "n": 800,
+    "min": 4,
+    "p50": 1074.5,
+    "p95": 2845.05,
+    "max": 3103,
+    "mean": 1206.76
+   },
+   "fifoChecked": 50
+  }
+ ],
+ "throughput": [
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 1,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 9.05,
+   "reqPerSec": 13.3,
+   "latency": {
+    "n": 120,
+    "min": 54,
+    "p50": 57,
+    "p95": 58.05,
+    "max": 61,
+    "mean": 57
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 4,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 6.6,
+   "reqPerSec": 18.2,
+   "latency": {
+    "n": 120,
+    "min": 56,
+    "p50": 209,
+    "p95": 213,
+    "max": 218,
+    "mean": 206.42
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "async",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 6.6,
+   "reqPerSec": 18.2,
+   "latency": {
+    "n": 120,
+    "min": 57,
+    "p50": 867,
+    "p95": 876,
+    "max": 879,
+    "mean": 814.03
+   }
+  },
+  {
+   "target": "worker",
+   "kind": "sync",
+   "concurrency": 16,
+   "n": 120,
+   "ok": 120,
+   "fail": 0,
+   "seconds": 0.38,
+   "reqPerSec": 312.6,
+   "latency": {
+    "n": 120,
+    "min": 1,
+    "p50": 1,
+    "p95": 2,
+    "max": 6,
+    "mean": 1.42
+   }
+  }
+ ]
+}

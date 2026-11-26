@@ -2,6 +2,9 @@
 //   A: pump, K=3 overlapping async calls (200 ms): which request owns Mono's single native timer, and which requests have nothing pending.
 //   B: pump, K=4 mixed (2 async + 2 sync) burst, then probes: is a Mono background-job flag left set (a `sched bg` with no `fire`)?
 //   C: keepalive, K=3 uneven (20/200/400 ms): per-request heartbeats keep the contexts alive, but the native timer still belongs to the first request.
+//   D: keepalive, K=3 EQUAL (200 ms), repeated on fresh isolates until one run is fully OK: the owner's tick settles the other requests' promises (cross-request settle works);
+//      the failing runs are counted too (keepalive equal-delay is flaky: 6/40 bursts OK in the matrix, so this is an existence proof, not a rate).
+//   The pump trace also carries `awaiting` at every native timer fire: requests still awaiting, their request.signal state and the timers they own.
 import { writeFileSync } from "node:fs";
 import { startDev, stopDev } from "./devserver.mjs";
 
@@ -52,3 +55,32 @@ await scenario("results/trace-keepalive-uneven.txt", "keepalive, K=3 uneven asyn
   lines.push("## responses", ...rs.map((r) => `${r.s} ${r.ms} ms ${r.b}`));
   lines.push("## probe", JSON.stringify(await get(b, "/async?ms=20", 5000)));
 });
+
+{
+  // D: existence proof that a promise created by one live request is settled from another live request's context.
+  let okRuns = 0, runs = 0, saved = false;
+  for (let attempt = 0; attempt < 10 && !saved; attempt++) {
+    runs++;
+    const d = await startDev({ mode: "keepalive", trace: "1", port });
+    try {
+      await get(d.base, "/async?ms=20");
+      await get(d.base, "/trace?clear=1");
+      const rs = await Promise.all([1, 2, 3].map(() => get(d.base, "/async?ms=200")));
+      const allOk = rs.every((r) => r.s === 200);
+      if (allOk) {
+        okRuns++;
+        const tr = await (await fetch(d.base + "/trace")).json();
+        const lines = [
+          "# keepalive, K=3 EQUAL async (200 ms): a fully OK run (existence proof of cross-request settle)",
+          `# attempts so far: ${runs} fresh isolates (earlier attempts had at least one request hang). Read: the timer is armed by one request (sched by wN), fires in that request's context (owner = runs), and the C# continuations of the OTHER requests settle (settle ok) although their promises were created in their own contexts.`,
+          "", "## responses", ...rs.map((r) => `${r.s} ${r.ms} ms ${r.b}`), "", "## trace events", ...tr.events.map((e) => JSON.stringify(e)),
+        ];
+        writeFileSync("results/trace-keepalive-equal-ok.txt", lines.join("\n") + "\n");
+        saved = true;
+      }
+    } finally {
+      stopDev(d);
+    }
+  }
+  console.log(`keepalive equal: fully OK run found after ${runs} attempt(s): ${saved}`);
+}

@@ -4,14 +4,20 @@ Small, sanitised evidence for `specs/spike-s10-result.md` (the custom domain is 
 
 | File | What it is |
 |---|---|
-| `matrix-<local\|deployed>-<mode>.json` / `.log` | burst matrix per mode: per cell (target × shape × K) bursts, OK bursts, requests OK, recovery probes, latency (client-side curl ms), isolate ids; `throughput` array. `matrix-local-ctx-worker.*` is the worker half of the local `ctx` run (the DO half is `matrix-local-ctx.*`). `matrix-local-mutexpoll-partial.log` is an interrupted first run (see the result doc, deviations). |
-| `wedge-<local\|deployed>-<mode>.json` / `.log` | deliberate wedge attempts (client aborts, short-then-long, cold burst) with probes at +0/1/2/5 s |
-| `trace-pump-k3.txt` | pump, 3 overlapping async calls: the root-cause trace (one native timer, two idle requests) |
-| `trace-pump-mixed-wedge.txt` | pump, mixed burst then probes (this particular run recovered) |
-| `trace-keepalive-uneven.txt` | keepalive, 20/200/400 ms: the owner's re-armed timer dies with it |
-| `trace-ctx-clock-zero.txt`, `trace-ctx-lost-wakeup.txt` | `ctx` mode failures: `performance.now()` = 0 outside a request, and a lost wake-up |
-| `deployed-pump-poisoned-isolates.txt` | deployed baseline after the matrix: every sampled isolate fails async calls, sync works |
-| `deployed-post-matrix-health.txt` | same probes against the `mutexlinger`, `ctx` and `gate` Workers |
-| `teardown-<mode>.log` | `spike teardown` output with the by-name verification (Worker, Access app, policies, custom domain) |
+| `matrix-<local\|deployed>-<mode>.json` / `.log` | burst matrix per mode: per cell (target × shape × K) bursts, OK bursts, requests OK, recovery probes, latency (client-side curl ms), isolate ids, FIFO check, deployed group-size histograms (`grp.sizes`, `grp.maxGroup`); `throughput` array. Where a local run was split per target, `matrix-local-<mode>.json` holds the merged data and `matrix-local-<mode>-worker.json` the worker half. `mutexfifo` = the final hardened lock; `mutexlinger` = round 1. `matrix-local-mutexpoll-partial.log` is an interrupted run. |
+| `abort-<local\|deployed>-<mode>[-worker\|-do].json/.log` | overlap-only, genuine in-flight client-abort and stuck-holder scenarios with recovery probes (`scripts/abort.mjs`) |
+| `stuck-deployed-worker.json` | stuck holder on the deployed stateless Worker, co-location proven by the answers |
+| `zombie-local.log` | orphan-drain test: a holder whose request context vanished |
+| `ab-mutexfifo*.log/.json`, `stress-fifo-final*.{log,json}` | stress of the final build: sync calls bypassing vs taking the lock (A/B, 300 mixed K=16 bursts each); the final build's 100 equal + 99 mixed bursts and the one failure |
+| `scope-local-<mode>-<fetch\|delayfetch\|fetch-tp>.json/.log` | lock-scope test: async C# awaiting real I/O (`CallFetch`; a `fetch` issued from a continuation), with (`mutexfifo`) and without (`pump`) the lock; throughput |
+| `xawait-local.json`, `xawait-deployed-{worker,do}.json` | pure-JS experiment: waiting on a promise created by another request (`foreign`) vs one created in the request's own context (`local`) |
+| `wedge-<local\|deployed>-<mode>.json/.log` | round-1 wedge scenarios (note: in these, the "aborted" requests of the baseline had already returned 500 before the abort; see §8 of the result doc and `abort-local-pump.log` for the genuine in-flight aborts) |
+| `observation-pump.json/.log` | 29-minute observation of the poisoned deployed baseline Worker (9 samples, isolate ids) |
+| `trace-pump-k3.txt` | pump, 3 overlapping async calls, with the per-request state (`await` events and `awaiting` at each native timer fire) |
+| `trace-keepalive-equal-ok.txt` | keepalive, 3 equal calls, a fully OK run: cross-request settle works |
+| `trace-keepalive-uneven.txt`, `trace-pump-mixed-wedge.txt`, `trace-ctx-clock-zero.txt`, `trace-ctx-lost-wakeup.txt` | other root-cause traces |
+| `deployed-pump-poisoned-isolates.txt`, `deployed-post-matrix-health.txt`, `deployed-fifo-lock-stats.txt` | single-sample deployed health checks; lock stats (orphans, rescues) over 6 isolates / 3574 requests |
+| `fifo-v1-intermediate/` | the first hardened build (lock released from the promise callback): its failing deployed abort runs, the abort diagnostics with the isolate's lock state, the contaminated concurrent run, its local matrix and stress. Superseded; kept as evidence for §4.7 and §5.5. |
+| `teardown-<name>.log`, `teardown-<name>-r2.log` | `spike teardown` output with the by-name verification (round 1 and round 2) |
 
-Counting rules: a burst is K requests issued together. Local runs start a fresh `cf dev` per cell. Deployed stateless-Worker bursts spread over isolates; a response's `arrived` field (requests of that burst that reached that isolate) identifies overlap groups, so those cells report "overlap groups" (`grp ok/in`) instead of whole bursts. Failed responses carry no isolate id, so failures that no success explains are reported as `unexplained fails` (they include requests sent to isolates that were already wedged). Durable Object cells are always one isolate.
+Counting rules: a burst is K requests issued together. Local runs start a fresh `cf dev` per cell. Deployed stateless-Worker bursts spread over isolates; a response's `arrived` field (requests of that burst that reached that isolate) identifies overlap groups, so those cells report "overlap groups" instead of whole bursts. Failed responses carry no isolate id, so failures that no success explains are reported as `unexplained fails`. Durable Object cells are always one isolate.

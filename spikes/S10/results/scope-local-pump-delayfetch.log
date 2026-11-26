@@ -1,0 +1,4 @@
+pump worker equal K=4: bursts ok 0/5 (of 5, stopped early); requests ok 3/20; recovered 2/5; async p50/p95 159/214.8 ms; isolates 1; fails {"Error: The Workers runtime canceled this request because it detected that your Worker's co":17}
+pump worker equal K=8: bursts ok 0/5 (of 5, stopped early); requests ok 1/40; recovered 0/5; async p50/p95 231/231 ms; isolates 1; fails {"Error: The Workers runtime canceled this request because it detected that your Worker's co":39}
+pump do-rpc equal K=4: bursts ok 20/20 (of 20); requests ok 80/80; recovered 20/20; async p50/p95 159/178 ms; isolates 1
+pump do-rpc equal K=8: bursts ok 20/20 (of 20); requests ok 160/160; recovered 20/20; async p50/p95 160/249 ms; isolates 1

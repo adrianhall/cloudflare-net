@@ -1,0 +1,777 @@
+{
+ "when": "2026-11-25T23:13:27.836Z",
+ "mode": "pump",
+ "local": true,
+ "rows": [
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 214,
+     "arrived": 5
+    },
+    {
+     "status": 500,
+     "ms": 6,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 7,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 228,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c098b952"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c098b952"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c098b952"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c098b952"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 211,
+     "arrived": 5
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 223,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "bfe8a57d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "bfe8a57d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "bfe8a57d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "bfe8a57d"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 171,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d4dab5b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d4dab5b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d4dab5b3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d4dab5b3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 173,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "22e2dfea"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "22e2dfea"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "22e2dfea"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "22e2dfea"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 110,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 109,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 242,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02f51950"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02f51950"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02f51950"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02f51950"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 103,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 108,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 246,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6c83e8c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6c83e8c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6c83e8c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b6c83e8c"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 3,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 172,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7f6a164"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7f6a164"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7f6a164"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7f6a164"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 7,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 173,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "108a8af6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "108a8af6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "108a8af6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "108a8af6"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 514,
+     "arrived": 5
+    },
+    {
+     "status": 500,
+     "ms": 3,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 525,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "787baaec"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "787baaec"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "787baaec"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "787baaec"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 512,
+     "arrived": 5
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 4,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 526,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "b520b925"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "b520b925"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "b520b925"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "b520b925"
+     ],
+     "bad": [
+      "ok/timeout"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 500,
+     "ms": 7,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 6,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 174,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d5138912"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d5138912"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d5138912"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d5138912"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 6,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 7,
+     "err": "Error: The Workers runtime canceled this request because it "
+    },
+    {
+     "status": 500,
+     "ms": 5,
+     "err": "Error: The Workers runtime canceled this request because it "
+    }
+   ],
+   "wallMs": 176,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80c1d60e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80c1d60e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80c1d60e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "80c1d60e"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}

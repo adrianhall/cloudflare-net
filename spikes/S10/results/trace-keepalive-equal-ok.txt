@@ -1,0 +1,25 @@
+# keepalive, K=3 EQUAL async (200 ms): a fully OK run (existence proof of cross-request settle)
+# attempts so far: 1 fresh isolates (earlier attempts had at least one request hang). Read: the timer is armed by one request (sched by wN), fires in that request's context (owner = runs), and the C# continuations of the OTHER requests settle (settle ok) although their promises were created in their own contexts.
+
+## responses
+200 209 ms {"ok":true,"req":"w2","kind":"async","isolate":"75b80216","mode":"keepalive","result":"async hello w2 after 20
+200 209 ms {"ok":true,"req":"w3","kind":"async","isolate":"75b80216","mode":"keepalive","result":"async hello w3 after 20
+200 209 ms {"ok":true,"req":"w4","kind":"async","isolate":"75b80216","mode":"keepalive","result":"async hello w4 after 20
+
+## trace events
+{"n":1,"t":1795645266640,"ev":"call","req":"w2","isAsync":true}
+{"n":2,"t":1795645266640,"ev":"sched","kind":"timer","ms":200,"by":"w2"}
+{"n":3,"t":1795645266641,"ev":"call","req":"w3","isAsync":true}
+{"n":4,"t":1795645266641,"ev":"call","req":"w4","isAsync":true}
+{"n":5,"t":1795645266842,"ev":"fire","kind":"timer","owner":"w2","runs":"w2","awaiting":[]}
+{"n":6,"t":1795645266842,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":7,"t":1795645266843,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":8,"t":1795645266843,"ev":"sched","kind":"bg","ms":0,"by":"w2"}
+{"n":9,"t":1795645266843,"ev":"fire","kind":"bg","owner":"w2","runs":"w2"}
+{"n":10,"t":1795645266844,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":11,"t":1795645266846,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":12,"t":1795645266846,"ev":"sched","kind":"bg","ms":0,"by":"-"}
+{"n":13,"t":1795645266846,"ev":"settle","req":"w2","ok":true}
+{"n":14,"t":1795645266847,"ev":"fire","kind":"bg","owner":"-","runs":"-"}
+{"n":15,"t":1795645266847,"ev":"settle","req":"w3","ok":true}
+{"n":16,"t":1795645266847,"ev":"settle","req":"w4","ok":true}

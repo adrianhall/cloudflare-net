@@ -13,4 +13,6 @@ if (process.argv.includes("--refresh") || !existsSync(SNAPSHOT)) {
   cpSync(S1_PUBLISH, SNAPSHOT, { recursive: true });
 }
 const r = spawnSync("node", ["../S1/scripts/stage.mjs", "--config", "Release", "--publish-dir", SNAPSHOT], { stdio: "inherit" });
-process.exit(r.status ?? 1);
+if (r.status !== 0) process.exit(r.status ?? 1);
+const a = spawnSync("node", ["scripts/assert-runtime.mjs"], { stdio: "inherit" });
+process.exit(a.status ?? 1);

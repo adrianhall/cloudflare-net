@@ -1,0 +1,1815 @@
+{
+ "when": "2026-11-25T23:53:52.520Z",
+ "mode": "mutexfifo",
+ "local": true,
+ "rows": [
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 617,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 824,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 207,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 412,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 838,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02b18c3e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02b18c3e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02b18c3e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "02b18c3e"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 413,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 207,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 822,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 616,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 847,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cceb86ca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cceb86ca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cceb86ca"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "cceb86ca"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    }
+   ],
+   "wallMs": 170,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2184d151"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2184d151"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2184d151"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "2184d151"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    }
+   ],
+   "wallMs": 172,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "624c2b13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "624c2b13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "624c2b13"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "624c2b13"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 108,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 384,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 527,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c3b84c12"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c3b84c12"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c3b84c12"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "c3b84c12"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 108,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 386,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 524,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f53be006"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f53be006"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f53be006"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "f53be006"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1015,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2026,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1521,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2043,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "245df442"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "245df442"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "245df442"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "245df442"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1012,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1517,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2024,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2041,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0082a84d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0082a84d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0082a84d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0082a84d"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 511,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 523,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d1a205eb"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d1a205eb"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d1a205eb"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "d1a205eb"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 507,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 159,
+     "err": ""
+    }
+   ],
+   "wallMs": 520,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e19ee115"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e19ee115"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e19ee115"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "e19ee115"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 175,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9accf7ff"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9accf7ff"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9accf7ff"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "9accf7ff"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 176,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7dffb2f5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7dffb2f5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7dffb2f5"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7dffb2f5"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1003,
+     "err": ""
+    },
+    {
+     "status": 503,
+     "ms": 1483,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 1482,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 4,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    }
+   ],
+   "wallMs": 5054,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "8a74e650"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "8a74e650"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "8a74e650"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "8a74e650"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1011,
+     "err": ""
+    },
+    {
+     "status": 503,
+     "ms": 1505,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 1504,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 3,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held the lock "
+    }
+   ],
+   "wallMs": 5056,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "76061529"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "76061529"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "76061529"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "76061529"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder w2 held"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 208,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 839,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 415,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 628,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 853,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a98ae30f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a98ae30f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a98ae30f"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "a98ae30f"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 416,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 209,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 628,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 840,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 854,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3a4a827e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3a4a827e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3a4a827e"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "3a4a827e"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    }
+   ],
+   "wallMs": 176,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0146acaf"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0146acaf"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0146acaf"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "0146acaf"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    }
+   ],
+   "wallMs": 163,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5462a155"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5462a155"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5462a155"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "5462a155"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 110,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 396,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 530,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "14aa3af2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "14aa3af2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "14aa3af2"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "14aa3af2"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 109,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 398,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 531,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7adfad4"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7adfad4"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7adfad4"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "b7adfad4"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1022,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1533,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2045,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2060,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "756356e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "756356e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "756356e8"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "756356e8"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 1017,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 1527,
+     "arrived": 5
+    },
+    {
+     "status": 200,
+     "ms": 2034,
+     "arrived": 5
+    }
+   ],
+   "wallMs": 2050,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7f5b221d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7f5b221d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7f5b221d"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "7f5b221d"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 509,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    }
+   ],
+   "wallMs": 528,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "84b3e66c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "84b3e66c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "84b3e66c"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "84b3e66c"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 509,
+     "arrived": 5
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    }
+   ],
+   "wallMs": 527,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "369636a6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "369636a6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "369636a6"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "369636a6"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 174,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6886cd45"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6886cd45"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6886cd45"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "6886cd45"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 153,
+     "err": ""
+    }
+   ],
+   "wallMs": 167,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "09a66549"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "09a66549"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "09a66549"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 1,
+     "n": 1,
+     "isolates": [
+      "09a66549"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1008,
+     "err": ""
+    },
+    {
+     "status": 503,
+     "ms": 1488,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 1487,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 6,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    }
+   ],
+   "wallMs": 5054,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "4ca4cefd"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "4ca4cefd"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "4ca4cefd"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "4ca4cefd"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  },
+  {
+   "target": "do-rpc",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1005,
+     "err": ""
+    },
+    {
+     "status": 503,
+     "ms": 1487,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 1490,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    },
+    {
+     "status": 503,
+     "ms": 6,
+     "err": "CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held the lock "
+    }
+   ],
+   "wallMs": 5052,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "c076f833"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "c076f833"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "c076f833"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    },
+    {
+     "afterMs": 6000,
+     "ok": 0,
+     "n": 1,
+     "isolates": [
+      "c076f833"
+     ],
+     "bad": [
+      "error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held/error: CFW:runtime-suspect: the .NET runtime of this isolate is suspect (holder d2 held"
+     ]
+    }
+   ],
+   "verdict": "WEDGED"
+  }
+ ]
+}

@@ -1,0 +1,3328 @@
+[
+ {
+  "b": "da-0rmn4g",
+  "probe": {
+   "isolate": "8f58dde3",
+   "mode": "mutexfifo",
+   "sync": "ok",
+   "async": "ok"
+  },
+  "arrivedProof": "n/a (/both does not report arrived)",
+  "q": {
+   "isolate": "df7ff12b",
+   "arrived": 1
+  },
+  "watched": {
+   "isolate": "8f58dde3",
+   "samples": [
+    {
+     "s": 0,
+     "sync": "ok",
+     "async": "ok"
+    },
+    {
+     "s": 1,
+     "sync": "ok",
+     "async": "ok"
+    },
+    {
+     "s": 2,
+     "sync": "ok",
+     "async": "ok"
+    }
+   ]
+  },
+  "trace": {
+   "atMs": "right after P",
+   "probeAsync": "ok",
+   "info": {
+    "requests": 8,
+    "failedCalls": 0,
+    "lock": {
+     "held": null,
+     "queue": 0,
+     "suspect": null,
+     "stats": {
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0
+     }
+    }
+   },
+   "events": [
+    {
+     "n": 1,
+     "t": 1795649192596,
+     "ev": "call",
+     "req": "w1",
+     "isAsync": false
+    },
+    {
+     "n": 2,
+     "t": 1795649192596,
+     "ev": "settle",
+     "req": "w1",
+     "ok": true
+    },
+    {
+     "n": 3,
+     "t": 1795649192596,
+     "ev": "call",
+     "req": "w2",
+     "isAsync": true
+    },
+    {
+     "n": 4,
+     "t": 1795649192596,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w2"
+    },
+    {
+     "n": 5,
+     "t": 1795649192596,
+     "ev": "await",
+     "req": "w2",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 6,
+     "t": 1795649192616,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w2",
+     "runs": "w2",
+     "awaiting": [
+      {
+       "req": "w2",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "t": 1795649192617,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 8,
+     "t": 1795649192617,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 9,
+     "t": 1795649192617,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 10,
+     "t": 1795649192617,
+     "ev": "settle",
+     "req": "w2",
+     "ok": true
+    },
+    {
+     "n": 11,
+     "t": 1795649192617,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 12,
+     "t": 1795649195257,
+     "ev": "call",
+     "req": "w3",
+     "isAsync": false
+    },
+    {
+     "n": 13,
+     "t": 1795649195257,
+     "ev": "settle",
+     "req": "w3",
+     "ok": true
+    },
+    {
+     "n": 14,
+     "t": 1795649195257,
+     "ev": "call",
+     "req": "w4",
+     "isAsync": true
+    },
+    {
+     "n": 15,
+     "t": 1795649195257,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w4"
+    },
+    {
+     "n": 16,
+     "t": 1795649195257,
+     "ev": "await",
+     "req": "w4",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 17,
+     "t": 1795649195277,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w4",
+     "runs": "w4",
+     "awaiting": [
+      {
+       "req": "w4",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "t": 1795649195278,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 19,
+     "t": 1795649195278,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 20,
+     "t": 1795649195278,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 21,
+     "t": 1795649195278,
+     "ev": "settle",
+     "req": "w4",
+     "ok": true
+    },
+    {
+     "n": 22,
+     "t": 1795649195278,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 23,
+     "t": 1795649197227,
+     "ev": "call",
+     "req": "w5",
+     "isAsync": false
+    },
+    {
+     "n": 24,
+     "t": 1795649197227,
+     "ev": "settle",
+     "req": "w5",
+     "ok": true
+    },
+    {
+     "n": 25,
+     "t": 1795649197227,
+     "ev": "call",
+     "req": "w6",
+     "isAsync": true
+    },
+    {
+     "n": 26,
+     "t": 1795649197227,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w6"
+    },
+    {
+     "n": 27,
+     "t": 1795649197227,
+     "ev": "await",
+     "req": "w6",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 28,
+     "t": 1795649197247,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w6",
+     "runs": "w6",
+     "awaiting": [
+      {
+       "req": "w6",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "t": 1795649197248,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 30,
+     "t": 1795649197248,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 31,
+     "t": 1795649197248,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 32,
+     "t": 1795649197248,
+     "ev": "settle",
+     "req": "w6",
+     "ok": true
+    },
+    {
+     "n": 33,
+     "t": 1795649197248,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 34,
+     "t": 1795649214389,
+     "ev": "call",
+     "req": "w7",
+     "isAsync": false
+    },
+    {
+     "n": 35,
+     "t": 1795649214389,
+     "ev": "settle",
+     "req": "w7",
+     "ok": true
+    },
+    {
+     "n": 36,
+     "t": 1795649214389,
+     "ev": "call",
+     "req": "w8",
+     "isAsync": true
+    },
+    {
+     "n": 37,
+     "t": 1795649214389,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w8"
+    },
+    {
+     "n": 38,
+     "t": 1795649214389,
+     "ev": "await",
+     "req": "w8",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 39,
+     "t": 1795649214409,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w8",
+     "runs": "w8",
+     "awaiting": [
+      {
+       "req": "w8",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 40,
+     "t": 1795649214410,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 41,
+     "t": 1795649214410,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 42,
+     "t": 1795649214410,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 43,
+     "t": 1795649214410,
+     "ev": "settle",
+     "req": "w8",
+     "ok": true
+    },
+    {
+     "n": 44,
+     "t": 1795649214410,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    }
+   ]
+  }
+ },
+ {
+  "b": "da-2uifxm",
+  "probe": {
+   "isolate": "76a155fb",
+   "mode": "mutexfifo",
+   "sync": "ok",
+   "async": "ok"
+  },
+  "arrivedProof": "n/a (/both does not report arrived)",
+  "q": {
+   "isolate": "8f58dde3",
+   "arrived": 1
+  },
+  "watched": {
+   "isolate": "76a155fb",
+   "samples": [
+    {
+     "s": 5,
+     "sync": "ok",
+     "async": "ok"
+    }
+   ]
+  },
+  "trace": {
+   "atMs": "right after P",
+   "probeAsync": "ok",
+   "info": {
+    "requests": 18,
+    "failedCalls": 0,
+    "lock": {
+     "held": null,
+     "queue": 0,
+     "suspect": null,
+     "stats": {
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0
+     }
+    }
+   },
+   "events": [
+    {
+     "n": 1,
+     "t": 1795648961992,
+     "ev": "call",
+     "req": "w1",
+     "isAsync": false
+    },
+    {
+     "n": 2,
+     "t": 1795648961992,
+     "ev": "settle",
+     "req": "w1",
+     "ok": true
+    },
+    {
+     "n": 3,
+     "t": 1795648961992,
+     "ev": "call",
+     "req": "w2",
+     "isAsync": true
+    },
+    {
+     "n": 4,
+     "t": 1795648961992,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w2"
+    },
+    {
+     "n": 5,
+     "t": 1795648961992,
+     "ev": "await",
+     "req": "w2",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 6,
+     "t": 1795648962012,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w2",
+     "runs": "w2",
+     "awaiting": [
+      {
+       "req": "w2",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "t": 1795648962013,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 8,
+     "t": 1795648962013,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 9,
+     "t": 1795648962013,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 10,
+     "t": 1795648962013,
+     "ev": "settle",
+     "req": "w2",
+     "ok": true
+    },
+    {
+     "n": 11,
+     "t": 1795648962013,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 12,
+     "t": 1795648986075,
+     "ev": "call",
+     "req": "w3",
+     "isAsync": false
+    },
+    {
+     "n": 13,
+     "t": 1795648986075,
+     "ev": "settle",
+     "req": "w3",
+     "ok": true
+    },
+    {
+     "n": 14,
+     "t": 1795648986075,
+     "ev": "call",
+     "req": "w4",
+     "isAsync": true
+    },
+    {
+     "n": 15,
+     "t": 1795648986075,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w4"
+    },
+    {
+     "n": 16,
+     "t": 1795648986075,
+     "ev": "await",
+     "req": "w4",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 17,
+     "t": 1795648986095,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w4",
+     "runs": "w4",
+     "awaiting": [
+      {
+       "req": "w4",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "t": 1795648986096,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 19,
+     "t": 1795648986096,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 20,
+     "t": 1795648986096,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 21,
+     "t": 1795648986096,
+     "ev": "settle",
+     "req": "w4",
+     "ok": true
+    },
+    {
+     "n": 22,
+     "t": 1795648986096,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 23,
+     "t": 1795648993199,
+     "ev": "call",
+     "req": "w5",
+     "isAsync": false
+    },
+    {
+     "n": 24,
+     "t": 1795648993199,
+     "ev": "settle",
+     "req": "w5",
+     "ok": true
+    },
+    {
+     "n": 25,
+     "t": 1795648993199,
+     "ev": "call",
+     "req": "w6",
+     "isAsync": true
+    },
+    {
+     "n": 26,
+     "t": 1795648993199,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w6"
+    },
+    {
+     "n": 27,
+     "t": 1795648993199,
+     "ev": "await",
+     "req": "w6",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 28,
+     "t": 1795648993219,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w6",
+     "runs": "w6",
+     "awaiting": [
+      {
+       "req": "w6",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "t": 1795648993220,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 30,
+     "t": 1795648993220,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 31,
+     "t": 1795648993220,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 32,
+     "t": 1795648993220,
+     "ev": "settle",
+     "req": "w6",
+     "ok": true
+    },
+    {
+     "n": 33,
+     "t": 1795648993220,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 34,
+     "t": 1795649000666,
+     "ev": "call",
+     "req": "w7",
+     "isAsync": false
+    },
+    {
+     "n": 35,
+     "t": 1795649000666,
+     "ev": "settle",
+     "req": "w7",
+     "ok": true
+    },
+    {
+     "n": 36,
+     "t": 1795649000666,
+     "ev": "call",
+     "req": "w8",
+     "isAsync": true
+    },
+    {
+     "n": 37,
+     "t": 1795649000666,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w8"
+    },
+    {
+     "n": 38,
+     "t": 1795649000666,
+     "ev": "await",
+     "req": "w8",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 39,
+     "t": 1795649000686,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w8",
+     "runs": "w8",
+     "awaiting": [
+      {
+       "req": "w8",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 40,
+     "t": 1795649000687,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 41,
+     "t": 1795649000687,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 42,
+     "t": 1795649000687,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 43,
+     "t": 1795649000687,
+     "ev": "settle",
+     "req": "w8",
+     "ok": true
+    },
+    {
+     "n": 44,
+     "t": 1795649000687,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 45,
+     "t": 1795649034831,
+     "ev": "call",
+     "req": "w9",
+     "isAsync": false
+    },
+    {
+     "n": 46,
+     "t": 1795649034831,
+     "ev": "settle",
+     "req": "w9",
+     "ok": true
+    },
+    {
+     "n": 47,
+     "t": 1795649034831,
+     "ev": "call",
+     "req": "w10",
+     "isAsync": true
+    },
+    {
+     "n": 48,
+     "t": 1795649034831,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w10"
+    },
+    {
+     "n": 49,
+     "t": 1795649034831,
+     "ev": "await",
+     "req": "w10",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 50,
+     "t": 1795649034851,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w10",
+     "runs": "w10",
+     "awaiting": [
+      {
+       "req": "w10",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 51,
+     "t": 1795649034852,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 52,
+     "t": 1795649034852,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 53,
+     "t": 1795649034852,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 54,
+     "t": 1795649034852,
+     "ev": "settle",
+     "req": "w10",
+     "ok": true
+    },
+    {
+     "n": 55,
+     "t": 1795649034852,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 56,
+     "t": 1795649115379,
+     "ev": "call",
+     "req": "w11",
+     "isAsync": false
+    },
+    {
+     "n": 57,
+     "t": 1795649115379,
+     "ev": "settle",
+     "req": "w11",
+     "ok": true
+    },
+    {
+     "n": 58,
+     "t": 1795649115379,
+     "ev": "call",
+     "req": "w12",
+     "isAsync": true
+    },
+    {
+     "n": 59,
+     "t": 1795649115379,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w12"
+    },
+    {
+     "n": 60,
+     "t": 1795649115379,
+     "ev": "await",
+     "req": "w12",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 61,
+     "t": 1795649115399,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w12",
+     "runs": "w12",
+     "awaiting": [
+      {
+       "req": "w12",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 62,
+     "t": 1795649115400,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 63,
+     "t": 1795649115400,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 64,
+     "t": 1795649115400,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 65,
+     "t": 1795649115400,
+     "ev": "settle",
+     "req": "w12",
+     "ok": true
+    },
+    {
+     "n": 66,
+     "t": 1795649115400,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 67,
+     "t": 1795649121654,
+     "ev": "call",
+     "req": "w13",
+     "isAsync": false
+    },
+    {
+     "n": 68,
+     "t": 1795649121654,
+     "ev": "settle",
+     "req": "w13",
+     "ok": true
+    },
+    {
+     "n": 69,
+     "t": 1795649121654,
+     "ev": "call",
+     "req": "w14",
+     "isAsync": true
+    },
+    {
+     "n": 70,
+     "t": 1795649121654,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w14"
+    },
+    {
+     "n": 71,
+     "t": 1795649121654,
+     "ev": "await",
+     "req": "w14",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 72,
+     "t": 1795649121674,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w14",
+     "runs": "w14",
+     "awaiting": [
+      {
+       "req": "w14",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 73,
+     "t": 1795649121674,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 1,
+     "by": "w14"
+    },
+    {
+     "n": 74,
+     "t": 1795649121675,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w14",
+     "runs": "w14",
+     "awaiting": [
+      {
+       "req": "w14",
+       "ageMs": 21,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 75,
+     "t": 1795649121676,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 76,
+     "t": 1795649121676,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 77,
+     "t": 1795649121676,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 78,
+     "t": 1795649121676,
+     "ev": "settle",
+     "req": "w14",
+     "ok": true
+    },
+    {
+     "n": 79,
+     "t": 1795649121676,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 80,
+     "t": 1795649193949,
+     "ev": "call",
+     "req": "w15",
+     "isAsync": false
+    },
+    {
+     "n": 81,
+     "t": 1795649193949,
+     "ev": "settle",
+     "req": "w15",
+     "ok": true
+    },
+    {
+     "n": 82,
+     "t": 1795649193949,
+     "ev": "call",
+     "req": "w16",
+     "isAsync": true
+    },
+    {
+     "n": 83,
+     "t": 1795649193949,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w16"
+    },
+    {
+     "n": 84,
+     "t": 1795649193949,
+     "ev": "await",
+     "req": "w16",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 85,
+     "t": 1795649193969,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w16",
+     "runs": "w16",
+     "awaiting": [
+      {
+       "req": "w16",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 86,
+     "t": 1795649193970,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 87,
+     "t": 1795649193970,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 88,
+     "t": 1795649193970,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 89,
+     "t": 1795649193970,
+     "ev": "settle",
+     "req": "w16",
+     "ok": true
+    },
+    {
+     "n": 90,
+     "t": 1795649193970,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 91,
+     "t": 1795649220255,
+     "ev": "call",
+     "req": "w17",
+     "isAsync": false
+    },
+    {
+     "n": 92,
+     "t": 1795649220255,
+     "ev": "settle",
+     "req": "w17",
+     "ok": true
+    },
+    {
+     "n": 93,
+     "t": 1795649220255,
+     "ev": "call",
+     "req": "w18",
+     "isAsync": true
+    },
+    {
+     "n": 94,
+     "t": 1795649220255,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w18"
+    },
+    {
+     "n": 95,
+     "t": 1795649220255,
+     "ev": "await",
+     "req": "w18",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 96,
+     "t": 1795649220275,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w18",
+     "runs": "w18",
+     "awaiting": [
+      {
+       "req": "w18",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 97,
+     "t": 1795649220276,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 98,
+     "t": 1795649220276,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 99,
+     "t": 1795649220276,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 100,
+     "t": 1795649220276,
+     "ev": "settle",
+     "req": "w18",
+     "ok": true
+    },
+    {
+     "n": 101,
+     "t": 1795649220276,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    }
+   ]
+  }
+ },
+ {
+  "b": "da-ckpjmg",
+  "probe": {
+   "isolate": "9d914b7f",
+   "mode": "mutexfifo",
+   "sync": "ok",
+   "async": "ok"
+  },
+  "arrivedProof": "n/a (/both does not report arrived)",
+  "q": {
+   "isolate": "9d914b7f",
+   "arrived": 3
+  },
+  "watched": {
+   "isolate": "9d914b7f",
+   "samples": [
+    {
+     "s": 3,
+     "sync": "ok",
+     "async": "ok"
+    },
+    {
+     "s": 3,
+     "sync": "ok",
+     "async": "ok"
+    }
+   ]
+  },
+  "trace": {
+   "atMs": "right after P",
+   "probeAsync": "ok",
+   "info": {
+    "requests": 17,
+    "failedCalls": 0,
+    "lock": {
+     "held": null,
+     "queue": 0,
+     "suspect": null,
+     "stats": {
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0
+     }
+    }
+   },
+   "events": [
+    {
+     "n": 1,
+     "t": 1795649191899,
+     "ev": "call",
+     "req": "w1",
+     "isAsync": false
+    },
+    {
+     "n": 2,
+     "t": 1795649191899,
+     "ev": "settle",
+     "req": "w1",
+     "ok": true
+    },
+    {
+     "n": 3,
+     "t": 1795649191899,
+     "ev": "call",
+     "req": "w2",
+     "isAsync": true
+    },
+    {
+     "n": 4,
+     "t": 1795649191899,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w2"
+    },
+    {
+     "n": 5,
+     "t": 1795649191899,
+     "ev": "await",
+     "req": "w2",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 6,
+     "t": 1795649191919,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w2",
+     "runs": "w2",
+     "awaiting": [
+      {
+       "req": "w2",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "t": 1795649191920,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 8,
+     "t": 1795649191920,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 9,
+     "t": 1795649191920,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 10,
+     "t": 1795649191920,
+     "ev": "settle",
+     "req": "w2",
+     "ok": true
+    },
+    {
+     "n": 11,
+     "t": 1795649191920,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 12,
+     "t": 1795649196568,
+     "ev": "call",
+     "req": "w3",
+     "isAsync": false
+    },
+    {
+     "n": 13,
+     "t": 1795649196568,
+     "ev": "settle",
+     "req": "w3",
+     "ok": true
+    },
+    {
+     "n": 14,
+     "t": 1795649196568,
+     "ev": "call",
+     "req": "w4",
+     "isAsync": true
+    },
+    {
+     "n": 15,
+     "t": 1795649196568,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w4"
+    },
+    {
+     "n": 16,
+     "t": 1795649196568,
+     "ev": "await",
+     "req": "w4",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 17,
+     "t": 1795649196588,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w4",
+     "runs": "w4",
+     "awaiting": [
+      {
+       "req": "w4",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "t": 1795649196589,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 19,
+     "t": 1795649196589,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 20,
+     "t": 1795649196589,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 21,
+     "t": 1795649196589,
+     "ev": "settle",
+     "req": "w4",
+     "ok": true
+    },
+    {
+     "n": 22,
+     "t": 1795649196589,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 23,
+     "t": 1795649216056,
+     "ev": "call",
+     "req": "w5",
+     "isAsync": false
+    },
+    {
+     "n": 24,
+     "t": 1795649216056,
+     "ev": "settle",
+     "req": "w5",
+     "ok": true
+    },
+    {
+     "n": 25,
+     "t": 1795649216056,
+     "ev": "call",
+     "req": "w6",
+     "isAsync": true
+    },
+    {
+     "n": 26,
+     "t": 1795649216056,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w6"
+    },
+    {
+     "n": 27,
+     "t": 1795649216056,
+     "ev": "await",
+     "req": "w6",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 28,
+     "t": 1795649216076,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w6",
+     "runs": "w6",
+     "awaiting": [
+      {
+       "req": "w6",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "t": 1795649216077,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 30,
+     "t": 1795649216077,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 31,
+     "t": 1795649216077,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 32,
+     "t": 1795649216077,
+     "ev": "settle",
+     "req": "w6",
+     "ok": true
+    },
+    {
+     "n": 33,
+     "t": 1795649216077,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 34,
+     "t": 1795649218745,
+     "ev": "call",
+     "req": "w7",
+     "isAsync": false
+    },
+    {
+     "n": 35,
+     "t": 1795649218745,
+     "ev": "settle",
+     "req": "w7",
+     "ok": true
+    },
+    {
+     "n": 36,
+     "t": 1795649218745,
+     "ev": "call",
+     "req": "w8",
+     "isAsync": true
+    },
+    {
+     "n": 37,
+     "t": 1795649218745,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w8"
+    },
+    {
+     "n": 38,
+     "t": 1795649218745,
+     "ev": "await",
+     "req": "w8",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 39,
+     "t": 1795649218765,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w8",
+     "runs": "w8",
+     "awaiting": [
+      {
+       "req": "w8",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 40,
+     "t": 1795649218766,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 41,
+     "t": 1795649218766,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 42,
+     "t": 1795649218766,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 43,
+     "t": 1795649218766,
+     "ev": "settle",
+     "req": "w8",
+     "ok": true
+    },
+    {
+     "n": 44,
+     "t": 1795649218766,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 45,
+     "t": 1795649219392,
+     "ev": "call",
+     "req": "w9",
+     "isAsync": false
+    },
+    {
+     "n": 46,
+     "t": 1795649219392,
+     "ev": "settle",
+     "req": "w9",
+     "ok": true
+    },
+    {
+     "n": 47,
+     "t": 1795649219392,
+     "ev": "call",
+     "req": "w10",
+     "isAsync": true
+    },
+    {
+     "n": 48,
+     "t": 1795649219392,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w10"
+    },
+    {
+     "n": 49,
+     "t": 1795649219392,
+     "ev": "await",
+     "req": "w10",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 50,
+     "t": 1795649219412,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w10",
+     "runs": "w10",
+     "awaiting": [
+      {
+       "req": "w10",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 51,
+     "t": 1795649219413,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 52,
+     "t": 1795649219413,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 53,
+     "t": 1795649219413,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 54,
+     "t": 1795649219413,
+     "ev": "settle",
+     "req": "w10",
+     "ok": true
+    },
+    {
+     "n": 55,
+     "t": 1795649219413,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 56,
+     "t": 1795649224580,
+     "ev": "call",
+     "req": "w11",
+     "isAsync": false
+    },
+    {
+     "n": 57,
+     "t": 1795649224580,
+     "ev": "settle",
+     "req": "w11",
+     "ok": true
+    },
+    {
+     "n": 58,
+     "t": 1795649224580,
+     "ev": "call",
+     "req": "w12",
+     "isAsync": true
+    },
+    {
+     "n": 59,
+     "t": 1795649224580,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w12"
+    },
+    {
+     "n": 60,
+     "t": 1795649224580,
+     "ev": "await",
+     "req": "w12",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 61,
+     "t": 1795649224600,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w12",
+     "runs": "w12",
+     "awaiting": [
+      {
+       "req": "w12",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 62,
+     "t": 1795649224601,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 63,
+     "t": 1795649224601,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 64,
+     "t": 1795649224601,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 65,
+     "t": 1795649224601,
+     "ev": "settle",
+     "req": "w12",
+     "ok": true
+    },
+    {
+     "n": 66,
+     "t": 1795649224601,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 67,
+     "t": 1795649225224,
+     "ev": "call",
+     "req": "w13",
+     "isAsync": false
+    },
+    {
+     "n": 68,
+     "t": 1795649225224,
+     "ev": "settle",
+     "req": "w13",
+     "ok": true
+    },
+    {
+     "n": 69,
+     "t": 1795649225224,
+     "ev": "call",
+     "req": "w14",
+     "isAsync": true
+    },
+    {
+     "n": 70,
+     "t": 1795649225224,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w14"
+    },
+    {
+     "n": 71,
+     "t": 1795649225224,
+     "ev": "await",
+     "req": "w14",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 72,
+     "t": 1795649225244,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w14",
+     "runs": "w14",
+     "awaiting": [
+      {
+       "req": "w14",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 73,
+     "t": 1795649225245,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 74,
+     "t": 1795649225245,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 75,
+     "t": 1795649225245,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 76,
+     "t": 1795649225245,
+     "ev": "settle",
+     "req": "w14",
+     "ok": true
+    },
+    {
+     "n": 77,
+     "t": 1795649225245,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 78,
+     "t": 1795649226705,
+     "ev": "call",
+     "req": "w15",
+     "isAsync": false
+    },
+    {
+     "n": 79,
+     "t": 1795649226705,
+     "ev": "settle",
+     "req": "w15",
+     "ok": true
+    },
+    {
+     "n": 80,
+     "t": 1795649226705,
+     "ev": "call",
+     "req": "w16",
+     "isAsync": true
+    },
+    {
+     "n": 81,
+     "t": 1795649226705,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w16"
+    },
+    {
+     "n": 82,
+     "t": 1795649226705,
+     "ev": "await",
+     "req": "w16",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 83,
+     "t": 1795649226725,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w16",
+     "runs": "w16",
+     "awaiting": [
+      {
+       "req": "w16",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 84,
+     "t": 1795649226726,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 85,
+     "t": 1795649226726,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 86,
+     "t": 1795649226726,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 87,
+     "t": 1795649226726,
+     "ev": "settle",
+     "req": "w16",
+     "ok": true
+    },
+    {
+     "n": 88,
+     "t": 1795649226726,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 89,
+     "t": 1795649226864,
+     "ev": "call",
+     "req": "w17",
+     "isAsync": true
+    },
+    {
+     "n": 90,
+     "t": 1795649226864,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w17"
+    },
+    {
+     "n": 91,
+     "t": 1795649226864,
+     "ev": "await",
+     "req": "w17",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 92,
+     "t": 1795649226884,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w17",
+     "runs": "w17",
+     "awaiting": [
+      {
+       "req": "w17",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 93,
+     "t": 1795649226885,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 94,
+     "t": 1795649226885,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 95,
+     "t": 1795649226885,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 96,
+     "t": 1795649226885,
+     "ev": "settle",
+     "req": "w17",
+     "ok": true
+    },
+    {
+     "n": 97,
+     "t": 1795649226885,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    }
+   ]
+  }
+ },
+ {
+  "b": "da-smh2ax",
+  "probe": {
+   "isolate": "8f58dde3",
+   "mode": "mutexfifo",
+   "sync": "ok",
+   "async": "ok"
+  },
+  "arrivedProof": "n/a (/both does not report arrived)",
+  "q": {
+   "isolate": "8f58dde3",
+   "arrived": 3
+  },
+  "watched": {
+   "isolate": "8f58dde3",
+   "samples": [
+    {
+     "s": 0,
+     "sync": "ok",
+     "async": "ok"
+    }
+   ]
+  },
+  "trace": {
+   "atMs": "right after P",
+   "probeAsync": "ok",
+   "info": {
+    "requests": 20,
+    "failedCalls": 0,
+    "lock": {
+     "held": null,
+     "queue": 0,
+     "suspect": null,
+     "stats": {
+      "maxQueue": 1,
+      "lockTimeouts": 0,
+      "holdTimeouts": 0,
+      "abortedWaiters": 0,
+      "staleDropped": 0,
+      "rescues": 0,
+      "suspectRejects": 0
+     }
+    }
+   },
+   "events": [
+    {
+     "n": 1,
+     "t": 1795649192596,
+     "ev": "call",
+     "req": "w1",
+     "isAsync": false
+    },
+    {
+     "n": 2,
+     "t": 1795649192596,
+     "ev": "settle",
+     "req": "w1",
+     "ok": true
+    },
+    {
+     "n": 3,
+     "t": 1795649192596,
+     "ev": "call",
+     "req": "w2",
+     "isAsync": true
+    },
+    {
+     "n": 4,
+     "t": 1795649192596,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w2"
+    },
+    {
+     "n": 5,
+     "t": 1795649192596,
+     "ev": "await",
+     "req": "w2",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 6,
+     "t": 1795649192616,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w2",
+     "runs": "w2",
+     "awaiting": [
+      {
+       "req": "w2",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 7,
+     "t": 1795649192617,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 8,
+     "t": 1795649192617,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 9,
+     "t": 1795649192617,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 10,
+     "t": 1795649192617,
+     "ev": "settle",
+     "req": "w2",
+     "ok": true
+    },
+    {
+     "n": 11,
+     "t": 1795649192617,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 12,
+     "t": 1795649195257,
+     "ev": "call",
+     "req": "w3",
+     "isAsync": false
+    },
+    {
+     "n": 13,
+     "t": 1795649195257,
+     "ev": "settle",
+     "req": "w3",
+     "ok": true
+    },
+    {
+     "n": 14,
+     "t": 1795649195257,
+     "ev": "call",
+     "req": "w4",
+     "isAsync": true
+    },
+    {
+     "n": 15,
+     "t": 1795649195257,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w4"
+    },
+    {
+     "n": 16,
+     "t": 1795649195257,
+     "ev": "await",
+     "req": "w4",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 17,
+     "t": 1795649195277,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w4",
+     "runs": "w4",
+     "awaiting": [
+      {
+       "req": "w4",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 18,
+     "t": 1795649195278,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 19,
+     "t": 1795649195278,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 20,
+     "t": 1795649195278,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 21,
+     "t": 1795649195278,
+     "ev": "settle",
+     "req": "w4",
+     "ok": true
+    },
+    {
+     "n": 22,
+     "t": 1795649195278,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 23,
+     "t": 1795649197227,
+     "ev": "call",
+     "req": "w5",
+     "isAsync": false
+    },
+    {
+     "n": 24,
+     "t": 1795649197227,
+     "ev": "settle",
+     "req": "w5",
+     "ok": true
+    },
+    {
+     "n": 25,
+     "t": 1795649197227,
+     "ev": "call",
+     "req": "w6",
+     "isAsync": true
+    },
+    {
+     "n": 26,
+     "t": 1795649197227,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w6"
+    },
+    {
+     "n": 27,
+     "t": 1795649197227,
+     "ev": "await",
+     "req": "w6",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 28,
+     "t": 1795649197247,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w6",
+     "runs": "w6",
+     "awaiting": [
+      {
+       "req": "w6",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 29,
+     "t": 1795649197248,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 30,
+     "t": 1795649197248,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 31,
+     "t": 1795649197248,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 32,
+     "t": 1795649197248,
+     "ev": "settle",
+     "req": "w6",
+     "ok": true
+    },
+    {
+     "n": 33,
+     "t": 1795649197248,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 34,
+     "t": 1795649214389,
+     "ev": "call",
+     "req": "w7",
+     "isAsync": false
+    },
+    {
+     "n": 35,
+     "t": 1795649214389,
+     "ev": "settle",
+     "req": "w7",
+     "ok": true
+    },
+    {
+     "n": 36,
+     "t": 1795649214389,
+     "ev": "call",
+     "req": "w8",
+     "isAsync": true
+    },
+    {
+     "n": 37,
+     "t": 1795649214389,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w8"
+    },
+    {
+     "n": 38,
+     "t": 1795649214389,
+     "ev": "await",
+     "req": "w8",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 39,
+     "t": 1795649214409,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w8",
+     "runs": "w8",
+     "awaiting": [
+      {
+       "req": "w8",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 40,
+     "t": 1795649214410,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 41,
+     "t": 1795649214410,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 42,
+     "t": 1795649214410,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 43,
+     "t": 1795649214410,
+     "ev": "settle",
+     "req": "w8",
+     "ok": true
+    },
+    {
+     "n": 44,
+     "t": 1795649214410,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 45,
+     "t": 1795649214783,
+     "ev": "call",
+     "req": "w9",
+     "isAsync": false
+    },
+    {
+     "n": 46,
+     "t": 1795649214783,
+     "ev": "settle",
+     "req": "w9",
+     "ok": true
+    },
+    {
+     "n": 47,
+     "t": 1795649214783,
+     "ev": "call",
+     "req": "w10",
+     "isAsync": true
+    },
+    {
+     "n": 48,
+     "t": 1795649214783,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w10"
+    },
+    {
+     "n": 49,
+     "t": 1795649214783,
+     "ev": "await",
+     "req": "w10",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 50,
+     "t": 1795649214803,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w10",
+     "runs": "w10",
+     "awaiting": [
+      {
+       "req": "w10",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 51,
+     "t": 1795649214804,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 52,
+     "t": 1795649214804,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 53,
+     "t": 1795649214804,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 54,
+     "t": 1795649214804,
+     "ev": "settle",
+     "req": "w10",
+     "ok": true
+    },
+    {
+     "n": 55,
+     "t": 1795649214804,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 56,
+     "t": 1795649215421,
+     "ev": "call",
+     "req": "w11",
+     "isAsync": false
+    },
+    {
+     "n": 57,
+     "t": 1795649215421,
+     "ev": "settle",
+     "req": "w11",
+     "ok": true
+    },
+    {
+     "n": 58,
+     "t": 1795649215421,
+     "ev": "call",
+     "req": "w12",
+     "isAsync": true
+    },
+    {
+     "n": 59,
+     "t": 1795649215421,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w12"
+    },
+    {
+     "n": 60,
+     "t": 1795649215421,
+     "ev": "await",
+     "req": "w12",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 61,
+     "t": 1795649215441,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w12",
+     "runs": "w12",
+     "awaiting": [
+      {
+       "req": "w12",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 62,
+     "t": 1795649215442,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 63,
+     "t": 1795649215442,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 64,
+     "t": 1795649215442,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 65,
+     "t": 1795649215442,
+     "ev": "settle",
+     "req": "w12",
+     "ok": true
+    },
+    {
+     "n": 66,
+     "t": 1795649215442,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 67,
+     "t": 1795649216703,
+     "ev": "call",
+     "req": "w13",
+     "isAsync": false
+    },
+    {
+     "n": 68,
+     "t": 1795649216703,
+     "ev": "settle",
+     "req": "w13",
+     "ok": true
+    },
+    {
+     "n": 69,
+     "t": 1795649216703,
+     "ev": "call",
+     "req": "w14",
+     "isAsync": true
+    },
+    {
+     "n": 70,
+     "t": 1795649216703,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w14"
+    },
+    {
+     "n": 71,
+     "t": 1795649216703,
+     "ev": "await",
+     "req": "w14",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 72,
+     "t": 1795649216723,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w14",
+     "runs": "w14",
+     "awaiting": [
+      {
+       "req": "w14",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 73,
+     "t": 1795649216724,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 74,
+     "t": 1795649216724,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 75,
+     "t": 1795649216724,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 76,
+     "t": 1795649216724,
+     "ev": "settle",
+     "req": "w14",
+     "ok": true
+    },
+    {
+     "n": 77,
+     "t": 1795649216724,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 78,
+     "t": 1795649220407,
+     "ev": "call",
+     "req": "w15",
+     "isAsync": true
+    },
+    {
+     "n": 79,
+     "t": 1795649220407,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w15"
+    },
+    {
+     "n": 80,
+     "t": 1795649220407,
+     "ev": "await",
+     "req": "w15",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 81,
+     "t": 1795649220427,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w15",
+     "runs": "w15",
+     "awaiting": [
+      {
+       "req": "w15",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 82,
+     "t": 1795649220428,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 83,
+     "t": 1795649220428,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 84,
+     "t": 1795649220428,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 85,
+     "t": 1795649220428,
+     "ev": "settle",
+     "req": "w15",
+     "ok": true
+    },
+    {
+     "n": 86,
+     "t": 1795649220428,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 87,
+     "t": 1795649227131,
+     "ev": "call",
+     "req": "w16",
+     "isAsync": false
+    },
+    {
+     "n": 88,
+     "t": 1795649227131,
+     "ev": "settle",
+     "req": "w16",
+     "ok": true
+    },
+    {
+     "n": 89,
+     "t": 1795649227131,
+     "ev": "call",
+     "req": "w17",
+     "isAsync": true
+    },
+    {
+     "n": 90,
+     "t": 1795649227131,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w17"
+    },
+    {
+     "n": 91,
+     "t": 1795649227131,
+     "ev": "await",
+     "req": "w17",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 92,
+     "t": 1795649227151,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w17",
+     "runs": "w17",
+     "awaiting": [
+      {
+       "req": "w17",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 93,
+     "t": 1795649227152,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 94,
+     "t": 1795649227152,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 95,
+     "t": 1795649227152,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 96,
+     "t": 1795649227152,
+     "ev": "settle",
+     "req": "w17",
+     "ok": true
+    },
+    {
+     "n": 97,
+     "t": 1795649227152,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 98,
+     "t": 1795649232511,
+     "ev": "call",
+     "req": "w18",
+     "isAsync": false
+    },
+    {
+     "n": 99,
+     "t": 1795649232511,
+     "ev": "settle",
+     "req": "w18",
+     "ok": true
+    },
+    {
+     "n": 100,
+     "t": 1795649232511,
+     "ev": "call",
+     "req": "w19",
+     "isAsync": true
+    },
+    {
+     "n": 101,
+     "t": 1795649232511,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w19"
+    },
+    {
+     "n": 102,
+     "t": 1795649232511,
+     "ev": "await",
+     "req": "w19",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 103,
+     "t": 1795649232531,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w19",
+     "runs": "w19",
+     "awaiting": [
+      {
+       "req": "w19",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 104,
+     "t": 1795649232532,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 105,
+     "t": 1795649232532,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 106,
+     "t": 1795649232532,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 107,
+     "t": 1795649232532,
+     "ev": "settle",
+     "req": "w19",
+     "ok": true
+    },
+    {
+     "n": 108,
+     "t": 1795649232532,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 109,
+     "t": 1795649232652,
+     "ev": "call",
+     "req": "w20",
+     "isAsync": true
+    },
+    {
+     "n": 110,
+     "t": 1795649232652,
+     "ev": "sched",
+     "kind": "timer",
+     "ms": 20,
+     "by": "w20"
+    },
+    {
+     "n": 111,
+     "t": 1795649232652,
+     "ev": "await",
+     "req": "w20",
+     "ownMonoTimers": 1,
+     "pendingIo": 0,
+     "waitUntilEntries": 0
+    },
+    {
+     "n": 112,
+     "t": 1795649232672,
+     "ev": "fire",
+     "kind": "timer",
+     "owner": "w20",
+     "runs": "w20",
+     "awaiting": [
+      {
+       "req": "w20",
+       "ageMs": 20,
+       "signalAborted": false,
+       "ownMonoTimers": 1,
+       "pendingIo": 0,
+       "waitUntil": 0
+      }
+     ]
+    },
+    {
+     "n": 113,
+     "t": 1795649232673,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 114,
+     "t": 1795649232673,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    },
+    {
+     "n": 115,
+     "t": 1795649232673,
+     "ev": "sched",
+     "kind": "bg",
+     "ms": 0,
+     "by": "-"
+    },
+    {
+     "n": 116,
+     "t": 1795649232673,
+     "ev": "settle",
+     "req": "w20",
+     "ok": true
+    },
+    {
+     "n": 117,
+     "t": 1795649232673,
+     "ev": "fire",
+     "kind": "bg",
+     "owner": "-",
+     "runs": "-"
+    }
+   ]
+  }
+ }
+]

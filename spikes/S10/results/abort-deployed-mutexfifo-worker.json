@@ -1,0 +1,1580 @@
+{
+ "when": "2026-11-25T23:48:39.263Z",
+ "mode": "mutexfifo",
+ "local": false,
+ "rows": [
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 310,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 300,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 300,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 300,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 323,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "f41a5550",
+      "11383f68",
+      "a3436388",
+      "977174fd",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "f41a5550",
+      "11383f68",
+      "ef77d9aa",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "f41a5550",
+      "ef77d9aa",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "977174fd",
+      "11383f68",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 300,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 504,
+     "arrived": 3
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 311,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 523,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "977174fd",
+      "a3436388",
+      "11383f68",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68",
+      "977174fd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "overlap-only",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 306,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 306,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 327,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 314,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 348,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "f41a5550",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "f41a5550",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "3176f8a3",
+      "f41a5550"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    }
+   ],
+   "wallMs": 176,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "f41a5550",
+      "11383f68",
+      "a3436388",
+      "977174fd",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "977174fd",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "977174fd",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "f41a5550",
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 155,
+     "err": ""
+    }
+   ],
+   "wallMs": 167,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "f41a5550",
+      "ef77d9aa",
+      "11383f68",
+      "a3436388",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "3176f8a3",
+      "a3436388",
+      "f41a5550",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "ef77d9aa",
+      "f41a5550",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "3176f8a3",
+      "11383f68"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "single-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 173,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "ef77d9aa",
+      "f41a5550",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "a3436388",
+      "977174fd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "f41a5550",
+      "3176f8a3",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "977174fd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 103,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 200,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 337,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68",
+      "f41a5550",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "a3436388",
+      "f41a5550"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 101,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 201,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 335,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "977174fd",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "f41a5550",
+      "a3436388",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "977174fd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "977174fd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "owner-abort-seq",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 106,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 203,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 339,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "977174fd",
+      "11383f68",
+      "ef77d9aa",
+      "f41a5550",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "f41a5550",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 151,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 608,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 608,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 608,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 631,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "3176f8a3",
+      "977174fd",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "977174fd",
+      "f41a5550",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 159,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 636,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 637,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 636,
+     "arrived": 1
+    }
+   ],
+   "wallMs": 651,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "977174fd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "3176f8a3",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "holder-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 152,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 701,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 1343,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 1106,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 1359,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3",
+      "977174fd"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "ef77d9aa",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "977174fd",
+      "11383f68",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 601,
+     "arrived": 1
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 150,
+     "err": ""
+    }
+   ],
+   "wallMs": 611,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "977174fd",
+      "a3436388",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "3176f8a3",
+      "a3436388",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "b9c4a925",
+      "a3436388",
+      "977174fd",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3",
+      "977174fd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 599,
+     "arrived": 3
+    },
+    {
+     "status": 0,
+     "ms": 155,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 156,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 155,
+     "err": ""
+    }
+   ],
+   "wallMs": 613,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "f41a5550",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "977174fd",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "waiters-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 200,
+     "ms": 662,
+     "arrived": 3
+    },
+    {
+     "status": 0,
+     "ms": 150,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 154,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    }
+   ],
+   "wallMs": 676,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "11383f68",
+      "f41a5550",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "977174fd",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "3176f8a3",
+      "977174fd"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 158,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 157,
+     "err": ""
+    }
+   ],
+   "wallMs": 173,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "3176f8a3",
+      "11383f68"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "f41a5550",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "977174fd",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 162,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 165,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 161,
+     "err": ""
+    }
+   ],
+   "wallMs": 199,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "977174fd",
+      "11383f68",
+      "ef77d9aa",
+      "a3436388",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "f41a5550",
+      "a3436388",
+      "11383f68",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "a3436388",
+      "11383f68"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "all-abort",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    },
+    {
+     "status": 0,
+     "ms": 160,
+     "err": ""
+    }
+   ],
+   "wallMs": 202,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "a3436388",
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "a3436388",
+      "11383f68",
+      "3176f8a3",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "f41a5550",
+      "11383f68",
+      "ef77d9aa",
+      "3176f8a3",
+      "a3436388"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "a3436388",
+      "ef77d9aa"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 0,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1011,
+     "err": ""
+    },
+    {
+     "status": 500,
+     "ms": 2884,
+     "err": "error code: 1101"
+    },
+    {
+     "status": 200,
+     "ms": 157,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 161,
+     "arrived": 3
+    }
+   ],
+   "wallMs": 6611,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa",
+      "977174fd"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "ef77d9aa",
+      "4685754e",
+      "11383f68",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "4685754e",
+      "11383f68",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "4685754e"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 1,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1004,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 149,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 838,
+     "arrived": 2
+    },
+    {
+     "status": 200,
+     "ms": 155,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 4545,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 4,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "ef77d9aa"
+     ],
+     "bad": [
+      "503 error code: 1102",
+      "503 error code: 1102"
+     ]
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "d5d413f3",
+      "11383f68",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "3176f8a3",
+      "ef77d9aa",
+      "f41a5550"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "recovers"
+  },
+  {
+   "target": "worker",
+   "scenario": "stuck-holder",
+   "rep": 2,
+   "burst": [
+    {
+     "status": 0,
+     "ms": 1005,
+     "err": ""
+    },
+    {
+     "status": 200,
+     "ms": 162,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 157,
+     "arrived": 1
+    },
+    {
+     "status": 200,
+     "ms": 156,
+     "arrived": 2
+    }
+   ],
+   "wallMs": 4216,
+   "probes": [
+    {
+     "afterMs": 0,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "3176f8a3",
+      "11383f68",
+      "d5d413f3"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 1000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "d5d413f3",
+      "11383f68",
+      "f41a5550"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 3000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "d5d413f3",
+      "11383f68",
+      "3176f8a3",
+      "ef77d9aa"
+     ],
+     "bad": []
+    },
+    {
+     "afterMs": 6000,
+     "ok": 6,
+     "n": 6,
+     "isolates": [
+      "11383f68",
+      "d5d413f3",
+      "3176f8a3"
+     ],
+     "bad": []
+    }
+   ],
+   "verdict": "healthy"
+  }
+ ]
+}
