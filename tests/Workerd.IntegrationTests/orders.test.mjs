@@ -59,16 +59,29 @@ describe("WT-D1", () => {
     assert.doesNotMatch(worker.log(), /code generation|EvalError|Disallowed operation|10021/i);
   });
 
-  test("a [Secret] from .dev.vars is read by the Worker and appears in no log line, manifest, fragment, size report or response", { timeout: 60000 }, async () => {
-    const r = await fetch(`${worker.base}/diagnostics/secret`, { signal: AbortSignal.timeout(30000) });
-    const body = await r.text();
-    assert.equal(r.status, 200, body);
-    const expectedChecksum = [...secret].reduce((sum, c) => sum + c.charCodeAt(0), 0);
-    assert.deepEqual(JSON.parse(body), { length: secret.length, checksum: expectedChecksum });
-    assert.match(worker.log(), /"msg":"Reading the API token \[redacted\]"/, "the logger shows the redacted marker");
+  test("a [Secret] from .dev.vars guards the admin route: 401 without or with a wrong key, 204 with the right one, and the value is in no log line, manifest, fragment, size report or response", { timeout: 60000 }, async () => {
+    const created = await fetch(`${worker.base}/orders`, { method: "POST", body: JSON.stringify({ customer: "Del", amountCents: 1, note: null }), headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(30000) });
+    const { id } = await created.json();
+    const del = (/** @type {number} */ n, /** @type {Record<string, string>} */ headers = {}) => fetch(`${worker.base}/orders/${n}`, { method: "DELETE", headers, signal: AbortSignal.timeout(30000) });
+    const none = await del(id);
+    assert.equal(none.status, 401);
+    assert.equal(none.headers.get("www-authenticate"), "ApiKey");
+    const wrong = await del(id, { "x-api-key": secret.slice(0, -1) + "!" });
+    assert.equal(wrong.status, 401);
+    const longer = await del(id, { "x-api-key": secret + "x" });
+    assert.equal(longer.status, 401, "a key that starts like the secret is still wrong");
+    assert.equal((await fetch(`${worker.base}/orders/${id}`, { signal: AbortSignal.timeout(30000) })).status, 200, "nothing was deleted by the rejected requests");
+    const ok = await del(id, { "x-api-key": secret });
+    assert.equal(ok.status, 204);
+    assert.equal((await fetch(`${worker.base}/orders/${id}`, { signal: AbortSignal.timeout(30000) })).status, 404, "deleted");
+    assert.equal((await del(id, { "x-api-key": secret })).status, 404, "an authorised request for an unknown id is a 404");
+    const deadline = Date.now() + 10000;
+    while (!/Admin delete of order/.test(worker.log()) && Date.now() < deadline) await new Promise((r) => setTimeout(r, 100));
+    assert.match(worker.log(), /Rejected DELETE \/orders\/\d+: the API key does not match \[redacted\]/, "the logger shows the redacted marker for a rejected request");
+    assert.match(worker.log(), /Admin delete of order \d+ authorised with \[redacted\]/);
     const leaks = findLeaks(secret, {
       paths: [join(dir, "cloudflare.dotnet.ts"), join(dir, "bin/worker.reports"), join(dir, "bin/worker/dotnet/stage-manifest.json"), join(dir, "obj/Release/net11.0/generated")],
-      texts: { "worker log": worker.log(), "response body": body },
+      texts: { "worker log": worker.log(), "401 body": await none.clone().text(), "wrong-key body": await wrong.text() },
     });
     assert.deepEqual(leaks.found, []);
     assert.ok(leaks.checked > 5, `only ${leaks.checked} targets checked`);

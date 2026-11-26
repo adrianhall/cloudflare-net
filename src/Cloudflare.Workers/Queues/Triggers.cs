@@ -104,6 +104,13 @@ public sealed class QueueMessage<T>
         if (!RetryRequested) Ack();
     }
 
+    /// <summary>Asks for the message to be delivered again unless the handler already acknowledged it: an explicit <see cref="Ack"/> is never overridden by an exception that follows. For generated code (single-message consumers).</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public void RetryUnlessAcked()
+    {
+        if (!Acked) Retry();
+    }
+
     /// <summary>Asks for the message to be delivered again.</summary>
     /// <param name="delay">How long to wait first; <see langword="null"/> uses the queue's retry delay.</param>
     public void Retry(TimeSpan? delay = null)
@@ -115,13 +122,19 @@ public sealed class QueueMessage<T>
     }
 }
 
-/// <summary>A batch of queue messages.</summary>
+/// <summary>
+/// A batch of queue messages. <see cref="Messages"/> holds the messages whose body could be decoded as <typeparamref name="T"/>: a message that cannot be decoded is logged
+/// (a warning with its id and the reason) and retried on its own, so it reaches the dead-letter queue after the maximum number of retries, and the handler never sees it.
+/// If no message of a delivery can be decoded the handler is not called.
+/// </summary>
 /// <typeparam name="T">The body type.</typeparam>
 public sealed class QueueBatch<T>
 {
     private bool _ackAll;
     private bool _retryAll;
     private TimeSpan? _retryAllDelay;
+
+    private readonly List<int> _undecodable = [];
 
     internal QueueBatch(string queue, IReadOnlyList<QueueMessage<T>> messages)
     {
@@ -149,21 +162,39 @@ public sealed class QueueBatch<T>
     /// <summary>Parses the host's batch frame. For generated code.</summary>
     /// <param name="frame">UTF-8 JSON: <c>{"queue":…,"messages":[{"id","timestamp","attempts","body"}]}</c>.</param>
     /// <param name="typeInfo">Source-generated JSON metadata of the body.</param>
-    /// <returns>The batch.</returns>
+    /// <param name="context">The invocation, whose logger reports a message that cannot be decoded.</param>
+    /// <returns>The batch of the decodable messages; the others are marked for retry.</returns>
     [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
-    public static QueueBatch<T> Parse(byte[] frame, JsonTypeInfo<T> typeInfo)
+    public static QueueBatch<T> Parse(byte[] frame, JsonTypeInfo<T> typeInfo, WorkerContext context)
     {
+        ArgumentNullException.ThrowIfNull(context);
         using var document = JsonDocument.Parse(frame);
         var root = document.RootElement;
+        var queue = root.GetProperty("queue").GetString() ?? string.Empty;
         var messages = new List<QueueMessage<T>>();
+        var undecodable = new List<int>();
         var index = 0;
         foreach (var m in root.GetProperty("messages").EnumerateArray())
         {
-            var body = JsonSerializer.Deserialize(m.GetProperty("body"), typeInfo)!;
-            messages.Add(new QueueMessage<T>(index++, m.GetProperty("id").GetString() ?? string.Empty, DateTimeOffset.FromUnixTimeMilliseconds((long)m.GetProperty("timestamp").GetDouble()), m.GetProperty("attempts").GetInt32(), body));
+            var id = m.TryGetProperty("id", out var idElement) ? idElement.GetString() ?? string.Empty : string.Empty;
+            try
+            {
+                var body = JsonSerializer.Deserialize(m.GetProperty("body"), typeInfo) ?? throw new JsonException("the body is null");
+                messages.Add(new QueueMessage<T>(index, id, DateTimeOffset.FromUnixTimeMilliseconds((long)m.GetProperty("timestamp").GetDouble()), m.GetProperty("attempts").GetInt32(), body));
+            }
+            catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+            {
+                undecodable.Add(index);
+                // The reason is the serializer's message: it names a path in the body, never the body itself.
+                context.GetLogger("Cloudflare.Workers.Queues").Log(Logging.LogLevel.Warning, default, null, "Queue message {MessageId} of queue {Queue} cannot be decoded as {BodyType}: {Reason}; it will be retried and reaches the dead-letter queue after the maximum retries", [id, queue, typeof(T).Name, e.Message]);
+            }
+
+            index++;
         }
 
-        return new QueueBatch<T>(root.GetProperty("queue").GetString() ?? string.Empty, messages);
+        var batch = new QueueBatch<T>(queue, messages);
+        batch._undecodable.AddRange(undecodable);
+        return batch;
     }
 
     /// <summary>Encodes what the handler decided, for the host to apply to the platform batch. For generated code.</summary>
@@ -175,6 +206,7 @@ public sealed class QueueBatch<T>
         var sb = new StringBuilder(failed ? "error" : "ok");
         if (_ackAll) sb.Append("\nackAll");
         if (_retryAll) sb.Append("\nretryAll\t").Append(Seconds(_retryAllDelay));
+        foreach (var i in _undecodable) sb.Append("\nretry\t").Append(i).Append("\t-");
         foreach (var m in Messages)
         {
             if (m.Acked) sb.Append("\nack\t").Append(m.Index);

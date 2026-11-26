@@ -94,3 +94,22 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 
 - Delivered the code fix (IMP-49): new project `Cloudflare.Workers.CodeFixes` with `CronCodeFixProvider`; the diagnostic carries the suggestion; packed into `Cloudflare.Workers` as a second analyzer asset (no new package dependency; the `Cloudflare.Workers` nuspec has none). 30 tests (AT-CFW0004): "Remove the seconds field" for `0 …`/`00 …` 6-field expressions, the seven macro forms, no fix for non-zero seconds, `@reboot`, `@every`, year fields and malformed input; the fixed source re-analyses without `CFW0004`. Generator tests 155 → 185. The spec and requirements still say "deferred in the POC" for this fix; they should be updated by the lead.
 
+## 2026-11-26 — P2 gate fixes and the orders re-run `0gz2t2hy`
+
+- **WT-HTTP (new, 10 tests, `samples/Http`, IMP-50):** routing (typed segment, 404 and 405 with `Allow: GET` and `GET, PUT`, catch-all), JSON in and out (and 400 for invalid JSON), request and response headers (repeated, two `Set-Cookie`), unhandled exception (500 problem+json, exactly one error log entry with type, message and stack), body cap 2,048 (exact cap 200, one byte more 413, also for a chunked body), cancellation (token fires once at invocation end; abort during a handler does not interrupt it; an abandoned queued request still runs: `request.signal` is not delivered under `cf dev`).
+- **Queue consumers (IMP-51):** an explicit `Ack()` survives a later exception; undecodable messages are isolated per message. Tests: ack-then-throw, a mixed batch (valid, wrong shape, `null`, valid → valid ones acked, bad ones retried and logged with ids), nothing decodable (handler not called), a non-JSON frame (`error`). Jobs.Tests 27 → 30.
+- **Sync handlers (IMP-52), secrets pattern (IMP-53):** Orders `DELETE /orders/{id}` guarded by `X-Api-Key`; `/diagnostics/secret` removed; unit tests (401/204/404, constant-time compare, missing secret → 500, redacted log) and the WT-D1 secret test with a generated `.dev.vars`; the parity script's "wrong method" step is now `PATCH` (the DELETE route exists).
+- **Verified:** full `node eng/ci.mjs` green on the final tree (4.2 min): 25 eng/e2e, 135 runtime, 8 Orders, 30 Jobs, 14 UT-DO, 185 generator, 30 SDK, 57 workerd (10 WT-HTTP).
+- **Run `0gz2t2hy`** (`node eng/e2e/cli/e2e.mjs orders`, exit 0; `eng/e2e/results/p2-orders-0gz2t2hy.json`): stamp `ecc80abc9bde9b19`, Worker Startup Time 15 ms, upload 3,532.74 KiB (gzip 1,285.18 KiB). ET-MIGRATE: first apply applied `0001_init.sql`, the re-apply answered `[]`. Smoke through Access: unauthenticated 403; count 0, create 201, get 200, failing atomic batch 409 with the count unchanged, int64 refused 422. **ET-SECRETS:** with the uploaded secret (`--secrets-file`): no key 401, wrong key 401, right key 204, unknown id 404; after `cf workers secrets update`: the new value 204 (twice) and the old value 401; both values absent from 52 targets (fragment, config, Wrangler output, Worker folder, reports, run folder, deploy output, secrets-update output, tail output). **ET-TAIL:** one JSON event captured with `level,msg,category,invocation,handler`, and the tailed logs show `the API key does not match [redacted]` and `authorised with [redacted]`.
+- **Teardown (Worker → Access → D1) and verification:**
+  ```
+  cf workers delete cfw-e2e-0gz2t2hy-orders: exit 0
+  cf-access-policy remove: ok
+  deleted d1 database cfw-e2e-0gz2t2hy-db
+  verify: worker cfw-e2e-0gz2t2hy-orders: gone (workers 0 listed over 1 page(s))
+  verify: access app cfw-e2e-0gz2t2hy-orders: gone (apps 0 listed over 1 page(s))
+  verify: access policies cfw-e2e-0gz2t2hy-orders-service: gone (policies 0 listed over 1 page(s))
+  verify: custom domain cfw-e2e-0gz2t2hy-orders.cfapps.uk: gone (domains 0 listed over 1 page(s))
+  verify: d1 database cfw-e2e-0gz2t2hy-db: gone (databases 0 listed over 1 page(s))
+  ```
+

@@ -4,10 +4,10 @@
 import { request } from "node:https";
 
 /**
- * @param {{ host: string, ip: string | null, path: string, method?: string, body?: string, token?: { clientId: string, clientSecret: string } | null, timeoutMs?: number, agent?: import("node:https").Agent }} o
+ * @param {{ host: string, ip: string | null, path: string, method?: string, body?: string, extraHeaders?: Record<string, string>, token?: { clientId: string, clientSecret: string } | null, timeoutMs?: number, agent?: import("node:https").Agent }} o
  * @returns {Promise<{ status: number, headers: Record<string, string | string[] | undefined>, body: string, ms: number, ttfbMs: number, location: string | null }>}
  */
-export function httpsRequest({ host, ip, path, method = "GET", body, token = null, timeoutMs = 60000, agent }) {
+export function httpsRequest({ host, ip, path, method = "GET", body, extraHeaders, token = null, timeoutMs = 60000, agent }) {
   return new Promise((resolve, reject) => {
     const started = performance.now();
     /** @type {Record<string, string>} */
@@ -17,6 +17,7 @@ export function httpsRequest({ host, ip, path, method = "GET", body, token = nul
       headers["content-length"] = String(Buffer.byteLength(body));
     }
 
+    if (extraHeaders) Object.assign(headers, extraHeaders);
     if (token) {
       headers["CF-Access-Client-Id"] = token.clientId;
       headers["CF-Access-Client-Secret"] = token.clientSecret;

@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Cloudflare.Workers;
+using Cloudflare.Workers.Bindings;
 using Cloudflare.Workers.Testing;
 using Xunit;
 
@@ -116,5 +118,91 @@ public class ParityTests
         var dir = AppContext.BaseDirectory;
         while (dir is not null && !File.Exists(Path.Combine(dir, "Orders.Tests.csproj"))) dir = Path.GetDirectoryName(dir);
         return Path.Combine(dir ?? throw new InvalidOperationException("Cannot find Orders.Tests.csproj."), "..", "Parity");
+    }
+}
+
+/// <summary>The admin route guarded by a [Secret] (US-ENV-03): the key comparison and what is logged.</summary>
+[Collection("host-bridge")]
+[Trait("Suite", "UT-ORDERS")]
+public class AdminTests
+{
+    private const string Key = "unit-test-api-key-0123456789";
+
+    private static (TestHost Host, D1Fake Db) Create(bool withSecret = true)
+    {
+        var db = new D1Fake();
+        db.ApplyMigrations(Path.Combine(AppContext.BaseDirectory, "Migrations"));
+        var env = TestEnv.Create().WithD1("DB", db);
+        if (withSecret) env.WithSecret("API_TOKEN", Key);
+        return (TestHost.Create<Env>(env), db);
+    }
+
+    private static TestRequest Delete(long id, string? key = null) => new("DELETE", $"/orders/{id}", null, key is null ? null : new Dictionary<string, string> { ["x-api-key"] = key });
+
+    [Fact]
+    public async Task Without_the_key_or_with_a_wrong_one_the_answer_is_401_and_nothing_is_deleted_with_it_204_then_404()
+    {
+        var (host, db) = Create();
+        using (host)
+        using (db)
+        {
+            await host.InvokeAsync(TestRequest.PostJson("/orders", """{"customer":"a","amountCents":1,"note":null}"""));
+            var none = await host.InvokeAsync(Delete(1));
+            Assert.Equal(401, none.Status);
+            Assert.Equal("ApiKey", none.Headers["www-authenticate"]);
+            Assert.Equal(401, (await host.InvokeAsync(Delete(1, "wrong"))).Status);
+            Assert.Equal(401, (await host.InvokeAsync(Delete(1, Key[..^1]))).Status);
+            Assert.Equal(401, (await host.InvokeAsync(Delete(1, Key + "x"))).Status);
+            Assert.Equal(401, (await host.InvokeAsync(Delete(1, string.Empty))).Status);
+            Assert.Equal(1L, db.Execute("SELECT COUNT(*) FROM orders"));
+            Assert.Equal(204, (await host.InvokeAsync(Delete(1, Key))).Status);
+            Assert.Equal(0L, db.Execute("SELECT COUNT(*) FROM orders"));
+            Assert.Equal(404, (await host.InvokeAsync(Delete(1, Key))).Status);
+        }
+    }
+
+    [Fact]
+    public async Task A_missing_secret_is_a_configuration_error_never_a_way_in_not_even_for_an_empty_key()
+    {
+        var (host, db) = Create(withSecret: false);
+        using (host)
+        using (db)
+        {
+            Assert.Equal(500, (await host.InvokeAsync(Delete(1, string.Empty))).Status);
+            Assert.Equal(500, (await host.InvokeAsync(Delete(1, "anything"))).Status);
+            Assert.Contains(host.Logs, l => l.Json.Contains("MissingSecretException", StringComparison.Ordinal) && l.Json.Contains("API_TOKEN", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
+    public void ApiKey_Matches_compares_all_bytes_and_treats_missing_values_as_no_match()
+    {
+        var secret = new Secret("abc");
+        Assert.True(ApiKey.Matches("abc", secret));
+        Assert.False(ApiKey.Matches("abd", secret));
+        Assert.False(ApiKey.Matches("ab", secret));
+        Assert.False(ApiKey.Matches("abcd", secret));
+        Assert.False(ApiKey.Matches("", secret));
+        Assert.False(ApiKey.Matches(null, secret));
+        Assert.False(ApiKey.Matches("abc", default));
+        Assert.False(ApiKey.Matches(string.Empty, default));
+        Assert.True(ApiKey.Matches("é✓", new Secret("é✓")));
+        Assert.False(ApiKey.Matches("é✓", new Secret("é✗")));
+    }
+
+    [Fact]
+    public async Task The_secret_appears_as_redacted_in_the_log_and_nowhere_else()
+    {
+        var (host, db) = Create();
+        using (host)
+        using (db)
+        {
+            await host.InvokeAsync(Delete(7, "wrong-key-attempt"));
+            await host.InvokeAsync(Delete(7, Key));
+            Assert.Contains(host.Logs, l => l.Message.EndsWith("does not match [redacted]", StringComparison.Ordinal));
+            Assert.Contains(host.Logs, l => l.Message == "Admin delete of order 7 authorised with [redacted]");
+            Assert.DoesNotContain(host.Logs, l => l.Json.Contains(Key, StringComparison.Ordinal));
+            Assert.DoesNotContain(host.Logs, l => l.Json.Contains("wrong-key-attempt", StringComparison.Ordinal));
+        }
     }
 }

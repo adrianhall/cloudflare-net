@@ -3,24 +3,29 @@
   "tolerance": 0.25,
   "samples": {
     "HelloWorker": {
-      "totalBytes": 2852890,
-      "gzipBytes": 1074008,
-      "brotliBytes": 998131
+      "totalBytes": 2881390,
+      "gzipBytes": 1082392,
+      "brotliBytes": 1005582
     },
     "Orders": {
-      "totalBytes": 3559544,
-      "gzipBytes": 1324137,
-      "brotliBytes": 1229034
+      "totalBytes": 3586508,
+      "gzipBytes": 1332034,
+      "brotliBytes": 1236186
     },
     "Jobs": {
-      "totalBytes": 3541749,
-      "gzipBytes": 1316591,
-      "brotliBytes": 1224770
+      "totalBytes": 3568713,
+      "gzipBytes": 1324385,
+      "brotliBytes": 1229080
     },
     "Counter": {
-      "totalBytes": 3758903,
-      "gzipBytes": 1401619,
-      "brotliBytes": 1302846
+      "totalBytes": 3762345,
+      "gzipBytes": 1402879,
+      "brotliBytes": 1304008
+    },
+    "Http": {
+      "totalBytes": 3419076,
+      "gzipBytes": 1268163,
+      "brotliBytes": 1178850
     }
   },
   "assemblies": {
@@ -30,13 +35,15 @@
         "HelloWorker",
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
-        "HelloWorker": 47104,
-        "Orders": 78848,
-        "Jobs": 78848,
-        "Counter": 105472
+        "HelloWorker": 56832,
+        "Orders": 88064,
+        "Jobs": 88064,
+        "Counter": 105472,
+        "Http": 51712
       }
     },
     "HelloWorker": {
@@ -63,13 +70,15 @@
         "HelloWorker",
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
-        "HelloWorker": 1027072,
-        "Orders": 1359872,
-        "Jobs": 1288192,
-        "Counter": 1406464
+        "HelloWorker": 1029120,
+        "Orders": 1360896,
+        "Jobs": 1289216,
+        "Counter": 1406464,
+        "Http": 1290240
       }
     },
     "System.Runtime.InteropServices.JavaScript": {
@@ -78,13 +87,15 @@
         "HelloWorker",
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "HelloWorker": 36352,
         "Orders": 36864,
         "Jobs": 36352,
-        "Counter": 37888
+        "Counter": 37888,
+        "Http": 35328
       }
     },
     "System.Net.Primitives": {
@@ -93,13 +104,15 @@
         "HelloWorker",
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "HelloWorker": 7680,
         "Orders": 7680,
         "Jobs": 7680,
-        "Counter": 7680
+        "Counter": 7680,
+        "Http": 7680
       }
     },
     "System.Private.Uri": {
@@ -107,12 +120,14 @@
       "samples": [
         "HelloWorker",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "HelloWorker": 9728,
         "Jobs": 9728,
-        "Counter": 60416
+        "Counter": 60416,
+        "Http": 9728
       }
     },
     "System.Text.Json": {
@@ -120,12 +135,14 @@
       "samples": [
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Orders": 223744,
         "Jobs": 231936,
-        "Counter": 241152
+        "Counter": 241152,
+        "Http": 208384
       }
     },
     "System.Text.Encodings.Web": {
@@ -133,12 +150,14 @@
       "samples": [
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Orders": 29696,
         "Jobs": 29696,
-        "Counter": 29696
+        "Counter": 29696,
+        "Http": 29696
       }
     },
     "System.IO.Pipelines": {
@@ -146,12 +165,14 @@
       "samples": [
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Orders": 6144,
         "Jobs": 6144,
-        "Counter": 6144
+        "Counter": 6144,
+        "Http": 6144
       }
     },
     "System.Memory": {
@@ -159,12 +180,14 @@
       "samples": [
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Orders": 15872,
         "Jobs": 15872,
-        "Counter": 15872
+        "Counter": 15872,
+        "Http": 14336
       }
     },
     "System.Linq": {
@@ -172,7 +195,8 @@
       "samples": [
         "Orders",
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Orders": 9728,
@@ -193,7 +217,8 @@
       "reason": "type-forwarding facade (7.5 KB) referenced by the Jobs sample's KV/queue code and the generated middleware chain; reviewed, no extra implementation ships",
       "samples": [
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Jobs": 7680,
@@ -204,7 +229,8 @@
       "reason": "type-forwarding facade (7 KB) referenced from the BCL by the Jobs sample; reviewed, no cryptography implementation ships",
       "samples": [
         "Jobs",
-        "Counter"
+        "Counter",
+        "Http"
       ],
       "measured": {
         "Jobs": 7168,
@@ -218,6 +244,15 @@
       ],
       "measured": {
         "Counter": 87040
+      }
+    },
+    "Http": {
+      "reason": "the sample itself",
+      "samples": [
+        "Http"
+      ],
+      "measured": {
+        "Http": 39424
       }
     }
   }

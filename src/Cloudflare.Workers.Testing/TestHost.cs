@@ -186,6 +186,21 @@ public sealed class TestHost : IDisposable
     /// <returns>The JSON text, or <see langword="null"/>.</returns>
     public string? KvOfObject(string binding, string name, string key) => Bridge.Find(binding, name)?.Kv.GetValueOrDefault(key);
 
+    /// <summary>Delivers a raw batch frame (UTF-8 bytes) to the consumer of a queue and returns the instruction text the host would receive (<c>ok</c>/<c>error</c> and the decisions): for frames the host would never build, such as malformed JSON.</summary>
+    /// <param name="queue">The queue name.</param>
+    /// <param name="frame">The frame bytes.</param>
+    /// <returns>The instruction text.</returns>
+    public async Task<string> InvokeQueueFrameAsync(string queue, byte[] frame)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var code = Entry.Dispatcher.FindQueue(queue);
+        if (code < 0) throw new InvalidOperationException($"No handler consumes the queue '{queue}'.");
+        var bytes = (code & 1) == 1
+            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame).ConfigureAwait(false))
+            : Entry.HandleQueue(code >> 1, _envHandle, 0, frame);
+        return Encoding.UTF8.GetString(bytes);
+    }
+
     /// <summary>Restores the previous host bridge and time provider.</summary>
     public void Dispose()
     {

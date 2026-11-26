@@ -119,7 +119,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         global::Cloudflare.Workers.QueueBatch<global::Demo.Job> batch;
         try
         {
-            batch = global::Cloudflare.Workers.QueueBatch<global::Demo.Job>.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<global::Demo.Job>());
+            batch = global::Cloudflare.Workers.QueueBatch<global::Demo.Job>.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<global::Demo.Job>(), context);
         }
         catch (global::System.Exception e)
         {
@@ -127,6 +127,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
             return global::System.Text.Encoding.UTF8.GetBytes("error");
         }
 
+        if (batch.Messages.Count == 0) return batch.Instructions(false); // nothing decodable: the handler is not called, the undecodable messages are retried
         var failed = false;
         try
         {
@@ -148,7 +149,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
         global::Cloudflare.Workers.QueueBatch<global::Demo.Job> batch;
         try
         {
-            batch = global::Cloudflare.Workers.QueueBatch<global::Demo.Job>.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<global::Demo.Job>());
+            batch = global::Cloudflare.Workers.QueueBatch<global::Demo.Job>.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<global::Demo.Job>(), context);
         }
         catch (global::System.Exception e)
         {
@@ -156,6 +157,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
             return global::System.Text.Encoding.UTF8.GetBytes("error");
         }
 
+        if (batch.Messages.Count == 0) return batch.Instructions(false); // nothing decodable: the handler is not called, the undecodable messages are retried
         var failed = false;
         try
         {
@@ -170,7 +172,7 @@ internal sealed class CloudflareDispatcher : global::Cloudflare.Workers.Internal
                 catch (global::System.Exception e)
                 {
                     context.LogFailure(e);
-                    message.Retry();
+                    message.RetryUnlessAcked(); // an explicit Ack() is never overridden by the exception that follows
                 }
             }
         }

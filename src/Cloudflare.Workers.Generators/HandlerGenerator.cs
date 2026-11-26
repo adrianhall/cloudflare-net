@@ -672,7 +672,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine($"        {batchType} batch;");
         sb.AppendLine("        try");
         sb.AppendLine("        {");
-        sb.AppendLine($"            batch = {batchType}.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<{body}>());");
+        sb.AppendLine($"            batch = {batchType}.Parse(batchFrame, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<{body}>(), context);");
         sb.AppendLine("        }");
         sb.AppendLine("        catch (global::System.Exception e)");
         sb.AppendLine("        {");
@@ -680,6 +680,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
         sb.AppendLine("            return global::System.Text.Encoding.UTF8.GetBytes(\"error\");");
         sb.AppendLine("        }");
         sb.AppendLine();
+        sb.AppendLine("        if (batch.Messages.Count == 0) return batch.Instructions(false); // nothing decodable: the handler is not called, the undecodable messages are retried");
         sb.AppendLine("        var failed = false;");
         // The terminal step: the handler once for the batch, or once per message with its own failure handling.
         var awaitText = isAsync && h.Return is not ReturnKind.Void ? "await " : string.Empty;
@@ -699,7 +700,7 @@ internal sealed class HandlerGenerator : IIncrementalGenerator
                 t.AppendLine($"{indent}    catch (global::System.Exception e)");
                 t.AppendLine($"{indent}    {{");
                 t.AppendLine($"{indent}        {c}.LogFailure(e);");
-                t.AppendLine($"{indent}        message.Retry();");
+                t.AppendLine($"{indent}        message.RetryUnlessAcked(); // an explicit Ack() is never overridden by the exception that follows");
                 t.AppendLine($"{indent}    }}");
                 t.AppendLine($"{indent}}}");
             }

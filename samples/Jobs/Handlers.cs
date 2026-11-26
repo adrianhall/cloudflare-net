@@ -146,11 +146,17 @@ public class JobHandlers(Env env, IClock clock, ILogger<JobHandlers> logger)
         }
     }
 
-    /// <summary>The single-message consumer: the platform's rules apply per message (a thrown exception retries only that message).</summary>
+    /// <summary>The single-message consumer: the platform's rules apply per message (a thrown exception retries only that message, unless it was acknowledged first).</summary>
     [CloudflareWorker("SendMails")]
     public async Task SendMails([QueueConsumer("mails", MaxBatchTimeoutSeconds = 1)] QueueMessage<Mail> message, WorkerContext context)
     {
         if (message.Body.To == "bad") throw new InvalidOperationException("cannot send to " + message.Body.To);
+        if (message.Body.To == "ack-then-throw")
+        {
+            message.Ack();
+            throw new InvalidOperationException("failed after the acknowledgement");
+        }
+
         if (message.Body.To == "later" && message.Attempts == 1)
         {
             message.Retry(TimeSpan.FromSeconds(30));

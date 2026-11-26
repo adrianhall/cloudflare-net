@@ -12,7 +12,7 @@ public partial class Env
     [Var(Default = "EUR")]
     public partial string Currency { get; }
 
-    /// <summary>A throwaway token used by the deployed end-to-end test (<c>--secrets-file</c>); no route returns it.</summary>
+    /// <summary>The API key of the admin routes (<c>DELETE /orders/{id}</c> needs it in <c>X-Api-Key</c>). Set it with <c>cf deploy --secrets-file</c> or <c>cf workers secrets update API_TOKEN</c>; no route returns it.</summary>
     [Secret]
     public partial Secret ApiToken { get; }
 }

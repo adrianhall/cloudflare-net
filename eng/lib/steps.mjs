@@ -59,6 +59,7 @@ export function workerdSteps(o = {}) {
     { name: "dotnet publish samples/Orders (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Orders"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Jobs (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Jobs"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Counter (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Counter"), timeoutMs: 15 * MIN },
+    { name: "dotnet publish samples/Http (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Http"), timeoutMs: 15 * MIN },
     { name: "MT-LEDGER: dependency ledger vs the published samples", cmd: "node", args: ["eng/ledger-check.mjs"], cwd: root, timeoutMs: MIN },
     {
       name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-concurrency=1", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,

@@ -1,6 +1,6 @@
 // The P2 deployed Orders leg (spec §20.2): ET-MIGRATE (a per-run D1 database, remote migrations, idempotent re-apply), ET-SECRETS (a throwaway
 // secret uploaded with --secrets-file, read by the Worker, absent from logs, config and fragment) and ET-TAIL (`cf observability tail` captures a
-// JSON log line). Resources: Worker cfw-e2e-<runid>-orders with its Access app and policy (created before the deploy) and D1 cfw-e2e-<runid>-db.
+// JSON log line). The secret guards `DELETE /orders/{id}` (X-Api-Key): ET-SECRETS asserts 401/204, then rotates it with `cf workers secrets update`. Resources: Worker cfw-e2e-<runid>-orders with its Access app and policy (created before the deploy) and D1 cfw-e2e-<runid>-db.
 // Teardown order: Worker, Access, D1; everything is verified gone by exact name.
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -38,6 +38,7 @@ export async function ordersLeg({ log = console.log } = {}) {
   /** @type {Record<string, any>} */
   const result = { runId, worker: names.worker, host: names.host, d1: names.d1, startedAt: new Date().toISOString(), steps: {} };
   const secret = `cfw-throwaway-${randomBytes(18).toString("hex")}`;
+  const rotated = `cfw-rotated-${randomBytes(18).toString("hex")}`;
   const secretsFile = join(run.dir, "secrets.json");
   /** @type {unknown} */
   let failure = null;
@@ -99,12 +100,33 @@ export async function ordersLeg({ log = console.log } = {}) {
     result.steps.smoke = { ok: checks.every((c) => c.ok), checks };
     if (!result.steps.smoke.ok) throw new Error("smoke checks failed");
 
-    // ---- ET-SECRETS ----
-    const read = await call("/diagnostics/secret");
-    const parsed = read.status === 200 ? JSON.parse(read.body) : {};
-    const secretOk = parsed.length === secret.length && parsed.checksum === checksumOf(secret);
-    log(`ET-SECRETS: the Worker read the secret (length ${parsed.length}, checksum match: ${secretOk})`);
-    if (!secretOk) throw new Error(`ET-SECRETS: the Worker did not read the uploaded secret (HTTP ${read.status})`);
+    // ---- ET-SECRETS: the secret guards a real route; set with --secrets-file, rotated with `cf workers secrets update` ----
+    /** @param {string | null} key @param {number} [id] a fresh order is created when no id is given */
+    const deleteOrder = async (key, id) => {
+      let target = id;
+      if (target === undefined) {
+        const made = await call("/orders", "POST", JSON.stringify({ customer: "Guarded", amountCents: 1, note: null }));
+        target = JSON.parse(made.body).id;
+      }
+
+      const r = await httpsRequest({ host: names.host, ip: await ip(), path: `/orders/${target}`, method: "DELETE", token, extraHeaders: key === null ? undefined : { "x-api-key": key }, timeoutMs: 60000 });
+      return { status: r.status, id: target };
+    };
+    const target = (await deleteOrder(null)).id;
+    const withoutKey = await deleteOrder(null, target);
+    const wrongKey = await deleteOrder(`${secret}-wrong`, target);
+    const withKey = await deleteOrder(secret, target);
+    const gone = await deleteOrder(secret, target);
+    log(`ET-SECRETS: without key ${withoutKey.status}, wrong key ${wrongKey.status}, uploaded secret ${withKey.status}, again for the deleted id ${gone.status}`);
+    if (withoutKey.status !== 401 || wrongKey.status !== 401 || withKey.status !== 204 || gone.status !== 404) throw new Error("ET-SECRETS: the admin route did not behave as a route guarded by the uploaded secret");
+
+    const update = must("cf workers secrets update", await runCommand(cf, ["workers", "secrets", "update", "API_TOKEN", "--worker", names.worker, "--text", rotated, "--type", "secret_text"], { cwd: ORDERS_DIR, timeoutMs: 3 * MIN, env: process.env }));
+    const rotation = await waitFor(async () => deleteOrder(rotated), (r) => r.status === 204, { tries: 36, delayMs: 5000 });
+    const oldKey = await deleteOrder(secret);
+    const newKeyAgain = await deleteOrder(rotated);
+    log(`ET-SECRETS: after \`cf workers secrets update\` the new value gives ${rotation.status} (then ${newKeyAgain.status}) and the old one ${oldKey.status}`);
+    if (rotation.status !== 204 || newKeyAgain.status !== 204 || oldKey.status !== 401) throw new Error("ET-SECRETS: the updated secret did not replace the uploaded one");
+    const secretsState = { withoutKey: withoutKey.status, wrongKey: wrongKey.status, uploaded: withKey.status, unknownId: gone.status, afterUpdate: { newValue: rotation.status, newValueAgain: newKeyAgain.status, oldValue: oldKey.status } };
 
     // ---- ET-TAIL ----
     const tail = startProcess(cf, ["observability", "tail", "--worker", names.worker], { cwd: ORDERS_DIR, env: process.env });
@@ -112,11 +134,12 @@ export async function ordersLeg({ log = console.log } = {}) {
     try {
       await new Promise((r) => setTimeout(r, 8000)); // let the live tail attach before the request
       const deadline = Date.now() + 2 * MIN;
-      while ((!tailLine || !/Reading the API token \[redacted\]/.test(tail.output)) && Date.now() < deadline) {
+      while ((!tailLine || !/the API key does not match \[redacted\]/.test(tail.output)) && Date.now() < deadline) {
         const hit = await call("/orders", "POST", JSON.stringify({ customer: "Tail", amountCents: 5, note: null }));
         if (hit.status !== 201) throw new Error(`ET-TAIL: the request that should log failed with HTTP ${hit.status}`);
-        await call("/diagnostics/secret"); // logs the secret through the logger: the tailed line must show the redacted marker
-        for (let i = 0; i < 10 && (!tailLine || !/Reading the API token \[redacted\]/.test(tail.output)); i++) {
+        await deleteOrder(`${rotated}-wrong`, 1); // a rejected request logs the secret through the logger: the tailed line must show the redacted marker
+        await deleteOrder(rotated, 999999); // an authorised one logs it too
+        for (let i = 0; i < 10 && (!tailLine || !/the API key does not match \[redacted\]/.test(tail.output)); i++) {
           await new Promise((r) => setTimeout(r, 1500));
           tailLine = tail.output.split("\n").find((l) => /Created order \d+ for Tail/.test(l)) ?? "";
         }
@@ -137,21 +160,23 @@ export async function ordersLeg({ log = console.log } = {}) {
     log(`ET-TAIL: captured one event (${tailLine.length} bytes), fields ${result.steps.tail.loggedFields.join(",")}`);
     if (!tailOk) throw new Error("ET-TAIL: the captured line is not a JSON event carrying the structured log entry");
 
-    // ---- ET-SECRETS: where the value must not be ----
+    // ---- ET-SECRETS: where the values must not be ----
     const allTail = tail.output;
-    const leaks = findLeaks(secret, {
+    const targets = {
       paths: [join(ORDERS_DIR, "cloudflare.dotnet.ts"), join(ORDERS_DIR, "cloudflare.config.ts"), join(ORDERS_DIR, ".cloudflare/output"), join(ORDERS_DIR, "bin/worker.reports"), join(ORDERS_DIR, "bin/worker"), run.dir],
-      texts: { "cf deploy output": deploy.output, "cf observability tail output": allTail },
-    });
-    const redactedSeen = /Reading the API token \[redacted\]/.test(allTail);
-    result.steps.secrets = { workerReadIt: secretOk, checkedTargets: leaks.checked, foundIn: leaks.found, redactedInTailedLogs: redactedSeen };
-    log(`ET-SECRETS: ${leaks.checked} target(s) checked (fragment, config, Wrangler output, Worker folder, reports, run folder, deploy output, tail output): ${leaks.found.length ? "FOUND IN " + leaks.found.join(", ") : "value absent"}; redacted marker in the tailed logs: ${redactedSeen}`);
-    if (leaks.found.length) throw new Error(`ET-SECRETS: the secret value was found in ${leaks.found.join(", ")}`);
-    if (!redactedSeen) throw new Error("ET-SECRETS: the log of the secret route does not show the redacted marker");
+      texts: { "cf deploy output": deploy.output, "cf workers secrets update output": update, "cf observability tail output": allTail },
+    };
+    const leaksUploaded = findLeaks(secret, targets);
+    const leaksRotated = findLeaks(rotated, targets);
+    const redactedSeen = /the API key does not match \[redacted\]/.test(allTail) && /authorised with \[redacted\]/.test(allTail);
+    result.steps.secrets = { ...secretsState, checkedTargets: leaksUploaded.checked, foundIn: [...leaksUploaded.found, ...leaksRotated.found], redactedInTailedLogs: redactedSeen };
+    log(`ET-SECRETS: ${leaksUploaded.checked} target(s) checked for both values (fragment, config, Wrangler output, Worker folder, reports, run folder, deploy output, secrets update output, tail output): ${result.steps.secrets.foundIn.length ? "FOUND IN " + result.steps.secrets.foundIn.join(", ") : "values absent"}; redacted marker in the tailed logs: ${redactedSeen}`);
+    if (result.steps.secrets.foundIn.length) throw new Error(`ET-SECRETS: a secret value was found in ${result.steps.secrets.foundIn.join(", ")}`);
+    if (!redactedSeen) throw new Error("ET-SECRETS: the tailed logs do not show the redacted marker for the rejected and the authorised request");
   } catch (e) {
     failure = e;
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
-    log(`!!! leg failed: ${String(e).replaceAll(secret, "<secret>")}`);
+    log(`!!! leg failed: ${String(e).replaceAll(secret, "<secret>").replaceAll(rotated, "<secret>")}`);
   } finally {
     rmSync(secretsFile, { force: true });
     try {
@@ -165,7 +190,7 @@ export async function ordersLeg({ log = console.log } = {}) {
     mkdirSync(RESULTS_DIR, { recursive: true });
     const file = join(RESULTS_DIR, `p2-orders-${runId}.json`);
     const text = JSON.stringify(result, null, 2);
-    if (text.includes(secret)) throw new Error("refusing to write a results file that contains the secret");
+    if (text.includes(secret) || text.includes(rotated)) throw new Error("refusing to write a results file that contains a secret");
     writeFileSync(file, sanitize(text) + "\n");
     log(`results written to ${file}`);
   }

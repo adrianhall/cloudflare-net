@@ -124,15 +124,24 @@ public class OrderHandlers(OrderService orders, Env env, ILogger<OrderHandlers> 
         return new LargeSummary(raw.Rows.Count, nullMaybe, sumMaybe, blobs, firstBlob, nullBlobs, integers, reals, bigMax);
     }
 
-    /// <summary>GET /diagnostics/secret: proves the Worker can read its <c>[Secret]</c> without ever returning or logging the value (the log shows the redacted marker).</summary>
-    [CloudflareWorker("SecretDiagnostics")]
-    public SecretInfo SecretDiagnostics([HttpRoute("GET", "diagnostics/secret")] WorkerRequest req)
+    /// <summary>
+    /// DELETE /orders/{id}: an admin route guarded by the <c>X-Api-Key</c> header, compared with the <c>[Secret]</c> in constant time. Without the key (or with a wrong one) the answer is 401
+    /// and nothing else is looked at; with it, 204 (or 404 for an unknown id). The log entry shows the secret as <c>[redacted]</c>.
+    /// </summary>
+    [CloudflareWorker("DeleteOrder")]
+    public async Task<WorkerResponse> Delete([HttpRoute("DELETE", "orders/{id:long}")] WorkerRequest req, long id, WorkerContext context)
     {
-        logger.LogInformation("Reading the API token {Token}", env.ApiToken);
-        var value = env.ApiToken.Reveal();
-        long checksum = 0;
-        foreach (var c in value) checksum += c;
-        return new SecretInfo(value.Length, checksum);
+        if (!ApiKey.Matches(req.Headers["x-api-key"], env.ApiToken))
+        {
+            logger.LogWarning("Rejected {Method} {Path}: the API key does not match {Key}", req.Method, req.Path, env.ApiToken);
+            var denied = Reject(req, HttpStatusCode.Unauthorized, "A valid X-Api-Key header is required");
+            denied.Headers.Set("www-authenticate", "ApiKey");
+            return denied;
+        }
+
+        var deleted = await orders.DeleteAsync(id, context.CancellationToken);
+        logger.LogInformation("Admin delete of order {OrderId} authorised with {Key}", id, env.ApiToken);
+        return deleted ? req.CreateResponse(HttpStatusCode.NoContent) : Reject(req, HttpStatusCode.NotFound, "Order not found");
     }
 
     private static WorkerResponse Reject(WorkerRequest req, HttpStatusCode status, string title, string? detail = null)

@@ -1,0 +1,99 @@
+{
+  "runId": "0gz2t2hy",
+  "worker": "cfw-e2e-0gz2t2hy-orders",
+  "host": "cfw-e2e-0gz2t2hy-orders.cfapps.uk",
+  "d1": "cfw-e2e-0gz2t2hy-db",
+  "startedAt": "2026-11-26T23:34:14.550Z",
+  "steps": {
+    "publish": {
+      "report": "23 files, 3498.1 KiB uncompressed (3.42 MiB), gzip 1299.5 KiB, host JS 61.3 KiB, budget 9216 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: ecc80abc9bde9b19",
+    "migrate": {
+      "databaseId": "<id>",
+      "firstOutput": "Your database may not be available to serve requests during the migration, continue?\n  Using fallback value in non-interactive context: yes\n[\n  {\n    \"name\": \"0001_init.sql\",\n    \"status\": \"✅\"\n  }\n]",
+      "secondOutput": "[]",
+      "appliedFirst": true,
+      "idempotent": true
+    },
+    "deploy": {
+      "versionId": "408474d2-64b2-43a7-b40c-abf86e2780e7",
+      "startupTimeMs": 15,
+      "versionReportedStartupTimeMs": 15,
+      "uploadRawKiB": 3532.74,
+      "uploadGzipKiB": 1285.18
+    },
+    "smoke": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "count of an empty database",
+          "ok": true,
+          "detail": "200 0"
+        },
+        {
+          "name": "create an order",
+          "ok": true,
+          "detail": "201 {\"id\":1,\"currency\":\"EUR\"}"
+        },
+        {
+          "name": "get the order",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "an atomic batch that fails rolls back",
+          "ok": true,
+          "detail": "409, count 1"
+        },
+        {
+          "name": "int64 beyond 2^53 is refused and readable as text",
+          "ok": true,
+          "detail": "422"
+        }
+      ]
+    },
+    "tail": {
+      "ok": true,
+      "eventIsJson": true,
+      "loggedFields": [
+        "level",
+        "msg",
+        "category",
+        "invocation",
+        "handler"
+      ],
+      "excerpt": "{\"source\":{\"level\":\"info\",\"msg\":\"Created order 7 for Tail: 5 cents at 2026-11-26T23:35:05.4860000+00:00\",\"category\":\"Orders.OrderService\",\"invocation\":\"inv-4\",\"handler\":\"CreateOrder\",\"props\":{\"OrderId\":7,\"Customer\":\"Tail\",\"AmountCents\":5,\"Now\":\"2026-11-26T23:35:05.4860000+00:00\"},\"scope\":{\"cfRay\":\"a60cb5231f84c83a\"}},\"dataset\":\"\",\"timestamp\":1795736105486,\"$workers\":{\"scriptName\":\"cfw-e2e-0gz2t2hy-orders\",\"scriptVersion\":{\"id\":\"87bc0145-1976-452a-8663-4807797d38a2\"},\"eventType\":\"fetch\",\"executio",
+      "logObjectFound": true
+    },
+    "secrets": {
+      "withoutKey": 401,
+      "wrongKey": 401,
+      "uploaded": 204,
+      "unknownId": 404,
+      "afterUpdate": {
+        "newValue": 204,
+        "newValueAgain": 204,
+        "oldValue": 401
+      },
+      "checkedTargets": 52,
+      "foundIn": [],
+      "redactedInTailedLogs": true
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gz2t2hy-orders: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gz2t2hy-orders: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gz2t2hy-orders-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gz2t2hy-orders.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gz2t2hy-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-26T23:35:20.634Z"
+}

@@ -110,11 +110,10 @@ public class QueueConsumerTests
     }
 
     [Fact]
-    public async Task A_body_that_is_not_the_message_type_fails_the_batch_without_calling_the_handler()
+    public async Task A_frame_that_is_not_JSON_at_all_fails_the_invocation_without_calling_the_handler()
     {
         using var app = new JobsApp();
-        var outcome = await app.Host.InvokeQueueAsync("jobs", "{\"id\":\"not a number\",\"text\":1}");
-        Assert.True(outcome.Failed);
+        Assert.Equal("error", await app.Host.InvokeQueueFrameAsync("jobs", System.Text.Encoding.UTF8.GetBytes("not json")));
         Assert.Empty(app.Kv.Keys);
     }
 
@@ -131,6 +130,55 @@ public class QueueConsumerTests
         Assert.Equal(TimeSpan.FromSeconds(30), outcome.Retried[2]);
         Assert.Contains(app.Host.Logs, l => l.Level == Cloudflare.Workers.Logging.LogLevel.Error && l.Json.Contains("cannot send to bad"));
         Assert.Null(app.Kv.Peek("mail:bad"));
+    }
+
+    [Fact]
+    public async Task An_explicit_Ack_is_not_overridden_by_an_exception_that_follows()
+    {
+        using var app = new JobsApp();
+        var outcome = await app.Host.InvokeQueueAsync("mails", "{\"to\":\"ack-then-throw\",\"subject\":\"x\"}", "{\"to\":\"bad\",\"subject\":\"y\"}");
+        Assert.False(outcome.Failed);
+        Assert.Equal([0], outcome.Acked);
+        Assert.False(outcome.Retried.ContainsKey(0), "acknowledged before the exception: not retried");
+        Assert.True(outcome.Retried.ContainsKey(1), "an exception without an acknowledgement retries the message");
+        Assert.True(outcome.IsAcked(0));
+        Assert.False(outcome.IsAcked(1));
+        Assert.Contains(app.Host.Logs, l => l.Level == Cloudflare.Workers.Logging.LogLevel.Error && l.Json.Contains("failed after the acknowledgement"));
+    }
+
+    [Fact]
+    public async Task An_undecodable_message_is_logged_with_its_id_retried_alone_and_never_seen_by_the_handler()
+    {
+        using var app = new JobsApp();
+        var outcome = await app.Host.InvokeQueueAsync("jobs", "{\"id\":1,\"text\":\"ok\"}", "{\"id\":\"not a number\",\"text\":1}", "null", "{\"id\":3,\"text\":\"also\"}");
+        Assert.False(outcome.Failed, "an undecodable message does not fail the batch");
+        Assert.Equal([0, 3], outcome.Acked);
+        Assert.True(outcome.Retried.ContainsKey(1) && outcome.Retried.ContainsKey(2), "the undecodable messages are retried (to reach the dead-letter queue after the maximum retries)");
+        Assert.Null(outcome.Retried[1]);
+        Assert.False(outcome.IsAcked(1));
+        Assert.Equal("done:ok:attempt1", app.Kv.Peek("job:1"));
+        Assert.Equal("done:also:attempt1", app.Kv.Peek("job:3"));
+        Assert.Equal(2, app.Kv.Keys.Count(k => k.StartsWith("job:", StringComparison.Ordinal)));
+        var warnings = app.Host.Logs.Where(l => l.Level == Cloudflare.Workers.Logging.LogLevel.Warning).ToList();
+        Assert.Equal(2, warnings.Count);
+        Assert.Contains("msg-1", warnings[0].Json);
+        Assert.Contains("msg-2", warnings[1].Json);
+        Assert.Contains("\"Queue\":\"jobs\"", warnings[0].Json);
+    }
+
+    [Fact]
+    public async Task When_no_message_can_be_decoded_the_handler_is_not_called_and_every_message_is_retried()
+    {
+        using var app = new JobsApp();
+        var outcome = await app.Host.InvokeQueueAsync("jobs", "{\"id\":\"x\"}", "[1,2]");
+        Assert.False(outcome.Failed);
+        Assert.Empty(outcome.Acked);
+        Assert.Equal([0, 1], outcome.Retried.Keys.OrderBy(k => k));
+        Assert.Empty(app.Kv.Keys);
+        Assert.DoesNotContain(app.Host.Logs, l => l.Level == Cloudflare.Workers.Logging.LogLevel.Error);
+        var single = await app.Host.InvokeQueueAsync("mails", "{\"to\":5}");
+        Assert.Equal([0], single.Retried.Keys.OrderBy(k => k));
+        Assert.Empty(app.Kv.Keys);
     }
 
     [Fact]

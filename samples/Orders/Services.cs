@@ -34,6 +34,10 @@ public sealed class OrderService(Env env, ILogger<OrderService> logger, IClock c
     public Task<Order?> GetAsync(long id, CancellationToken ct) =>
         env.Db.Prepare($"SELECT {Columns} FROM orders WHERE id = ?1").Bind(id).FirstAsync<Order>(ct).AsTask();
 
+    /// <summary>Deletes an order.</summary>
+    /// <returns>True when a row was deleted.</returns>
+    public async Task<bool> DeleteAsync(long id, CancellationToken ct) => (await env.Db.Prepare("DELETE FROM orders WHERE id = ?1").Bind(id).RunAsync(ct)).Changes > 0;
+
     /// <summary>Counts the orders.</summary>
     public async Task<long> CountAsync(CancellationToken ct) => await env.Db.Prepare("SELECT COUNT(*) FROM orders").FirstValueAsync<long>(ct);
 
@@ -52,5 +56,29 @@ public sealed class OrderService(Env env, ILogger<OrderService> logger, IClock c
         var results = await env.Db.BatchAsync(statements, ct);
         logger.LogInformation("Created {Count} orders in one batch", results.Count);
         return results.Count;
+    }
+}
+
+/// <summary>The API key check of the admin routes.</summary>
+public static class ApiKey
+{
+    /// <summary>Compares the presented key with the secret in constant time: the time depends on the longer of the two, not on where they differ. A missing key or secret never matches.</summary>
+    /// <param name="presented">The header value, or <see langword="null"/>.</param>
+    /// <param name="secret">The configured secret.</param>
+    /// <returns>True when both are present and equal.</returns>
+    public static bool Matches(string? presented, Secret secret)
+    {
+        if (presented is null || !secret.HasValue) return false;
+        var a = System.Text.Encoding.UTF8.GetBytes(presented);
+        var b = System.Text.Encoding.UTF8.GetBytes(secret.Reveal());
+        var difference = a.Length ^ b.Length;
+        for (var i = 0; i < Math.Max(a.Length, b.Length); i++)
+        {
+            var x = i < a.Length ? a[i] : (byte)0;
+            var y = i < b.Length ? b[i] : (byte)0;
+            difference |= x ^ y;
+        }
+
+        return difference == 0;
     }
 }
