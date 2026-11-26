@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.8 |
-| **Date** | 2026-11-25 |
+| **Status** | Draft v0.9 |
+| **Date** | 2026-11-26 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
 
@@ -669,6 +669,7 @@ As **Mo**, I want a custom host shim so that .NET starts in workerd without runt
 - `.wasm` loaded only via bundled modules.
 - Verified by a scan test (`cfw-scan`, strict allow-list pinned by match count) and a workerd run.
 - The loader is the stock loader plus the assertion-guarded patch set (02 DEC-03, DEC-64); the host does not supply its own `instantiateWasm`.
+- **Concurrent async calls (S10, DEC-69, provisional):** the host takes a per-isolate FIFO lock around every async managed call in every entry kind (DO classes included), lingers until Mono is idle, and returns 503 with `X-CFW-Reason` (`lock-timeout`, `runtime-suspect`) on timeout; WT-ASYNC-PAR covers it.
 - The generated `fetch` entry keeps the request context alive after the handler (`waitUntil` timer pump, 02 DEC-65) so that second and later async requests do not hang; WT-ASYNC-SEQ covers it (S2/S5 verdicts: required for `fetch`, `queue`, `scheduled` (local only); not needed for DO RPC/`fetch`/`alarm()`; Workflow only under `cf dev`).
 
 ### US-RT-02 — Disable jiterpreter and other runtime codegen · **Must**
@@ -687,7 +688,8 @@ As **Dana**, I want the .NET runtime to start lazily on the first request so tha
 - A separate cold-first-request budget applies (final, S2: hello CPU ≤ 520 ms / wall ≤ 600 ms (hello CPU provisional, one IAD batch); Orders JIT CPU ≤ 735 ms / wall ≤ 915 ms; Orders AOT ≤ 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
 - Docs state the plan implication: init is charged to the first request's CPU; every cold request measured exceeds the Free plan's 10 ms (by 3.4× to ≈ 59×), so **Paid is the baseline** and Free is not viable ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
 - DO instances usually get their own isolate but may share one (S2: 2 of 90; S8: 12 of 12 separate), so **per-instance state must not live in C# statics** (DEC-41). Each DO activation pays its own cold start (budget CPU ≤ 310 ms / wall ≤ 760 ms, including ≈ 240 ms of platform overhead) and a Worker → DO chain with both cold has its own budget (CPU ≤ 510 ms, wall ≤ 960 ms); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
-- The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()`; overlapping async calls on one isolate are an open defect (TR-19, S10).
+- The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()` in the sequential case. **Overlapping async managed calls are serialised per isolate by a FIFO call lock in every entry kind, DO classes included** (DEC-69, provisional on two open conditions; WT-ASYNC-PAR); lock timeouts return 503 with `X-CFW-Reason`.
+- **Documented limitation (DEC-70):** async .NET work is serialised per isolate (latency ≈ K × call time, throughput ≈ 1 / call latency); scale relies on more isolates, not concurrency within one; sync calls are unaffected.
 
 ### US-RT-04 — Exception and error mapping · **Must**
 
@@ -1005,6 +1007,15 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-SDK-03, US-SDK-06 | Heap/GC defaults; AOT opt-in with its own size and startup budgets (DEC-66) |
 | US-SDK-07, US-DX-09 | Candidate A Settled; CFW3001–CFW3003; `-p:CloudflarePublish=true` for `-t:Publish`; MTP runner in `global.json`, `xunit.v3` only, `.slnx`; VS Code debug recipe is a background `-waitForDebugger` task |
 | US-DEP-07 | `startup_time_ms` source (`cf workers versions get`, `Worker Startup Time` line) |
+
+Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
+
+### Changes in v0.9 (S10 folded in; no rating or count changes)
+
+| Story | Change |
+|-------|--------|
+| US-RT-03 | Overlapping async calls: per-isolate call lock for all entry kinds (DEC-69, provisional); serialisation limitation and scale-by-isolates (DEC-70) |
+| US-RT-01 | Host shim: lock, heartbeat, idle-aware linger and 503 `X-CFW-Reason` codes; WT-ASYNC-PAR |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 

@@ -2,8 +2,8 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.8 |
-| **Date** | 2026-11-25 |
+| **Status** | Draft v0.9 |
+| **Date** | 2026-11-26 |
 | **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
 | **Related docs** | [01-requirements.md](01-requirements.md) (user stories, MoSCoW) · [02-specification.md](02-specification.md) (engineering spec, documentation plan, testing plan) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
 
@@ -123,6 +123,8 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 
 **Plan implication (stated plainly):** workerd forbids async I/O, timers and random-value generation in global scope, and .NET runtime init needs a timer, so **Lazy (initialise on the first request, memoised per isolate) is the only POC mode**; S1 showed Eager is impossible with the stock loader. Init costs hundreds of milliseconds of CPU on the first request, which exceeds the Free plan's 10 ms, so .NET Workers require the **Workers Paid plan**: S2 measured every cold request above 10 ms, by 3.4× (hello minimum) to ≈ 59× (589 ms, Orders in IAD), against the 30 s Paid default ([limits](https://developers.cloudflare.com/workers/platform/limits/)). Isolates are short-lived and not sticky, and DO instances usually, but not always, get their own isolate (S2: 2 of 90 shared), so every cold isolate — a stateless Worker, each DO activation, a hibernated DO waking — pays the start, and a Worker → DO chain can pay two. Cloudflare memory snapshots are **not available** for now, so cold start is a permanent design constraint: the answer is size, trimming and lean init. Docs and the template README say so.
 
+**Known limitation (S10): no concurrency within an isolate.** The host serialises async .NET work per isolate (a per-isolate call lock, DEC-69); the last of K overlapping requests waits ≈ K × call time and per-isolate async throughput is ≈ 1 / call latency (≈ 18–21 req/s for a 50 ms call; Durable Object async throughput ≈ 13× lower). Sync calls are unaffected. **Scale relies on more isolates (platform fan-out, one DO name per isolate), not on concurrency inside one.** The lock is provisional pending two open conditions (spec 02 DEC-69).
+
 ### 7.3 Platform support
 
 | Area | Support |
@@ -138,7 +140,7 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 
 | Phase | Name | Content | Exit |
 | ------- | ------ | --------- | ------ |
-| **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9 (all complete) and S10 (concurrent async invocations on one isolate; in review)**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
+| **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9 and S10 (concurrent async invocations on one isolate), all complete (S10's recommendation is provisional)**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
 | **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
 | **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
 | **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableObject<TState>` | Counter DO sample, JS↔.NET RPC test. |
@@ -168,7 +170,8 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 | R13 | Wasm linear memory grows but never shrinks (20 % steps; 1.4–3.3× the live heap), so an isolate can exceed 128 MB; a fatal GC abort leaves the .NET runtime dead for its isolate | Medium / high | S8 defaults (`nursery-size=2m`; about 20 MB live budget; DEC-67); dead-runtime detection and forced recycle (DEC-68, TR-20); payload caps. |
 | R14 | Node-compat misdetection: compat dates ≥ 2026-08-04 define `process.versions.node` and the loader takes Node paths | Medium / high | Template flags `no_nodejs_compat`/`no_nodejs_compat_v2`, compat date ≥ 2026-11-17, `process` masking fallback, build warning; proven in S1. |
 | R15 | JSON CPU on the Mono interpreter (≈ 2.6 MB/s for STJ) rather than memory (S9) | Medium / medium | JS-side parsing for large payloads; `Utf8JsonReader/Writer` for internal frames; AOT opt-in (6–19×); Paid baseline (DEC-11, TR-21). |
-| R16 | **Concurrent async .NET calls on one isolate fail** (K−1 of K hang; S5, local) | High / high | S10; WT-ASYNC-PAR; TR-19. |
+| R16 | **Concurrent async .NET calls on one isolate fail** (K−1 of K hang; a poisoned isolate stays failing for ≥ 29 min; S5, S10) | High / high | **Mitigated, provisional (S10):** per-isolate FIFO call lock for every entry kind (DEC-69); two conditions open (an unexplained K = 16 stuck-holder soak, and a clean deployed stateless stuck-holder run); WT-ASYNC-PAR; TR-19. |
+| R17 | **Async .NET work is serialised per isolate**: latency ≈ K × call time, async throughput ≈ 1 / call latency (≈ 18–21 req/s for a 50 ms call), DO async ≈ 13× lower (S10) | Medium / medium | Documented limitation (DEC-70); scale relies on isolate fan-out; short async calls and batched I/O; sync calls unaffected. |
 
 ## 10. Success measures
 
@@ -190,9 +193,9 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 
 Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering (S3), DO isolate sharing (measured: rare, not guaranteed), startup source and module defaults (S5), test tooling, `cf` details, Workers runtime flags, snapshots (none), IDE = VS Code + `dotnet new` (VS post-POC, 03), MEL adapter (in the POC), JSON memory (S9) and heap sizing (S8).
 
-Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); concurrent async calls on one isolate (S10, in review); the DO isolate-sharing rate; final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
+Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); closing S10's conditions C1 and C2 (soak and a clean deployed stuck-holder run) and concurrency for `alarm`, `queue`, `scheduled` and Workflow; the DO isolate-sharing rate; final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
 
-## 13. Changes in v0.5–v0.8
+## 13. Changes in v0.5–v0.9
 
 Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 
@@ -204,3 +207,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.7 | S1 results folded in (02 v0.7): loader patch set as a packaging step, timer pump, Lazy-only startup, `wasm-tools` as a template prerequisite, measured sizes (hello 3.17 MB raw / 1.14 MB gzip), measurement methodology; R7/R11 updated; P0 spike S1 complete |
 | v0.8 | S2, S3, S5, S8, S9 results folded in (02 v0.8): final cold budgets and startup gates (§7.2), Paid baseline with measured cold CPU, AOT opt-in (DEC-66), heap/GC defaults (DEC-67), dead-runtime recovery (DEC-68), project shape settled with CFW3001–3003, JSON paths, Build Output v1 (no `wrangler.config.ts`); R7/R13/R15 updated, R16 added; S10 added (in review) |
 | v0.8 fix round | Review fixes in 02/01 (see 02 §19): ICU caveat, AOT range and provisional AOT budgets, stale text, Quick start CI consistency |
+| v0.9 | S10 folded in (02 v0.9): per-isolate .NET call lock for all entry kinds (DEC-69, provisional on two conditions), serialisation cost and scale-by-isolates implication (DEC-70, §7.2 limitation, R17), R16 updated, P0 spike S10 complete |
