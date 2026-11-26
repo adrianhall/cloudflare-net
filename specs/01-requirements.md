@@ -305,7 +305,7 @@ As **Jo**, I want WebSocket handling outside Durable Objects. Deferred: use hibe
 
 As **Priya**, I want `[CronTrigger("*/5 * * * *")]` so that I can run scheduled work.
 
-- Cloudflare 5-field expressions only; the analyzer flags Azure 6-field NCRONTAB (`CFW0004`) with a code fix.
+- Cloudflare 5-field expressions only; the analyzer flags Azure 6-field NCRONTAB (`CFW0004`). The **code fix** is tracked under US-GEN-03 (Should) and is **deferred in the POC** (02 §20.4); locally, cron is triggered through `/cdn-cgi/handler/scheduled?cron=<expr>` under `cf dev`.
 - Cron triggers appear in the generated config fragment.
 - Handler receives scheduled time and cron string.
 
@@ -384,7 +384,7 @@ As **Sam**, I want `R2Bucket` get/head/put/delete/list so that I can store objec
 
 As **Priya**, I want `QueueProducer<T>.SendAsync`/`SendBatchAsync` so that I enqueue work (the type is named `QueueProducer<T>` because `Queue<T>` collides with `System.Collections.Generic.Queue<T>` under ImplicitUsings).
 
-- JSON via source-generated context; `delaySeconds` option.
+- JSON via the user's source-generated `JsonSerializerContext` (JSON-only bodies in the POC); `delaySeconds` option.
 - Limits are validated client-side before the call: message ≤ 128 KB (including ~100 bytes of metadata), `sendBatch` ≤ 100 messages / 256 KB, `delaySeconds` ≤ 24 h.
 
 ### US-ENV-08 — Service bindings and RPC · **Should**
@@ -1040,6 +1040,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-ENV-07 | `Queue<T>` renamed `QueueProducer<T>` |
 | US-SDK-02 | Documented `bin/worker/…` layout; Node packaging tools via `Exec`; `CFW2007` error (DEC-76) |
 | US-RT-01, US-DO-02, US-WF-02 | **v0.11 review fixes:** sync/async decided before routing (`Route`, manifest `async` flags); Workflow run ticket lent while parked on `step.*` calls and parked time excluded from the hold timeout (DEC-73) |
+| US-TRG-01, US-ENV-07 | **P2 implementation notes:** the `CFW0004` code fix is deferred (tracked under US-GEN-03); queue bodies are JSON-only |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**. Musts only partly met in the POC (DocFX site, usability sessions, hosted CI pipelines, Windows and Linux legs) are listed in 02 §20.4.
 
