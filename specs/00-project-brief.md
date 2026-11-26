@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.10 |
+| **Status** | Draft v0.11 |
 | **Date** | 2026-11-26 |
 | **Owners** | TBD (product), TBD (engineering lead), TBD (docs lead) |
 | **Related docs** | [01-requirements.md](01-requirements.md) (user stories, MoSCoW) · [02-specification.md](02-specification.md) (engineering spec, documentation plan, testing plan) · [03-vs-spec.md](03-vs-spec.md) (post-POC Visual Studio follow-up) |
@@ -82,7 +82,7 @@ This is a **proof of concept (POC)**. Decisions (spec DEC-40):
 | D5 | **`Cloudflare.Workers.Templates`** | `dotnet new` pack | Project template `cfworker`; item templates for Worker handler (`cfworker-handler`), Durable Object, Workflow, D1 migration and binding. |
 | D6 | **Visual Studio extension (VSIX)** | **Post-POC — see [03-vs-spec.md](03-vs-spec.md)** | New Project entry, Add menu commands, launch/publish profiles (builds on D5 unchanged). |
 | D7 | **`Cloudflare.Workers.Testing`** | Test kit (NuGet, test-only) | Fakes, SQLite-backed D1 fake, DO and Workflow harnesses, workerd integration harness. |
-| D8 | **Samples** | Repo | "Orders" reference app (HTTP + D1 + Counter DO + OrderWorkflow), plus focused samples. |
+| D8 | **Samples** | Repo | **`samples/Todo`** (the model sample for future examples: CRUD todo API on D1 with structured logging, README, migrations, unit tests on the D1 fake, a `cf dev` integration test, and a DX feedback record), the "Orders" reference app (HTTP + D1 + Counter DO + OrderWorkflow), plus focused samples. |
 | D9 | **Documentation site** | docs-as-code | Quick start, Beginner, Intermediate, Advanced; API reference; diagnostics reference. |
 | D10 | **Spike results and code** | Markdown + code | P0 spikes **S1, S2, S3, S5, S8 (heap/GC sizing under 128 MB), S9 (JSON memory footprint), S10 (concurrent async invocations), S11 (loader-patch fragility across runtime versions)** calibrate budgets and confirm decisions. Results are recorded in `specs/spike-sX-result.md`; spike code lives in `spikes/SX/` and is **kept as part of the codebase**, with a shared deploy harness in `spikes/shared/` (02 DEC-62). S4 is reserved for the post-POC Visual Studio spike (03). S6 (CoreCLR-WASM) and S7 (debugging) are **not spikes**: they are deferred investigations with promotion triggers, and the IDs are reserved. |
 
@@ -141,13 +141,14 @@ Platform limits that drive these numbers (verified 2026-11-25, [Workers limits](
 | Phase | Name | Content | Exit |
 | ------- | ------ | --------- | ------ |
 | **P0** | Spikes (4–6 weeks) | **S1, S2, S3, S5, S8, S9, S10 (concurrent async invocations on one isolate) and S11 (loader-patch fragility across runtime versions), all complete**. **S1 first (≈2 weeks); then S2, S3, S5, S8, S9 in parallel (≈1–1.5 weeks each, all need S1's host shim and publish output).** S1 loader on workerd (incl. global-scope audit, Node-compat flags), S2 startup and cold start (Worker, DO activation, Worker→DO), S3 project shape and test referencing (`dotnet publish`/`dotnet msbuild -t:Publish`), S5 `cf` + Wrangler bundling, S8 heap/GC sizing under 128 MB, S9 JSON memory footprint. **S4 (Visual Studio) is reserved and lives in 03.** | "Hello" runs in workerd; budgets calibrated; go/no-go for architecture. |
-| **P1** | Walking skeleton | SDK, runtime core, HTTP router generator, `dotnet publish` → `cf deploy` of hello; size gate; CI | Hello deployed to a test account in CI. |
-| **P2** | Data & bindings | `Env`, D1 + mappers + migrations, KV, Queues producer, secrets/vars, config fragment, logging, cron/queue triggers | Orders HTTP+D1 sample green; Beginner docs 1–3. |
-| **P3** | Durable Objects | DO base, SQL/KV storage, RPC stubs, alarms, WebSocket hibernation, `DurableObject<TState>` | Counter DO sample, JS↔.NET RPC test. |
-| **P4** | Workflows | Workflow base, steps, retries, sleep, events, client, determinism analyzers | OrderWorkflow sample incl. waitForEvent in workerd. |
-| **P5** | Tooling | Templates pack (project + item templates for the "Add …" flow), VS Code assets (`.vscode` tasks/launch/extensions), test kit; Rider check (Could) | Template and VS Code acceptance checklist pass (macOS). |
-| **P6** | Hardening & docs (**post-POC** for public items) | Intermediate/Advanced docs, API reference, diagnostics reference, migration guide, SBOM, perf gates; **post-POC:** signing for public feeds, Marketplace, prefix reservation | Public preview. |
-| **P7** | GA readiness (**post-POC**) | `cf` 1.0 GA re-verification, size budget lock, support policy, 1.0 lock | 1.0. |
+| **P1** | Walking skeleton | **First: prove that a JSExport on the library `Entry` survives trimming (02 DEC-71; fallback: SDK-shipped source shim).** `Cloudflare.Workers.Sdk` (S3 props/targets plus the Node packaging tools, DEC-76) packing to `artifacts/packages`; runtime core; HTTP router generator; hello `dotnet publish` → `cf dev` → curl | WT-ASYNC-SEQ and WT-ASYNC-PAR (fetch) locally; hello deployed to the test account with Access inside the §5.2 budgets, then torn down. |
+| **P2** | Data & bindings | `Env` generator, D1 + mappers (pull-based typed columns), KV, Queue producer, vars/secrets, logging, cron/queue triggers, generated fragment; test kit (`TestHostBridge`, D1 fake on SQLite) | WT-D1 under `cf dev`; Orders HTTP+D1 slice under `cf dev`. |
+| **P3** | Durable Objects | **WT-ASYNC-NEST first (02 DEC-73: lock re-entry; provisional)**, then DO base, SQL/KV storage, RPC stubs, alarms; WebSockets (Should) | WT-ASYNC-NEST and WT-DO green; Counter DO sample. |
+| **P4** | Workflows | Steps, retries, sleep, events, client, determinism analyzers CFW0002/0005 | WT-WF and WT-WF-EVENT green; OrderWorkflow incl. waitForEvent in workerd. |
+| **P5** | Tooling | Templates pack (project + item templates), `.vscode` assets, core analyzers | TT-* and AT-* green; VS Code checklist (macOS). |
+| **P6** | **Samples** | **`samples/Todo`** (model sample) with README, migrations, D1-fake unit tests, a `cf dev` integration test and `docs/dx-feedback/todo.md`; Orders under `cf dev` | **POC done =** the Musts of P1–P5 pass their automated tests on macOS; Todo and Orders run under `cf dev`; hello and Todo are deployed to the test account with Access and torn down. DocFX site, MEL adapter, VSIX and every post-POC item are out of scope; Musts therefore only partly met are listed in 02 §20.4. |
+| **P7** | Hardening & docs (**post-POC**) | Intermediate/Advanced docs, API reference, diagnostics reference, migration guide, SBOM, perf gates; **post-POC:** signing for public feeds, Marketplace, prefix reservation | Public preview. |
+| **P8** | GA readiness (**post-POC**) | `cf` 1.0 GA re-verification, size budget lock, support policy, 1.0 lock | 1.0. |
 
 Later (not committed, non-blocking): deferred investigations (not spikes; IDs reserved): CoreCLR-WASM (S6, promoted if CoreCLR-WASM becomes the default or .NET 12 previews ship with it) and debugging in workerd (S7, promoted if US-DX-12 becomes Should/Must); direct Build Output emission (a documentation task at `cf` GA), streaming bodies (deferred), Durable-Functions-style façade. Memory snapshots are not available from Cloudflare; revisit only if that changes.
 
@@ -172,6 +173,7 @@ Later (not committed, non-blocking): deferred investigations (not spikes; IDs re
 | R15 | JSON CPU on the Mono interpreter (≈ 2.6 MB/s for STJ) rather than memory (S9) | Medium / medium | JS-side parsing for large payloads; `Utf8JsonReader/Writer` for internal frames; AOT opt-in (6–19×); Paid baseline (DEC-11, TR-21). |
 | R16 | **Concurrent async .NET calls on one isolate fail** (K−1 of K hang; a poisoned isolate stays failing for ≥ 29 min; S5, S10) | High / high | **Mitigated; Settled for Worker `fetch` and Durable Objects (S10 round 3, DEC-69):** per-isolate FIFO call lock plus scheduler fallback, soaked on the final build (3,000 local and 3,900 deployed K = 16 bursts, 400 K = 64; 0 stuck holders). Scope and limits: `alarm`/`queue`/`scheduled`/Workflow untested (OQ-31), two unexplained earlier-build events, untested 60 s hold default, init-abort coldness; WT-ASYNC-PAR; TR-19. |
 | R17 | **Async .NET work is serialised per isolate**: latency ≈ K × call time, async throughput ≈ 1 / call latency (≈ 18–21 req/s for a 50 ms call), DO async ≈ 13× lower (S10) | Medium / medium | Documented limitation (DEC-70); scale relies on isolate fan-out; short async calls and batched I/O; sync calls unaffected. |
+| R18 | **Lock re-entry deadlock**: Workflow step callbacks and same-isolate Worker → DO calls run under a lock held until the managed Task completes (02 DEC-73, TR-25) | High / high | Logical-call token and lending scoped to the outbound call; **WT-ASYNC-NEST gates P3/P4**; fallback: dev-only same-isolate path and 503 `lock-reentry`. |
 
 ## 10. Success measures
 
@@ -195,7 +197,7 @@ Resolved (see spec §17.1): POC scope and local feed, MIT licence, SDK layering 
 
 Still open (spec §17.2): the Cloudflare identity that will own the `Cloudflare.Workers.*` prefix (post-POC); streaming/`ReadableStream` interop (deferred); concurrency for `alarm`, `queue`, `scheduled` and Workflow (S10 settled `fetch` and DOs only); the DO isolate-sharing rate; final package/brand naming. Visual Studio open items (Add-submenu placement, VSIX-delivered templates) are in 03.
 
-## 13. Changes in v0.5–v0.10
+## 13. Changes in v0.5–v0.11
 
 Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 
@@ -209,3 +211,4 @@ Based on `9dfc6af..HEAD` (v0.5 VS extraction, v0.6 rename, and the fix round).
 | v0.8 fix round | Review fixes in 02/01 (see 02 §19): ICU caveat, AOT range and provisional AOT budgets, stale text, Quick start CI consistency |
 | v0.9 | S10 folded in (02 v0.9): per-isolate .NET call lock for all entry kinds (DEC-69, provisional on two conditions), serialisation cost and scale-by-isolates implication (DEC-70, §7.2 limitation, R17), R16 updated, P0 spike S10 complete; S3 VS Code UI observed 2026-11-26 (attach by `processName`); AOT decision confirmed (opt-in; trade-offs documented in 02 §13.5.1) |
 | v0.10 | (incl. review fixes: tested-version list starts at 11.0.0; .NET 10 not supported) S10 round 3 and S11 folded in (02 v0.10): DEC-69 Settled for Worker `fetch` and DO (soaks closed C1/C2; scheduler fallback; no per-DO opt-out); loader patching stays in place with exact counts per tested version, a tested-version list (`CFW2008`, `CloudflareAllowUntestedRuntime`) and a CI canary (DEC-64, TR-1, R1); R16 updated; P0 spike S11 complete |
+| v0.11 | Implementation-ready (02 v0.11, DEC-71…DEC-80): interop marshalling, `WorkerEnv`, lock re-entry (provisional, WT-ASYNC-NEST), DO init, host contract, Node packaging tools, host source, fragment shape, local POC CI, scope and definition of done; phases re-cut (P1–P6, post-POC P7/P8); `samples/Todo` added (D8); risk R18 |

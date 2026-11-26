@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| **Status** | Draft v0.10 |
+| **Status** | Draft v0.11 |
 | **Date** | 2026-11-26 |
 | **Owners** | TBD |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
@@ -154,7 +154,8 @@ As **Sam**, I want `<Project Sdk="Cloudflare.Workers.Sdk">` so that all required
 As **Dana**, I want `dotnet publish -c Release` to write a self-contained Worker folder so that `cf deploy` can pick it up with no manual steps.
 
 - Output has the JS entry shim, loader, `.wasm` modules, assemblies and generated config fragment at a documented path.
-- The layout is deterministic (same inputs → same bytes).
+- The layout is deterministic (same inputs → same bytes): `bin/worker/{worker.mjs, host.mjs, build-info.generated.mjs, dotnet/{dotnet.js, dotnet.runtime.js, dotnet.native.js, dotnet.native.wasm, boot.generated.mjs, managed/*.bin}}`.
+- Packaging runs as Node `.mjs` tools shipped in the SDK package and invoked by MSBuild `Exec` targets (no C# task assembly in the POC); Node missing is error `CFW2007` at publish; the tools print `CFWxxxx` errors in MSBuild format (02 DEC-76).
 - No runtime code generation is needed to start the Worker.
 - The loader patch set (P1–P6, P5b + B1) is applied by the packaging step, each patch asserting its exact match count **for the tested runtime version**, followed by post-conditions; a failed assertion is build error `CFW2011` naming the patch and file (02 DEC-64). The SDK checks the runtime-pack version against a tested-version list (`CFW2008`): an untested `major.minor` is an error unless `CloudflareAllowUntestedRuntime=true`, and an untested servicing release is a warning when its counts equal the tested baseline. A CI canary runs the patch harness and a functional smoke test on every servicing release or preview.
 
@@ -281,7 +282,7 @@ As **Jo**, I want a small `Fetch` API over `globalThis.fetch` so that I can call
 
 As **Priya**, I want `WorkerContext.CancellationToken` bound to the request lifetime so that I stop work when the client disconnects.
 
-- Token cancelled when the incoming `request.signal` fires on client disconnect (compat date ≥ 2026-11-17, `enable_request_signal`); passed through to `Fetch` and D1 where supported.
+- The token is **guaranteed to be cancelled when the invocation ends**. It is also cancelled when the incoming `request.signal` fires on client disconnect (compat date ≥ 2026-11-17, `enable_request_signal`) **(verify: `request.signal` never fired in S10 §15, locally or deployed)**; passed through to `Fetch` and D1 where supported.
 - Cancelled operations throw `OperationCanceledException`.
 
 ### US-HTTP-09 — Streaming bodies · **Could** (deferred, post-POC)
@@ -381,7 +382,7 @@ As **Sam**, I want `R2Bucket` get/head/put/delete/list so that I can store objec
 
 ### US-ENV-07 — Queue producer · **Must**
 
-As **Priya**, I want `Queue<T>.SendAsync`/`SendBatchAsync` so that I enqueue work.
+As **Priya**, I want `QueueProducer<T>.SendAsync`/`SendBatchAsync` so that I enqueue work (the type is named `QueueProducer<T>` because `Queue<T>` collides with `System.Collections.Generic.Queue<T>` under ImplicitUsings).
 
 - JSON via source-generated context; `delaySeconds` option.
 - Limits are validated client-side before the call: message ≤ 128 KB (including ~100 bytes of metadata), `sendBatch` ≤ 100 messages / 256 KB, `delaySeconds` ≤ 24 h.
@@ -493,7 +494,7 @@ EF Core is explicitly excluded (size). Docs explain alternatives (SQL + row mapp
 As **Sam**, I want `[DurableObject] partial class Counter : DurableObject` so that I can write stateful logic in C#.
 
 - Generator emits the JS class export and config entry (with SQLite storage and migration).
-- Constructor receives `DurableObjectState` and `Env`; one-time init via `OnInitAsync` runs under `blockConcurrencyWhile`.
+- The base constructor takes only `DurableObjectState`; the user class receives `Env` by primary constructor (`partial class Counter(DurableObjectState state, Env env) : DurableObject(state)`; 02 DEC-72). One-time init via `OnInitAsync` runs as a once-per-object, lock-protected "ready" promise awaited at the start of every DO event; `blockConcurrencyWhile` wraps only the JS-side runtime readiness, never a managed call (DEC-74).
 - Non-partial or unsupported shapes are diagnosed (`CFW0003`).
 
 ### US-DO-02 — RPC methods · **Must**
@@ -1029,6 +1030,17 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-RT-03 | DEC-69 Settled for Worker `fetch` and DO (provisional wording removed); other entry kinds per OQ-31 |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
+
+### Changes in v0.11 (implementation-ready; no rating or count changes)
+
+| Story | Change |
+|-------|--------|
+| US-DO-01 | Base constructor takes `DurableObjectState` only; `Env` by primary constructor (DEC-72); `OnInitAsync` as a lock-protected ready promise, never under `blockConcurrencyWhile` (DEC-74) |
+| US-HTTP-08 | Token guaranteed at invocation end; `request.signal` firing marked (verify) (DEC-49) |
+| US-ENV-07 | `Queue<T>` renamed `QueueProducer<T>` |
+| US-SDK-02 | Documented `bin/worker/…` layout; Node packaging tools via `Exec`; `CFW2007` error (DEC-76) |
+
+Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**. Musts only partly met in the POC (DocFX site, usability sessions, hosted CI pipelines, Windows and Linux legs) are listed in 02 §20.4.
 
 ### Fix round after v0.6 (no rating or count changes)
 
