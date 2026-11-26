@@ -1,0 +1,17 @@
+<Project>
+  <!-- One version for every package in the repo (spec §4.3). global.json "msbuild-sdks" must carry the same value;
+       eng/pack.mjs verifies that. -->
+  <PropertyGroup>
+    <CloudflareWorkersVersion>0.1.0-dev.1</CloudflareWorkersVersion>
+    <Version>$(CloudflareWorkersVersion)</Version>
+    <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/packages</PackageOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Authors>Cloudflare Workers for .NET contributors</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryType>git</RepositoryType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,97 @@
+<Project>
+  <!--
+    Cloudflare.Workers.Sdk, props part. Evaluated BEFORE the user's project body. Ported from spike S3 (DEC-14).
+
+    One Exe project that builds/tests on the HOST runtime identifier (so an xUnit project can reference it) and
+    publishes as browser-wasm when publishing. Microsoft.NET.Sdk.WebAssembly sets RuntimeIdentifier=browser-wasm when it
+    is empty and SelfContained=true unconditionally, so this file decides the RID first, then imports it.
+  -->
+  <Import Project="Sdk.version.props" Condition="Exists('Sdk.version.props')" />
+
+  <PropertyGroup>
+    <!-- `dotnet publish` sets _IsPublishing=true; anything else (dotnet msbuild -t:Publish, IDE publish) passes -p:CloudflarePublish=true (A'). -->
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(_IsPublishing)' == 'true'">true</CloudflarePublish>
+    <!-- The WebAssembly SDK re-evaluates the project for a nested publish with _IsPublishing emptied (_WasmIsPublishing / WasmBuildingForNestedPublish). -->
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(_WasmIsPublishing)' == 'true'">true</CloudflarePublish>
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == '' and '$(WasmBuildingForNestedPublish)' == 'true'">true</CloudflarePublish>
+    <CloudflarePublish Condition="'$(CloudflarePublish)' == ''">false</CloudflarePublish>
+
+    <_CloudflareHostRid>$(NETCoreSdkRuntimeIdentifier)</_CloudflareHostRid>
+    <_CloudflareHostRid Condition="'$(_CloudflareHostRid)' == ''">$([System.Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier)</_CloudflareHostRid>
+
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(CloudflarePublish)' == 'true'">browser-wasm</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">$(_CloudflareHostRid)</RuntimeIdentifier>
+
+    <!-- The WebAssembly SDK defaults UseMonoRuntime=true, which would ask a host build for a Mono runtime pack of the host RID. -->
+    <UseMonoRuntime Condition="'$(UseMonoRuntime)' == '' and '$(CloudflarePublish)' != 'true'">false</UseMonoRuntime>
+
+    <UsingCloudflareWorkersSdk>true</UsingCloudflareWorkersSdk>
+  </PropertyGroup>
+
+  <!-- With a host RID the WebAssembly props do not import StaticWebAssets, yet its targets do: import the props ourselves.
+       _CloudflareImportedStaticWebAssets remembers the decision for Sdk.targets (RuntimeIdentifier can change in the project body). -->
+  <PropertyGroup>
+    <_CloudflareImportedStaticWebAssets Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">true</_CloudflareImportedStaticWebAssets>
+  </PropertyGroup>
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.props" Condition="'$(_CloudflareImportedStaticWebAssets)' == 'true'" />
+  <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.props" />
+
+  <PropertyGroup>
+    <SelfContained Condition="'$(CloudflarePublish)' != 'true'">false</SelfContained>
+    <PublishTrimmed Condition="'$(CloudflarePublish)' != 'true'">false</PublishTrimmed>
+
+    <!-- Unconditional on purpose: the imported SDK props already defaulted these. The project body is evaluated later and can override. -->
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;CS1591</NoWarn>
+    <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+    <EnableAotAnalyzer>true</EnableAotAnalyzer>
+    <!-- The manifest route (DEC-76): the generator's output is written to disk so the Node tool can read it.
+         CompilerGeneratedFilesOutputPath is set in Sdk.targets, where IntermediateOutputPath is known. -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
+  <!-- Public Cloudflare* properties (spec §9.1). -->
+  <PropertyGroup>
+    <CloudflareAot Condition="'$(CloudflareAot)' == ''">false</CloudflareAot>
+    <CloudflareAotHint Condition="'$(CloudflareAotHint)' == ''">true</CloudflareAotHint>
+    <CloudflareSizeBudgetKB Condition="'$(CloudflareSizeBudgetKB)' == ''">16384</CloudflareSizeBudgetKB>
+    <CloudflareSizeBudgetMode Condition="'$(CloudflareSizeBudgetMode)' == ''">Error</CloudflareSizeBudgetMode>
+    <CloudflareGcNurseryMB Condition="'$(CloudflareGcNurseryMB)' == ''">2</CloudflareGcNurseryMB>
+    <CloudflareLockTimeoutMs Condition="'$(CloudflareLockTimeoutMs)' == ''">30000</CloudflareLockTimeoutMs>
+    <CloudflareHoldTimeoutMs Condition="'$(CloudflareHoldTimeoutMs)' == ''">60000</CloudflareHoldTimeoutMs>
+    <CloudflareAllowUntestedRuntime Condition="'$(CloudflareAllowUntestedRuntime)' == ''">false</CloudflareAllowUntestedRuntime>
+    <CloudflareMaxBodyBytes Condition="'$(CloudflareMaxBodyBytes)' == ''">4194304</CloudflareMaxBodyBytes>
+    <CloudflareDetailedErrors Condition="'$(CloudflareDetailedErrors)' == ''">false</CloudflareDetailedErrors>
+    <CloudflareConfigFragmentPath Condition="'$(CloudflareConfigFragmentPath)' == ''">cloudflare.dotnet.ts</CloudflareConfigFragmentPath>
+    <CloudflareVerifyGeneratedConfig Condition="'$(CloudflareVerifyGeneratedConfig)' == '' and ('$(ContinuousIntegrationBuild)' == 'true' or '$(CI)' == 'true')">true</CloudflareVerifyGeneratedConfig>
+    <CloudflareVerifyGeneratedConfig Condition="'$(CloudflareVerifyGeneratedConfig)' == ''">false</CloudflareVerifyGeneratedConfig>
+    <CloudflareNodePath Condition="'$(CloudflareNodePath)' == ''">node</CloudflareNodePath>
+    <CloudflareWorkerDir Condition="'$(CloudflareWorkerDir)' == ''">$(MSBuildProjectDirectory)/bin/worker</CloudflareWorkerDir>
+  </PropertyGroup>
+
+  <!-- Workers-only (browser-wasm) settings: size-first defaults (spec §5.3, §9.1). Override in the project body. -->
+  <PropertyGroup Condition="'$(CloudflarePublish)' == 'true'">
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <BlazorWebAssemblyJiterpreter>false</BlazorWebAssemblyJiterpreter>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <InvariantTimezone>true</InvariantTimezone>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+    <DebuggerSupport>false</DebuggerSupport>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <NullabilityInfoContextSupport>false</NullabilityInfoContextSupport>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <WasmBundlerFriendlyBootConfig>true</WasmBundlerFriendlyBootConfig>
+    <WasmFingerprintDotnetJs>false</WasmFingerprintDotnetJs>
+  </PropertyGroup>
+</Project>

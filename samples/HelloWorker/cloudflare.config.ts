@@ -1,0 +1,18 @@
+import { defineConfig } from "cf/config";
+import { generated } from "./cloudflare.dotnet.ts";
+
+const NAME = "hello-worker";
+
+export default defineConfig({
+  worker: {
+    name: NAME,
+    compatibilityDate: "2026-11-17",
+    // Keeps the .NET loader on the shell path (DEC-46).
+    compatibilityFlags: ["no_nodejs_compat", "no_nodejs_compat_v2"],
+    entrypoint: generated.entrypoint,
+    env: { ...generated.env(NAME) },
+    exports: { ...generated.exports(NAME) },
+    triggers: [...generated.triggers(NAME)],
+    observability: { enabled: true },
+  },
+});

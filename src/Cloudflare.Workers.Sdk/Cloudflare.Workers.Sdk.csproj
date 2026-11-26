@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Packs the wrapper MSBuild SDK (a NuGet package whose Sdk/ folder holds Sdk.props and Sdk.targets) together with
+       the Node packaging tools and the host shim. No assemblies. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>Cloudflare.Workers.Sdk</PackageId>
+    <PackageType>MSBuildSdk</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <NoWarn>$(NoWarn);NU5128;NU5105;CS2008</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Description>MSBuild SDK for Cloudflare Workers written in C# (compiled to WebAssembly).</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="Sdk/Sdk.props;Sdk/Sdk.targets" Pack="true" PackagePath="Sdk" />
+    <None Include="build/**" Pack="true" PackagePath="build" />
+    <None Include="tools/**" Pack="true" PackagePath="tools" />
+    <None Include="host/**" Pack="true" PackagePath="host" />
+  </ItemGroup>
+
+  <!-- Sdk.version.props carries the package version so the SDK can check that Cloudflare.Workers has the same one (CFW2006). -->
+  <Target Name="_CfwWriteVersionProps" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <PropertyGroup>
+      <_CfwVersionProps>$(IntermediateOutputPath)Sdk.version.props</_CfwVersionProps>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_CfwVersionProps)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="&lt;Project&gt;&lt;PropertyGroup&gt;&lt;CloudflareSdkVersion&gt;$(Version)&lt;/CloudflareSdkVersion&gt;&lt;/PropertyGroup&gt;&lt;/Project&gt;" />
+    <ItemGroup>
+      <None Include="$(_CfwVersionProps)" Pack="true" PackagePath="Sdk" />
+    </ItemGroup>
+  </Target>
+
+</Project>

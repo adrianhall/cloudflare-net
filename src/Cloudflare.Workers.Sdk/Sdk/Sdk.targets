@@ -1,0 +1,60 @@
+<Project>
+  <!-- Cloudflare.Workers.Sdk, targets part. Evaluated AFTER the user's project body. -->
+
+  <!-- Properties that depend on user-settable values must be computed here, after the project body, and before the
+       WebAssembly targets read them. -->
+  <PropertyGroup Condition="'$(CloudflarePublish)' == 'true'">
+    <RunAOTCompilation Condition="'$(CloudflareAot)' == 'true'">true</RunAOTCompilation>
+    <RunAOTCompilation Condition="'$(CloudflareAot)' != 'true'">false</RunAOTCompilation>
+    <!-- InvariantGlobalization=true forces the native relink (DEC-48). -->
+    <WasmBuildNative Condition="'$(WasmBuildNative)' == '' and ('$(InvariantGlobalization)' == 'true' or '$(RunAOTCompilation)' == 'true')">true</WasmBuildNative>
+  </PropertyGroup>
+
+  <!-- Mirror of the props side: import StaticWebAssets targets first when the props side imported its props. -->
+  <Import Sdk="Microsoft.NET.Sdk.StaticWebAssets" Project="Sdk.targets" Condition="'$(_CloudflareImportedStaticWebAssets)' == 'true'" />
+  <Import Sdk="Microsoft.NET.Sdk.WebAssembly" Project="Sdk.targets" />
+
+  <PropertyGroup>
+    <CompilerGeneratedFilesOutputPath Condition="'$(CompilerGeneratedFilesOutputPath)' == ''">$(IntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
+    <_CloudflareToolsDir>$(MSBuildThisFileDirectory)../tools/</_CloudflareToolsDir>
+    <_CloudflareHostDir>$(MSBuildThisFileDirectory)../host/</_CloudflareHostDir>
+  </PropertyGroup>
+
+  <!-- DEC-26: the single implicit reference. With central package management the version goes in VersionOverride. -->
+  <ItemGroup Condition="'$(CloudflareSdkVersion)' != '' and '@(PackageReference->AnyHaveMetadataValue('Identity', 'Cloudflare.Workers'))' != 'true'">
+    <PackageReference Include="Cloudflare.Workers" Version="$(CloudflareSdkVersion)" Condition="'$(ManagePackageVersionsCentrally)' != 'true'" />
+    <PackageReference Include="Cloudflare.Workers" VersionOverride="$(CloudflareSdkVersion)" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
+  </ItemGroup>
+
+  <!-- ===== Guards (DEC-14) ===== -->
+  <Target Name="_CloudflareGuardPublish" BeforeTargets="PrepareForPublish" Condition="'$(CloudflarePublish)' != 'true'">
+    <Error Code="CFW3001" Text="Publishing a Cloudflare Worker needs the browser-wasm runtime identifier. Use 'dotnet publish', or pass -p:CloudflarePublish=true when publishing with 'dotnet msbuild -t:Publish' or another tool." />
+  </Target>
+
+  <Target Name="_CloudflareGuardRuntimeIdentifier" BeforeTargets="Restore;_CheckForInvalidConfigurationAndPlatform;PrepareForPublish">
+    <Error Code="CFW3002" Condition="'$(CloudflarePublish)' == 'true' and '$(RuntimeIdentifier)' != 'browser-wasm'"
+           Text="A Cloudflare Worker is published for browser-wasm, but RuntimeIdentifier is '$(RuntimeIdentifier)' (for example from 'dotnet publish -r' or a RuntimeIdentifier element in the project). Remove it; Cloudflare.Workers.Sdk sets the runtime identifier itself." />
+    <Error Code="CFW3003" Condition="'$(CloudflarePublish)' != 'true' and '$(RuntimeIdentifier)' == 'browser-wasm'"
+           Text="RuntimeIdentifier is browser-wasm outside a publish. Do not set RuntimeIdentifier in the project; use 'dotnet publish' or -p:CloudflarePublish=true." />
+  </Target>
+
+  <!-- CFW2006: the SDK and Cloudflare.Workers must have the same version. -->
+  <Target Name="_CloudflareCheckVersionSkew" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;Restore" Condition="'$(CloudflareSdkVersion)' != ''">
+    <ItemGroup>
+      <_CfwRef Include="@(PackageReference)" Condition="'%(Identity)' == 'Cloudflare.Workers'" />
+      <_CfwDeclared Include="@(_CfwRef->'%(Version)')" Condition="'%(_CfwRef.Version)' != ''" />
+      <_CfwDeclared Include="@(_CfwRef->'%(VersionOverride)')" Condition="'%(_CfwRef.VersionOverride)' != ''" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_CfwDeclaredVersion>@(_CfwDeclared)</_CfwDeclaredVersion>
+    </PropertyGroup>
+    <Error Code="CFW2006" Condition="'$(_CfwDeclaredVersion)' != '' and '$(_CfwDeclaredVersion)' != '$(CloudflareSdkVersion)'"
+           Text="Version skew: Cloudflare.Workers.Sdk is $(CloudflareSdkVersion) but Cloudflare.Workers is $(_CfwDeclaredVersion). All Cloudflare.Workers packages must have the same version; update the PackageReference or the version in global.json." />
+  </Target>
+
+  <Target Name="_CloudflareSdkInfo" Condition="'$(CloudflareSdkInfo)' == 'true'" BeforeTargets="Build">
+    <Message Importance="high" Text="Cloudflare.Workers.Sdk: RuntimeIdentifier=$(RuntimeIdentifier) CloudflarePublish=$(CloudflarePublish) _IsPublishing=$(_IsPublishing) SelfContained=$(SelfContained) PublishRuntimeIdentifier=$(PublishRuntimeIdentifier)" />
+  </Target>
+
+  <Import Project="../build/Cloudflare.Workers.Packaging.targets" Condition="Exists('../build/Cloudflare.Workers.Packaging.targets')" />
+</Project>
