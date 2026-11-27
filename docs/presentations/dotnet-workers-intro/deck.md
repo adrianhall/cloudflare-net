@@ -78,24 +78,21 @@ Edge latency is the motivation for Workers itself; the repo does not quantify it
 
 ## What a good .NET experience needs
 
-| | |
-|---|---|
-| **Build and tooling** | `dotnet new` templates and VS Code; `dotnet build/test/publish` produces a Worker folder; `cf` builds and deploys it with a generated `cloudflare.dotnet.ts` |
-| **Programming model** | Attribute-based handlers in the Azure Functions style; `Program.cs` builder; DI; Durable Objects and Workflows follow the platform lifecycle and replay rules |
-| **Bindings** | Typed `Env` over the JS binding objects: D1, KV, R2, Queues, DOs, Workflows (int64 above 2^53 handled) |
-| **Test and observe** | Test kit with a D1 fake; analyzers for Worker pitfalls; structured logging; `cf dev` locally |
-| **Deploy** | Behind Cloudflare Access; size and time **budgets at 50 % of platform limits** |
+| Area | Description |
+| --- | --- |
+| **Programming model** | Idiomatic .NET: `Program.cs` builder, dependency injection, attribute-based handlers, platform lifecycle support |
+| **Bindings** | Support all CF services (D1, KV, R2, Queues, DOs, Workflows) with source generation |
+| **Tooling** | `dotnet new` templates; build, test, and publish with deployment via the `cf` CLI |
+| **Testing** | Standard xUnit / MSTest testing with VS Code debugger support; Roslyn analyzers for Workers pitfalls |
+| **Local development** | `cf dev` / Miniflare support |
 
 <!--
-Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliverables D1–D8, §7.2 budgets.
-- Templates: dotnet new cfworker, plus cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding.
-- Build: SDK Cloudflare.Workers.Sdk on Microsoft.NET.Sdk.WebAssembly; the generator emits cloudflare.dotnet.ts, imported by the user-owned cloudflare.config.ts (D4).
-- Bindings: bindings arrive as JS objects on `env`, so the SDK gives a typed .NET surface and does the marshalling. DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate.
-- Lifecycles: Durable Objects and Workflows must be exported JS classes (brief §2 item 3); the generator emits them and the C# classes follow the platform lifecycle. Workflows memoize steps by name (brief §1, not Durable Functions history replay); analyzers CFW0002/0005/0019/0020 catch determinism mistakes.
-- Test kit: Cloudflare.Workers.Testing (D7), SQLite-backed D1 fake; desktop unit tests on CoreCLR.
-- Analyzers: CFW0001... with code fixes (D3).
-- Access: the e2e harness deploys behind Cloudflare Access.
-- Budgets: brief §7.2, "50 % of the documented platform limits" (user decision, v0.11): upload ≤ 32 MiB, startup_time_ms ≤ 500 ms, memory ≤ 64 MB, cold CPU ≤ 15 s; Paid plan baseline.
+Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliverables D1–D8, §7.2 budgets; spec §9.5 (templates and VS Code assets).
+- Programming model: Program.cs builder (WorkerApplication.CreateBuilder), DI, [CloudflareWorker] with [HttpRoute]/[CronTrigger]/[QueueConsumer], Azure Functions shape with Cloudflare names (DEC-58). Platform lifecycle: Durable Objects and Workflows must be exported JS classes (brief §2 item 3); the generator emits them and the C# classes follow the platform lifecycle and replay rules. Workflows memoize steps by name (not Durable Functions history replay).
+- Bindings: the source generator emits the typed Env from the attributed partial class and the cloudflare.dotnet.ts fragment imported by the user-owned cloudflare.config.ts (brief §5 D4). D1 (with source-generated row mappers), KV, R2, Queues, DO and Workflow bindings. int64 above 2^53 cannot cross JS exactly: the D1 mapper throws rather than truncate (DEC-27); use TEXT or CAST(x AS TEXT).
+- Tooling: dotnet new templates (cfworker plus cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding, cfenv; IMP-68). The SDK Cloudflare.Workers.Sdk sits on Microsoft.NET.Sdk.WebAssembly; dotnet build/test/publish produces a Worker folder; cf builds and deploys it. Deploy is protected by Cloudflare Access: the e2e harness creates the Access application and policy before the deploy (without them: error 1050). Budgets are 50 % of the documented platform limits, Paid plan baseline (brief §7.2, user decision v0.11): upload ≤ 32 MiB, startup_time_ms ≤ 500 ms, memory ≤ 64 MB, cold CPU ≤ 15 s; size and startup gates run at publish and deploy.
+- Testing: the template offers xUnit v3 or MSTest (IMP-69, --test-framework). Cloudflare.Workers.Testing is the test kit: fakes and a SQLite-backed D1 fake, so tests run the real handlers on CoreCLR. Debugging: the test (debug) background task plus the processName attach in launch.json (spec §9.5, US-SDK-07). Roslyn analyzers CFW0001... catch Worker pitfalls (reflection JSON, blocking waits, mutable statics, workflow determinism CFW0002/0005/0019/0020).
+- Local development: cf dev runs the real workerd locally with a local D1 (Miniflare simulation).
 -->
 
 ---
