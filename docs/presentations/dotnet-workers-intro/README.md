@@ -2,6 +2,8 @@
 
 Eight slides, then a live demo. Source: `deck.md` ([Marp](https://marp.app/)). Speaker notes are in the HTML comments of each slide.
 
+Demo script (commands, what to say, expected output): [`demo.md`](demo.md).
+
 ## Present
 
 - **VS Code:** install the "Marp for VS Code" extension, open `deck.md`, use the preview. Speaker notes show in the preview's notes panel.

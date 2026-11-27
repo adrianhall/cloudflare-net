@@ -158,9 +158,9 @@ th { background: #F38020; color: #ffffff; }
 <h2 id="why-net-wont-just-work-on-workers-12">Why .NET won't &quot;just work&quot; on Workers (1/2)</h2>
 <ul>
 <li><strong>No process, no CoreCLR.</strong> Workers are V8 isolates, so .NET runs as <strong>WebAssembly</strong> (Mono <code>browser-wasm</code>, as in Blazor)</li>
-<li><strong>The stock loader doesn't fit.</strong> <code>dotnet.js</code> assumes a browser or Node; a publish-time <strong>patch set (P1–P6)</strong> is needed. A major .NET version broke 5 of 6 patches (S11), so a CI canary guards it</li>
+<li><strong>The stock loader doesn't fit.</strong> <code>dotnet.js</code> assumes a browser or Node; a publish-time <strong>patch set (P1–P6)</strong> is needed. A major .NET version broke 5 of 6 patches, so a CI canary guards it</li>
 <li><strong>No runtime code generation.</strong> No JIT, no reflection-emit: trimming and <strong>source generators</strong> replace reflection. No EF Core; D1 uses plain SQL with generated row mappers</li>
-<li><strong>One thread, one shared event loop.</strong> K concurrent async requests on one isolate: <strong>1 succeeds, K−1 fail</strong> (S5, S10). Fix: a per-isolate call lock</li>
+<li><strong>One thread, one shared event loop.</strong> K concurrent async requests on one isolate: <strong>1 succeeds, K−1 fail</strong>. Fix: a per-isolate call lock</li>
 </ul>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="4" data-paginate="true" data-theme="default" data-style="section {
@@ -483,32 +483,30 @@ Source: specs/00-project-brief.md §1, §1A.</p></div><div class="bespoke-marp-n
 Personas in brief §6: Priya (Azure Functions developer), Sam (.NET developer new to Cloudflare), Jo (Cloudflare/JS developer adding .NET), Dana (platform engineer).
 Edge latency is the motivation for Workers itself; the repo does not quantify it, so do not quote a number.</p></div><div class="bespoke-marp-note" data-index="2" tabindex="0"><p>Facts and sources:
 - Brief §1: Mono browser-wasm, same family as Blazor WebAssembly. Brief §2 item 2: the stock loader compiles wasm from bytes at runtime and the Mono jiterpreter generates wasm at runtime; Workers forbid both.
-- S1 result: &quot;The stock loader cannot be driven unmodified, but a small, assertion-guarded publish-time patch set is enough (P1–P6, B1)&quot;.
-- S11 result: against .NET 10 (10.0.14 vs 11.0.0 pack) P1, P3, P5 and P6 fail their counts and P2 passes its count but breaks silently. Spec TR-1: &quot;a major version broke 5 of 6 required patches&quot;. Mitigations: exact counts per tested version, tested-version list, CI canary.
-- Brief §4: EF Core non-goal. G10: trim-safe, reflection-free.
-- S5 §6: with K concurrent requests awaiting async C#, exactly one succeeds and K−1 fail within 4–21 ms (&quot;Worker's code had hung&quot;). S10: host-level lock fixes it; spec v0.10 says DEC-69 settled for Worker fetch and Durable Objects, with 3,000 local and 3,900 deployed K=16 bursts and 0 stuck holders.</p></div><div class="bespoke-marp-note" data-index="3" tabindex="0"><p>Facts and sources:
+- The loader patch set (P1–P6) is applied at publish time; each patch asserts its exact match count for the tested runtime version. A major .NET version broke 5 of 6, so there is a tested-version list and a CI canary on every servicing release.
+- Concurrency: with K concurrent requests awaiting async C# on one isolate, exactly one succeeded and K−1 failed (&quot;Worker's code had hung&quot;). A per-isolate call lock fixes it for Worker fetch and Durable Objects; 3,000 local and 3,900 deployed bursts of 16 showed 0 stuck holders.
+- Brief §4: EF Core non-goal. G10: trim-safe, reflection-free.</p></div><div class="bespoke-marp-note" data-index="3" tabindex="0"><p>Facts and sources:
 - POC numbers on the slide, from docs/dev/worklog.md (&quot;Final deployed verification on 0175fd6&quot;, &quot;DX round review fixes (IMP-75) and the republish comparison&quot;, IMP-76). All measured from one vantage: this Mac in AMS, deployed Workers, fresh version per run.
   - hello, run 0gzvwki9: startup 20 ms; PT-COLD n=10 cold CPU p50 90 / p95 170 / max 171 ms. Upload 2,871 KiB (gzip 1,053) is from the earlier hello run 0gzrm82a on the previous commit; the republished bundle differs only by stamp and PE metadata (98-148 bytes per file), no IL differs.
   - Todo, run 0gzsb0lu: upload 3,582 KiB (gzip 1,303), startup 16 ms; the republish run 0gzw4u4a reported startup 21 ms.
   - Durable Object cold first request (Counter, n = 34, run 0gzsgdfu): CPU p50 209 / p95 392.5 / max 497 ms. IMP-76: storage first use is about 120 ms of CPU at p95 (86 ms at p50); the same Counter without storage in its first event was p95 271 ms.
-  - Cold requests are common while isolates warm up: after a deploy, or after idling (spike S2).
-- Spike reference (S2, earlier build, not the POC): hello cold CPU 44 ms p50 / 90 p95 (AMS), Orders 143 / 296, DO activation 112 / 188, chain 169 / 333; hello 3.10 MiB (brief §7.2). IAD was 2-4x AMS; slowest Orders cold request 589 ms. Startup time 14-41 ms (S1). Free plan: DEC-16: every cold request measured exceeds the 10 ms CPU limit; the 1102 outcome is inferred from the limits page, not tested.
-- Memory: 128 MB per isolate including wasm linear memory; S8: linear memory is 1.4–3.3x the live managed heap, grows in 20 % steps and never shrinks; 20 MB live plus churn peaks at 80–96 MiB.
-- Free plan: DEC-16. Note that the Free-plan 1102 consequence is inferred from the limits page, not tested.
+  - Cold requests are common while isolates warm up: after a deploy, or after idling.
+- Memory: 128 MB per isolate including wasm linear memory; linear memory grows in 20 % steps and never shrinks, so the runtime is tuned (smaller GC nursery) and payloads are capped.
+- Free plan: every cold request exceeds the 10 ms CPU limit, so Paid is the baseline. The Free-plan error 1102 is inferred from the limits page, not tested.
 - Bindings: DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate; use TEXT ids or CAST(x AS TEXT).
 - DO and Workflows: brief §2 item 3 (must be exported JS classes); brief §1 (name-keyed step memoization, not Durable Functions history replay); analyzers catch determinism mistakes (brief §2 item 4).</p></div><div class="bespoke-marp-note" data-index="4" tabindex="0"><p>Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliverables D1–D8, §7.2 budgets.
 - Templates: dotnet new cfworker, plus cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding.
 - Build: SDK Cloudflare.Workers.Sdk on Microsoft.NET.Sdk.WebAssembly; the generator emits cloudflare.dotnet.ts, imported by the user-owned cloudflare.config.ts (D4).
 - Test kit: Cloudflare.Workers.Testing (D7), SQLite-backed D1 fake; desktop unit tests on CoreCLR.
 - Analyzers: CFW0001... with code fixes (D3).
-- Access: spikes and the e2e harness deploy behind Cloudflare Access (DEC-63).
+- Access: the e2e harness deploys behind Cloudflare Access.
 - Budgets: brief §7.2, &quot;50 % of the documented platform limits&quot; (user decision, v0.11): upload ≤ 32 MiB, startup_time_ms ≤ 500 ms, memory ≤ 64 MB, cold CPU ≤ 15 s; Paid plan baseline.</p></div><div class="bespoke-marp-note" data-index="5" tabindex="0"><p>Real code from samples/Todo, trimmed (a try/catch for D1Exception and the validation body are elided and marked). Points to make:
 - Constructor injection: TodoService and ILogger&lt;T&gt; come from DI, registered in Program.cs with builder.Services.AddScoped&lt;TodoService&gt;().
 - [CloudflareWorker] marks the handler; [HttpRoute(&quot;GET&quot;, &quot;todos/{id:long}&quot;)] on the trigger parameter. The :long constraint makes /todos/abc a 404.
 - Same shape as an Azure Functions isolated worker, with Cloudflare names (DEC-58).
 - Logging: exactly one structured entry per operation, with named holes; bodies and titles are never logged.</p></div><div class="bespoke-marp-note" data-index="6" tabindex="0"><p>Real code from samples/Todo (Env.cs and Models.cs, with the doc comments removed). The last line is a pattern paraphrased from the Todo README (&quot;Prepare(...).Bind(...).AllAsync&lt;TodoItem&gt;()&quot;), shown as a comment, not compiled code.
 [D1Row] maps columns to the record, e.g. DueDate is column due_date. Ids stay far below 2^53.
-The sample has 32 unit tests on the test kit's D1Fake, which run on CoreCLR in about 1 s without workerd.</p></div><div class="bespoke-marp-note" data-index="7" tabindex="0"><p>Order follows samples/Todo/README.md.
+The sample has 32 unit tests on the test kit's D1Fake, which run on CoreCLR in about 1 s without workerd.</p></div><div class="bespoke-marp-note" data-index="7" tabindex="0"><p>Full presenter script with commands, expected output and fallbacks: demo.md (same folder). Order follows samples/Todo/README.md.
 1. Create:   dotnet new cfworker -n Demo   (then: npm install)
 2. Local D1: npm run migrate:local
 3. Build:    dotnet publish -c Release      (builds bin/worker)

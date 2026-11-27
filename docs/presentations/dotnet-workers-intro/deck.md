@@ -63,17 +63,16 @@ Edge latency is the motivation for Workers itself; the repo does not quantify it
 ## Why .NET won't "just work" on Workers (1/2)
 
 - **No process, no CoreCLR.** Workers are V8 isolates, so .NET runs as **WebAssembly** (Mono `browser-wasm`, as in Blazor)
-- **The stock loader doesn't fit.** `dotnet.js` assumes a browser or Node; a publish-time **patch set (P1–P6)** is needed. A major .NET version broke 5 of 6 patches (S11), so a CI canary guards it
+- **The stock loader doesn't fit.** `dotnet.js` assumes a browser or Node; a publish-time **patch set (P1–P6)** is needed. A major .NET version broke 5 of 6 patches, so a CI canary guards it
 - **No runtime code generation.** No JIT, no reflection-emit: trimming and **source generators** replace reflection. No EF Core; D1 uses plain SQL with generated row mappers
-- **One thread, one shared event loop.** K concurrent async requests on one isolate: **1 succeeds, K−1 fail** (S5, S10). Fix: a per-isolate call lock
+- **One thread, one shared event loop.** K concurrent async requests on one isolate: **1 succeeds, K−1 fail**. Fix: a per-isolate call lock
 
 <!--
 Facts and sources:
 - Brief §1: Mono browser-wasm, same family as Blazor WebAssembly. Brief §2 item 2: the stock loader compiles wasm from bytes at runtime and the Mono jiterpreter generates wasm at runtime; Workers forbid both.
-- S1 result: "The stock loader cannot be driven unmodified, but a small, assertion-guarded publish-time patch set is enough (P1–P6, B1)".
-- S11 result: against .NET 10 (10.0.14 vs 11.0.0 pack) P1, P3, P5 and P6 fail their counts and P2 passes its count but breaks silently. Spec TR-1: "a major version broke 5 of 6 required patches". Mitigations: exact counts per tested version, tested-version list, CI canary.
+- The loader patch set (P1–P6) is applied at publish time; each patch asserts its exact match count for the tested runtime version. A major .NET version broke 5 of 6, so there is a tested-version list and a CI canary on every servicing release.
+- Concurrency: with K concurrent requests awaiting async C# on one isolate, exactly one succeeded and K−1 failed ("Worker's code had hung"). A per-isolate call lock fixes it for Worker fetch and Durable Objects; 3,000 local and 3,900 deployed bursts of 16 showed 0 stuck holders.
 - Brief §4: EF Core non-goal. G10: trim-safe, reflection-free.
-- S5 §6: with K concurrent requests awaiting async C#, exactly one succeeds and K−1 fail within 4–21 ms ("Worker's code had hung"). S10: host-level lock fixes it; spec v0.10 says DEC-69 settled for Worker fetch and Durable Objects, with 3,000 local and 3,900 deployed K=16 bursts and 0 stuck holders.
 -->
 
 ---
@@ -91,10 +90,9 @@ Facts and sources:
   - hello, run 0gzvwki9: startup 20 ms; PT-COLD n=10 cold CPU p50 90 / p95 170 / max 171 ms. Upload 2,871 KiB (gzip 1,053) is from the earlier hello run 0gzrm82a on the previous commit; the republished bundle differs only by stamp and PE metadata (98-148 bytes per file), no IL differs.
   - Todo, run 0gzsb0lu: upload 3,582 KiB (gzip 1,303), startup 16 ms; the republish run 0gzw4u4a reported startup 21 ms.
   - Durable Object cold first request (Counter, n = 34, run 0gzsgdfu): CPU p50 209 / p95 392.5 / max 497 ms. IMP-76: storage first use is about 120 ms of CPU at p95 (86 ms at p50); the same Counter without storage in its first event was p95 271 ms.
-  - Cold requests are common while isolates warm up: after a deploy, or after idling (spike S2).
-- Spike reference (S2, earlier build, not the POC): hello cold CPU 44 ms p50 / 90 p95 (AMS), Orders 143 / 296, DO activation 112 / 188, chain 169 / 333; hello 3.10 MiB (brief §7.2). IAD was 2-4x AMS; slowest Orders cold request 589 ms. Startup time 14-41 ms (S1). Free plan: DEC-16: every cold request measured exceeds the 10 ms CPU limit; the 1102 outcome is inferred from the limits page, not tested.
-- Memory: 128 MB per isolate including wasm linear memory; S8: linear memory is 1.4–3.3x the live managed heap, grows in 20 % steps and never shrinks; 20 MB live plus churn peaks at 80–96 MiB.
-- Free plan: DEC-16. Note that the Free-plan 1102 consequence is inferred from the limits page, not tested.
+  - Cold requests are common while isolates warm up: after a deploy, or after idling.
+- Memory: 128 MB per isolate including wasm linear memory; linear memory grows in 20 % steps and never shrinks, so the runtime is tuned (smaller GC nursery) and payloads are capped.
+- Free plan: every cold request exceeds the 10 ms CPU limit, so Paid is the baseline. The Free-plan error 1102 is inferred from the limits page, not tested.
 - Bindings: DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate; use TEXT ids or CAST(x AS TEXT).
 - DO and Workflows: brief §2 item 3 (must be exported JS classes); brief §1 (name-keyed step memoization, not Durable Functions history replay); analyzers catch determinism mistakes (brief §2 item 4).
 -->
@@ -117,7 +115,7 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 - Build: SDK Cloudflare.Workers.Sdk on Microsoft.NET.Sdk.WebAssembly; the generator emits cloudflare.dotnet.ts, imported by the user-owned cloudflare.config.ts (D4).
 - Test kit: Cloudflare.Workers.Testing (D7), SQLite-backed D1 fake; desktop unit tests on CoreCLR.
 - Analyzers: CFW0001... with code fixes (D3).
-- Access: spikes and the e2e harness deploy behind Cloudflare Access (DEC-63).
+- Access: the e2e harness deploys behind Cloudflare Access.
 - Budgets: brief §7.2, "50 % of the documented platform limits" (user decision, v0.11): upload ≤ 32 MiB, startup_time_ms ≤ 500 ms, memory ≤ 64 MB, cold CPU ≤ 15 s; Paid plan baseline.
 -->
 
@@ -194,7 +192,7 @@ The sample has 32 unit tests on the test kit's D1Fake, which run on CoreCLR in a
 - Deploy behind **Cloudflare Access**
 
 <!--
-Order follows samples/Todo/README.md.
+Full presenter script with commands, expected output and fallbacks: demo.md (same folder). Order follows samples/Todo/README.md.
 1. Create:   dotnet new cfworker -n Demo   (then: npm install)
 2. Local D1: npm run migrate:local
 3. Build:    dotnet publish -c Release      (builds bin/worker)
