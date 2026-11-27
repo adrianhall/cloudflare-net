@@ -1,0 +1,42 @@
+{
+  "cell": "hello",
+  "runId": "0h09ywme",
+  "source": "memory-hello-0h09ywme.json",
+  "readAt": "2026-11-27T15:19:39.150Z",
+  "memoryLate": {
+    "cell": "hello",
+    "driven": 30000,
+    "analyticsInvocations": 29607,
+    "caughtUp": true,
+    "memoryMiB": {
+      "p50": 43.2,
+      "p99": 49,
+      "p999": 50.2
+    },
+    "gateMiB": 64,
+    "overGate": false,
+    "exceededMemoryInvocations": 0,
+    "statuses": {
+      "success": 29607
+    },
+    "groups": [
+      {
+        "eventType": "fetch",
+        "status": "success",
+        "requests": 29607,
+        "p50MiB": 43.2,
+        "p99MiB": 49,
+        "p999MiB": 50.2
+      }
+    ],
+    "window": {
+      "from": "2026-11-27T15:05:32.676Z",
+      "to": "2026-11-27T15:24:38.734Z"
+    },
+    "script": "cfw-e2e-0h09ywme-hello",
+    "scriptsSeenInWindow": [
+      "__unknown__"
+    ],
+    "attribution": "window read after teardown (scriptName __unknown__ for the deleted script)"
+  }
+}

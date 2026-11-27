@@ -1,0 +1,103 @@
+{
+  "cell": "counter",
+  "runId": "0h0axzjv",
+  "worker": "cfw-e2e-0h0axzjv-counter",
+  "host": "cfw-e2e-0h0axzjv-counter.cfapps.uk",
+  "startedAt": "2026-11-27T15:27:35.524Z",
+  "steps": {
+    "publish": {
+      "report": "26 files, 3726.3 KiB uncompressed (3.64 MiB), gzip 1386.1 KiB, host JS 96.0 KiB, budget 32768 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: dfc28fc1760451ed",
+    "deploy": {
+      "versionId": "37e146e4-56e1-439d-88fa-445295ad278f",
+      "startupTimeMs": 22,
+      "versionReportedStartupTimeMs": 22,
+      "uploadRawKiB": 3746.64
+    },
+    "load": {
+      "driven": 2000,
+      "failed": 0,
+      "note": "50 objects; analytics counts Worker and Durable Object invocations separately, so its invocation total is above the request count",
+      "seconds": 9.1
+    },
+    "memory": {
+      "cell": "counter",
+      "driven": 2000,
+      "analyticsInvocations": 0,
+      "caughtUp": false,
+      "memoryMiB": {
+        "p50": null,
+        "p99": null,
+        "p999": null
+      },
+      "gateMiB": 64,
+      "overGate": false,
+      "exceededMemoryInvocations": 0,
+      "statuses": {},
+      "groups": [],
+      "window": {
+        "from": "2026-11-27T15:27:15.362Z",
+        "to": "2026-11-27T15:33:24.470Z"
+      },
+      "script": "cfw-e2e-0h0axzjv-counter",
+      "attribution": "scriptName (read while the Worker exists)",
+      "waitedSeconds": 303
+    },
+    "memoryLate": {
+      "cell": "counter",
+      "driven": 2000,
+      "analyticsInvocations": 2006,
+      "caughtUp": true,
+      "memoryMiB": {
+        "p50": 42.5,
+        "p99": 48.1,
+        "p999": 48.2
+      },
+      "gateMiB": 64,
+      "overGate": false,
+      "exceededMemoryInvocations": 0,
+      "statuses": {
+        "success": 2006
+      },
+      "groups": [
+        {
+          "eventType": "fetch",
+          "status": "success",
+          "requests": 2006,
+          "p50MiB": 42.5,
+          "p99MiB": 48.1,
+          "p999MiB": 48.2
+        }
+      ],
+      "waitedSeconds": 31,
+      "window": {
+        "from": "2026-11-27T15:27:15.362Z",
+        "to": "2026-11-27T15:38:46.391Z"
+      },
+      "script": "cfw-e2e-0h0axzjv-counter",
+      "scriptsSeenInWindow": [
+        "__unknown__"
+      ],
+      "attribution": "window read after teardown (scriptName __unknown__ for the deleted script)"
+    }
+  },
+  "window": {
+    "from": "2026-11-27T15:27:15.362Z"
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h0axzjv-counter: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h0axzjv-counter: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h0axzjv-counter-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h0axzjv-counter.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0h0axzjv-counter: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T15:33:46.391Z"
+}

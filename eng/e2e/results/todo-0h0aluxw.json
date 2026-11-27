@@ -1,0 +1,121 @@
+{
+  "runId": "0h0aluxw",
+  "worker": "cfw-e2e-0h0aluxw-todo",
+  "host": "cfw-e2e-0h0aluxw-todo.cfapps.uk",
+  "d1": "cfw-e2e-0h0aluxw-db",
+  "startedAt": "2026-11-27T15:20:18.056Z",
+  "steps": {
+    "migrate": {
+      "appliedFirst": true,
+      "idempotent": true,
+      "firstOutput": "[\n  {\n    \"name\": \"0001_init.sql\",\n    \"status\": \"✅\"\n  }\n]"
+    },
+    "deploy": {
+      "versionId": "5f4f5655-ffe8-4d83-be72-6d8f46e21ade",
+      "startupTimeMs": 17,
+      "uploadRawKiB": 3582.07,
+      "uploadGzipKiB": 1303.4,
+      "deployWallMs": 24479,
+      "versionReportedStartupTimeMs": 17,
+      "stampLines": 2,
+      "cleanScan": true
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "ok": true,
+      "checks": [
+        {
+          "name": "list of an empty database",
+          "ok": true,
+          "detail": "200 {\"items\":[]}"
+        },
+        {
+          "name": "create",
+          "ok": true,
+          "detail": "201 location /todos/1"
+        },
+        {
+          "name": "get",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "put",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "complete",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "validation is 400 problem+json with field errors",
+          "ok": true,
+          "detail": "400 {\"title\":\"One or more fields are invalid.\",\"status\":400,\"errors\":{\"title\":[\"titl"
+        },
+        {
+          "name": "paging",
+          "ok": true,
+          "detail": "2+2 items"
+        },
+        {
+          "name": "completed filter",
+          "ok": true,
+          "detail": "1 item(s)"
+        },
+        {
+          "name": "delete then 404 problem+json",
+          "ok": true,
+          "detail": "204, 404"
+        }
+      ]
+    },
+    "tail": {
+      "ok": true,
+      "structuredFields": true,
+      "todoTextInLogs": false,
+      "excerpt": "{\"source\":{\"level\":\"info\",\"msg\":\"create todo 5: created in 42 ms\",\"category\":\"Todo.Worker.TodoService\",\"invocation\":\"inv-15\",\"handler\":\"CreateTodo\",\"props\":{\"Operation\":\"create\",\"TodoId\":5,\"Outcome\":\"created\",\"DurationMs\":42},\"scope\":{\"cfRay\":\"a6121f131d82c83a\"}},\"dataset\":\"\",\"timestamp\":1795792873506,\"$workers\":{\"scriptName\":\"cfw-e2e-0h0aluxw-todo\",\"scriptVersion\":{\"id\":\"5f4f5655-ffe8-4d83-be72-6d8f46e21ade\"},\"eventType\":\"fetch\",\"executionModel\":\"stateless\",\"truncated\":false,\"event\":{\"request\":{\"method\":\"POST\",\"url\":\"https://cfw-e2e-0h0aluxw-todo.cfapps.uk/todos\",\"path\":\"/todos\"}}},\"$metadata"
+    },
+    "memoryLoad": {
+      "driven": 1200,
+      "failed": 0,
+      "seconds": 8.8,
+      "memory": {
+        "cell": "todo",
+        "driven": 1220,
+        "analyticsInvocations": 0,
+        "caughtUp": false,
+        "memoryMiB": {
+          "p50": null,
+          "p99": null,
+          "p999": null
+        },
+        "gateMiB": 64,
+        "overGate": false,
+        "exceededMemoryInvocations": 0,
+        "statuses": {},
+        "groups": [],
+        "window": {
+          "from": "2026-11-27T15:20:14.994Z",
+          "to": "2026-11-27T15:26:23.824Z"
+        },
+        "script": "cfw-e2e-0h0aluxw-todo",
+        "attribution": "scriptName (read while the Worker exists)",
+        "waitedSeconds": 303
+      }
+    }
+  },
+  "mode": "harness",
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h0aluxw-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h0aluxw-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h0aluxw-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h0aluxw-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0h0aluxw-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T15:26:49.533Z"
+}

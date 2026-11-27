@@ -356,3 +356,41 @@ The question was whether "Counter JIT chain wall p95 810" was the chain's wall o
 - **WT-DEAD-RUNTIME:** poisoned Worker fetch: 500 problem+json `runtime-dead`, recycle forced, later requests 500 fast; DO: 500 (the Worker's mapping drops the reason), runtime dead and recycled; suspect: 503 with `Retry-After: 1`, cleared by the hook then 200; failed start: 500, `startError` set, state dead, next request 200 and `startError` null. Dead has no Retry-After (it is 500 by DEC-68, only 503s carry it).
 - **Redeploy on the final tree:** hello `0h056q9a` (stamp `dc7fd7e2000f2086`, startup 28 ms against the 500 ms gate, upload 2871.5 KiB against 32 MiB, PT-COLD hello n=10 CPU p50 97.5 / p95 187.8 / max 213 ms against 15 s, wall reported 98.5 / 189.4 / 215, bursts 0 failures) and Todo `0h05egry` (stamp `9e050d845d8bce59`, startup 14 ms, upload 3582 KiB, all smoke checks and the tail pass). Both torn down and verified gone by name; `e2e reap --older-than-hours 0` (dry run): 0 resources of 0 workers, 0 apps, 0 policies, 0 domains with the prefix. Full `node eng/ci.mjs` green before the redeploy (14.2 min).
 
+## US-RT-06 gap closure (IMP-80): deployed memory, managed heap, CT-HANDLES at scale, Workflow dead runtime
+
+**Commits:** `8ed9d8f` (managed heap probe, configurable CT-HANDLES, Workflow dead-runtime test), `01ff95c` (deployed memory scenario) and the commit with this entry. Full `node eng/ci.mjs` green (15.3 min before the last e2e-only changes, again at the end). Evidence copies in `docs/dev/evidence/us-rt-06-gap-closure/`.
+
+### 1. Deployed memory (GraphQL Analytics API)
+- **Introspection (2026-11-27).** `AccountWorkersInvocationsAdaptiveQuantiles` has `memoryUsageBytesP25/P50/P75/P90/P95/P99/P999` (and cpuTime, duration, gcTimeUs, startupCpuTimeUs, requestDuration, responseBodySize quantiles). `AccountWorkersInvocationsAdaptiveDimensions`: `cacheStatus, coloCode, date, datetime*, dispatchNamespaceName, environmentName, eventType, httpResponseStatus, isDispatcher, isPreview, previewSlug, scriptName, scriptTag, scriptVersion, status, usageModel`. `AccountDurableObjectsInvocationsAdaptiveGroupsDimensions`: `coloCode, date, datetime*, environmentName, isPreview, name, namespaceId, objectId, previewSlug, scriptName, scriptVersion, status, type`; its quantiles have only `cpuTimeP999` and `wallTime*`: **no memory**. GraphQL answered with the harness token (no permission change needed).
+- **Method.** `e2e memory` (`eng/e2e/scenarios/memory.mjs`, `lib/graphql.mjs`, `lib/memory-graphql.mjs`): normal builds under the harness names (Access first), load, a bounded read (5 minutes) by `scriptName` while the Worker exists, teardown, then a window read (up to 14 minutes). `e2e memory-read <result>` re-reads a finished cell. Gate: P999 of the worst group against 64 MiB.
+- **Findings about the API:** lag of 5 to 15 minutes; a deleted script's rows carry `scriptName: __unknown__`; Counter DO invocations are absent from `workersInvocationsAdaptive` (only the Worker's `fetch`: 2,006 rows for 2,000 requests) and the DO dataset returned nothing for that run, so a DO's isolate memory cannot be read here. Workflow runs are `eventType: rpc`.
+
+| Cell (run) | Invocations | P50 / P99 / P999 MiB (isolate memory) | Gate 64 MiB | exceededMemory |
+| --- | ---: | --- | --- | ---: |
+| hello, 5,000 sync + 25,000 async `/delay/1`, 100 concurrent (`0h09ywme`) | 29,607 | 43.2 / 49.0 / 50.2 | inside | 0 (0 failed requests) |
+| Todo CRUD, 1,200 requests (`0h0aluxw`) | 1,220 | 40.6 / 48.0 / 48.1 | inside | 0 |
+| Counter, Worker `fetch`, 2,000 increments on 50 objects (`0h0axzjv`) | 2,006 | 42.5 / 48.1 / 48.2 | inside | 0 |
+| Counter DO invocations | not in the API | n/a | not measurable | n/a |
+| Onboarding HTTP (`0h0b9pth`) | 81 | 39.5 / 40.0 / 40.0 | inside | 0 |
+| **Onboarding workflow, ~1 MiB step output (`0h0b9pth`)** | 15 success + 5 clientDisconnected | **65.0 / 72.4 / 72.4** (disconnected: 56.8 / 72.4 / 72.4) | **FINDING: over** | 0 |
+
+- **What isolate memory includes:** wasm linear memory. Deployed hello P50 43.2 MiB against the local 32.0 MiB linear memory (+11.2 MiB: V8 heap, code, compiled module); workflow `rpc` P50 65.0 against 55.4 MiB local (+9.6), P99 72.4 (+17). The 64 MB gate, read as 64 MiB, is therefore exceeded by the workflow with a ~1 MiB step output (as the local 55.4 MiB figure suggested once the isolate overhead is added). **The gate is not raised.** The cell is the Onboarding workflow (the sample with the padding hook); Orders' workflow has no 1 MiB step.
+- Hello's 25,000 async requests produced 0 failures deployed (the `cf dev` volume problem below did not show).
+- All five cells torn down and verified by name; `e2e reap --older-than-hours 0` dry run: 0 resources; no process left. Result files: `memory-hello-0h09ywme.json` (+ `memory-late-hello-0h09ywme.json`, the late read of a first run whose 10-minute read came back empty), `memory-todo-0h0aluxw.json`, `todo-0h0aluxw.json`, `memory-counter-0h0axzjv.json`, `memory-onboarding-1mib-step-0h0b9pth.json`.
+
+### 2. Managed heap beside linear memory (local)
+| Profile | Linear MiB | Managed total MiB | Live after GC MiB | GC heap / fragmented / committed MiB | Managed of linear |
+| --- | ---: | ---: | ---: | --- | ---: |
+| PT-HEAP hello | 32 | 2.0 | 2.0 | 0.7 / 0.6 / 0.0 | 6.3 % |
+| PT-HEAP Orders class | 32 | 2.2 | 2.1 | 0.7 / 0.5 / 0.2 | 6.9 % |
+| PT-HEAP DO (20 objects) | 32 | 2.1 | 2.1 | 0.7 / 0.6 / 0.1 | 6.4 % |
+| PT-MEM hello 100 x 10k | 32 | 2.0 | 2.0 | 0.7 / 0.6 / 0.1 | 6.4 % |
+| PT-MEM 1 MiB step output | 55.4 | 9.9 | 2.1 | 0.7 / 0.7 / 0.1 | 17.9 % |
+`GC.GetGCMemoryInfo` reports zeros until a collection has run on Mono wasm, so the GC figures are read after `GC.Collect()`. The probe is `host-test/MemoryProbe.cs`, added to a Worker only by `CloudflareTestHooks=true` (never deployed, CFW2014); the memory gate asserts the figure is present and not above linear memory.
+
+### 3. CT-HANDLES at scale
+`CFW_HANDLES_N` (CI default 300), `CFW_HANDLES_KINDS`, `CFW_HANDLES_WIDTH`; caps scale with N. **100,000 requests of the synchronous Worker fetch: handles 0 -> 0 -> 0, 48 s.** Async kinds, each alone in a fresh isolate: Jobs fetch 10,000 (19 s), queue 10,000 (29 s), cron 10,000 (31 s), DO fetch 5,000 (10 s), DO RPC 5,000 (10 s), workflow 1,000 runs: handles flat (DO kinds constant at 14 for 7 objects). **Beyond that, `cf dev` fails:** after about 12,000 to 24,000 async invocations in one isolate (DO RPC 9,000 fails) requests answer 500 `Cannot perform I/O on behalf of a different request ... (I/O type: ReadableStreamSource)`, from miniflare's `entry.worker.js:5506` (`service.fetch`), then the isolate keeps failing for most requests (Jobs) or fails once (Hello). Controls: a plain JS Worker (async, with `waitUntil`) 320,955 requests with no failure; the synchronous .NET handler 154,401 in 60 s; deployed hello 25,000 async requests, 0 failures. **Cause not found; not fixed.** Suspect: state the host leaves for each async `run()` (the linger `waitUntil`, the scheduler hook). Reproduction: `CFW_HANDLES_N=100000 CFW_HANDLES_KINDS=fetch node --test tests/Workerd.IntegrationTests/handles.test.mjs` (the first 5xx identity is written to `artifacts/handles-first-5xx.txt`).
+
+### 4(c). Workflow dead runtime
+As built (test `WT-DEAD-RUNTIME: Workflow`, hook `poison?entry=step`): the runtime dies inside a step body callback; the callback's `run()` throws `CFW:runtime-dead`; the platform retries the step, 5 attempts (10 log lines, bounded, settled); every retry fails fast; no step completes; the Worker entry of the isolate answers 500 `runtime-dead` (a new instance cannot be created). **The isolate recycle is not forced from the callback** (`recycled` stays false: `needRecycle` is set but there is no ExecutionContext to `waitUntil` on); it is forced by the next failing Worker request. A retried step succeeding on a fresh runtime, and the instance state, are **not observable under `cf dev`**: one isolate serves the project and is never replaced, and a dead Worker cannot be asked for the instance status, so the cf dev log is the evidence. Open question for the user: force the recycle from the workflow's own run context as well.
+

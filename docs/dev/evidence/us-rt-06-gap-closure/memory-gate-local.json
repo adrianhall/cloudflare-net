@@ -1,0 +1,119 @@
+{
+  "gateMiB": 64,
+  "requests": 10000,
+  "concurrency": 100,
+  "profiles": {
+    "PT-HEAP hello": {
+      "highWaterMiB": 32,
+      "checkpointsMiB": [
+        32
+      ],
+      "managedHeap": {
+        "totalMiB": 2,
+        "liveAfterGcMiB": 2,
+        "gcHeapSizeMiB": 0.7,
+        "gcFragmentedMiB": 0.6,
+        "gcCommittedMiB": 0,
+        "collections": [
+          0,
+          1,
+          1
+        ],
+        "managedOfLinearPercent": 6.3
+      }
+    },
+    "PT-HEAP Orders (HTTP + D1 + large results)": {
+      "highWaterMiB": 32,
+      "checkpointsMiB": [
+        32,
+        32,
+        32
+      ],
+      "managedHeap": {
+        "totalMiB": 2.2,
+        "liveAfterGcMiB": 2.1,
+        "gcHeapSizeMiB": 0.7,
+        "gcFragmentedMiB": 0.5,
+        "gcCommittedMiB": 0.2,
+        "collections": [
+          8,
+          1,
+          1
+        ],
+        "managedOfLinearPercent": 6.9
+      }
+    },
+    "PT-HEAP Durable Object (Counter, 20 objects)": {
+      "highWaterMiB": 32,
+      "checkpointsMiB": [
+        32,
+        32,
+        32
+      ],
+      "managedHeap": {
+        "totalMiB": 2.1,
+        "liveAfterGcMiB": 2.1,
+        "gcHeapSizeMiB": 0.7,
+        "gcFragmentedMiB": 0.6,
+        "gcCommittedMiB": 0.1,
+        "collections": [
+          2,
+          1,
+          1
+        ],
+        "managedOfLinearPercent": 6.4
+      },
+      "note": "under cf dev all objects share the Worker's isolate: the figure is the sum"
+    },
+    "PT-MEM hello (100 concurrent, 10k requests)": {
+      "highWaterMiB": 32,
+      "checkpointsMiB": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "seconds": 3.9,
+      "requestsPerSecond": 2564,
+      "failed": 0,
+      "managedHeap": {
+        "totalMiB": 2,
+        "liveAfterGcMiB": 2,
+        "gcHeapSizeMiB": 0.7,
+        "gcFragmentedMiB": 0.6,
+        "gcCommittedMiB": 0.1,
+        "collections": [
+          17,
+          1,
+          1
+        ],
+        "managedOfLinearPercent": 6.4
+      },
+      "maxActive": 0,
+      "maxQueue": 0
+    },
+    "PT-MEM 1 MiB workflow step output (20 runs)": {
+      "highWaterMiB": 55.4,
+      "checkpointsMiB": [
+        46.1,
+        55.4,
+        55.4,
+        55.4
+      ],
+      "stepOutputKiB": 1000,
+      "managedHeap": {
+        "totalMiB": 9.9,
+        "liveAfterGcMiB": 2.1,
+        "gcHeapSizeMiB": 0.7,
+        "gcFragmentedMiB": 0.7,
+        "gcCommittedMiB": 0.1,
+        "collections": [
+          0,
+          41,
+          41
+        ],
+        "managedOfLinearPercent": 17.9
+      }
+    }
+  }
+}

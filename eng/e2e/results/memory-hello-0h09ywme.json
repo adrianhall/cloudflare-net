@@ -1,0 +1,55 @@
+{
+  "cell": "hello",
+  "runId": "0h09ywme",
+  "worker": "cfw-e2e-0h09ywme-hello",
+  "host": "cfw-e2e-0h09ywme-hello.cfapps.uk",
+  "startedAt": "2026-11-27T15:06:32.676Z",
+  "steps": {
+    "publish": {
+      "report": "19 files, 2854.6 KiB uncompressed (2.79 MiB), gzip 1069.6 KiB, host JS 93.3 KiB, budget 32768 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: 2d082b2bc16977a7",
+    "deploy": {
+      "versionId": "5295ce16-eb69-44c8-b85a-1388c6d337dc",
+      "startupTimeMs": 17,
+      "versionReportedStartupTimeMs": 17,
+      "uploadRawKiB": 2871.56
+    },
+    "load": {
+      "driven": 30000,
+      "failed": 0,
+      "note": "25000 async /delay/1 requests, 0 failed",
+      "seconds": 25.1
+    },
+    "memory": {
+      "cell": "hello",
+      "driven": 30000,
+      "analyticsInvocations": 0,
+      "caughtUp": false,
+      "memoryMiB": {
+        "p50": null,
+        "p99": null,
+        "p999": null
+      },
+      "gateMiB": 64,
+      "overGate": false,
+      "exceededMemoryInvocations": 0,
+      "statuses": {},
+      "groups": []
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h09ywme-hello: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h09ywme-hello: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h09ywme-hello-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h09ywme-hello.cfapps.uk: gone (domains 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T15:17:58.908Z"
+}

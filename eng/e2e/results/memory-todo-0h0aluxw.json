@@ -1,0 +1,76 @@
+{
+  "cell": "todo",
+  "runId": "0h0aluxw",
+  "steps": {
+    "memory": {
+      "cell": "todo",
+      "driven": 1220,
+      "analyticsInvocations": 0,
+      "caughtUp": false,
+      "memoryMiB": {
+        "p50": null,
+        "p99": null,
+        "p999": null
+      },
+      "gateMiB": 64,
+      "overGate": false,
+      "exceededMemoryInvocations": 0,
+      "statuses": {},
+      "groups": [],
+      "window": {
+        "from": "2026-11-27T15:20:14.994Z",
+        "to": "2026-11-27T15:26:23.824Z"
+      },
+      "script": "cfw-e2e-0h0aluxw-todo",
+      "attribution": "scriptName (read while the Worker exists)",
+      "waitedSeconds": 303
+    },
+    "memoryLate": {
+      "cell": "todo",
+      "driven": 1220,
+      "analyticsInvocations": 1220,
+      "caughtUp": true,
+      "memoryMiB": {
+        "p50": 40.6,
+        "p99": 48,
+        "p999": 48.1
+      },
+      "gateMiB": 64,
+      "overGate": false,
+      "exceededMemoryInvocations": 0,
+      "statuses": {
+        "success": 1220
+      },
+      "groups": [
+        {
+          "eventType": "fetch",
+          "status": "success",
+          "requests": 1220,
+          "p50MiB": 40.6,
+          "p99MiB": 48,
+          "p999MiB": 48.1
+        }
+      ],
+      "waitedSeconds": 31,
+      "window": {
+        "from": "2026-11-27T15:20:14.994Z",
+        "to": "2026-11-27T15:31:49.534Z"
+      },
+      "script": "cfw-e2e-0h0aluxw-todo",
+      "scriptsSeenInWindow": [
+        "__unknown__"
+      ],
+      "attribution": "window read after teardown (scriptName __unknown__ for the deleted script)"
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h0aluxw-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h0aluxw-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h0aluxw-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h0aluxw-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0h0aluxw-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  }
+}

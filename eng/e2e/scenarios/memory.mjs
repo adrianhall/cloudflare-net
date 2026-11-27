@@ -10,7 +10,7 @@ import { BUDGETS } from "../../lib/budgets.mjs";
 import { accessThenDeploy, predeployStamp, publishSample, scanWranglerBundle, versionStartupTime } from "../lib/deploy.mjs";
 import { COUNTER_DIR, ONBOARDING_DIR, RESULTS_DIR, RUNS_DIR, SAMPLE_DIR, hostnameFor, loadRepoEnv } from "../lib/env.mjs";
 import { httpsRequest, waitFor } from "../lib/http.mjs";
-import { pollMemory } from "../lib/memory-graphql.mjs";
+import { pollMemory, queryMemoryWindow } from "../lib/memory-graphql.mjs";
 import { resolveHost } from "../lib/measure.mjs";
 import { RunManifest, namesFor, newRunId } from "../lib/run.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
@@ -67,9 +67,37 @@ export function summarizeMemory(cell, analytics, driven) {
 /** Polls the analytics for a script and window, logs and returns the cell summary. @param {{ cell: string, script: string, from: string, driven: number, log: (l: string) => void }} o */
 async function measure({ cell, script, from, driven, log }) {
   const to = new Date(Date.now() + 5 * 60 * 1000).toISOString();
-  const analytics = await pollMemory({ script, from, to, expectedRequests: driven, log });
-  const s = summarizeMemory(cell, analytics, driven);
+  // Read while the Worker exists: bounded to 5 minutes here (the analytics lag was over 10 minutes on 2026-11-27); the late read after teardown waits for the rest.
+  const analytics = await pollMemory({ script, from, to, expectedRequests: driven, timeoutMs: 5 * 60 * 1000, log });
+  const s = { ...summarizeMemory(cell, analytics, driven), window: { from, to }, script, attribution: "scriptName (read while the Worker exists)", waitedSeconds: analytics.waitedSeconds };
   log(`MEMORY ${cell}: ${s.analyticsInvocations} invocation(s) in analytics (driven ${driven}), isolate memory P50 ${s.memoryMiB.p50} / P99 ${s.memoryMiB.p99} / P999 ${s.memoryMiB.p999} MiB against ${s.gateMiB} MiB${s.overGate ? "  ** FINDING: over the gate **" : ""}; exceededMemory ${s.exceededMemoryInvocations}; statuses ${JSON.stringify(s.statuses)}`);
+  return s;
+}
+
+/**
+ * The late read, after teardown: the analytics lag can exceed the bounded wait while the Worker exists, and a deleted script's rows are reported under `__unknown__`, so the cell's window is
+ * read once more without the script filter (the harness runs one cell at a time on an otherwise empty account; every script name seen in the window is recorded).
+ * @param {{ cell: string, script: string, window: { from: string, to: string }, driven: number, log: (l: string) => void, wait?: boolean }} o `wait`: poll (up to 14 minutes) for the analytics lag instead of reading once
+ */
+async function lateRead({ cell, script, window, driven, log, wait = true }) {
+  const to = new Date(Date.now() + 5 * 60 * 1000).toISOString();
+  let scripts = /** @type {string[]} */ ([]);
+  const polled = await pollMemory({
+    script,
+    from: window.from,
+    to,
+    expectedRequests: driven,
+    timeoutMs: wait ? 14 * 60 * 1000 : 0,
+    log,
+    fetchOnce: async () => {
+      const w = await queryMemoryWindow({ from: window.from, to, script });
+      scripts = w.allScripts;
+      return { groups: w.groups, requests: w.requests };
+    },
+  });
+  const w = { groups: polled.groups, requests: polled.requests, allScripts: scripts };
+  const s = { ...summarizeMemory(cell, { groups: w.groups, requests: w.requests, polls: polled.polls, caughtUp: polled.caughtUp, waitedSeconds: polled.waitedSeconds }, driven), waitedSeconds: polled.waitedSeconds, window: { from: window.from, to }, script, scriptsSeenInWindow: w.allScripts, attribution: "window read after teardown (scriptName __unknown__ for the deleted script)" };
+  log(`MEMORY (late read) ${cell}: ${s.analyticsInvocations} invocation(s) in the window (driven ${driven}; scripts seen: ${w.allScripts.join(", ") || "none"}), isolate memory P50 ${s.memoryMiB.p50} / P99 ${s.memoryMiB.p99} / P999 ${s.memoryMiB.p999} MiB against ${s.gateMiB} MiB${s.overGate ? "  ** FINDING: over the gate **" : ""}; exceededMemory ${s.exceededMemoryInvocations}; statuses ${JSON.stringify(s.statuses)}`);
   return s;
 }
 
@@ -111,6 +139,7 @@ async function plainCell({ cell, dir, scenario, ready, load, log }) {
     const l = await load({ call, fire, log });
     agent.destroy();
     result.steps.load = { ...l, seconds: Math.round((Date.now() - started) / 100) / 10 };
+    result.window = { from };
     log(`load ${cell}: ${l.driven} request(s), ${l.failed} failed, ${result.steps.load.seconds} s${l.note ? `; ${l.note}` : ""}`);
     result.steps.memory = await measure({ cell, script: names.worker, from, driven: l.driven, log });
   } catch (e) {
@@ -125,6 +154,13 @@ async function plainCell({ cell, dir, scenario, ready, load, log }) {
     }
     result.teardown = { ok: teardown.ok, verify: teardown.lines };
     result.finishedAt = new Date().toISOString();
+    if (result.steps.memory && !result.steps.memory.caughtUp && result.window) {
+      try {
+        result.steps.memoryLate = await lateRead({ cell, script: names.worker, window: result.window, driven: result.steps.memory.driven, log });
+      } catch (e) {
+        log(`late read failed: ${String(e)}`);
+      }
+    }
     mkdirSync(RESULTS_DIR, { recursive: true });
     const file = join(RESULTS_DIR, `memory-${cell}-${runId}.json`);
     writeFileSync(file, sanitize(JSON.stringify(result, null, 2)) + "\n");
@@ -231,7 +267,13 @@ async function todoCell(log) {
       return { driven: 1200, failed, seconds, memory };
     },
   });
-  return { ok: leg.ok && memory !== null, result: { cell: "todo", runId: leg.result.runId, steps: { memory }, teardown: leg.result.teardown, failure: leg.result.failure } };
+  /** @type {any} */
+  let late = null;
+  if (memory && !memory.caughtUp) late = await lateRead({ cell: "todo", script: leg.result.worker, window: memory.window, driven: memory.driven, log }).catch((e) => (log(`late read failed: ${String(e)}`), null));
+  const out = { cell: "todo", runId: leg.result.runId, steps: { memory, memoryLate: late }, teardown: leg.result.teardown, failure: leg.result.failure };
+  mkdirSync(RESULTS_DIR, { recursive: true });
+  writeFileSync(join(RESULTS_DIR, `memory-todo-${leg.result.runId}.json`), sanitize(JSON.stringify(out, null, 2)) + "\n");
+  return { ok: leg.ok && memory !== null, result: out };
 }
 
 /**
@@ -245,10 +287,30 @@ export async function memoryLeg({ cells = ["hello", "todo", "counter", "onboardi
     const r = cell === "hello" ? await helloCell(log) : cell === "counter" ? await counterCell(log) : cell === "todo" ? await todoCell(log) : cell === "onboarding" ? await onboardingCell(log) : null;
     if (!r) throw new Error(`unknown memory cell ${cell}`);
     ok &&= r.ok;
-    out.push({ cell, runId: r.result.runId, memory: r.result.steps?.memory ?? null, teardownOk: r.result.teardown?.ok ?? null, failure: r.result.failure ?? null });
+    out.push({ cell, runId: r.result.runId, memory: r.result.steps?.memoryLate && r.result.steps.memoryLate.analyticsInvocations > 0 && !(r.result.steps.memory?.analyticsInvocations > 0) ? r.result.steps.memoryLate : (r.result.steps?.memory ?? null), teardownOk: r.result.teardown?.ok ?? null, failure: r.result.failure ?? null });
   }
   const over = out.filter((o) => o.memory?.overGate);
   log(`memory summary (gate ${BUDGETS.memoryMB} MiB, isolate memory P999): ${out.map((o) => `${o.cell} ${o.memory ? o.memory.memoryMiB.p50 + " / " + o.memory.memoryMiB.p99 + " / " + o.memory.memoryMiB.p999 : "no data"}`).join("; ")}`);
   if (over.length) log(`FINDING: over the memory gate: ${over.map((o) => o.cell).join(", ")}`);
   return { ok, cells: out };
+}
+
+/**
+ * Reads the analytics again for a finished cell (its result file names the run, the Worker and the start; the window is the run's own): used when the first read came back before the
+ * analytics lag was over. Writes a new file `memory-late-<cell>-<runid>.json`; the original result file is never changed.
+ * @param {string} file path of a `memory-<cell>-<runid>.json` result
+ * @param {(l: string) => void} [log]
+ */
+export async function readLate(file, log = console.log) {
+  loadRepoEnv();
+  const { readFileSync } = await import("node:fs");
+  const r = JSON.parse(readFileSync(file, "utf8"));
+  const from = r.window?.from ?? new Date(new Date(r.startedAt).getTime() - 60 * 1000).toISOString();
+  const driven = r.steps?.load?.driven ?? r.steps?.memory?.driven ?? 0;
+  const late = await lateRead({ cell: r.cell, script: r.worker, window: { from }, driven, log, wait: false });
+  const out = { cell: r.cell, runId: r.runId, source: file.split("/").pop(), readAt: new Date().toISOString(), memoryLate: late };
+  const target = join(RESULTS_DIR, `memory-late-${r.cell}-${r.runId}.json`);
+  writeFileSync(target, JSON.stringify(out, null, 2) + "\n");
+  log(`results written to ${target}`);
+  return out;
 }

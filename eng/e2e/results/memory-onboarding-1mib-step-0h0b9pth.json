@@ -1,0 +1,148 @@
+{
+  "cell": "onboarding-1mib-step",
+  "runId": "0h0b9pth",
+  "worker": "cfw-e2e-0h0b9pth-wf",
+  "host": "cfw-e2e-0h0b9pth-wf.cfapps.uk",
+  "startedAt": "2026-11-27T15:34:37.322Z",
+  "steps": {
+    "publish": {
+      "report": "24 files, 3531.7 KiB uncompressed (3.45 MiB), gzip 1310.7 KiB, host JS 93.6 KiB, budget 32768 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: 9b0a5e5c69b368f1",
+    "deploy": {
+      "versionId": "77391fc5-425a-415d-87c8-441870b4b578",
+      "startupTimeMs": 17,
+      "versionReportedStartupTimeMs": 17,
+      "uploadRawKiB": 3550.67
+    },
+    "load": {
+      "driven": 160,
+      "failed": 0,
+      "note": "20 workflow runs; the Worker handles a start, an approval and several status reads per run, and the run itself is a Workflow invocation of the same script",
+      "seconds": 16.8
+    },
+    "memory": {
+      "cell": "onboarding-1mib-step",
+      "driven": 160,
+      "analyticsInvocations": 101,
+      "caughtUp": false,
+      "memoryMiB": {
+        "p50": 44.1,
+        "p99": 72.4,
+        "p999": 72.4
+      },
+      "gateMiB": 64,
+      "overGate": true,
+      "exceededMemoryInvocations": 0,
+      "statuses": {
+        "success": 96,
+        "clientDisconnected": 5
+      },
+      "groups": [
+        {
+          "eventType": "fetch",
+          "status": "success",
+          "requests": 81,
+          "p50MiB": 39.5,
+          "p99MiB": 40,
+          "p999MiB": 40
+        },
+        {
+          "eventType": "rpc",
+          "status": "clientDisconnected",
+          "requests": 5,
+          "p50MiB": 56.8,
+          "p99MiB": 72.4,
+          "p999MiB": 72.4
+        },
+        {
+          "eventType": "rpc",
+          "status": "success",
+          "requests": 15,
+          "p50MiB": 65,
+          "p99MiB": 72.4,
+          "p999MiB": 72.4
+        }
+      ],
+      "window": {
+        "from": "2026-11-27T15:34:24.167Z",
+        "to": "2026-11-27T15:40:40.973Z"
+      },
+      "script": "cfw-e2e-0h0b9pth-wf",
+      "attribution": "scriptName (read while the Worker exists)",
+      "waitedSeconds": 305
+    },
+    "memoryLate": {
+      "cell": "onboarding-1mib-step",
+      "driven": 160,
+      "analyticsInvocations": 101,
+      "caughtUp": false,
+      "memoryMiB": {
+        "p50": 44.1,
+        "p99": 72.4,
+        "p999": 72.4
+      },
+      "gateMiB": 64,
+      "overGate": true,
+      "exceededMemoryInvocations": 0,
+      "statuses": {
+        "success": 96,
+        "clientDisconnected": 5
+      },
+      "groups": [
+        {
+          "eventType": "rpc",
+          "status": "success",
+          "requests": 15,
+          "p50MiB": 65,
+          "p99MiB": 72.4,
+          "p999MiB": 72.4
+        },
+        {
+          "eventType": "fetch",
+          "status": "success",
+          "requests": 81,
+          "p50MiB": 39.5,
+          "p99MiB": 40,
+          "p999MiB": 40
+        },
+        {
+          "eventType": "rpc",
+          "status": "clientDisconnected",
+          "requests": 5,
+          "p50MiB": 56.8,
+          "p99MiB": 72.4,
+          "p999MiB": 72.4
+        }
+      ],
+      "waitedSeconds": 851,
+      "window": {
+        "from": "2026-11-27T15:34:24.167Z",
+        "to": "2026-11-27T15:46:06.545Z"
+      },
+      "script": "cfw-e2e-0h0b9pth-wf",
+      "scriptsSeenInWindow": [
+        "__unknown__"
+      ],
+      "attribution": "window read after teardown (scriptName __unknown__ for the deleted script)"
+    }
+  },
+  "window": {
+    "from": "2026-11-27T15:34:24.167Z"
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h0b9pth-wf: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h0b9pth-wf: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h0b9pth-wf-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h0b9pth-wf.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: workflow cfw-e2e-0h0b9pth-wf-onboarding-workflow: gone (workflows 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T15:41:06.544Z"
+}

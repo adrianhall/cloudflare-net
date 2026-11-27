@@ -12,6 +12,7 @@
 //   e2e verify   <runid>                          read-only: complete paginated listings, exit 1 if the run's resources exist
 //   e2e list                                      run manifests on this machine
 //   e2e memory   [--cells hello,todo,counter,onboarding]   deployed isolate memory from the GraphQL Analytics API (IMP-80), normal builds, under load; always tears down
+//   e2e memory-read <result file>   read the analytics again for a finished memory cell (writes memory-late-<cell>-<runid>.json)
 //   e2e reap     [--older-than-hours 24] [--delete]   cfw-e2e- resources older than N hours (DRY RUN unless --delete)
 import { RunManifest } from "../lib/run.mjs";
 import { loadRepoEnv } from "../lib/env.mjs";
@@ -20,7 +21,7 @@ import { reap, verifyGone } from "../lib/verify.mjs";
 import { helloLeg } from "../scenarios/hello.mjs";
 import { counterLeg } from "../scenarios/counter.mjs";
 import { ordersLeg } from "../scenarios/orders.mjs";
-import { memoryLeg } from "../scenarios/memory.mjs";
+import { memoryLeg, readLate } from "../scenarios/memory.mjs";
 import { perfLeg } from "../scenarios/perf.mjs";
 import { wfLeg } from "../scenarios/wf.mjs";
 import { quickLeg } from "../scenarios/quick.mjs";
@@ -65,6 +66,9 @@ const commands = {
   async memory() {
     const r = await memoryLeg({ cells: opt("cells", "hello,todo,counter,onboarding").split(",") });
     process.exitCode = r.ok ? 0 : 1;
+  },
+  async "memory-read"() {
+    await readLate(rest.find((a) => !a.startsWith("--")) ?? "");
   },
   async teardown() {
     if (!runId) throw new Error("usage: e2e teardown <runid>");
