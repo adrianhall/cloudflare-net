@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
+import { BUDGETS } from "../../eng/lib/budgets.mjs";
 import { runCommand } from "../../eng/lib/proc.mjs";
 import { moduleScopeViolations } from "./lib/scope-scan.mjs";
 import { capWorkerd, ensurePublished, get, lockSummary, repoRoot, sampleDir, startWorkerd } from "./lib/fixture.mjs";
@@ -89,6 +90,8 @@ describe("WT-STARTUP under cf dev", () => {
     appendFileSync(join(repoRoot, "artifacts", "startup-trend.jsonl"), JSON.stringify(record) + "\n");
     console.log(`WT-STARTUP trend: ${JSON.stringify(record)}`);
     assert.ok(Number.isFinite(cpuMs) && cpuMs >= 0);
-    if (cpuMs > 60) console.warn(`WT-STARTUP: startup profile ${cpuMs} ms exceeds the warn line of 60 ms (JIT)`);
+    // Reported against the startup gate (500 ms, IMP-78); the 60 ms of the earlier S2-derived JIT band is an informational reference only, never a gate.
+    console.log(`WT-STARTUP: startup profile ${cpuMs} ms against the ${BUDGETS.startupMs} ms startup gate (S2 reference, informational: JIT p95 35 ms)`);
+    assert.ok(cpuMs <= BUDGETS.startupMs, `the local startup profile (${cpuMs} ms) is over the ${BUDGETS.startupMs} ms startup gate`);
   });
 });

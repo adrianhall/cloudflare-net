@@ -25,3 +25,6 @@ One page per diagnostic of `Cloudflare.Workers` (the `helpLinkUri` of each descr
 - [CFW0018](CFW0018.md): Azure Functions name (Warning)
 - [CFW0021](CFW0021.md): Worker code in a project that is not a Worker project (Info)
 - [CFW2012](CFW2012.md): AOT may reduce JSON CPU (Info)
+- [CFW2002](CFW2002.md): Worker Startup Time over the budget (tool diagnostic)
+- [CFW2010](CFW2010.md): Node compatibility is on (tool diagnostic)
+- [CFW2017](CFW2017.md): Bundle assemblies do not match the build mode (tool diagnostic)

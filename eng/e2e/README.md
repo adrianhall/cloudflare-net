@@ -36,7 +36,7 @@ npm test --prefix eng/e2e                        # unit tests (no credentials ne
 2. **Wrangler-bundle scan:** `cf build`, then `cfw-scan .cloudflare/output --runtime 11.0.0` (the scan inside `dotnet publish` cannot see the bundle); 0 unreviewed findings required.
 3. `npm run predeploy` (build stamp check).
 4. Access application + policy, then `cf deploy` (the sample's `cloudflare.config.ts` reads `CFW_WORKER_NAME` and `CFW_WORKER_HOST`).
-5. **Startup gate:** `startup_time_ms` from `cf workers versions get latest --worker <name>` (and the `Worker Startup Time` line), gate warn 60 / fail 120 ms.
+5. **Startup gate:** `startup_time_ms` from `cf workers versions get latest --worker <name>` (and the `Worker Startup Time` line), one gate of 500 ms for JIT and AOT (IMP-78, a user decision; `eng/lib/budgets.mjs`). The earlier S2-derived 60 / 120 ms (JIT) and 110 / 200 ms (AOT) are reference figures only, not gates.
 6. **Smoke through Access:** unauthenticated is stopped by our Access app (302 or 403); with the service token `/hello/Ada`, `/delay/50` and the fetch route answer correctly.
 7. **PT-COLD (hello):** >= 10 fresh-version cold first requests (a new version per run, `x-isolate-request: 1` proves a fresh isolate), CPU and wall time from the Workers Logs
    telemetry API (events appear 10-40 s late: polled; matched by `rid` and checked against `scriptVersion`), compared with the budget CPU <= 520 / wall <= 600 ms.

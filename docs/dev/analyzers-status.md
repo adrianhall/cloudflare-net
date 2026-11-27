@@ -40,3 +40,13 @@ MoSCoW comes from `specs/01-requirements.md`: US-GEN-02 (core set CFW0001–CFW0
 - Test projects and class libraries that reference the runtime therefore get no Worker rules (the `Cloudflare.Workers.Tests` project no longer needs `NoWarn` for CFW0007 and CFW0015; Todo's `.editorconfig` suppression is gone). Tests: `CoreAnalyzerTests` (both project kinds for every Worker-only rule, CFW0006 through the generator, the attribute-driven CFW0003 in both, the workflow rules in a non-Worker project).
 - **CFW0015 entropy rule:** a literal that contains braces, brackets, quotes, a colon or whitespace is structured text (JSON, a sentence, `key:value`), never a "random secret"; the name rule is unchanged.
 
+
+## Build and tool diagnostics
+
+The table above is the Roslyn analyzers and generators. The MSBuild and Node-tool diagnostics have their own pages in `docs/diagnostics/`; the ones added in the final gate:
+
+| ID | What | Severity | Raised by | Tests |
+| --- | --- | --- | --- | --- |
+| CFW2002 | Worker Startup Time over `CloudflareStartupBudgetMs` (one gate of 500 ms, IMP-78) | Error | `tools/cfw-startup.mjs`, the template's `postdeploy` | MT-STARTUP-GATE (`startup.test.mjs`), e2e `startupGate` |
+| CFW2010 | Node compat on (compat date from 2026-08-04 without the `no_` flags, or an explicit `nodejs_compat*`) | Warning at publish, Error in `predeploy` | `tools/cfw-nodecompat.mjs` | MT-NODECOMPAT, WT-NODECOMPAT |
+| CFW2017 | IL-stripped assembly in an interpreter bundle, AOT bundle mismatch (fails closed) | Error | `tools/cfw-stage.mjs`, `tools/cfw-il.mjs` | MT-IL-GUARD, MT-AOT-SWITCH |
