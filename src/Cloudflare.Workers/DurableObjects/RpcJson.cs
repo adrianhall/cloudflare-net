@@ -117,8 +117,8 @@ public static class RpcJson
             type == typeof(long) ? Integer(json) :
             type == typeof(short) ? checked((short)Integer(json)) :
             type == typeof(byte) ? checked((byte)Integer(json)) :
-            type == typeof(double) ? double.Parse(json, NumberStyles.Float, CultureInfo.InvariantCulture) :
-            type == typeof(float) ? float.Parse(json, NumberStyles.Float, CultureInfo.InvariantCulture) :
+            type == typeof(double) ? double.Parse(JsonNumber(json), NumberStyles.Float, CultureInfo.InvariantCulture) :
+            type == typeof(float) ? float.Parse(JsonNumber(json), NumberStyles.Float, CultureInfo.InvariantCulture) :
             type == typeof(decimal) ? decimal.Parse(json, NumberStyles.Float, CultureInfo.InvariantCulture) :
             type == typeof(Guid) ? Guid.Parse(Unquote(json)) :
             type == typeof(DateTimeOffset) ? DateTimeOffset.Parse(Unquote(json), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind) :
@@ -126,7 +126,10 @@ public static class RpcJson
         return (T)value;
     }
 
-    /// <summary>Writes a primitive value as JSON text.</summary>
+    /// <summary>
+    /// Writes a primitive value as JSON text. A <see cref="long"/> is written with its exact digits; a JavaScript caller or callee that reads the number rounds it beyond 2^53 (DEC-27),
+    /// so values of that size belong in a string.
+    /// </summary>
     /// <typeparam name="T">A primitive type.</typeparam>
     /// <param name="value">The value.</param>
     /// <returns>The JSON text (<c>null</c> for no value).</returns>
@@ -153,13 +156,22 @@ public static class RpcJson
     /// <summary>Writes a string as a JSON string literal: quotes, backslashes and control characters are escaped, everything else is written as it is.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The JSON string literal.</returns>
+    /// <exception cref="ArgumentException">The text holds an unpaired surrogate: it is not valid text, and (like <c>Utf8JsonWriter</c>) the writer refuses it instead of replacing it with U+FFFD.</exception>
     public static string Quote(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         var sb = new StringBuilder(text.Length + 2);
         sb.Append('"');
-        foreach (var c in text)
+        for (var i = 0; i < text.Length; i++)
         {
+            var c = text[i];
+            if (char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                sb.Append(c).Append(text[++i]);
+                continue;
+            }
+
+            if (char.IsSurrogate(c)) throw new ArgumentException("The text contains an unpaired surrogate and cannot be written as JSON.", nameof(text));
             switch (c)
             {
                 case '"': sb.Append("\\\""); break;
@@ -180,10 +192,19 @@ public static class RpcJson
     private static T Finite<T>(T value)
         where T : struct, IFloatingPointIeee754<T> => T.IsFinite(value) ? value : throw new ArgumentException("NaN and infinity cannot be sent as JSON numbers.");
 
+    /// <summary>A JSON number starts with a digit or a minus sign and a digit: <c>NaN</c>, <c>Infinity</c>, a leading plus or a lone sign are not JSON and are refused, whatever the number parser would accept.</summary>
+    private static string JsonNumber(string token)
+    {
+        var digit = token.Length > 0 && token[0] == '-' ? 1 : 0;
+        if (digit >= token.Length || token[digit] is < '0' or > '9') throw new FormatException($"'{token}' is not a JSON number.");
+        return token;
+    }
+
     private static long Integer(string token)
     {
+        JsonNumber(token);
         if (long.TryParse(token, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var l)) return l;
-        var d = double.Parse(token, NumberStyles.Float, CultureInfo.InvariantCulture); // 1e3 and 5.0 are integers too
+        var d = double.Parse(JsonNumber(token), NumberStyles.Float, CultureInfo.InvariantCulture); // 1e3 and 5.0 are integers too
         if (d != Math.Floor(d) || Math.Abs(d) >= 9223372036854775808d) throw new FormatException($"'{token}' is not an integer.");
         return (long)d;
     }

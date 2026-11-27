@@ -220,6 +220,8 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     // PT-COLD-DO / PT-COLD-CHAIN measure the FIRST RPC of each object only (spec §14): per object the first invocation event that has a CPU time.
     /** @type {typeof dos} */
     const firsts = r.doIds.flatMap((/** @type {string} */ id) => dos.filter((x) => x.durableObjectId === id && Number.isFinite(x.cpuTimeMs)).sort((a, b) => a.timestamp - b.timestamp).slice(0, 1));
+    // Every event of the objects, selected or discarded, so the choice of the first CPU-bearing event can be audited from the results file.
+    r.doEventsAll = [...dos].sort((a, b) => a.timestamp - b.timestamp).map((x) => ({ id: x.durableObjectId, at: x.timestamp, type: x.eventType, rpc: x.rpcMethod, outcome: x.outcome ?? null, cpuMs: Number.isFinite(x.cpuTimeMs) ? x.cpuTimeMs : null, wallMs: Number.isFinite(x.wallTimeMs) ? x.wallTimeMs : null, selected: firsts.includes(x) }));
     r.doEvents = firsts.map((x) => ({ id: x.durableObjectId, type: x.eventType, rpc: x.rpcMethod, cpuMs: x.cpuTimeMs, wallMs: x.wallTimeMs, at: x.timestamp }));
     r.doCpuMs = firsts.reduce((a, x) => a + (x.cpuTimeMs ?? 0), 0);
     r.totalCpuMs = (w?.cpuTimeMs ?? NaN) + r.doCpuMs;
@@ -255,7 +257,7 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     vantage: "one client (this Mac), one network path; the spec asks for >= 2 regions, which cannot be produced from here",
     verdict,
     excluded,
-    runs: records.map((r) => ({ run: r.run, status: r.status, workerFresh: r.workerFresh, freshActivation: r.freshActivation, sameIsolate: r.sameIsolate, externalMs: r.externalMs, workerCpuMs: r.worker?.cpuMs ?? null, workerWallMs: r.worker?.wallMs ?? null, doCpuMs: r.doCpuMs, totalCpuMs: r.totalCpuMs, doEvents: r.doEvents, colo: r.worker?.colo ?? null, versionMatches: r.versionMatches })),
+    runs: records.map((r) => ({ run: r.run, status: r.status, workerFresh: r.workerFresh, freshActivation: r.freshActivation, sameIsolate: r.sameIsolate, externalMs: r.externalMs, workerCpuMs: r.worker?.cpuMs ?? null, workerWallMs: r.worker?.wallMs ?? null, doCpuMs: r.doCpuMs, totalCpuMs: r.totalCpuMs, doEvents: r.doEvents, doEventsAll: r.doEventsAll, colo: r.worker?.colo ?? null, versionMatches: r.versionMatches })),
     ...(sampleRaw ? { sampleDoEvent: sampleRaw } : {}),
   };
 }

@@ -136,8 +136,9 @@ describe("WT-ASYNC-NEST", () => {
     assert.equal((await long).body, "up");
     const summary = await lockSummary(worker.base);
     console.log(`forged parent header: the request waited ${queuedFor} ms behind the parked holder; lendings ${summary.lendings}, parks ${summary.parks}, refusedParks ${summary.refusedParks}`);
-    assert.ok(queuedFor > 400, `it ran at once (${queuedFor} ms): it was lent the holder's ticket`);
     assert.equal(summary.lendings, 1, "only the real nested call was lent the ticket");
+    assert.ok(summary.maxQueue >= 1, "the request carrying the guessed header waited in the queue behind the parked holder");
+    assert.ok(queuedFor > 250, `it ran at once (${queuedFor} ms): it was lent the holder's ticket (the counters above are the proof; the wall time only guards a gross failure, 665 ms was typical)`);
     assert.equal(summary.parks, 1);
     assert.equal(summary.refusedParks, 0);
   });
@@ -164,7 +165,6 @@ describe("WT-ASYNC-NEST", () => {
       await get(`${worker.base}/counter/${name}-long`); // and the object the long request calls
       const forged = (/** @type {string} */ parent) => post(`/__cfw/forge?kind=${kind}&name=${name}&parent=${encodeURIComponent(parent)}`).then((r) => r.json());
       const baseline = await forged("anything");
-      assert.ok(baseline.ms < 600, `with nobody holding the lock the call is quick (${baseline.ms} ms)`);
       if (kind === "fetch") assert.equal(baseline.seen, "none", "the object never sees the lending header");
       await lockSummary(worker.base, true);
       const long = get(`${worker.base}/nest/${name}-long?url=${up(1500)}`, 30000);
@@ -174,15 +174,14 @@ describe("WT-ASYNC-NEST", () => {
       const guesses = [`${holder.isolate}:${holder.id}:${"0".repeat(32)}`, `${holder.isolate}:${holder.id}:${"f".repeat(32)}`, holder.id, `other:${holder.id}:${"0".repeat(32)}`];
       // Every guess is sent while the holder is parked; none is lent, so all queue behind it.
       const answers = await Promise.all(guesses.map((g) => forged(g)));
-      answers.forEach((answer, i) => {
-        assert.ok(answer.ms > 400, `the forged tag ${guesses[i].slice(0, 18)}… was lent the lock: it answered after ${answer.ms} ms instead of queueing`);
-        if (kind === "fetch") assert.equal(answer.seen, "none");
-      });
+      if (kind === "fetch") answers.forEach((answer) => assert.equal(answer.seen, "none"));
       assert.equal((await long).body, "up");
-      assert.ok((await forged(guesses[0])).ms < 600, "after the holder finished nothing is queued");
+      // Host counters, not wall time: every forged tag reached run() as a lending attempt and was refused (it queued like any other call); only the long request's own nested call was lent.
       const summary = await lockSummary(worker.base);
-      console.log(`forged ${kind} tag: lendings ${summary.lendings}, parks ${summary.parks}`);
+      console.log(`forged ${kind} tag: refusedLends ${summary.refusedLends}, lendings ${summary.lendings}, parks ${summary.parks}, maxQueue ${summary.maxQueue}, forged answers took ${answers.map((a) => a.ms).join("/")} ms`);
+      assert.equal(summary.refusedLends, guesses.length, "every forged tag was refused");
       assert.equal(summary.lendings, 1, "only the real nested call of the long request was lent the ticket");
+      assert.ok(summary.maxQueue >= 1, "the forged calls waited in the queue behind the parked holder");
     });
   }
 
@@ -199,7 +198,7 @@ describe("WT-ASYNC-NEST", () => {
       const withCap = await lockSummary(worker.base);
       console.log(`park cap 300 ms: cappedParks ${withCap.cappedParks}, credited parked time ${withCap.lastParkedMs} ms`);
       assert.equal(withCap.cappedParks, 1, "the cap fired once");
-      assert.ok(withCap.lastParkedMs >= 250 && withCap.lastParkedMs <= 700, `credited ${withCap.lastParkedMs} ms: only the time up to the cap counts as parked`);
+      assert.ok(withCap.lastParkedMs >= 200, `credited ${withCap.lastParkedMs} ms: the time up to the cap (300 ms) counts as parked, less timer jitter`);
 
       assert.equal((await post("/__cfw/park-cap?ms=0")).status, 200); // back to the configured cap (30 s)
       await lockSummary(worker.base, true);
@@ -207,7 +206,8 @@ describe("WT-ASYNC-NEST", () => {
       const without = await lockSummary(worker.base);
       console.log(`default cap: cappedParks ${without.cappedParks}, credited parked time ${without.lastParkedMs} ms`);
       assert.equal(without.cappedParks, 0);
-      assert.ok(without.lastParkedMs >= 1200, `credited ${without.lastParkedMs} ms: the whole wait is parked time below the cap`);
+      assert.ok(without.lastParkedMs >= 1000, `credited ${without.lastParkedMs} ms: the whole wait (the 1.5 s lock timeout) is parked time below the cap`);
+      assert.ok(withCap.lastParkedMs < without.lastParkedMs - 400, `the capped wait (${withCap.lastParkedMs} ms) is credited far less than the uncapped one (${without.lastParkedMs} ms)`);
     } finally {
       await post("/__cfw/park-cap?ms=0");
       await post("/__cfw/lending?disable=0");

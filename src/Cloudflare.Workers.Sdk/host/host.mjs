@@ -85,7 +85,7 @@ async function start() {
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
@@ -127,7 +127,7 @@ export function experiment(flag) {
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -484,6 +484,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
         peaks.lendings++;
         peaks.maxNest = Math.max(peaks.maxNest, tree.logical);
       } else {
+        if (parent) peaks.refusedLends++; // a call that names a parent but cannot be lent the ticket (a forged or stale tag, another isolate, no parked holder) queues like any other
         try {
           await acquire(id, signal, parent);
           owner = lockState.held;

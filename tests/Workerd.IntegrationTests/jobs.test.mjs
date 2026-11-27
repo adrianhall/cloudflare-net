@@ -20,6 +20,11 @@ before(async () => {
 after(() => worker?.stop());
 
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+/** Wrangler prints a log line shortly after the response: wait for it instead of asserting at once. */
+async function logHas(/** @type {RegExp} */ pattern, ms = 10000) {
+  const deadline = Date.now() + ms;
+  while (!pattern.test(worker.log()) && Date.now() < deadline) await sleep(100);
+}
 
 /** @param {string} method @param {string} path @param {string} [body] @param {Record<string, string>} [headers] */
 async function call(method, path, body, headers = {}) {
@@ -133,6 +138,7 @@ describe("WT-CRON", () => {
     assert.equal(fire.status, 200, fire.text);
     const last = await waitForKey("cron:last");
     assert.ok(Number(last) > Date.now() - 120000, `scheduled time ${last}`);
+    await logHas(/"msg":"Cron \* \* \* \* \* scheduled for/);
     assert.match(worker.log(), /"msg":"Cron \* \* \* \* \* scheduled for/);
     assert.match(worker.log(), /"handler":"EveryMinute"/);
   });
@@ -140,11 +146,14 @@ describe("WT-CRON", () => {
   test("a synchronous cron handler and a failing one (the platform sees the failure)", { timeout: 60000 }, async () => {
     const beat = await call("GET", "/cdn-cgi/handler/scheduled?cron=*%2F5+*+*+*+*");
     assert.equal(beat.status, 200, beat.text);
+    await logHas(/"msg":"Heartbeat \*\/5 \* \* \* \*"/);
     assert.match(worker.log(), /"msg":"Heartbeat \*\/5 \* \* \* \*"/);
     await call("PUT", "/kv/cron%3Apoison", "poisoned");
     const failed = await call("GET", "/cdn-cgi/handler/scheduled?cron=0+0+1+1+*");
     assert.equal(failed.status, 500, "an unhandled exception fails the scheduled event with the platform's 500");
     assert.equal(failed.text, "exception", "the platform reports a handler exception, not a host or loader error");
+    await logHas(/yearly failed: poisoned/);
+    await logHas(/System\.InvalidOperationException/);
     assert.match(worker.log(), /yearly failed: poisoned/);
     assert.match(worker.log(), /System\.InvalidOperationException/, "the managed exception is the one that failed the event");
     assert.doesNotMatch(worker.log(), /ReferenceError|is not defined/, "no JavaScript error of the host hides the handler's exception");

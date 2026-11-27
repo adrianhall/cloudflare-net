@@ -134,4 +134,95 @@ public class RpcJsonTests
         using var two = JsonDocument.Parse(D1Client.WriteRequest("batch", [("A", []), ("B", [1L])]));
         Assert.Equal(2, two.RootElement.GetProperty("statements").GetArrayLength());
     }
+
+    // The text is built in the test: a test framework replaces a lone surrogate in theory data with U+FFFD before the test sees it.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void A_lone_surrogate_is_refused_not_replaced_in_the_envelope_and_in_the_D1_request(int which)
+    {
+        var text = which switch
+        {
+            0 => new string((char)0xD800, 1),
+            1 => new string((char)0xDC00, 1),
+            2 => "before " + (char)0xD83D + " after",
+            _ => new string([(char)0xDE00, (char)0xD83D]),
+        };
+        Assert.Throws<ArgumentException>(() => RpcJson.Quote(text));
+        Assert.Throws<ArgumentException>(() => RpcJson.Write(text));
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("all", [("SELECT ?1", [text])]));
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("all", [("SELECT '" + text + "'", [])]));
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("exec", [], "SELECT '" + text + "'"));
+    }
+
+    [Fact]
+    public void A_valid_surrogate_pair_is_written_as_it_is()
+    {
+        var text = "grin \ud83d\ude00 end";
+        Assert.Equal("\"" + text + "\"", RpcJson.Quote(text));
+        Assert.Equal(text, RpcJson.Read<string>(RpcJson.Quote(text)));
+        using var document = JsonDocument.Parse(D1Client.WriteRequest("all", [("SELECT ?1", [text])]));
+        Assert.Equal(text, document.RootElement.GetProperty("statements")[0].GetProperty("params")[0].GetString());
+    }
+
+    [Theory]
+    [InlineData(9007199254740992L)]
+    [InlineData(9007199254740993L)]
+    [InlineData(long.MaxValue)]
+    [InlineData(long.MinValue)]
+    [InlineData(-9007199254740993L)]
+    public void A_long_beyond_2_to_the_53_keeps_its_exact_digits_between_two_dotnet_sides(long value)
+    {
+        var json = RpcJson.Write(value);
+        Assert.Equal(value.ToString(System.Globalization.CultureInfo.InvariantCulture), json);
+        Assert.Equal(value, RpcJson.Read<long>(json));
+        Assert.Equal(value, RpcJson.Arg<long>(RpcArgs.Parse("[" + json + "]"), 0, 0));
+    }
+
+    [Fact]
+    public void A_long_beyond_2_to_the_53_that_a_JavaScript_caller_sent_arrives_rounded_so_the_envelope_cannot_know()
+    {
+        // JSON.stringify(9007199254740993) in JavaScript is "9007199254740992": the digits that arrive are the rounded ones (DEC-27); the envelope reads what it is given.
+        Assert.Equal(9007199254740992L, RpcJson.Read<long>("9007199254740992"));
+        Assert.Equal(9007199254740992L, RpcJson.Read<long>("9.007199254740992e15"));
+        Assert.Throws<FormatException>(() => RpcJson.Read<long>("1e19"));
+    }
+
+    [Fact]
+    public void D1Client_refuses_NaN_and_infinity_as_bound_values()
+    {
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("all", [("SELECT ?1", [double.NaN])]));
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("all", [("SELECT ?1", [double.PositiveInfinity])]));
+        Assert.Throws<ArgumentException>(() => D1Client.WriteRequest("all", [("SELECT ?1", [double.NegativeInfinity])]));
+        using var document = JsonDocument.Parse(D1Client.WriteRequest("all", [("SELECT ?1", [double.MaxValue])]));
+        Assert.Equal(double.MaxValue, document.RootElement.GetProperty("statements")[0].GetProperty("params")[0].GetDouble());
+    }
+
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("nan")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    [InlineData("+1")]
+    [InlineData("-")]
+    [InlineData(".5")]
+    [InlineData("")]
+    public void Read_refuses_tokens_that_are_not_JSON_numbers_whatever_the_number_parser_would_accept(string token)
+    {
+        Assert.ThrowsAny<FormatException>(() => RpcJson.Read<double>(token));
+        Assert.ThrowsAny<FormatException>(() => RpcJson.Read<float>(token));
+        Assert.ThrowsAny<FormatException>(() => RpcJson.Read<int>(token));
+    }
+
+    [Theory]
+    [InlineData("0", 0d)]
+    [InlineData("-0.5", -0.5)]
+    [InlineData("1.5e3", 1500d)]
+    [InlineData("1E-2", 0.01)]
+    public void Read_accepts_JSON_numbers(string token, double expected)
+    {
+        Assert.Equal(expected, RpcJson.Read<double>(token));
+    }
 }
