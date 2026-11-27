@@ -1575,7 +1575,7 @@ Orders.slnx  global.json      # solution file and MTP runner (DEC-14)
   "scripts": {
     "build": "dotnet publish -c Release",
     "bundle": "cf build --mode production",
-\1
+    "scan": "node bin/worker.reports/tools/cfw-scan.mjs .cloudflare/output",
     "dev": "cf dev",
     "predeploy": "npm run build && npm run bundle && npm run scan && node bin/worker.reports/tools/verify-stamp.mjs",
     "deploy": "cf deploy --prebuilt --mode production" },
