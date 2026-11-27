@@ -121,6 +121,65 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 
 ---
 
+## Constraints: what you'll run into
+
+- **One async .NET call at a time per isolate.** Scale comes from more isolates; about 18–21 req/s for a 50 ms call. A waiter that times out gets a **503 with `X-CFW-Reason`**
+- **Cold first request.** Hello CPU p95 **170 ms**; Durable Object p95 about **392 ms**, about 120 ms of it first storage use
+- **Memory: 128 MiB per isolate.** HTTP samples peak at about 48–50 MiB (P999). **Workflows use more**: a ~1 MiB step output reached **72.4 MiB**. Keep step outputs small; put large payloads in R2/KV. Workflow memory work is in progress
+- **No reflection JSON, no EF Core.** Declare a `JsonSerializerContext`; `[D1Row]` mappers are source-generated; analyzers flag reflection (CFW0006)
+- **Integers above 2^53 throw.** Read them as text: `CAST(x AS TEXT)`
+- **Debugging:** breakpoints in desktop unit tests only; in `cf dev`/workerd use the structured logs
+- **Paid plan baseline** (Free's 10 ms CPU isn't viable); tooling is macOS-first
+
+<!--
+Sources (spec = specs/02-specification.md, log = docs/dev/decisions-log.md, wl = docs/dev/worklog.md):
+- Call lock: DEC-70 and §5.2 throughput note: async managed work is serialised per isolate; per-isolate async throughput is about 1 / call latency (about 18–21 req/s for a 50 ms call, about 2 req/s at 500 ms); sync calls are unaffected. DEC-69/§7: a waiter beyond CloudflareLockTimeoutMs (default 30000) gets 503 with X-CFW-Reason: lock-timeout (also runtime-suspect, lock-reentry), Retry-After: 1. Advice: keep async managed calls short, do I/O in one batched host call, prefer sync handlers for CPU-only work.
+- Cold start: wl "Final deployed verification on 0175fd6" and "DX round review fixes (IMP-75)": hello cold CPU p50 90 / p95 170 ms. wl IMP-76: Durable Object cold first request p50 209 / p95 392.5 ms (n = 34); first use of managed SQL/KV storage is about 120 ms at p95 (86 ms at p50). The runtime starts on the first request (Lazy is the only mode, DEC-15). One vantage, AMS.
+- Memory: log IMP-80 (deployed isolate memory from the GraphQL analytics, P999): hello 50.2 MiB, Todo 48.1, Counter Worker 48.2, Onboarding HTTP 40.0; the Onboarding workflow with a ~1 MiB step output reached P99/P999 72.4 MiB (P50 65.0), over the 64 MiB budget gate (50 % of 128 MiB); the gate was not raised. The user has said Workflow memory work is in progress; say so rather than promising a fix. Deployed isolate memory includes the wasm linear memory.
+- JSON: log IMP-22: the user declares a JsonSerializerContext; CFW0006 flags an uncovered type or reflection JsonSerializer overload (Worker projects only, docs/dev/analyzers-status.md). EF Core is a non-goal (brief §4); D1 uses plain SQL.
+- 2^53: DEC-27 (D1 mapper throws beyond ±2^53) and §20.2 P3 numeric range (SqlCursor.Raw() and typed reads throw for numbers ≥ 2^53; use CAST(x AS TEXT)).
+- Debugging: spec §9.5, US-SDK-07 (unit tests, test (debug) task); stepping inside workerd is a deferred investigation (§12.8), US-DX-12 is a Could.
+- Paid: DEC-16 (every cold request exceeds the Free plan's 10 ms CPU limit). macOS only; Linux where cheap, Windows post-POC (§20.4, last row); Visual Studio is post-POC (03-vs-spec.md).
+-->
+
+---
+
+## What is available? (1/2): Runtime
+
+| | Available in the POC | Not yet |
+|---|---|---|
+| **Workers** | `[HttpRoute]` handlers, cron, queue consumers, `[Var]`/`[Secret]`, structured `ILogger<T>` | Streaming bodies |
+| **Durable Objects** | RPC and `fetch`, SQL (`SqlCursor`) and KV-style storage, alarms, typed stubs, call lock and lending | WebSockets and hibernation, `DurableObject<TState>`, `DeletedDurableObject` |
+| **Workflows** | `RunAsync` with durable steps, retry policy, sleep, wait for event, client; analyzers CFW0002/0005/0019/0020 | Instance listing, Durable Functions façade; deployed replay not observed |
+
+<style scoped>table { font-size: 0.68em; }</style>
+
+<!--
+Sources: specs/02-specification.md §20.2 (phases P1–P4 exits) and §20.4 (deviations); docs/dev/analyzers-status.md; code under src/Cloudflare.Workers (HTTP, Bindings, DurableObjects, Workflows); samples/Jobs (cron, queues), samples/Counter, samples/Onboarding, samples/Orders.
+- Workers: cron and queue consumers delivered in P2 (local cron through /cdn-cgi/handler/scheduled). Streaming bodies are deferred (brief §1A). Email handlers, Browser Rendering and Containers are out of scope for v1 (brief §4).
+- Durable Objects: P3. Alarms: DurableObjectStorage.SetAlarmAsync and the OnAlarm handler exist; the PT-COLD chapter covers alarm activation. Lending and the lock: DEC-73, still provisional (§20.4: not exercised deployed). Not yet, all Should and deferred in P3a (IMP-48): US-DO-07 WebSockets/hibernation, US-DO-09 DurableObject<TState>, US-DO-13 DeletedDurableObject.
+- Workflows: P4. WorkflowStep has SleepAsync, SleepUntilAsync, WaitForEventAsync; RetryPolicy(Limit, Delay, Backoff). Determinism analyzers CFW0002, CFW0005, CFW0019, CFW0020 delivered. §20.4: deployed replay not observed (covered by the simulator EvictAsync test only); instance listing (US-WF-09, Should) and the Durable Functions façade (US-WF-08, Could) deferred. Workflow dead-runtime recovery is only partly observable locally (§20.4).
+-->
+
+---
+
+## What is available? (2/2): Bindings and tooling
+
+| | Available in the POC | Not yet |
+|---|---|---|
+| **Bindings** | D1 (SQL, migrations, test fake), KV, R2, Queues (producer and consumer, JSON bodies), Durable Object and Workflow bindings, service bindings (**fetch only**) | Typed RPC over service bindings, D1 `WithSession`, `[QueueOutput]` |
+| **Tooling** | `dotnet new` templates (7 short names), analyzers CFW0001–CFW0021, build, size and startup gates, test kit with D1 fake, VS Code tasks | Most code fixes, Visual Studio extension, Windows/Linux matrix |
+
+<style scoped>table { font-size: 0.68em; }</style>
+
+<!--
+Sources: specs/02-specification.md §20.4 and §9.5; docs/dev/analyzers-status.md; docs/dev/decisions-log.md (IMP-68, IMP-72).
+- Bindings: D1 with migrations (cf d1 migrations apply) and the SQLite-backed D1Fake; KV ([KvNamespace]), R2 ([R2Bucket]), queues ([QueueProducer], [QueueConsumer]; JSON-only bodies), DO and Workflow bindings. Service bindings: IMP-72, [ServiceBinding] with FetchAsync only; typed RPC is US-ENV-08 (Should). Not yet: D1 WithSession and GetBookmark (US-D1-06), [QueueOutput] (US-TRG-03), both Should. A deployed cross-Worker service call is untested (§20.4).
+- Tooling: IMP-68, 7 template short names (cfworker, cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding, cfenv). Analyzers: CFW0001–CFW0017 and CFW0090 delivered, plus CFW0018 (porting), CFW0019/0020 (workflow), CFW0021 (scope hint); no Must deferred. Code fixes: only CFW0002 (step wrap), CFW0004 (cron) and the CFW0018 rename are delivered; the rest are Should and deferred (US-GEN-03). Build gates: startup budget CFW2002 (500 ms), size budget, node-compat and IL guards. Visual Studio/VSIX are post-POC (03-vs-spec.md); macOS first, Linux where cheap.
+-->
+
+---
+
 ## What a typical API looks like: handlers
 
 ```csharp
