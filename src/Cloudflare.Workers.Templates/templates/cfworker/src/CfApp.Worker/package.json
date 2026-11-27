@@ -8,7 +8,7 @@
     "scan": "node bin/worker.reports/tools/cfw-scan.mjs .cloudflare/output",
     "dev": "cf dev",
     "predeploy": "npm run build && npm run bundle && npm run scan && node bin/worker.reports/tools/verify-stamp.mjs",
-    "deploy": "cf deploy --prebuilt --mode production"__MIGRATE_SCRIPT__
+    "deploy": "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production"__MIGRATE_SCRIPT__
   },
   "devDependencies": {
     "cf": "1.0.0-rc.5",

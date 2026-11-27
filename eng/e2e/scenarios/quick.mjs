@@ -65,9 +65,12 @@ export async function quickLeg({ log = console.log } = {}) {
     run.record("custom-domain", names.host, "created");
     if (deploy.code !== 0 || deploy.timedOut) throw new Error(`npm run deploy failed (exit ${deploy.code}):\n${deploy.output.split("\n").slice(-25).join("\n")}`);
     const facts = parseDeployOutput(deploy.output);
-    const ranPredeploy = /verify-stamp|build stamp|stamp/i.test(deploy.output) || /cfw-scan|scan/i.test(deploy.output);
+    // verify-stamp prints exactly `stamp ok: <hex>`; the template runs it twice, in predeploy and at the start of the deploy script itself.
+    const stampLines = deploy.output.match(/^stamp ok: [0-9a-f]{16}$/gm) ?? [];
+    const scanLine = /^cfw-scan: runtime \S+: .*, 0 finding\(s\),/m.test(deploy.output);
+    if (stampLines.length < 2 || !scanLine) throw new Error(`the template's predeploy and deploy guards did not both run (stamp lines ${stampLines.length}, clean scan ${scanLine})`);
     const reported = await versionStartupTime(names.worker, worker);
-    result.steps.deploy = { ...facts, deployWallMs: Date.now() - started, versionReportedStartupTimeMs: reported.startupTimeMs, predeployOutputSeen: ranPredeploy };
+    result.steps.deploy = { ...facts, deployWallMs: Date.now() - started, versionReportedStartupTimeMs: reported.startupTimeMs, stampLines: stampLines.length, cleanScan: scanLine };
     log(`deployed ${names.worker} with the template's npm run deploy: version ${facts.versionId}, startup ${facts.startupTimeMs} ms, upload ${facts.uploadRawKiB} KiB (gzip ${facts.uploadGzipKiB} KiB)`);
 
     // ---- smoke ----

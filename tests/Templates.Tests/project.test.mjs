@@ -99,7 +99,7 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     assert.equal(scripts.scan, "node bin/worker.reports/tools/cfw-scan.mjs .cloudflare/output");
     assert.equal(scripts.dev, "cf dev");
     assert.equal(scripts.predeploy, "npm run build && npm run bundle && npm run scan && node bin/worker.reports/tools/verify-stamp.mjs");
-    assert.equal(scripts.deploy, "cf deploy --prebuilt --mode production");
+    assert.equal(scripts.deploy, "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production", "deploy runs the stamp check itself: --ignore-scripts or another package manager cannot skip it");
   });
 
   test("the generated project builds and its tests pass, with warnings as errors", { timeout: 20 * MIN }, async () => {
@@ -128,7 +128,7 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     const git = (/** @type {string[]} */ args) => run("git", args, { cwd: p.root, timeoutMs: MIN });
     assert.ok((await git(["init", "-q"])).ok);
     const ignored = async (/** @type {string} */ path) => (await git(["check-ignore", "-q", path])).code === 0;
-    for (const path of ["src/Orders.Worker/.dev.vars", "src/Orders.Worker/bin/worker/worker.mjs", "src/Orders.Worker/.cloudflare/output/worker.js", "src/Orders.Worker/node_modules/x/index.js", "src/Orders.Worker/obj/x"]) {
+    for (const path of ["src/Orders.Worker/.dev.vars", "src/Orders.Worker/bin/worker/worker.mjs", "src/Orders.Worker/.cloudflare/output/worker.js", "src/Orders.Worker/node_modules/x/index.js", "src/Orders.Worker/obj/project.assets.json", "tests/Orders.Tests/obj/Debug/x.dll", "tests/Orders.Tests/bin/Debug/net11.0/Orders.Tests.dll"]) {
       assert.equal(await ignored(path), true, `${path} must be ignored`);
     }
     for (const path of ["src/Orders.Worker/cloudflare.dotnet.ts", "src/Orders.Worker/.dev.vars.example", "global.json", "nuget.config"]) {
@@ -139,6 +139,7 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
   test("the README has the Quick start, the prerequisites and the --aot option", async () => {
     const p = await getHello();
     const readme = readFileSync(join(p.root, "README.md"), "utf8");
+    assert.match(readme, /--ignore-scripts/);
     assert.match(readme, /## Quick start/);
     assert.match(readme, /wasm-tools/);
     assert.match(readme, /npm run deploy/);

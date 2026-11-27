@@ -48,6 +48,27 @@ public class CoreAnalyzerTests
     }
 
     [Theory]
+    [InlineData("async Task<int> M(Task<int> a, Task<int> b) { await Task.WhenAll(a, b); return a.Result + b.Result; }")]
+    [InlineData("async Task<int> M(Task<int> a) { await a; return a.Result; }")]
+    [InlineData("async Task<int> M(Task<int> a) { await a.ConfigureAwait(false); return a.GetAwaiter().GetResult(); }")]
+    [InlineData("async Task<int> M(Task<int> a, Task<int> b) { await Task.WhenAny(a, b); return a.Result; }")]
+    public async Task CFW0007_accepts_a_result_read_after_the_task_was_awaited(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("async Task<int> M(Task<int> a, Task<int> b) { await Task.WhenAll(a, b); return a.Result + Other().Result; } Task<int> Other() => Task.FromResult(1);")]
+    [InlineData("async Task<int> M(Task<int> a, Task<int> b) { await a; return b.Result; }")]
+    [InlineData("async Task<int> M(Task<int> a) { var r = a.Result; await a; return r; }")]
+    [InlineData("async Task<int> M(Task<int> a, Task<int> b) { await Task.WhenAll(a); return b.GetAwaiter().GetResult(); }")]
+    [InlineData("async Task M(Task a, Task b) { await a; b.Wait(); }")]
+    public async Task CFW0007_still_flags_a_task_that_was_not_awaited_before(string code)
+    {
+        Assert.Equal(["CFW0007:Error"], await Analyze(code));
+    }
+
+    [Theory]
     [InlineData("async Task<int> M(Task<int> t) => await t;")]
     [InlineData("async Task M() { await Task.Delay(1); }")]
     [InlineData("int M(Lazy<int> l) => l.Value;")]
@@ -86,6 +107,8 @@ public class CoreAnalyzerTests
     [InlineData("static readonly Dictionary<string, int> s_map = [];")]
     [InlineData("public static int Counter { get; set; }")]
     [InlineData("static readonly System.Text.StringBuilder s_text = new();")]
+    [InlineData("[ThreadStatic] static int s_perThread;")]
+    [InlineData("[ThreadStatic] public static string? Current;")]
     public async Task CFW0014_reports_mutable_static_state_as_information(string code)
     {
         Assert.Equal(["CFW0014:Info"], await Analyze(code));
@@ -98,7 +121,6 @@ public class CoreAnalyzerTests
     [InlineData("public static int Value { get; }")]
     [InlineData("public static int Private { get; private set; }")]
     [InlineData("int _instance;")]
-    [InlineData("[ThreadStatic] static int s_perThread;")]
     [InlineData("static readonly Dictionary<string, int>.KeyCollection? s_keys = null;")]
     public async Task CFW0014_accepts_constants_immutable_statics_and_instance_state(string code)
     {
@@ -111,7 +133,14 @@ public class CoreAnalyzerTests
     [InlineData("string apiKey = \"sk_live_51Habcdefghijklmnop\";")]
     [InlineData("const string Token = \"abcd1234efgh5678\";")]
     [InlineData("public string Password { get; } = \"hunter2hunter2\";")]
-    [InlineData("void M() { var key = \"0123456789abcdef\"; }")]
+    [InlineData("void M() { var signingKey = \"0123456789abcdef\"; }")]
+    [InlineData("string ApiKey = \"abcdefgh12345678\";")]
+    [InlineData("string SecretKey = \"abcdefgh12345678\";")]
+    [InlineData("string PrivateKey = \"abcdefgh12345678\";")]
+    [InlineData("string AccessKey = \"abcdefgh12345678\";")]
+    [InlineData("string GithubToken = \"abcdefgh12345678\";")]
+    [InlineData("string DbPassword = \"abcdefgh12345678\";")]
+    [InlineData("string ClientSecret = \"abcdefgh12345678\";")]
     [InlineData("string M() => Use(token: \"abcdefgh12345678\"); string Use(string token) => token;")]
     [InlineData("string x = \"8f3Kd92LmQp0ZxVb7TyUe1RwNs4Ag6Hj\";")]
     public async Task CFW0015_flags_a_possible_secret_literal(string code)
@@ -127,6 +156,12 @@ public class CoreAnalyzerTests
     [InlineData("string name = \"CloudflareWorkersDotNetSample\";")]
     [InlineData("string x = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\";")]
     [InlineData("string key = \"\";")]
+    [InlineData("string CacheKey = \"orders:list:v1:all\";")]
+    [InlineData("string PrimaryKey = \"order_id_column\";")]
+    [InlineData("string PartitionKey = \"tenant-partition\";")]
+    [InlineData("string SortKey = \"created_at_desc\";")]
+    [InlineData("string IdempotencyKey = \"checkout-session\";")]
+    [InlineData("void M() { var key = \"0123456789abcdef\"; }")]
     [InlineData("string text = \"The quick brown fox jumps over the lazy dog\";")]
     public async Task CFW0015_accepts_urls_names_short_values_prose_and_low_entropy_text(string code)
     {
@@ -166,5 +201,30 @@ public class CoreAnalyzerTests
             Assert.Equal($"docs/diagnostics/{d.Id}.md", d.HelpLinkUri);
             Assert.True(System.IO.File.Exists(System.IO.Path.Combine(root!, d.HelpLinkUri)), $"{d.HelpLinkUri} is missing");
         }
+    }
+
+    // ---- CFW0015 on [Var(Default = ...)]: the name rule applies to the decorated property
+
+    [Theory]
+    [InlineData("[Var(Default = \"x\")] public string AdminPassword { get; set; }")]
+    [InlineData("[Var(Default = \"changeme\")] public string ApiKey { get; set; }")]
+    [InlineData("[Var(Default = \"s3cr3t\")] public string ServiceToken { get; set; }")]
+    [InlineData("[Var(Default = \"abc\", Name = \"DB_PASSWORD\")] public string Db { get; set; }", false)]
+    [InlineData("[Var(Default = \"8f3Kd92LmQp0ZxVb7TyUe1RwNs4Ag6Hj\")] public string Greeting { get; set; }")]
+    public async Task CFW0015_flags_a_secret_looking_default_of_a_Var_property(string code, bool expected = true)
+    {
+        var result = await Analyze(code, "using Cloudflare.Workers.Bindings;");
+        Assert.Equal(expected ? ["CFW0015:Warning"] : [], result);
+    }
+
+    [Theory]
+    [InlineData("[Var(Default = \"EUR\")] public string Currency { get; set; }")]
+    [InlineData("[Var(Default = \"Hello\")] public string Greeting { get; set; }")]
+    [InlineData("[Var(Default = \"orders:list:v1\")] public string CacheKey { get; set; }")]
+    [InlineData("[Var(Default = \"\")] public string AdminPassword { get; set; }")]
+    [InlineData("[Var(Default = \"https://api.example.com/v1\")] public string ApiUrl { get; set; }")]
+    public async Task CFW0015_accepts_a_Var_default_of_an_ordinary_property(string code)
+    {
+        Assert.Empty(await Analyze(code, "using Cloudflare.Workers.Bindings;"));
     }
 }

@@ -19,7 +19,9 @@ namespace Cloudflare.Workers.Generators;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CoreAnalyzer : DiagnosticAnalyzer
 {
-    private static readonly Regex SecretName = new(@"(api[_-]?key|secret|token|passw(or)?d|pwd|credential|private[_-]?key|access[_-]?key|(^|[_-])key$|Key$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    // Names that hold a secret: ApiKey, SecretKey, PrivateKey, AccessKey, SigningKey, credentials, and anything ending in Token, Password, Passwd, Pwd or Secret. A bare Key, CacheKey,
+    // PrimaryKey, PartitionKey, SortKey or IdempotencyKey is not a secret name.
+    private static readonly Regex SecretName = new(@"(api[_-]?key|secret[_-]?key|private[_-]?key|access[_-]?key|signing[_-]?key|credentials?|(secret|token|passw(or)?d|pwd)s?$)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly HashSet<string> MutableCollections = new(StringComparer.Ordinal)
     {
         "System.Collections.Generic.List<T>", "System.Collections.Generic.Dictionary<TKey, TValue>", "System.Collections.Generic.HashSet<T>", "System.Collections.Generic.Queue<T>",
@@ -48,7 +50,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         var operation = context.Operation;
         switch (operation)
         {
-            case IPropertyReferenceOperation { Property: { Name: "Result" } p } when IsTask(p.ContainingType):
+            case IPropertyReferenceOperation { Property: { Name: "Result" } p } result when IsTask(p.ContainingType) && !AlreadyAwaited(result.Instance, operation):
                 Report(context, Descriptors.BlockingWait, operation, "'.Result' blocks the single-threaded runtime while the task completes, which can only happen on that same thread: it deadlocks. Use 'await'.");
                 break;
             case IInvocationOperation invocation:
@@ -67,10 +69,12 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         var typeName = type.ToDisplayString();
         if (IsTask(type) && method.Name is "Wait" or "WaitAll" or "WaitAny")
         {
+            if (method.Name == "Wait" && AlreadyAwaited(invocation.Instance, invocation)) return;
             Report(context, Descriptors.BlockingWait, invocation, $"'{type.Name}.{method.Name}' blocks the single-threaded runtime and deadlocks. Use 'await'.");
         }
         else if (method.Name == "GetResult" && type.Name.Contains("Awaiter", StringComparison.Ordinal))
         {
+            if (invocation.Instance is IInvocationOperation { TargetMethod.Name: "GetAwaiter" } getAwaiter && AlreadyAwaited(getAwaiter.Instance, invocation)) return;
             Report(context, Descriptors.BlockingWait, invocation, "'GetAwaiter().GetResult()' blocks the single-threaded runtime and deadlocks. Use 'await'.");
         }
         else if (typeName == "System.Threading.Thread" && method.Name == "Sleep")
@@ -120,6 +124,42 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    /// <summary>
+    /// Whether the task in <paramref name="task"/> (a local or parameter) was awaited earlier in the same method, by <c>await t</c> or as an argument of an awaited
+    /// <c>Task.WhenAll</c> / <c>Task.WhenAny</c>: reading its <c>.Result</c> then does not block (the task is complete). Anything else stays an error.
+    /// </summary>
+    private static bool AlreadyAwaited(IOperation? task, IOperation use)
+    {
+        while (task is IConversionOperation conversion) task = conversion.Operand;
+        ISymbol? symbol = task switch { ILocalReferenceOperation l => l.Local, IParameterReferenceOperation p => p.Parameter, _ => null };
+        if (symbol is null) return false;
+        var root = use;
+        while (root.Parent is not null) root = root.Parent;
+        foreach (var candidate in root.DescendantsAndSelf())
+        {
+            if (candidate.Syntax.SpanStart >= use.Syntax.SpanStart) continue;
+            if (candidate is IAwaitOperation await)
+            {
+                var awaited = await.Operation;
+                while (true)
+                {
+                    if (awaited is IConversionOperation c) awaited = c.Operand;
+                    else if (awaited is IInvocationOperation { TargetMethod.Name: "ConfigureAwait", Instance: { } configured }) awaited = configured;
+                    else break;
+                }
+
+                if (Refers(awaited, symbol)) return true;
+                if (awaited is IInvocationOperation { TargetMethod: { Name: "WhenAll" or "WhenAny", ContainingType: { } owner } } when_ && owner.ToDisplayString() == "System.Threading.Tasks.Task"
+                    && when_.Descendants().Any(d => Refers(d, symbol))) return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool Refers(IOperation operation, ISymbol symbol) =>
+        operation is ILocalReferenceOperation l ? SymbolEqualityComparer.Default.Equals(l.Local, symbol) : operation is IParameterReferenceOperation p && SymbolEqualityComparer.Default.Equals(p.Parameter, symbol);
+
     private static bool IsTask(INamedTypeSymbol? type) =>
         type is not null && type.OriginalDefinition.ToDisplayString() is "System.Threading.Tasks.Task" or "System.Threading.Tasks.Task<TResult>" or "System.Threading.Tasks.ValueTask" or "System.Threading.Tasks.ValueTask<TResult>";
 
@@ -132,7 +172,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     {
         var symbol = context.Symbol;
         if (!symbol.IsStatic || symbol.IsImplicitlyDeclared || symbol.ContainingType.TypeKind != TypeKind.Class && symbol.ContainingType.TypeKind != TypeKind.Struct) return;
-        if (symbol.GetAttributes().Any(a => a.AttributeClass?.Name is "ThreadStaticAttribute")) return;
+        // [ThreadStatic] is not an exemption: the runtime has one thread, so thread-static state is shared by every request of the isolate like a plain static.
         switch (symbol)
         {
             case IFieldSymbol { IsConst: false, AssociatedSymbol: null } field:
@@ -154,37 +194,50 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     {
         var literal = (LiteralExpressionSyntax)context.Node;
         var text = literal.Token.ValueText;
-        if (text.Length < 8 || text.Any(char.IsWhiteSpace)) return;
+        if (text.Length == 0) return;
+        var (name, isVarDefault) = NameOf(literal);
+        // A [Var(Default = ...)] value is deployed in plain text: the name rule applies to the decorated property, whatever the length of the default ("x" for AdminPassword is a finding).
+        if (!isVarDefault && (text.Length < 8 || text.Any(char.IsWhiteSpace))) return;
         if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || text.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return;
-        var name = NameOf(literal);
         var named = name is not null && SecretName.IsMatch(name);
-        if (named || (text.Length >= 24 && LooksRandom(text)))
+        if (named || (text.Length >= 24 && !text.Any(char.IsWhiteSpace) && LooksRandom(text)))
         {
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.SecretLiteral, literal.GetLocation(), named
-                ? $"'{name}' is assigned a string literal: a secret does not belong in source. Declare a [Secret] binding and set its value with 'cf deploy --secrets-file' or 'cf workers secrets update'."
+                ? (isVarDefault
+                    ? $"The default of the [Var] property '{name}' is deployed in plain text, but the name says it is a secret. Declare it as a [Secret] binding and set its value with 'cf deploy --secrets-file' or 'cf workers secrets update'."
+                    : $"'{name}' is assigned a string literal: a secret does not belong in source. Declare a [Secret] binding and set its value with 'cf deploy --secrets-file' or 'cf workers secrets update'.")
                 : "This string literal looks like a secret (long and random): a secret does not belong in source. Declare a [Secret] binding and set its value with 'cf deploy --secrets-file' or 'cf workers secrets update'."));
         }
     }
 
     /// <summary>The name the literal is given: a variable, field or property, an assignment target, a named argument (<c>Default = …</c>) or an argument's parameter name.</summary>
-    private static string? NameOf(LiteralExpressionSyntax literal)
+    private static (string? Name, bool IsVarDefault) NameOf(LiteralExpressionSyntax literal)
     {
         for (SyntaxNode? node = literal.Parent; node is not null; node = node.Parent)
         {
             switch (node)
             {
-                case EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }: return declarator.Identifier.Text;
-                case EqualsValueClauseSyntax { Parent: PropertyDeclarationSyntax property }: return property.Identifier.Text;
-                case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax arrow }: return arrow.Identifier.Text;
-                case AssignmentExpressionSyntax { Left: IdentifierNameSyntax id }: return id.Identifier.Text;
-                case AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax member }: return member.Name.Identifier.Text;
-                case AttributeArgumentSyntax { NameEquals: { } nameEquals }: return nameEquals.Name.Identifier.Text;
-                case ArgumentSyntax { NameColon: { } colon }: return colon.Name.Identifier.Text;
-                case StatementSyntax or MemberDeclarationSyntax: return null;
+                case EqualsValueClauseSyntax { Parent: VariableDeclaratorSyntax declarator }: return (declarator.Identifier.Text, false);
+                case EqualsValueClauseSyntax { Parent: PropertyDeclarationSyntax property }: return (property.Identifier.Text, false);
+                case ArrowExpressionClauseSyntax { Parent: PropertyDeclarationSyntax arrow }: return (arrow.Identifier.Text, false);
+                case AssignmentExpressionSyntax { Left: IdentifierNameSyntax id }: return (id.Identifier.Text, false);
+                case AssignmentExpressionSyntax { Left: MemberAccessExpressionSyntax member }: return (member.Name.Identifier.Text, false);
+                case AttributeArgumentSyntax { NameEquals: { } nameEquals } argument:
+                    // [Var(Default = "...")] on a property: the name is the property's, not "Default".
+                    if (nameEquals.Name.Identifier.Text == "Default" && argument.Parent?.Parent is AttributeSyntax { Name: var attributeName } attribute
+                        && attributeName.ToString() is "Var" or "VarAttribute" or "Cloudflare.Workers.Var" or "Cloudflare.Workers.VarAttribute"
+                        && attribute.Parent?.Parent is PropertyDeclarationSyntax decorated)
+                    {
+                        return (decorated.Identifier.Text, true);
+                    }
+
+                    return (nameEquals.Name.Identifier.Text, false);
+                case ArgumentSyntax { NameColon: { } colon }: return (colon.Name.Identifier.Text, false);
+                case StatementSyntax or MemberDeclarationSyntax: return (null, false);
             }
         }
 
-        return null;
+        return (null, false);
     }
 
     private static bool LooksRandom(string text)

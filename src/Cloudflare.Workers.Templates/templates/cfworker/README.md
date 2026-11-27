@@ -21,7 +21,7 @@ curl http://localhost:8787/hello/Ada
 npm run deploy                     # build, bundle, scan, check the build stamp, then cf deploy
 ```
 
-`npm run deploy` runs `predeploy` first: it builds, bundles with `cf build --mode production`, scans the Wrangler bundle (`cfw-scan`) and verifies the build stamp (`verify-stamp`). A build made with test hooks is refused (CFW2014). Never deploy with `cf deploy` directly: that skips these checks.
+`npm run deploy` runs `predeploy` first: it builds, bundles with `cf build --mode production`, scans the Wrangler bundle (`cfw-scan`) and verifies the build stamp (`verify-stamp`). A build made with test hooks is refused (CFW2014). The `deploy` script itself starts with the same build-stamp check (`verify-stamp`), so a test-hooks build is refused even when the scripts of `predeploy` are skipped (`npm run deploy --ignore-scripts`) or another package manager is used. Never deploy with `cf deploy` directly: that skips these checks.
 
 ## Layout
 

@@ -61,4 +61,14 @@ describe("WT-QUICKSTART", () => {
     assert.match(clean.output, /stamp ok: [0-9a-f]+/);
     assert.match(clean.output, /0 finding\(s\)/);
   });
+
+  test("npm run deploy refuses a test-hooks build even with --ignore-scripts (the deploy script checks the stamp itself)", { timeout: 40 * MIN }, async () => {
+    // Build a hooks Worker folder by hand (the scripts of predeploy are skipped on purpose), then ask for a deploy without credentials: it must stop at the stamp check.
+    const hooks = await publish(project.worker, ["-p:CloudflareTestHooks=true"]);
+    assert.ok(hooks.ok, hooks.tail);
+    const r = await run("npm", ["run", "deploy", "--ignore-scripts"], { cwd: project.worker, timeoutMs: 5 * MIN, env: { CLOUDFLARE_API_TOKEN: "", CLOUDFLARE_ACCOUNT_ID: "" } });
+    assert.equal(r.ok, false);
+    assert.match(r.output, /CFW2014/);
+    assert.doesNotMatch(r.output, /Current Version ID/);
+  });
 });

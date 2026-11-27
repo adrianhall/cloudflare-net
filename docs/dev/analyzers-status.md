@@ -10,15 +10,15 @@ MoSCoW comes from `specs/01-requirements.md`: US-GEN-02 (core set CFW0001–CFW0
 | CFW0004 | 6-field or invalid cron | Must | delivered (P2, IMP-49) | HandlerGenerator, CronValidator | **delivered** (`CronCodeFixProvider`) |
 | CFW0005 | step name constant and unique | Must (US-WF-07) | delivered (P4) | WorkflowAnalyzer | none in the spec |
 | CFW0006 | type not covered by a `JsonSerializerContext`, or reflection `JsonSerializer` | Must | delivered (P2) | JsonContextGenerator | deferred (Should): "Add `[JsonSerializable]`" |
-| CFW0007 | blocking wait on a Task | Must | **delivered (P5, this commit)** | CoreAnalyzer, AT-CORE | deferred (Should): "Convert to `await`" |
+| CFW0007 | blocking wait on a Task (not after the task was awaited, incl. via `WhenAll`) | Must | **delivered (P5)** | CoreAnalyzer, AT-CORE | deferred (Should): "Convert to `await`" |
 | CFW0008 | trim-unsafe reflection or dynamic code | Must | **delivered (P5)** | CoreAnalyzer | none in the spec |
 | CFW0009 | env binding name invalid or duplicate | Must | delivered (P2) | EnvGenerator | deferred (Should): rename |
 | CFW0010 | unresolvable service registration | Must | delivered (P2) | EnvGenerator | none |
 | CFW0011 | unsupported type or reserved name in a DO RPC signature | Must | delivered (P3) | DurableObjectGenerator | none |
 | CFW0012 | ambiguous HTTP routes | Must | delivered (P2) | HandlerGenerator | none |
 | CFW0013 | `TransactionSync` given an awaitable | Must | delivered (P3, IMP-56) | TransactionAnalyzer | none |
-| CFW0014 | mutable static state | Must | **delivered (P5)** | CoreAnalyzer | none |
-| CFW0015 | possible secret literal | Must | **delivered (P5)** (the `[Var]` default case is covered through the name rule) | CoreAnalyzer | deferred (Should): "Convert to `[Secret]`" |
+| CFW0014 | mutable static state (`[ThreadStatic]` is not exempt: one thread, shared by every request) | Must | **delivered (P5)** | CoreAnalyzer | none |
+| CFW0015 | possible secret literal | Must | **delivered (P5; P5 gate)**: the name rule (ApiKey, SecretKey, PrivateKey, AccessKey, SigningKey, `*Token`, `*Password`, `*Secret`; not CacheKey, PrimaryKey, …) applies to the decorated property for `[Var(Default = …)]`, plus the high-entropy value rule | CoreAnalyzer | deferred (Should): "Convert to `[Secret]`" |
 | CFW0016 | `HttpClient` / threading APIs | Must | **delivered (P5)** | CoreAnalyzer | none |
 | CFW0017 | `decimal` in a `[D1Row]` | Must | delivered (P2) | D1RowGenerator | deferred (Should): "Change to `long …Cents`" |
 | CFW0018 | porting from Azure Functions names | Should | **delivered (P5)**, cheap: syntax-only analyzer plus a rename fix | PortingAnalyzer, AT-CFW0018 | rename **delivered**; the argument conversions (`[HttpTrigger]` → stacked `[HttpRoute]`, 6-field `[TimerTrigger]` cron) deferred (Should/Could) |
