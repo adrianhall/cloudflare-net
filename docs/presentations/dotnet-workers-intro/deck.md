@@ -62,17 +62,16 @@ Edge latency is the motivation for Workers itself; the repo does not quantify it
 
 ## Why .NET won't "just work" on Workers
 
-- **No process, no CoreCLR.** Workers are V8 isolates, so .NET runs as **WebAssembly** (Mono `browser-wasm`, as in Blazor)
-- **The stock loader doesn't fit.** `dotnet.js` assumes a browser or Node; a publish-time **patch set (P1–P6)** is needed. A major .NET version broke 5 of 6 patches, so a CI canary guards it
-- **No runtime code generation.** No JIT, no reflection-emit: trimming and **source generators** replace reflection. No EF Core; D1 uses plain SQL with generated row mappers
-- **One thread, one shared event loop.** K concurrent async requests on one isolate: **1 succeeds, K−1 fail**. Fix: a per-isolate call lock
+- **Workers has no .NET runtime.** WebAssembly is required
+- **The stock loader assumes a browser or Node.** A V8 isolate is neither
+- **No generation for Workers bindings.** (No typed .NET `Env`)
+- **No support for concurrent async requests on a single isolate.**
 
 <!--
-Facts and sources:
-- Brief §1: Mono browser-wasm, same family as Blazor WebAssembly. Brief §2 item 2: the stock loader compiles wasm from bytes at runtime and the Mono jiterpreter generates wasm at runtime; Workers forbid both.
-- The loader patch set (P1–P6) is applied at publish time; each patch asserts its exact match count for the tested runtime version. A major .NET version broke 5 of 6, so there is a tested-version list and a CI canary on every servicing release.
-- Concurrency: with K concurrent requests awaiting async C# on one isolate, exactly one succeeded and K−1 failed ("Worker's code had hung"). A per-isolate call lock fixes it for Worker fetch and Durable Objects; 3,000 local and 3,900 deployed bursts of 16 showed 0 stuck holders.
-- Brief §4: EF Core non-goal. G10: trim-safe, reflection-free.
+1. No .NET runtime: Workers are V8 isolates, not processes, so there is no CoreCLR; .NET runs as WebAssembly (Mono browser-wasm, the family behind Blazor WebAssembly; brief §1). Consequence: no runtime code generation. The stock loader compiles wasm from bytes at runtime and the Mono jiterpreter generates wasm at runtime, and Workers forbid both (brief §2 item 2). So there is no JIT and no reflection-emit: trimming and source generators replace reflection, which rules out reflection-based JSON and EF Core. D1 uses plain SQL with source-generated row mappers (brief §4, goal G10).
+2. Stock loader: dotnet.js assumes a browser or Node. A publish-time loader patch set (P1–P6, plus P5b and B1) fixes it; each patch asserts its exact match count for the tested runtime version. A major .NET version broke 5 of 6 patches, so there is a tested-version list and a CI canary that runs on every servicing release.
+3. Bindings: nothing generates .NET types for Workers bindings (as `cf`/wrangler type generation does for TypeScript); bindings arrive as JS objects on `env`. Our fix: the source generator emits the typed `Env` from the attributed partial class, and the `cloudflare.dotnet.ts` fragment that the user-owned `cloudflare.config.ts` imports (brief §5 D4). The generated surface also does the marshalling (the D1 mapper throws on integers beyond 2^53, DEC-27).
+4. Concurrency: with K concurrent requests awaiting async C# on one isolate, exactly one succeeded and K−1 failed ("Worker's code had hung"), because the runtime is single-threaded with one event loop shared with the platform. Our fix is a per-isolate call lock: async .NET work is serialised per isolate, and scale comes from more isolates. Settled for Worker fetch and Durable Objects; 3,000 local and 3,900 deployed bursts of 16 showed 0 stuck holders (DEC-69, DEC-70).
 -->
 
 ---
