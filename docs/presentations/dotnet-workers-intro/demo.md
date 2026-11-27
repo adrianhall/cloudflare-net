@@ -11,7 +11,26 @@ Placeholders used below: `$WORKER`, `$D1_NAME`, `$HOST`, `$CLIENT_ID`, `$CLIENT_
 - .NET SDK **11.0.100** (`global.json` pins it) with the `wasm-tools` workload; Node.js LTS; `cf` is a project-local dev dependency (`npm install`).
 - `cf` logged in on the demo account: `cf auth login` (or `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`).
 - Packages in the local feed `artifacts/packages` (root `nuget.config`). The repo owner builds them with `eng/pack.mjs`; do not rebuild just before the talk.
-- A custom domain you control for `$HOST` (the README's optional line), and an Access service token (client id and secret) in your shell as `$CLIENT_ID` / `$CLIENT_SECRET`.
+- A custom domain you control for `$HOST` (the README's optional line), and a dedicated Access service token for the demo (see "Create the demo service token" below), exported as `$TOKEN_ID`, `$CLIENT_ID` and `$CLIENT_SECRET`.
+
+**Create the demo service token (once, off-screen, before the talk).** Use the dedicated name `todo-demo`. **Never use, list-and-delete or otherwise touch the shared `cfnet-spikes` token.** The secret is shown **only once**, at creation, so save the output straight to a file that only you can read, outside the repo, so it never appears on screen or in git. Run this from `samples/Todo/src/Todo.Worker` after `npm install` (it uses the project-local `npx cf`, logged in with `cf auth login`):
+
+```bash
+cd samples/Todo/src/Todo.Worker
+npm install
+( umask 077; npx cf zero-trust access service-tokens create --name todo-demo --duration 8760h > ~/.todo-demo-token.json )
+ls -l ~/.todo-demo-token.json        # expect -rw-------
+```
+
+The output is JSON with `id`, `client_id` and `client_secret`. Read the values into your shell with `node` (jq may not be installed). The parse slices from the first `{`, in case `cf` prints a non-JSON line first; nothing here echoes the secret:
+
+```bash
+tok() { node -p 'const t=require("fs").readFileSync(process.env.HOME+"/.todo-demo-token.json","utf8"); JSON.parse(t.slice(t.indexOf("{")))[process.argv[1]]' "$1"; }
+export TOKEN_ID=$(tok id) CLIENT_ID=$(tok client_id) CLIENT_SECRET=$(tok client_secret)
+test -n "$TOKEN_ID" && test -n "$CLIENT_ID" && test -n "$CLIENT_SECRET" && echo "token vars set"
+```
+
+Check it exists (ids and names only, no secrets): `npx cf zero-trust access service-tokens list`. Do not run `echo $CLIENT_SECRET` or `set -x`, and export these again in every new shell. `TOKEN_ID` is what the Access policy includes (step 4); `$CLIENT_ID` / `$CLIENT_SECRET` go in the `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers. Whether `cf` accepts the `--profile` default with `npx` as with the global install is **(verify)**; the repo's own scripts ran these commands through `cf` with a `cf auth login` profile.
 
 **One-minute smoke (do it before going on stage):**
 
@@ -101,7 +120,7 @@ test -n "$CFW_D1_ID"
 npx cf d1 migrations apply "$CFW_D1_ID" --dir Migrations     # remote by default
 ```
 
-Access: the repo's harness creates the application (domain `$HOST`) and one `non_identity` service-token policy with `cf-access-policy apply -c <config> --env-file <file> --yes` from `eng/e2e/node_modules/.bin/` (`eng/e2e/lib/access.mjs` writes the config). For a live demo, create the same thing in the Zero Trust dashboard (self-hosted application on `$HOST`, policy including your service token), or use your own prepared `cf-access-policy` config **(verify)**. Do this off-stage if you can.
+Access: the repo's harness creates the application (domain `$HOST`) and one `non_identity` policy that includes `service_token: { token_id }` (`eng/e2e/lib/access.mjs:22`); for the demo, `token_id` is your `$TOKEN_ID` from section 0 with `cf-access-policy apply -c <config> --env-file <file> --yes` from `eng/e2e/node_modules/.bin/` (`eng/e2e/lib/access.mjs` writes the config). For a live demo, create the same thing in the Zero Trust dashboard (self-hosted application on `$HOST`, policy including your service token), or use your own prepared `cf-access-policy` config **(verify)**. Do this off-stage if you can.
 
 Deploy (never run `cf deploy` directly; `predeploy` does the bundle scan and stamp check):
 
@@ -141,7 +160,16 @@ npx cf workers delete "$CFW_WORKER_NAME" --force
 npx cf d1 delete "$CFW_D1_ID" --force
 ```
 
-Then remove the Access application and policy you created (dashboard, or `cf-access-policy remove` with the same config as for `apply` **(verify)**). Leave the shared service token, and anything you did not create, alone.
+Then remove the Access application and policy you created (dashboard, or `cf-access-policy remove` with the same config as for `apply` **(verify)**). Finally delete **only the demo token** and its local file:
+
+```bash
+cd samples/Todo/src/Todo.Worker
+npx cf zero-trust access service-tokens delete "$TOKEN_ID" --force
+rm ~/.todo-demo-token.json
+unset TOKEN_ID CLIENT_ID CLIENT_SECRET
+```
+
+Leave the shared `cfnet-spikes` token, and anything you did not create, alone.
 
 ## If something goes wrong
 
