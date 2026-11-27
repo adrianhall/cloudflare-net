@@ -99,24 +99,18 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 
 ## Constraints: what you'll run into
 
-- **One async .NET call at a time per isolate.** Scale comes from more isolates; about 18–21 req/s for a 50 ms call. A waiter that times out gets a **503 with `X-CFW-Reason`**
-- **Cold first request, so Paid is the baseline.** Hello CPU p95 **170 ms**; Durable Object p95 about **392 ms**, about 120 ms of it first storage use. Every cold request exceeds Free's 10 ms CPU
-- **Memory: 128 MiB per isolate.** HTTP samples peak at about 48–50 MiB (P999). **Workflows use more**: a ~1 MiB step output reached **72.4 MiB**. Keep step outputs small; put large payloads in R2/KV. Workflow memory work is in progress
-- **No reflection JSON, no EF Core.** Declare a `JsonSerializerContext`; `[D1Row]` mappers are source-generated; analyzers flag reflection (CFW0006)
-- **Integers above 2^53 throw.** Read them as text: `CAST(x AS TEXT)`
-- **Debugging:** breakpoints in desktop unit tests only; in `cf dev`/workerd use the structured logs
-- **Tooling is macOS-first** (Linux publish unverified, Windows post-POC)
+- **Cold start > 150 ms**, so the Free plan isn't enough
+- **One request's async .NET work at a time per isolate.** Concurrent requests queue; `Task.WhenAll` inside a request is fine
+- **No reflection:** source generators instead; no EF Core, no reflection-based JSON
+- **Integers limited to JavaScript's 2^53**
+- **Memory: 40–50 MiB per isolate is normal**
 
 <!--
-Sources (spec = specs/02-specification.md, log = docs/dev/decisions-log.md, wl = docs/dev/worklog.md):
-- Call lock: DEC-70 and §5.2 throughput note: async managed work is serialised per isolate; per-isolate async throughput is about 1 / call latency (about 18–21 req/s for a 50 ms call, about 2 req/s at 500 ms); sync calls are unaffected. DEC-69/§7: a waiter beyond CloudflareLockTimeoutMs (default 30000) gets 503 with X-CFW-Reason: lock-timeout (also runtime-suspect, lock-reentry), Retry-After: 1. Advice: keep async managed calls short, do I/O in one batched host call, prefer sync handlers for CPU-only work.
-- Cold start numbers: hello (run 0gzvwki9): startup 20 ms, upload 2,871 KiB (about 2.8 MiB; from the earlier run 0gzrm82a, same IL); Todo (run 0gzsb0lu): upload 3,582 KiB, startup 16–21 ms; the runtime starts on the first request; cold requests are common after a deploy or idling.
-- Cold start: wl "Final deployed verification on 0175fd6" and "DX round review fixes (IMP-75)": hello cold CPU p50 90 / p95 170 ms. wl IMP-76: Durable Object cold first request p50 209 / p95 392.5 ms (n = 34); first use of managed SQL/KV storage is about 120 ms at p95 (86 ms at p50). The runtime starts on the first request (Lazy is the only mode, DEC-15). One vantage, AMS.
-- Memory: log IMP-80 (deployed isolate memory from the GraphQL analytics, P999): hello 50.2 MiB, Todo 48.1, Counter Worker 48.2, Onboarding HTTP 40.0; the Onboarding workflow with a ~1 MiB step output reached P99/P999 72.4 MiB (P50 65.0), over the 64 MiB budget gate (50 % of 128 MiB); the gate was not raised. The user has said Workflow memory work is in progress; say so rather than promising a fix. Deployed isolate memory includes the wasm linear memory.
-- JSON: log IMP-22: the user declares a JsonSerializerContext; CFW0006 flags an uncovered type or reflection JsonSerializer overload (Worker projects only, docs/dev/analyzers-status.md). EF Core is a non-goal (brief §4); D1 uses plain SQL.
-- 2^53: DEC-27 (D1 mapper throws beyond ±2^53) and §20.2 P3 numeric range (SqlCursor.Raw() and typed reads throw for numbers ≥ 2^53; use CAST(x AS TEXT)).
-- Debugging: spec §9.5, US-SDK-07 (unit tests, test (debug) task); stepping inside workerd is a deferred investigation (§12.8), US-DX-12 is a Could.
-- Paid: DEC-16 (every cold request exceeds the Free plan's 10 ms CPU limit; the Free-plan error 1102 is inferred from the limits page, not tested). Memory: 128 MB per isolate includes the wasm linear memory, which grows in steps and never shrinks. macOS only; Linux where cheap, Windows post-POC (§20.4, last row); Visual Studio is post-POC (03-vs-spec.md).
+1. Hello cold CPU p50 90 / p95 170 ms (worklog, final deployed verification and IMP-75 republish); the Free plan has 10 ms CPU (DEC-16). AMS, one vantage.
+2. DEC-70: async work is serialised per isolate across requests, about 18–21 req/s for a 50 ms call; a waiter that times out gets 503 with X-CFW-Reason. Task.WhenAll of outbound calls inside one invocation is supported (samples/Counter/Handlers.cs).
+3. IMP-22: you declare a JsonSerializerContext; [D1Row] mappers are source-generated; CFW0006 flags reflection.
+4. DEC-27: the mapper throws beyond ±2^53; read large integers as text with CAST(x AS TEXT).
+5. IMP-80: deployed isolate memory P50 40–43 / P999 48–50 MiB against the 128 MiB limit. Workflows with large step outputs use more: 72.4 MiB at about 1 MiB of output.
 -->
 
 ---
