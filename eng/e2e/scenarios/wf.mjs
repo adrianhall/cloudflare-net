@@ -16,7 +16,7 @@ import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 
 /** The long sleep of ET-WF-REPLAY (the brief asks for about 3-5 minutes; the whole leg stays under about 10). */
-const LONG_SLEEP_MS = 240000;
+const LONG_SLEEP_MS = Number(process.env.CFW_E2E_LONG_SLEEP_MS) || 240000;
 
 /** @param {{ log?: (l: string) => void }} [o] */
 export async function wfLeg({ log = console.log } = {}) {

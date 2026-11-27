@@ -6,7 +6,8 @@
 
 /** Mono's pending timeouts, by handle. Cancelled ones (their request context ended) never fire and are rescued by hand. @type {Map<unknown, MonoEntry>} */
 export const monoEntries = new Map();
-export const schedState = { lastMonoActivity: 0, rescues: 0, fakeHandles: 0, overdueMs: 250 };
+/** `onArm` is called whenever Mono arms a timer or job (host.mjs counts the ones armed while a workflow run is released). */
+export const schedState = { lastMonoActivity: 0, rescues: 0, fakeHandles: 0, overdueMs: 250, onArm: /** @type {(() => void) | null} */ (null) };
 /** @type {((e: MonoEntry) => void) | null} */
 let fireFake = null;
 /** @type {((e: MonoEntry) => void) | null} */
@@ -88,6 +89,7 @@ export function installSchedulerHook(Module, options = {}) {
     // The timer callback is a named function of dotnet.runtime.js (assertion A1); the background job is a minified local.
     const kind = func.name === "mono_wasm_schedule_timer_tick" ? "timer" : "bg";
     schedState.lastMonoActivity = performance.now();
+    schedState.onArm?.();
     /** @type {unknown} */
     let handle;
     let fake = false;

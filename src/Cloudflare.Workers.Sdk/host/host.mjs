@@ -81,7 +81,7 @@ async function start() {
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, armedWhileReleased: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
@@ -128,7 +128,7 @@ export function experiment(flag) {
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, armedWhileReleased: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -245,6 +245,7 @@ function trackImports(imports) {
     out[name] = (/** @type {any[]} */ ...args) => {
       const result = fn(...args);
       if (result && typeof result.then === "function") {
+        noteArming(args[0]);
         pendingImports++;
         result.then(() => void pendingImports--, () => void pendingImports--);
       }
@@ -253,6 +254,21 @@ function trackImports(imports) {
   }
   return out;
 }
+
+/**
+ * Counts managed work armed while a workflow run is released that can only be the released run's: an import started with a released run's own invocation token (exact),
+ * or a Mono timer or job armed (or an import started) while nobody holds the lock, no call is queued, no synchronous call is running and no call is in flight except the
+ * released runs themselves. Arming under another holder's lock, or in the hand-off between two calls (a ticket is queued), is that call's and is not counted: timers carry
+ * no owner, so this is the narrowest condition that does not count the tails of finished calls. The quiescence rule keeps it at 0; the workerd tests assert it.
+ * @param {unknown} [token] the invocation token an import was called with
+ */
+let syncUnlocked = 0;
+function noteArming(token) {
+  if (suspendedRuns.size === 0 || syncUnlocked > 0) return;
+  if (typeof token === "string" && suspendedRuns.has(token)) peaks.armedWhileReleased++;
+  else if (lockState.held === null && lockState.queue.length === 0 && peaks.active <= suspendedRuns.size) peaks.armedWhileReleased++;
+}
+schedState.onArm = () => noteArming();
 
 /** Whether the isolate's managed side is idle apart from a parked run. */
 const quiescent = () => monoEntries.size === 0 && pendingImports === 0;
@@ -300,9 +316,12 @@ function workflowParking(fn) {
         (error) => ({ error }),
       );
     void call.then(() => void (settled = true));
-    // The managed code that made the call yields now; Mono arms a short timer or job for its own bookkeeping, which has to run before the isolate is quiescent. This wait is
-    // bounded (about 100 ms) and happens once, before the park: nothing polls while the run is parked.
+    // The managed code that made the call has NOT yielded yet: whatever it does in the same synchronous stretch (arm a Task.Delay, start a fetch, `WhenAll(step.DoAsync, Other())`)
+    // happens after this point. So the run always yields one macrotask first, which lets that stretch finish and Mono arm its post-yield bookkeeping, and only then looks at
+    // the isolate. If it is not idle yet, a bounded wait (about 100 ms) lets short timers and imports drain, and it looks again. This happens once, before the park: nothing
+    // polls while the run is parked.
     if (lockState.held === h) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
       let idle = quiescent();
       for (let i = 0; !idle && !settled && i < 50; i++) {
         await new Promise((resolve) => setTimeout(resolve, 2));
@@ -342,7 +361,11 @@ function releaseForPark(h) {
   h.releasedAt = now;
   lockState.held = null;
   suspendedRuns.set(h.token, h);
-  for (const [token, run] of suspendedRuns) if (now - run.releasedAt > SUSPENDED_TTL_MS) suspendedRuns.delete(token);
+  for (const [token, run] of suspendedRuns) {
+    if (now - run.releasedAt <= SUSPENDED_TTL_MS) continue;
+    suspendedRuns.delete(token);
+    runAborts.delete(token); // pruned together: both belong to a run the platform abandoned
+  }
 }
 
 /**
@@ -365,6 +388,8 @@ async function resumeAfterPark(h) {
   if (!runtimeUsable()) throw new CfwError(503, "runtime-suspect", "the .NET runtime of this isolate became unusable while the workflow run waited for the lock");
   // Mono's pending jobs of finished calls belong to their own contexts: the managed continuation must not hook onto one of them (it would run in that request's context,
   // where this run's platform objects cannot be used). The run waits until they are gone; the overdue ones are fired by the lock's ordinary rescue, nothing is forced.
+  // Giving up after ~400 ms and resuming is safe: this run holds the lock now, so no managed call of another request is running, and released runs are quiescent by the
+  // release rule, so a remaining entry cannot belong to one of them. It is the leftover of a call that has finished, and the continuation only has to avoid hooking onto it.
   for (let i = 0; i < 200 && monoEntries.size > 0; i++) {
     rescueOverdue();
     await new Promise((resolve) => setTimeout(resolve, 2));
@@ -581,7 +606,17 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     }
     const rt = await ensureRuntime();
     async = typeof isAsync === "function" ? isAsync(rt.exports) : isAsync;
-    if (!async) return await call(rt.exports, null);
+    if (!async) {
+      // A synchronous call runs to its end without the lock (it cannot yield): whatever it arms is its own, not a released run's.
+      syncUnlocked++;
+      let result;
+      try {
+        result = call(rt.exports, null);
+      } finally {
+        syncUnlocked--;
+      }
+      return await result;
+    }
     let locked = true;
     /*@cfw:test-hooks-start*/
     locked = !testHooks.disableLock && !testHooks.experiment.has("nolock");

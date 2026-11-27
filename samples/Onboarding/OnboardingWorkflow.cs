@@ -31,6 +31,8 @@ public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> log
 #pragma warning disable CFW0002 // deliberate: a managed timer in flight while the run is parked is how WT-WF shows that the run then keeps the lock
         var timer = input.TimerMs > 0 ? Task.Delay(input.TimerMs) : Task.CompletedTask;
 #pragma warning restore CFW0002
+        if (input.Overlap is not null) await OverlapAsync(step, input);
+
         await step.SleepAsync("cool-off", TimeSpan.FromMilliseconds(input.SleepMs));
         await timer;
 
@@ -51,4 +53,38 @@ public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> log
 
         return new OnboardingResult(id, account.Id, approval.Payload.By, notified, account.Attempts, runs);
     }
+
+    /// <summary>WT-WF only: other async work armed in the same synchronous stretch as a step call (a timer, a fetch), alone or with <c>Task.WhenAll</c>.</summary>
+#pragma warning disable CFW0002 // deliberate: this is the overlap the quiescence rule has to see
+    private static async Task OverlapAsync(WorkflowStep step, OnboardingInput input)
+    {
+        var delay = TimeSpan.FromMilliseconds(input.TimerMs);
+        // The step outlasts the other work, so the run is really parked while that work is in flight.
+        async Task<int> Slow()
+        {
+            await Task.Delay(delay + TimeSpan.FromMilliseconds(800));
+            return 1;
+        }
+
+        switch (input.Overlap)
+        {
+            case "delay":
+                var a = step.DoAsync("overlap", Slow);
+                await Task.Delay(delay);
+                await a;
+                break;
+            case "whenall-delay":
+                await Task.WhenAll(step.DoAsync("overlap", Slow), Task.Delay(delay));
+                break;
+            case "fetch":
+                var b = step.DoAsync("overlap", Slow);
+                await Fetch.Default.FetchAsync(input.Upstream!);
+                await b;
+                break;
+            case "whenall-fetch":
+                await Task.WhenAll(step.DoAsync("overlap", Slow), Fetch.Default.FetchAsync(input.Upstream!).AsTask());
+                break;
+        }
+    }
+#pragma warning restore CFW0002
 }

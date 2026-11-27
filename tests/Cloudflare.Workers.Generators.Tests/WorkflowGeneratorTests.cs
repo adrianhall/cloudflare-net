@@ -184,6 +184,10 @@ public class WorkflowAnalyzerTests
     [InlineData("var r = Random.Shared.Next();")]
     [InlineData("await Task.Delay(10);")]
     [InlineData("var response = await fetch.FetchAsync(\"https://example.com\");")]
+    [InlineData("var tcs = new TaskCompletionSource<int>(); await tcs.Task;")]
+    [InlineData("var tcs = new System.Threading.Tasks.TaskCompletionSource(); await tcs.Task;")]
+    [InlineData("var ch = System.Threading.Channels.Channel.CreateUnbounded<int>(); var x = await ch.Reader.ReadAsync();")]
+    [InlineData("var ch = System.Threading.Channels.Channel.CreateUnbounded<int>(); await ch.Reader.WaitToReadAsync();")]
     public async Task CFW0002_flags_non_deterministic_calls_outside_a_step(string code)
     {
         Assert.Equal(["CFW0002:Warning"], await Analyze(code));
@@ -262,6 +266,9 @@ public class WorkflowStepMisuseAnalyzerTests
     [InlineData("step.SleepAsync(\"a\", TimeSpan.Zero);")]
     [InlineData("_ = step.DoAsync(\"a\", () => Task.FromResult(1));")]
     [InlineData("step.WaitForEventAsync<int>(\"a\", \"t\");")]
+    [InlineData("step.DoAsync(\"a\", () => Task.FromResult(1)).ConfigureAwait(false);")]
+    [InlineData("var t = step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    [InlineData("var t = step.SleepAsync(\"a\", TimeSpan.Zero).ConfigureAwait(false);")]
     public async Task CFW0019_flags_a_step_whose_task_is_dropped(string code)
     {
         Assert.Equal(["CFW0019:Warning"], await Analyze(code));
@@ -272,6 +279,9 @@ public class WorkflowStepMisuseAnalyzerTests
     [InlineData("var t = step.DoAsync(\"a\", () => Task.FromResult(1)); await t;")]
     [InlineData("var a = step.DoAsync(\"a\", () => Task.FromResult(1)); var b = step.DoAsync(\"b\", () => Task.FromResult(2)); await Task.WhenAll(a, b);")]
     [InlineData("return await step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    [InlineData("var n = await step.DoAsync(\"a\", () => Task.FromResult(1)).ConfigureAwait(false);")]
+    [InlineData("await step.SleepAsync(\"a\", TimeSpan.Zero).ConfigureAwait(false);")]
+    [InlineData("var t = step.DoAsync(\"a\", () => Task.FromResult(1)); var u = t; await u;")]
     public async Task CFW0019_accepts_awaited_returned_and_collected_steps(string code)
     {
         Assert.Empty(await Analyze(code));
@@ -283,9 +293,12 @@ public class WorkflowStepMisuseAnalyzerTests
     [InlineData("var n = 0; await step.DoAsync(\"a\", () => { n += 2; return Task.FromResult(n); });", "the local 'n'")]
     [InlineData("await step.DoAsync(\"a\", () => { _count = 1; return Task.FromResult(1); });", "the field '_count'")]
     [InlineData("await step.DoAsync(\"a\", () => { s_total++; return Task.FromResult(1); });", "the field 's_total'")]
+    [InlineData("var box = new Box(); await step.DoAsync(\"a\", () => { box.Value = 1; return Task.FromResult(1); });", "the property 'Value' of the captured 'box'")]
+    [InlineData("var box = new Box(); await step.DoAsync(\"a\", () => { box.Field = 1; return Task.FromResult(1); });", "the field 'Field' of the captured 'box'")]
+    [InlineData("var box = new Box(); await step.DoAsync(\"a\", () => { box.Inner.Value += 1; return Task.FromResult(1); });", "the property 'Value' of the captured 'box'")]
     public async Task CFW0020_flags_a_step_body_that_changes_state_of_the_run(string code, string _)
     {
-        Assert.Equal(["CFW0020:Warning"], await Analyze(code, "private int _count; private static int s_total;"));
+        Assert.Equal(["CFW0020:Warning"], await Analyze(code, "private int _count; private static int s_total; private class Box { public int Value { get; set; } public int Field; public Box Inner => this; }"));
     }
 
     [Theory]
@@ -294,8 +307,9 @@ public class WorkflowStepMisuseAnalyzerTests
     [InlineData("var n = 0; await step.DoAsync(\"a\", () => Task.FromResult(n + 1)); n = 3;")]
     [InlineData("var list = new System.Collections.Generic.List<int>(); await step.DoAsync(\"a\", () => { list.Add(1); return Task.FromResult(1); });")]
     [InlineData("var n = 0; n++; var f = () => { n++; };")]
+    [InlineData("var n = await step.DoAsync(\"a\", () => { var box = new Box(); box.Value = 1; return Task.FromResult(box.Value); });")]
     public async Task CFW0020_accepts_locals_of_the_body_reads_and_changes_outside_steps(string code)
     {
-        Assert.DoesNotContain("CFW0020:Warning", await Analyze(code));
+        Assert.DoesNotContain("CFW0020:Warning", await Analyze(code, "private class Box { public int Value { get; set; } }"));
     }
 }

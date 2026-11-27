@@ -2,8 +2,8 @@ using System.Text.Json.Serialization;
 
 namespace OnboardingApp;
 
-/// <summary>What starts an onboarding. <c>FailFirst</c> makes the account step fail that many times (retries are exercised); <c>SleepMs</c> is the cool-off. <c>TimerMs</c> starts a managed <c>Task.Delay</c> before the cool-off and awaits it after it (the isolate is not quiescent while the run waits, so the run keeps the lock).</summary>
-public sealed record OnboardingInput(string Name, int FailFirst = 0, int SleepMs = 100, int ApprovalTimeoutMs = 60000, int TimerMs = 0);
+/// <summary>What starts an onboarding. <c>FailFirst</c> makes the account step fail that many times (retries are exercised); <c>SleepMs</c> is the cool-off. <c>TimerMs</c> starts a managed <c>Task.Delay</c> before the cool-off and awaits it after it (the isolate is not quiescent while the run waits, so the run keeps the lock). <c>Overlap</c> starts other async work in the SAME synchronous stretch as a step call (<c>delay</c>, <c>whenall-delay</c>, <c>fetch</c> or <c>whenall-fetch</c>; <c>TimerMs</c> is the delay, <c>Upstream</c> the URL to fetch): WT-WF shows the run keeps the lock.</summary>
+public sealed record OnboardingInput(string Name, int FailFirst = 0, int SleepMs = 100, int ApprovalTimeoutMs = 60000, int TimerMs = 0, string? Overlap = null, string? Upstream = null);
 
 /// <summary>The approval event the workflow waits for.</summary>
 public sealed record Approval(bool Approved, string By);

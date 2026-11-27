@@ -43,6 +43,7 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
         context.RegisterOperationAction(c => CheckStepName(c, names), OperationKind.Invocation);
         context.RegisterOperationAction(CheckDeterminism, OperationKind.Invocation, OperationKind.PropertyReference, OperationKind.ObjectCreation);
         context.RegisterOperationAction(CheckUnawaited, OperationKind.Invocation);
+        context.RegisterOperationBlockEndAction(CheckStoredNeverUsed);
         context.RegisterOperationAction(CheckMutation, OperationKind.SimpleAssignment, OperationKind.CompoundAssignment, OperationKind.CoalesceAssignment, OperationKind.Increment, OperationKind.Decrement);
     }
 
@@ -153,9 +154,52 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
         var invocation = (IInvocationOperation)context.Operation;
         if (!IsStepCall(invocation) || InsideStepBody(invocation)) return;
         var parent = invocation.Parent;
+        // step.DoAsync(...).ConfigureAwait(false) is still the task of the step: look through it.
+        while (parent is IInvocationOperation { TargetMethod.Name: "ConfigureAwait" } configure) parent = configure.Parent;
         var dropped = parent is IExpressionStatementOperation || parent is ISimpleAssignmentOperation { Target: IDiscardOperation };
         if (!dropped) return;
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.UnawaitedStep, invocation.Syntax.GetLocation(), $"The task of step.{invocation.TargetMethod.Name} is not awaited: the run goes on before the step has finished, and a failure of the step is lost. Await it, return it, or collect it for Task.WhenAll."));
+    }
+
+    /// <summary>A task stored in a local that nothing reads again is as good as dropped (CFW0019).</summary>
+    private static void CheckStoredNeverUsed(OperationBlockAnalysisContext context)
+    {
+        var stored = new Dictionary<ILocalSymbol, IInvocationOperation>(SymbolEqualityComparer.Default);
+        var read = new HashSet<ILocalSymbol>(SymbolEqualityComparer.Default);
+        foreach (var block in context.OperationBlocks)
+        {
+            foreach (var operation in block.DescendantsAndSelf())
+            {
+                switch (operation)
+                {
+                    case IVariableDeclaratorOperation { Initializer.Value: var value } declarator when Unwrap(value) is IInvocationOperation call && IsStepCall(call) && !InsideStepBody(call):
+                        stored[declarator.Symbol] = call;
+                        break;
+                    case ILocalReferenceOperation reference when reference.Parent is not (ISimpleAssignmentOperation { Target: ILocalReferenceOperation }):
+                        read.Add(reference.Local);
+                        break;
+                }
+            }
+        }
+
+        foreach (var pair in stored)
+        {
+            if (read.Contains(pair.Key)) continue;
+            context.ReportDiagnostic(Diagnostic.Create(Descriptors.UnawaitedStep, pair.Value.Syntax.GetLocation(), $"The task of step.{pair.Value.TargetMethod.Name} is stored in '{pair.Key.Name}', which is never awaited or read: the run goes on before the step has finished, and a failure of the step is lost."));
+        }
+    }
+
+    private static IOperation Unwrap(IOperation operation)
+    {
+        while (true)
+        {
+            switch (operation)
+            {
+                case IConversionOperation conversion: operation = conversion.Operand; break;
+                case IInvocationOperation { TargetMethod.Name: "ConfigureAwait", Instance: { } instance }: operation = instance; break;
+                default: return operation;
+            }
+        }
     }
 
     private static void CheckMutation(OperationAnalysisContext context)
@@ -175,10 +219,29 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
             IParameterReferenceOperation { Parameter: var parameter } when !DeclaredInside(parameter, body) => $"the parameter '{parameter.Name}'",
             IFieldReferenceOperation { Field: { IsConst: false } field, Instance: IInstanceReferenceOperation or null } when !DeclaredInside(field, body) => $"the field '{field.Name}'",
             IPropertyReferenceOperation { Property: var property, Instance: IInstanceReferenceOperation or null } => $"the property '{property.Name}'",
+            IPropertyReferenceOperation { Property: var property, Instance: { } instance } when CapturedRoot(instance, body) is { } root => $"the property '{property.Name}' of the captured '{root}'",
+            IFieldReferenceOperation { Field: { IsConst: false } field, Instance: { } instance } when CapturedRoot(instance, body) is { } root => $"the field '{field.Name}' of the captured '{root}'",
             _ => null,
         };
         if (name is null) return;
         context.ReportDiagnostic(Diagnostic.Create(Descriptors.MutatedCapture, operation.Syntax.GetLocation(), $"The step body changes {name} of the enclosing run. After a replay the body is skipped (its result is stored), so the change is lost; return the value from the step instead and assign it after the await."));
+    }
+
+    /// <summary>The name of the captured local or parameter (declared outside the step body) at the root of a member-access chain, or null.</summary>
+    private static string? CapturedRoot(IOperation instance, IOperation body)
+    {
+        while (true)
+        {
+            switch (instance)
+            {
+                case ILocalReferenceOperation { Local: var local }: return DeclaredInside(local, body) ? null : local.Name;
+                case IParameterReferenceOperation { Parameter: var parameter }: return DeclaredInside(parameter, body) ? null : parameter.Name;
+                case IPropertyReferenceOperation { Instance: { } inner }: instance = inner; break;
+                case IFieldReferenceOperation { Instance: { } inner }: instance = inner; break;
+                case IConversionOperation conversion: instance = conversion.Operand; break;
+                default: return null;
+            }
+        }
     }
 
     private static bool DeclaredInside(ISymbol symbol, IOperation body) =>
@@ -213,6 +276,7 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
                 if (owner == "System.DateTime" && p.Name is "Now" or "UtcNow" or "Today") return "DateTime." + p.Name;
                 if (owner == "System.DateTimeOffset" && p.Name is "Now" or "UtcNow") return "DateTimeOffset." + p.Name;
                 if (owner == "System.Random" && p.Name == "Shared") return "Random.Shared";
+                if (p.Name == "Task" && p.ContainingType.OriginalDefinition.ToDisplayString() is "System.Threading.Tasks.TaskCompletionSource" or "System.Threading.Tasks.TaskCompletionSource<TResult>") return "Waiting on a TaskCompletionSource (another request completes it)";
                 return null;
             case IObjectCreationOperation creation:
                 return creation.Type?.ToDisplayString() == "System.Random" ? "new Random()" : null;
@@ -221,6 +285,7 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
                 var type = method.ContainingType.ToDisplayString();
                 if (type == "System.Guid" && method.Name == "NewGuid") return "Guid.NewGuid()";
                 if (type == "System.Threading.Tasks.Task" && method.Name == "Delay") return "Task.Delay";
+                if (method.ContainingType.OriginalDefinition.ToDisplayString() == "System.Threading.Channels.ChannelReader<T>" && method.Name is "ReadAsync" or "WaitToReadAsync" or "ReadAllAsync") return "Waiting on a ChannelReader (another request writes to it)";
                 if (type == "System.Random") return invocation.Instance is IPropertyReferenceOperation ? null : "Random." + method.Name; // Random.Shared.Next() is reported once, at Random.Shared
                 if (type is "Cloudflare.Workers.Http.IFetch" or "Cloudflare.Workers.Http.Fetch" && method.Name == "FetchAsync") return "FetchAsync";
                 var io = method.ReturnType.ToDisplayString().StartsWith("System.Threading.Tasks.", System.StringComparison.Ordinal);

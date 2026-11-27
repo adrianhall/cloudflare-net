@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { ensurePublished, get, lockSummary, repoRoot, startWorkerd } from "./lib/fixture.mjs";
+import { ensurePublished, get, lockSummary, repoRoot, startUpstream, startWorkerd } from "./lib/fixture.mjs";
 
 const dir = join(repoRoot, "samples/Onboarding");
 
@@ -134,6 +134,7 @@ describe("WT-ASYNC-NEST: workflows (DEC-73)", () => {
       assert.equal(summary.state, "ok");
       assert.equal(summary.parkedWithMono, 0, "a run released the lock while the isolate had Mono work pending");
       assert.equal(summary.parkedWithImports, 0, "a run released the lock with a host import outstanding");
+      assert.equal(summary.armedWhileReleased, 0, "managed work was armed while a run was released and nobody held the lock");
       assert.equal(summary.holdTimeouts, 0);
       assert.equal(summary.lockTimeouts, 0);
       assert.ok(summary.wfParks >= 3, "the run parked on its steps");
@@ -166,6 +167,7 @@ describe("WT-ASYNC-NEST: workflows (DEC-73)", () => {
     assert.equal(summary.fifoViolations, 0, "the lock stayed first-in first-out across parks and resumes");
     assert.equal(summary.parkedWithMono, 0, "a run released the lock while the isolate had Mono work pending");
     assert.equal(summary.parkedWithImports, 0, "a run released the lock with a host import outstanding");
+    assert.equal(summary.armedWhileReleased, 0, "managed work was armed while a run was released and nobody held the lock");
     assert.ok(summary.wfParks >= 12 && summary.wfResumes >= 8, "the runs parked and resumed on their step calls");
     assert.equal(summary.state, "ok");
   });
@@ -237,5 +239,48 @@ describe("WT-WF: release only when quiescent, resume without a timeout, never re
     assert.equal((await status(id)).state, "Errored");
     assert.doesNotMatch(worker.log(), new RegExp(`welcome:Ada[^\\n]*${id}`));
     console.log(`abort on suspect: wfAborted ${summary.wfAborted}; \`cf dev\` fails the instance (it does not replay it): ${failed.errorMessage}`);
+  });
+});
+
+describe("WT-WF: work armed in the same synchronous stretch as a step call (the quiescence check runs after the managed code has yielded)", () => {
+  /** @type {Awaited<ReturnType<typeof startUpstream>>} */
+  let upstream;
+  before(async () => {
+    upstream = await startUpstream();
+  });
+  after(() => upstream?.close());
+
+  const cases = [
+    { name: "a Task.Delay awaited right after the step call", overlap: "delay", kind: "keptWithMono" },
+    { name: "Task.WhenAll(step.DoAsync, Task.Delay)", overlap: "whenall-delay", kind: "keptWithMono" },
+    { name: "a fetch awaited right after the step call", overlap: "fetch", kind: "keptWithImports" },
+    { name: "Task.WhenAll(step.DoAsync, FetchAsync)", overlap: "whenall-fetch", kind: "keptWithImports" },
+  ];
+  for (const c of cases) {
+    test(`${c.name}: the run keeps the lock while the other work is in flight, and nothing is armed while it is released`, { timeout: 120000 }, async () => {
+      await lockSummary(worker.base, true);
+      const id = await create({ sleepMs: 50, overlap: c.overlap, timerMs: 700, upstream: `${upstream.url}/x?ms=700` });
+      await approve(id);
+      const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+      assert.equal(done.state, "Complete", JSON.stringify(done));
+      const summary = await lockSummary(worker.base);
+      console.log(`${c.overlap}: wfKept ${summary.wfKept}, ${c.kind} ${summary[c.kind]}, armedWhileReleased ${summary.armedWhileReleased}, parkedWithMono ${summary.parkedWithMono}, parkedWithImports ${summary.parkedWithImports}`);
+      assert.ok(summary.wfKept >= 1 && summary[c.kind] >= 1, `the run released the lock with the other work in flight: ${JSON.stringify(summary)}`);
+      assert.equal(summary.armedWhileReleased, 0);
+      assert.equal(summary.parkedWithMono, 0);
+      assert.equal(summary.parkedWithImports, 0);
+      assert.equal(summary.state, "ok");
+    });
+  }
+
+  test("a short timer armed in the same stretch drains before the release: the release is deferred, never overlapped", { timeout: 120000 }, async () => {
+    await lockSummary(worker.base, true);
+    const id = await create({ sleepMs: 50, overlap: "delay", timerMs: 20 });
+    await approve(id);
+    const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+    assert.equal(done.state, "Complete", JSON.stringify(done));
+    const summary = await lockSummary(worker.base);
+    assert.equal(summary.armedWhileReleased, 0);
+    assert.equal(summary.parkedWithMono, 0);
   });
 });
