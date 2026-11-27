@@ -29,22 +29,28 @@ internal static class GeneratorHarness
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
     /// <summary>The global analyzer options of a Worker project (<c>build_property.CloudflareWorkerProject=true</c>, set by the SDK) or of a test project or library (no such property).</summary>
-    internal sealed class ProjectKind(bool worker) : AnalyzerConfigOptionsProvider
+    internal sealed class ProjectKind(bool worker, IReadOnlyDictionary<string, string>? extra = null) : AnalyzerConfigOptionsProvider
     {
         public static ProjectKind Worker { get; } = new(true);
 
         public static ProjectKind Library { get; } = new(false);
 
-        public override AnalyzerConfigOptions GlobalOptions { get; } = new Options(worker);
+        public override AnalyzerConfigOptions GlobalOptions { get; } = new Options(worker, extra);
 
         public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => GlobalOptions;
 
         public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => GlobalOptions;
 
-        private sealed class Options(bool worker) : AnalyzerConfigOptions
+        private sealed class Options(bool worker, IReadOnlyDictionary<string, string>? extra) : AnalyzerConfigOptions
         {
             public override bool TryGetValue(string key, out string value)
             {
+                if (extra is not null && extra.TryGetValue(key, out var found))
+                {
+                    value = found;
+                    return true;
+                }
+
                 value = worker && key == "build_property.CloudflareWorkerProject" ? "true" : string.Empty;
                 return worker && key == "build_property.CloudflareWorkerProject";
             }
@@ -53,6 +59,9 @@ internal static class GeneratorHarness
 
     /// <summary>Analyzer options for <c>WithAnalyzers</c>: a Worker project by default.</summary>
     internal static AnalyzerOptions Options(bool worker = true) => new([], worker ? ProjectKind.Worker : ProjectKind.Library);
+
+    /// <summary>Analyzer options of a Worker project with extra build properties (<c>build_property.&lt;name&gt;</c>).</summary>
+    internal static AnalyzerOptions OptionsWith(IReadOnlyDictionary<string, string> properties) => new([], new ProjectKind(true, properties));
 
     internal static GeneratorDriver CreateDriver(bool track = false, bool worker = true) =>
         CSharpGeneratorDriver.Create(

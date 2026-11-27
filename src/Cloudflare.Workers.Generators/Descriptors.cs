@@ -202,4 +202,13 @@ internal static class Descriptors
         DiagnosticSeverity.Info,
         isEnabledByDefault: true,
         helpLinkUri: "docs/diagnostics/CFW0021.md");
+
+    public static readonly DiagnosticDescriptor AotHint = new(
+        "CFW2012",
+        "AOT may reduce the CPU of JSON paths",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW2012.md");
 }

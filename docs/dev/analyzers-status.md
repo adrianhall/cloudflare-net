@@ -25,6 +25,7 @@ MoSCoW comes from `specs/01-requirements.md`: US-GEN-02 (core set CFW0001–CFW0
 | CFW0019 | a `step.*` task dropped (new, US-WF-07 "unawaited steps") | Must | delivered (P4 gate, IMP-65) | WorkflowAnalyzer | none | everywhere (determinism of workflow code) |
 | CFW0020 | step body changes a captured variable (new, US-WF-07) | Must | delivered (P4 gate, IMP-65) | WorkflowAnalyzer | none | everywhere (determinism of workflow code) |
 | CFW0021 | SDK handler, Durable Object or Workflow attributes in a project that is not a Worker project (names `CloudflareWorkerProject` to opt in) | review fix (not in §9.4) | delivered (DX round) | WorkerScopeAnalyzer, AT in CoreAnalyzerTests, MT-SCOPE | none | everywhere (reported once, only where the property is not true) |
+| CFW2012 | AOT hint (Info): Worker project with a `JsonSerializerContext` declaring `[JsonSerializable]`, `CloudflareAot` unset, hint on | DEC-66, §9.1 | delivered (final gate) | AotHintAnalyzer, AotHintTests, MT-AOT-HINT (AotHintBuildTests) | none | Worker projects only (reported once) |
 | CFW0090 | internal binding error (generator) | Must (HTTP-01) | delivered (P2) | HandlerGenerator | none | everywhere (attribute-driven) |
 
 **Deferred Musts: none.** All of CFW0001–CFW0017 and CFW0090 are delivered. Deferred items are all Should-level code fixes of US-GEN-03 (CFW0001, 0003, 0006, 0007, 0009, 0015, 0017) and the argument conversions of CFW0018. The SDK's own build diagnostics (CFW2xxx, e.g. CFW2014 test-hooks build refused for deployment) are separate from §9.4.

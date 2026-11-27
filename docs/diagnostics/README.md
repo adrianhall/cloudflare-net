@@ -24,3 +24,4 @@ One page per diagnostic of `Cloudflare.Workers` (the `helpLinkUri` of each descr
 - [CFW0020](CFW0020.md): A step body changes a variable of the enclosing workflow run (Warning)
 - [CFW0018](CFW0018.md): Azure Functions name (Warning)
 - [CFW0021](CFW0021.md): Worker code in a project that is not a Worker project (Info)
+- [CFW2012](CFW2012.md): AOT may reduce JSON CPU (Info)
