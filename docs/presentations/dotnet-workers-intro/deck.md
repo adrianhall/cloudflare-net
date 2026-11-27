@@ -80,16 +80,19 @@ Facts and sources:
 
 ## Why .NET won't "just work" on Workers (2/2)
 
-- **Cold start.** The runtime starts on the first request: hello **cold CPU 44 ms p50 / 90 ms p95**, Orders **143 / 296 ms**; hello bundle **3.10 MiB** uncompressed
-- **Memory and CPU limits.** 128 MB per isolate, linear memory never shrinks; Free plan allows 10 ms CPU, every cold request measured exceeds it, so **Paid is the baseline**
+- **Cold start.** The runtime starts on the first request. POC, hello: startup **20 ms**, cold CPU **90 ms p50 / 170 ms p95**, upload **2,871 KiB** (about 2.8 MiB). Todo (D1): **3,582 KiB**, startup 16–21 ms. Durable Object cold first request: CPU **209 / 392 ms** p50 / p95, about 120 ms of it first storage use
+- **Memory and CPU limits.** 128 MB per isolate, linear memory never shrinks; Free plan allows 10 ms CPU and every cold request exceeds it, so **Paid is the baseline**
 - **Bindings are JS objects.** D1, KV, R2, Queues need a typed .NET surface and marshalling; integers beyond **2^53** can't cross exactly, so the mapper throws
 - **JS-class lifecycles.** Durable Objects and Workflows are exported JS classes; Workflows memoize steps by name, so code must be deterministic
 
 <!--
 Facts and sources:
-- Cold CPU: DEC-16 in specs/02-specification.md: hello 44 ms p50 / 90 p95 (AMS, minimum 34–38 ms), Orders 143 / 296, DO activation 112 / 188, chain 169 / 333. Slowest region (IAD) was 2-4x higher; slowest Orders cold request 589 ms, about 59x the Free plan's 10 ms. Cold requests are not rare: 21–52 % of requests after a deploy, 8 % of the first 100 after idling (S2).
-- Startup time: platform Worker Startup Time 14–41 ms (S1).
-- Bundle: brief §7.2 measured JIT hello 3.10 MiB, Orders 3.62 MiB; AOT opt-in 7.17 / 9.45 MiB.
+- POC numbers on the slide, from docs/dev/worklog.md ("Final deployed verification on 0175fd6", "DX round review fixes (IMP-75) and the republish comparison", IMP-76). All measured from one vantage: this Mac in AMS, deployed Workers, fresh version per run.
+  - hello, run 0gzvwki9: startup 20 ms; PT-COLD n=10 cold CPU p50 90 / p95 170 / max 171 ms. Upload 2,871 KiB (gzip 1,053) is from the earlier hello run 0gzrm82a on the previous commit; the republished bundle differs only by stamp and PE metadata (98-148 bytes per file), no IL differs.
+  - Todo, run 0gzsb0lu: upload 3,582 KiB (gzip 1,303), startup 16 ms; the republish run 0gzw4u4a reported startup 21 ms.
+  - Durable Object cold first request (Counter, n = 34, run 0gzsgdfu): CPU p50 209 / p95 392.5 / max 497 ms. IMP-76: storage first use is about 120 ms of CPU at p95 (86 ms at p50); the same Counter without storage in its first event was p95 271 ms.
+  - Cold requests are common while isolates warm up: after a deploy, or after idling (spike S2).
+- Spike reference (S2, earlier build, not the POC): hello cold CPU 44 ms p50 / 90 p95 (AMS), Orders 143 / 296, DO activation 112 / 188, chain 169 / 333; hello 3.10 MiB (brief §7.2). IAD was 2-4x AMS; slowest Orders cold request 589 ms. Startup time 14-41 ms (S1). Free plan: DEC-16: every cold request measured exceeds the 10 ms CPU limit; the 1102 outcome is inferred from the limits page, not tested.
 - Memory: 128 MB per isolate including wasm linear memory; S8: linear memory is 1.4–3.3x the live managed heap, grows in 20 % steps and never shrinks; 20 MB live plus churn peaks at 80–96 MiB.
 - Free plan: DEC-16. Note that the Free-plan 1102 consequence is inferred from the limits page, not tested.
 - Bindings: DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate; use TEXT ids or CAST(x AS TEXT).
