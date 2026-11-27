@@ -62,8 +62,11 @@ export async function wfLeg({ log = console.log } = {}) {
       const s = await status();
       if (seen.at(-1) !== s.state) seen.push(s.state);
       const steps = await instanceSteps(names.workflow, id);
-      if (steps.some((x) => x.name === "await-approval")) waitingSince = Date.now();
-      else await sleep(2000);
+      if (steps.some((x) => x.name.startsWith("await-approval"))) waitingSince = Date.now(); // the platform numbers its steps: await-approval-1
+      else {
+        if (i % 10 === 5) log(`  waiting for the approval step: status ${JSON.stringify(s).slice(0, 300)}; platform: ${JSON.stringify(await instanceRaw(names.workflow, id)).slice(0, 1200)}`);
+        await sleep(2000);
+      }
     }
     if (!waitingSince) throw new Error(`the run did not reach the approval wait: states ${seen.join(" → ")}`);
     log(`the run reached the approval wait after ${Math.round((waitingSince - startedAt) / 1000)} s (states ${seen.join(" → ")})`);
@@ -85,7 +88,7 @@ export async function wfLeg({ log = console.log } = {}) {
       approvedBy: out.approvedBy === "grace",
       retried: out.attempts === 2,
       notified: Array.isArray(out.notified) && out.notified.length === 2,
-      stepOutputs: ["create-account", "cool-off", "await-approval", "welcome-email", "provision"].every((n) => detail.steps.some((s) => s.name === n)),
+      stepOutputs: ["create-account", "cool-off", "await-approval", "welcome-email", "provision"].every((n) => detail.steps.some((s) => s.name.startsWith(n))),
     };
     log(`ET-WF: ${JSON.stringify({ state: done.state, output: out })}`);
     log(`ET-WF: step records from the platform: ${detail.steps.map((s) => `${s.name}(${s.type})`).join(", ")}; the run function ran ${out.runs} time(s) in the isolate that finished it`);
@@ -117,6 +120,15 @@ async function instanceDetail(workflow, id) {
   const r = await cfApiRaw("GET", `/accounts/${accountId()}/workflows/${workflow}/instances/${id}`);
   const steps = (r.result?.steps ?? []).map((/** @type {any} */ s) => ({ name: s.name, type: s.type, success: s.success ?? null, output: s.output === undefined ? undefined : s.output, attempts: Array.isArray(s.attempts) ? s.attempts.length : undefined }));
   return { status: r.result?.status ?? null, steps };
+}
+
+/** The platform's raw answer, for diagnosing a run that does not move. @param {string} workflow @param {string} id */
+async function instanceRaw(workflow, id) {
+  try {
+    return (await cfApiRaw("GET", `/accounts/${accountId()}/workflows/${workflow}/instances/${id}`)).result;
+  } catch (e) {
+    return { error: String(e) };
+  }
 }
 
 /** @param {string} workflow @param {string} id */

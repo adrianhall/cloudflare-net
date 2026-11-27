@@ -1,0 +1,104 @@
+{
+  "runId": "0gzeu2aa",
+  "worker": "cfw-e2e-0gzeu2aa-wf",
+  "host": "cfw-e2e-0gzeu2aa-wf.cfapps.uk",
+  "workflow": "cfw-e2e-0gzeu2aa-wf-onboarding-workflow",
+  "startedAt": "2026-11-27T03:54:02.090Z",
+  "steps": {
+    "publish": {
+      "report": "23 files, 3483.5 KiB uncompressed (3.40 MiB), gzip 1292.7 KiB, host JS 81.8 KiB, budget 9216 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: 7d11a0387c70626b",
+    "deploy": {
+      "versionId": "d43506df-8efa-463d-989e-5d96085fcae0",
+      "startupTimeMs": 29,
+      "versionReportedStartupTimeMs": 29,
+      "uploadRawKiB": 3508.46,
+      "uploadGzipKiB": 1274.34
+    },
+    "etwf": {
+      "instance": "etwf-mwyg6hxs",
+      "states": [
+        "Queued",
+        "Running",
+        "Complete"
+      ],
+      "timeToWaitSeconds": 12,
+      "plainWhileWaitingMs": 108,
+      "status": {
+        "state": "Complete",
+        "output": {
+          "instance": "etwf-mwyg6hxs",
+          "accountId": "acct-etwf-mwyg6hxs",
+          "approvedBy": "grace",
+          "notified": [
+            "welcome:Ada",
+            "provisioned:acct-etwf-mwyg6hxs"
+          ],
+          "attempts": 2,
+          "runs": 1
+        },
+        "errorName": null,
+        "errorMessage": null
+      },
+      "platformStatus": "complete",
+      "steps": [
+        {
+          "name": "create-account-1",
+          "type": "step",
+          "success": true,
+          "output": "{\"id\":\"acct-etwf-mwyg6hxs\",\"name\":\"Ada\",\"attempts\":2}",
+          "attempts": 2
+        },
+        {
+          "name": "cool-off-1",
+          "type": "sleep",
+          "success": null
+        },
+        {
+          "name": "await-approval-1",
+          "type": "waitForEvent",
+          "success": null,
+          "output": "{\"approved\":true,\"by\":\"grace\"}"
+        },
+        {
+          "name": "welcome-email-1",
+          "type": "step",
+          "success": true,
+          "output": "welcome:Ada",
+          "attempts": 1
+        },
+        {
+          "name": "provision-1",
+          "type": "step",
+          "success": true,
+          "output": "provisioned:acct-etwf-mwyg6hxs",
+          "attempts": 1
+        }
+      ],
+      "checks": {
+        "complete": true,
+        "accountId": true,
+        "approvedBy": true,
+        "retried": true,
+        "notified": true,
+        "stepOutputs": true
+      }
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzeu2aa-wf: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzeu2aa-wf: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzeu2aa-wf-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzeu2aa-wf.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: workflow cfw-e2e-0gzeu2aa-wf-onboarding-workflow: gone (workflows 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T03:55:04.333Z"
+}
