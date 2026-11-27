@@ -47,9 +47,11 @@ public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> log
         var provision = step.DoAsync("provision", () =>
         {
             logger.LogInformation("step-effect {Step} attempt {Attempt} instance {Instance}", "provision", 1, id);
-            return Task.FromResult("provisioned:" + account.Id);
+            // PT-MEM: PadKb makes this step's stored output that many KiB (the 1 MiB step-output case of S9); the padding is cut off again below, outside the step.
+            return Task.FromResult("provisioned:" + account.Id + (input.PadKb > 0 ? "~" + new string('x', input.PadKb * 1024) : string.Empty));
         });
         var notified = await Task.WhenAll(welcome, provision);
+        if (input.PadKb > 0) notified[1] = notified[1].Split('~')[0];
 
         return new OnboardingResult(id, account.Id, approval.Payload.By, notified, account.Attempts, runs);
     }

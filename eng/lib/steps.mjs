@@ -72,6 +72,10 @@ export function workerdSteps(o = {}) {
       name: "WT-*: Workerd.IntegrationTests (cf dev on a random port)", cmd: "node", args: ["--test", "--test-concurrency=1", "--test-timeout=1200000"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 30 * MIN,
       env: { CFW_BURSTS: String(o.bursts ?? 50) }, kind: "node-test",
     },
+    {
+      // US-RT-06: linear wasm memory per isolate under the PT-HEAP / PT-MEM profiles; the gate is 64 MiB (IMP-78, a user decision) and a finding above it is reported, never absorbed.
+      name: "memory high-water gate (PT-HEAP, PT-MEM): 64 MiB per isolate", cmd: "node", args: ["--test", "--test-concurrency=1", "--test-timeout=3000000", "memory.gate.mjs"], cwd: join(root, "tests/Workerd.IntegrationTests"), timeoutMs: 60 * MIN, kind: "node-test",
+    },
   ]);
 }
 
