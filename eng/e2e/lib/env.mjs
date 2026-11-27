@@ -11,6 +11,7 @@ export const RUNS_DIR = join(E2E_DIR, "runs");
 export const RESULTS_DIR = join(E2E_DIR, "results");
 export const SAMPLE_DIR = join(REPO_ROOT, "samples/HelloWorker");
 export const ORDERS_DIR = join(REPO_ROOT, "samples/Orders");
+export const COUNTER_DIR = join(REPO_ROOT, "samples/Counter");
 
 /** Resource names this harness creates all start with this prefix (and only these are ever touched). */
 export const E2E_PREFIX = "cfw-e2e-";

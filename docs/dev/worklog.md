@@ -113,3 +113,21 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
   verify: d1 database cfw-e2e-0gz2t2hy-db: gone (databases 0 listed over 1 page(s))
   ```
 
+## 2026-11-26 — P3b: the deployed Counter leg, run `0gz3mfuz`
+
+- **Run** (`node eng/e2e/cli/e2e.mjs counter`, exit 0; `eng/e2e/results/p3-counter-0gz3mfuz.json`): stamp `e1596d83584816c5`, Worker Startup Time 14 ms, upload 3,718.66 KiB (gzip 1,357.47 KiB); the script's namespace after deploy: `Counter` (sqlite). Two earlier attempts failed on a harness bug (a parameter shadowed `coldRuns`); both tore down and their result files were deleted.
+- **ET-DO-LIFECYCLE (all pass):** RPC increment/get 5, 7, 7; the object's own `fetch`; `OnInitAsync` once for 10 concurrent first requests (inits 1); a plain error keeps its message and a `CFW:overloaded:` message maps to `Reason` through the real RPC; the alarm fired about 3 s after scheduling (polled), once, count reset; after a new version deploy the count was kept (7, then 8) and the object re-initialised once (inits 1 → 2).
+- **Nested bursts (DEC-73, deployed):** K = 8 and 16, 50 bursts each: 400 + 800 requests, 0 failures, 0 `lock-reentry`. Worker/DO pairs on the same isolate: **0 of 1,200** (8 and 16 distinct DO isolates).
+- **PT-COLD-DO / PT-COLD-CHAIN:** n = 10 valid runs each (fresh version, fresh Worker isolate, fresh object names), one vantage (this Mac, colo AMS-DOG). **Budgets exceeded** (IMP-54): DO CPU p50 235.5 / p95 423.5 / max 428 ms (budget 310), Worker wall p50 596.5 / p95 842.9 / max 905 (760); chain CPU p50 568.5 / p95 740.7 / max 742 (510), wall p50 1,084.5 / p95 1,233.5 / max 1,247 (960). Worker-only CPU p50 about 106 ms.
+- **Harness:** `e2e counter`; DO namespace listing (`/workers/durable_objects/namespaces`) in the verify; `cf workers delete --force` removed the namespaces without a separate call.
+- **Teardown (Worker → Access) and verification:**
+  ```
+  cf workers delete cfw-e2e-0gz3mfuz-counter: exit 0
+  cf-access-policy remove: ok
+  verify: worker cfw-e2e-0gz3mfuz-counter: gone (workers 0 listed over 1 page(s))
+  verify: access app cfw-e2e-0gz3mfuz-counter: gone (apps 0 listed over 1 page(s))
+  verify: access policies cfw-e2e-0gz3mfuz-counter-service: gone (policies 0 listed over 1 page(s))
+  verify: custom domain cfw-e2e-0gz3mfuz-counter.cfapps.uk: gone (domains 0 listed over 1 page(s))
+  verify: durable object namespaces of cfw-e2e-0gz3mfuz-counter: gone (namespaces 0 listed over 1 page(s))
+  ```
+

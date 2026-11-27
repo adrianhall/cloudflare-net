@@ -19,12 +19,12 @@ export const OWNED_NAME = /^cfw-e2e-[a-z0-9]{8}-[a-z0-9-]+$/;
 
 /**
  * All names a run uses. The `orders` scenario also owns a D1 database named `cfw-e2e-<runid>-db`.
- * @param {string} runId @param {(w: string) => string} [host] @param {"hello" | "orders"} [scenario]
- * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string }}
+ * @param {string} runId @param {(w: string) => string} [host] @param {"hello" | "orders" | "counter"} [scenario]
+ * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, durableObjects?: boolean }}
  */
 export function namesFor(runId, host = hostnameFor, scenario = "hello") {
   const worker = workerNameFor(runId, scenario);
-  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db` } : {}) };
+  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db` } : {}), ...(scenario === "counter" ? { durableObjects: true } : {}) };
 }
 
 /**

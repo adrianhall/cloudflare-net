@@ -10,6 +10,8 @@ const listed = (l) => `${l.items.length} listed over ${l.pages} page(s)`;
 /** Complete listings of everything the harness can create. */
 export async function listAll() {
   const acc = accountId();
+  // The account's Durable Object namespaces (one per class of a deployed script). A failing listing is reported as unsupported, never as "empty".
+  const doNamespaces = await cfApiList(`/accounts/${acc}/workers/durable_objects/namespaces`).catch((e) => ({ items: /** @type {any[]} */ ([]), pages: 0, unsupported: String(e).slice(0, 200) }));
   const [scripts, apps, policies, domains, databases] = await Promise.all([
     cfApiList(`/accounts/${acc}/workers/scripts`),
     cfApiList(`/accounts/${acc}/access/apps`),
@@ -17,15 +19,16 @@ export async function listAll() {
     cfApiList(`/accounts/${acc}/workers/domains`),
     cfApiList(`/accounts/${acc}/d1/database`),
   ]);
-  return { scripts, apps, policies, domains, databases };
+  return { scripts, apps, policies, domains, databases, doNamespaces };
 }
 
 /**
  * Checks by exact name that a run's resources are gone. Returns the lines to print and whether everything is gone.
- * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string }} names
+ * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, durableObjects?: boolean }} names
  */
 export async function verifyGone(names) {
-  const { scripts, apps, policies, domains, databases } = await listAll();
+  const { scripts, apps, policies, domains, databases, doNamespaces } = await listAll();
+  const dos = names.durableObjects ? doNamespaces.items.filter((x) => x.script === names.worker) : [];
   const db = names.d1 ? databases.items.filter((x) => x.name === names.d1) : [];
   const w = scripts.items.filter((s) => s.id === names.worker || s.name === names.worker);
   const a = apps.items.filter((x) => x.name === names.accessApp);
@@ -36,9 +39,10 @@ export async function verifyGone(names) {
     `verify: access app ${names.accessApp}: ${a.length ? "STILL EXISTS" : "gone"} (apps ${listed(apps)})`,
     `verify: access policies ${names.accessPolicies.join(", ")}: ${p.length ? "STILL EXIST " + p.map((x) => x.name).join(",") : "gone"} (policies ${listed(policies)})`,
     `verify: custom domain ${names.host}: ${d.length ? "STILL ATTACHED" : "gone"} (domains ${listed(domains)})`,
+    ...(names.durableObjects ? [`verify: durable object namespaces of ${names.worker}: ${dos.length ? "STILL EXIST " + dos.map((x) => x.class ?? x.name).join(",") : "gone"} (namespaces ${"unsupported" in doNamespaces ? "listing unsupported: " + doNamespaces.unsupported : listed(doNamespaces)})`] : []),
     ...(names.d1 ? [`verify: d1 database ${names.d1}: ${db.length ? "STILL EXISTS" : "gone"} (databases ${listed(databases)})`] : []),
   ];
-  return { gone: !(w.length || a.length || p.length || d.length || db.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d, databases: db } };
+  return { gone: !(w.length || a.length || p.length || d.length || db.length || dos.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d, databases: db, doNamespaces: dos } };
 }
 
 /**

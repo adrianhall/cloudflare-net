@@ -61,10 +61,13 @@ export function reduceEvent(e) {
     executionModel: w.executionModel,
     scriptVersion: w.scriptVersion?.id ?? null,
     rid: w.event?.search?.rid ?? null,
+    durableObjectId: w.durableObjectId ?? null,
+    rpcMethod: w.event?.rpcMethod ?? null,
     colo: w.event?.request?.cf?.colo ?? null,
     outcome: w.outcome,
     cpuTimeMs: w.cpuTimeMs,
     wallTimeMs: w.wallTimeMs,
+    rawWorkers: w,
   };
 }
 

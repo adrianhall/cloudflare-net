@@ -10,12 +10,18 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     /// <summary>Creates the table once and counts how often the object was initialised (it must be exactly once per object, DEC-74).</summary>
     protected override ValueTask OnInitAsync()
     {
+        _activation = IsolateInfo.NextActivation();
         State.Storage.Sql.Exec("CREATE TABLE IF NOT EXISTS counts(id INTEGER PRIMARY KEY, n INTEGER NOT NULL)");
         State.Storage.Sql.Exec("INSERT OR IGNORE INTO counts(id, n) VALUES (1, 0)");
         State.Storage.Sql.Exec("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, score REAL, data BLOB)");
         State.Storage.Kv.PutJson("inits", (Inits() + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
         return ValueTask.CompletedTask;
     }
+
+    private int _activation;
+
+    /// <summary>The isolate this object runs in and how many objects were activated in it so far, counting this one (deployed tests: 1 means a fresh isolate; a Worker and its object share an isolate when the ids are equal).</summary>
+    public string Isolate() => $"{IsolateInfo.Id}|{_activation}";
 
     /// <summary>Counts the initialisations (exactly one per object).</summary>
     public int Inits() => State.Storage.Kv.GetJson("inits") is { } json ? int.Parse(json, System.Globalization.CultureInfo.InvariantCulture) : 0;
@@ -109,8 +115,16 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     /// <summary>Fetches a URL from inside the object (an awaited host call in a Durable Object).</summary>
     public async Task<string> FetchUpstreamAsync(string url)
     {
+        if (url.Length == 0) return "up"; // no upstream: a call with no I/O of its own (cold-start measurements)
         var response = await fetch.FetchAsync(url);
         return await response.ReadAsStringAsync();
+    }
+
+    /// <summary>Fetches a URL and reports the status with this object's isolate and activation number: <c>status|isolate|activation</c>.</summary>
+    public async Task<string> FetchInfoAsync(string url)
+    {
+        var response = await fetch.FetchAsync(url);
+        return $"{response.Status}|{IsolateInfo.Id}|{_activation}";
     }
 
     /// <summary>Calls the next counter of a chain (Durable Object to Durable Object, the same isolate under <c>cf dev</c>) and fetches the URL at the end.</summary>
@@ -134,4 +148,21 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
         response.WriteAsJson(new CounterStats(Get(), Inits(), Alarms(), State.Id));
         return ValueTask.FromResult(response);
     }
+}
+
+/// <summary>Identifies the isolate: an id created on first use inside a request (never at module scope) and the number of requests and activations it has served.</summary>
+public static class IsolateInfo
+{
+    private static string? s_id;
+    private static int s_requests;
+    private static int s_activations;
+
+    /// <summary>Gets the isolate id.</summary>
+    public static string Id => s_id ??= Guid.NewGuid().ToString("N")[..8];
+
+    /// <summary>Counts a request of this isolate and returns the new count (1 for the first request of a fresh isolate).</summary>
+    public static int NextRequest() => ++s_requests;
+
+    /// <summary>Counts an object activation in this isolate and returns the new count.</summary>
+    public static int NextActivation() => ++s_activations;
 }

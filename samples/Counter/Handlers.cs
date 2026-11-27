@@ -178,4 +178,75 @@ public class CounterHandlers(Env env)
         res.WriteString($"{id.ToString().Length},{await again.Get()},{env.Counters.IdFromName("fixed").Name}");
         return res;
     }
+
+    private static void Identify(WorkerResponse res)
+    {
+        res.Headers.Set("x-isolate", IsolateInfo.Id);
+        res.Headers.Set("x-isolate-request", IsolateInfo.NextRequest().ToString());
+    }
+
+    /// <summary>GET /cold/{name}: a first Worker → Durable Object call (an asynchronous increment), then the object's isolate; the headers say which isolates served it (PT-COLD-DO).</summary>
+    [CloudflareWorker("Cold")]
+    public async Task<WorkerResponse> Cold([HttpRoute("GET", "cold/{name}")] WorkerRequest req, string name)
+    {
+        var res = req.CreateResponse();
+        Identify(res);
+        var stub = env.Counters.GetByName(name);
+        var count = await stub.IncrementAsync();
+        var isolate = await stub.Isolate();
+        res.Headers.Set("x-do-id", stub.Id.ToString());
+        res.Headers.Set("x-do-isolate", isolate);
+        res.WriteString(count.ToString());
+        return res;
+    }
+
+    /// <summary>GET /chain-cold/{prefix}?depth=n: Worker → counter → … → counter with no I/O at the end (PT-COLD-CHAIN); the headers carry the ids of every object of the chain.</summary>
+    [CloudflareWorker("ChainCold")]
+    public async Task<WorkerResponse> ChainCold([HttpRoute("GET", "chain-cold/{prefix}")] WorkerRequest req, string prefix)
+    {
+        var depth = int.Parse(req.Query["depth"] ?? "1");
+        var res = req.CreateResponse();
+        Identify(res);
+        res.Headers.Set("x-do-ids", string.Join(",", Enumerable.Range(0, depth + 1).Select(i => env.Counters.GetByName($"{prefix}-{i}").Id.ToString())));
+        res.WriteString(await env.Counters.GetByName($"{prefix}-{depth}").ChainAsync(prefix, depth, string.Empty));
+        return res;
+    }
+
+    /// <summary>GET /nest-iso/{name}?url=: Worker → object → awaited fetch; the body says whether the object shared this isolate (<c>status|doIsolate|activation</c>). A call the host rejected is a 503 with its reason (a <c>lock-reentry</c> would be a finding).</summary>
+    [CloudflareWorker("NestIso")]
+    public async Task<WorkerResponse> NestIso([HttpRoute("GET", "nest-iso/{name}")] WorkerRequest req, string name)
+    {
+        var res = req.CreateResponse();
+        Identify(res);
+        try
+        {
+            res.WriteString(await env.Counters.GetByName(name).FetchInfoAsync(req.Query["url"]!));
+        }
+        catch (DurableObjectException e)
+        {
+            res.StatusCode = HttpStatusCode.ServiceUnavailable;
+            res.Headers.Set("x-cfw-reason", e.Reason ?? "none");
+            res.WriteString(e.Message);
+        }
+
+        return res;
+    }
+
+    /// <summary>GET /fail-reason/{name}?message=: the object throws the message; the answer carries the exception's <c>Reason</c> (a <c>CFW:&lt;reason&gt;:</c> prefix survives the real RPC).</summary>
+    [CloudflareWorker("FailReason")]
+    public async Task<WorkerResponse> FailReason([HttpRoute("GET", "fail-reason/{name}")] WorkerRequest req, string name)
+    {
+        var res = req.CreateResponse(HttpStatusCode.BadGateway);
+        try
+        {
+            await env.Counters.GetByName(name).Fail(req.Query["message"] ?? "failed");
+        }
+        catch (DurableObjectException e)
+        {
+            res.Headers.Set("x-cfw-reason", e.Reason ?? "none");
+            res.WriteString(e.Message);
+        }
+
+        return res;
+    }
 }
