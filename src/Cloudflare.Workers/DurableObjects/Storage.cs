@@ -26,13 +26,25 @@ public sealed class DurableObjectStorage
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="body">The synchronous body.</param>
     /// <returns>The body's result.</returns>
+    /// <exception cref="InvalidOperationException">The delegate returns a <see cref="Task"/> or <see cref="ValueTask"/>: the transaction would end before the work does.</exception>
     public T TransactionSync<T>(Func<T> body)
     {
         ArgumentNullException.ThrowIfNull(body);
+        if (IsTask(typeof(T))) throw AsyncBody();
         T result = default!;
-        HostBridge.Current.DoTransactionSync(_state, () => result = body());
+        HostBridge.Current.DoTransactionSync(_state, () =>
+        {
+            result = body();
+            if (result is Task or ValueTask || (result is not null && IsTask(result.GetType()))) throw AsyncBody();
+        });
         return result;
     }
+
+    private static bool IsTask(Type type) =>
+        typeof(Task).IsAssignableFrom(type) || type == typeof(ValueTask) || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ValueTask<>));
+
+    private static InvalidOperationException AsyncBody() =>
+        new("The delegate of TransactionSync returned a Task or ValueTask. A transaction is synchronous: it ends when the delegate returns, so an async body would run outside it (CFW0013). Make the body synchronous.");
 
     /// <summary>Gets the time of the next alarm.</summary>
     /// <returns>Unix milliseconds, or <see langword="null"/> when none is set.</returns>
@@ -121,7 +133,16 @@ public sealed class SqlCursor
     /// <returns>The value.</returns>
     public T Scalar<T>() => D1Scalar.Read<T>(_data);
 
+    private static object RawNumber(double number)
+    {
+        if (number != Math.Floor(number)) return number;
+        // An integer beyond 2^53 has already lost precision in the JSON number the platform produced: refuse it, as D1 does (read it as text instead).
+        if (Math.Abs(number) >= 9007199254740992d) throw new D1Exception("A number of 2^53 or more in magnitude cannot be read exactly (the platform delivers numbers as JavaScript doubles, DEC-27); CAST it to TEXT in the query.");
+        return (long)number;
+    }
+
     /// <summary>Enumerates the rows as arrays of CLR values (<c>long</c>, <c>double</c>, <c>string</c>, <c>byte[]</c> or <see langword="null"/>).</summary>
+    /// <exception cref="D1Exception">A number is 2^53 or more in magnitude (as for D1; a REAL that large is refused too, because the raw view cannot tell it from an integer).</exception>
     /// <returns>The rows.</returns>
     public IEnumerable<object?[]> Raw()
     {
@@ -135,7 +156,7 @@ public sealed class SqlCursor
                 row[c] = cell.Kind switch
                 {
                     D1CellKind.Null => null,
-                    D1CellKind.Number => cell.Number == Math.Floor(cell.Number) && Math.Abs(cell.Number) < 9007199254740992d ? (long)cell.Number : cell.Number,
+                    D1CellKind.Number => RawNumber(cell.Number),
                     D1CellKind.Text => (string)cell.Reference!,
                     _ => (byte[])cell.Reference!,
                 };

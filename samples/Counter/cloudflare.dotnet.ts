@@ -8,7 +8,7 @@ export const generated = {
     COUNTERS: bindings.durableObject({ worker, exportName: "Counter" }),
   }),
   exports: (_worker: string) => ({
-    Counter: exports.durableObject({ storage: "sqlite" }),
+    Counter: exports.durableObject({ storage: "sqlite", state: "created" }),
   }),
   triggers: (_worker: string): never[] => [],
 };

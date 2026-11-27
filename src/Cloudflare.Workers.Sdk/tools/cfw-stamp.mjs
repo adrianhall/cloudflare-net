@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // cfw-stamp: writes build-info.generated.mjs for a Worker folder (DEC-69); `--check` verifies instead.
 // Usage: node cfw-stamp.mjs <workerDir> [--check]
 import { resolve } from "node:path";

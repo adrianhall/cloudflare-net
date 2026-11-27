@@ -10,7 +10,7 @@ import bootConfig from "./dotnet/boot.generated.mjs";
 import buildInfo from "./build-info.generated.mjs";
 import config from "./host-config.generated.mjs";
 import { durableObjectImports, hostImports, stubCalls } from "./host-imports.mjs";
-import { activeTime, installSchedulerHook, isExitStatus, lingerUntilIdle, monoEntries, rescueOverdue, schedState, updateParked } from "./host-scheduler.mjs";
+import { activeTime, beginPark, canLendTo, installSchedulerHook, isExitStatus, isHolderToken, lingerUntilIdle, monoEntries, newHolder, rescueOverdue, schedState, updateParked } from "./host-scheduler.mjs";
 
 /** @typedef {{ waitUntil(p: Promise<unknown>): void }} CtxLike */
 
@@ -70,25 +70,25 @@ async function start() {
 // ---- per-isolate FIFO call lock (mutexfifo, DEC-69) ----
 /**
  * @typedef {{ id: string, n: number, t0: number, seen: number, lastPoll: number, hbHolder: Holder | null, hbSeen: number, silentMs: number, gone: boolean, dropped: boolean }} Ticket
- * @typedef {{ id: string, since: number, seen: number, orphan: boolean, done: boolean, logical: number, parked: number, parkedSince: number, parkedMs: number }} Holder
+ * @typedef {import("./host-scheduler.mjs").Holder} Holder
  */
 /** @type {{ held: Holder | null, queue: Ticket[], seq: number, suspect: { reason: string } | null, dead: boolean, recycled: boolean, lockTimeouts: number, holdTimeouts: number, orphans: number }} */
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
  * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
  * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
-export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0 };
+export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0 };
 /*@cfw:test-hooks-end*/
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -132,34 +132,45 @@ function updateParkState(h) {
 /** Active managed time of a holder. @param {Holder} h @param {number} now */
 const activeMs = (h, now) => activeTime(h, now);
 
-/** @param {string} parent @returns {boolean} */
+/**
+ * Whether a call naming `parent` is lent the holder's ticket: the parent must be the current holder's token (isolate, holder, nonce), the holder must be parked on an
+ * outbound call, and lending must not be switched off. @param {unknown} parent @returns {boolean}
+ */
 function canLend(parent) {
-  const h = lockState.held;
-  return !lendingDisabled() && h !== null && h.id === parent && h.parked > 0 && !h.done;
+  return canLendTo(lockState.held, parent, isolateId(), lendingDisabled());
 }
 
 /**
- * Wraps an outbound import that can re-enter this isolate (a Durable Object stub call): the calling holder is parked while the call is outstanding and the
- * callee is told the holder's id. The .NET-visible signature does not contain the token.
+ * The cap on a park of an outbound call (CloudflareMaxOutboundParkMs): past it the parked time counts as active again. A test-hooks build may shorten it.
+ * Workflow `step.*` parks are not capped (P4) and do not use this.
+ */
+function outboundParkCap() {
+  let ms = config.maxOutboundParkMs;
+  /*@cfw:test-hooks-start*/
+  if (testHooks.outboundParkCapMs > 0) ms = testHooks.outboundParkCapMs;
+  /*@cfw:test-hooks-end*/
+  return ms;
+}
+
+/**
+ * Wraps an outbound import that can re-enter this isolate (a Durable Object stub call). Managed code passes the token of its invocation as the first argument;
+ * only when it is the current lock holder's token is the holder parked while the call is outstanding and the callee told the holder's token. A call from an
+ * unlocked context (a synchronous handler, work after the lock was released) parks nothing and sends the callee no token. The wrapped function receives the
+ * validated token (or null) first; the .NET-visible signature carries the invocation token and nothing else new.
  * @template {any[]} A
  * @template R
  * @param {(token: string | null, ...args: A) => Promise<R>} fn
- * @returns {(...args: A) => Promise<R>}
+ * @returns {(invocationToken: string | null, ...args: A) => Promise<R>}
  */
 function parking(fn) {
-  return async (...args) => {
-    const h = lockState.held;
-    if (h) {
-      h.parked++;
-      updateParkState(h);
-    }
+  return async (invocationToken, ...args) => {
+    const park = beginPark(lockState.held, invocationToken, isolateId(), { capMs: outboundParkCap() });
+    if (park) peaks.parks++;
+    else if (invocationToken) peaks.refusedParks++; // a token that is not the current holder's: work that outlived its lock, or a stale or forged token
     try {
-      return await fn(h ? h.id : null, ...args);
+      return await fn(park ? park.token : null, ...args);
     } finally {
-      if (h) {
-        h.parked--;
-        updateParkState(h);
-      }
+      park?.end();
     }
   };
 }
@@ -246,7 +257,7 @@ async function acquire(id, signal, parent) {
       }
       if (!lockState.held && lockState.queue[0] === ticket) {
         lockState.queue.shift();
-        lockState.held = { id, since: now, seen: now, orphan: false, done: false, logical: 1, parked: 0, parkedSince: 0, parkedMs: 0 };
+        lockState.held = newHolder(isolateId(), id, now);
         peaks.acquisitions++;
         if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
         peaks.lastTicket = ticket.n;
@@ -256,7 +267,7 @@ async function acquire(id, signal, parent) {
         removeTicket(ticket);
         lockState.lockTimeouts++;
         // A call made from the holder's own tree that could not be lent the ticket is a re-entry (DEC-73 fallback), not an ordinary wait.
-        if (parent && lockState.held?.id === parent) throw new CfwError(503, "lock-reentry", `a call made from a call that holds the .NET runtime lock waited longer than ${lockTimeout()} ms; lock lending is off or the call is not nested`);
+        if (parent && isHolderToken(lockState.held, parent, isolateId())) throw new CfwError(503, "lock-reentry", `a call made from a call that holds the .NET runtime lock waited longer than ${lockTimeout()} ms; lock lending is off or the call is not nested`);
         throw new CfwError(503, "lock-timeout", `waited longer than ${lockTimeout()} ms for the .NET runtime lock`);
       }
       await sleep1();
@@ -307,7 +318,9 @@ const isDeadRuntimeError = (e) => /Program terminated with exit\(|Runtime module
  * Runs one managed call. `isAsync` decides (after the runtime is ready) whether the call takes the per-isolate lock; sync calls bypass
  * the lock and the linger. `ctxLike` is the ExecutionContext or DurableObjectState; `signal` is request.signal when there is one.
  * @template T
- * @param {{ id: string, ctxLike?: CtxLike, isAsync: boolean | ((exports: any) => boolean), call: (exports: any) => T | Promise<T>, signal?: AbortSignal, parent?: string }} options
+ * `call` receives the invocation token (the lock holder's, also for a call lent its ticket; null when the call holds no lock): managed code passes it back on outbound
+ * imports that can park the holder. `parent` is the token an inbound call names as its caller; it is validated by `canLend`, never trusted.
+ * @param {{ id: string, ctxLike?: CtxLike, isAsync: boolean | ((exports: any) => boolean), call: (exports: any, token: string | null) => T | Promise<T>, signal?: AbortSignal, parent?: string }} options
  * @returns {Promise<T>}
  */
 export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
@@ -324,7 +337,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     }
     const rt = await ensureRuntime();
     async = typeof isAsync === "function" ? isAsync(rt.exports) : isAsync;
-    if (!async) return await call(rt.exports);
+    if (!async) return await call(rt.exports, null);
     let locked = true;
     /*@cfw:test-hooks-start*/
     locked = !testHooks.disableLock;
@@ -358,7 +371,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     /** @type {Promise<T>} */
     let p;
     try {
-      p = Promise.resolve(call(rt.exports));
+      p = Promise.resolve(call(rt.exports, locked ? (tree ?? /** @type {Holder} */ (lockState.held)).token : null));
     } catch (e) {
       peaks.active--;
       if (locked) tree ? endLogical() : releaseLock(id);

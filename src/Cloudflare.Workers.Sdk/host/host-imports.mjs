@@ -141,7 +141,7 @@ async function fetchStart(url, method, headerText, body, redirect, controllerId)
       const colon = line.indexOf(":");
       if (colon > 0) headers.append(line.slice(0, colon), line.slice(colon + 1));
     }
-    const response = await fetch(url, { method, headers, body: body && body.length ? body : undefined, redirect: /** @type {RequestRedirect} */ (redirect), signal: controller.signal });
+    const response = await fetch(url, { method, headers, body: body && body.length ? /** @type {BodyInit} */ (body) : undefined, redirect: /** @type {RequestRedirect} */ (redirect), signal: controller.signal });
     const bytes = new Uint8Array(await response.arrayBuffer());
     const head = `${response.status}\n${headerLines(response.headers)}`;
     return putResult(encodeFrame(KIND_RESPONSE, head, bytes));
@@ -541,8 +541,9 @@ export const stubCalls = {
     const { head, body } = decodeFrame(frame, KIND_REQUEST);
     const { method, url, headers } = parseRequestHead(head);
     const init = new Headers(headers);
+    init.delete("x-cfw-parent"); // never forward a header the user's code copied from somewhere: the host sets it only for its own, validated token
     if (token) init.set("x-cfw-parent", token);
-    const response = await stubOf(envHandle, binding, isName, value, hint).fetch(new Request(url, { method, headers: init, body: method === "GET" || method === "HEAD" || body.length === 0 ? undefined : body }));
+    const response = await stubOf(envHandle, binding, isName, value, hint).fetch(new Request(url, { method, headers: init, body: method === "GET" || method === "HEAD" || body.length === 0 ? undefined : /** @type {BodyInit} */ (body) }));
     return putResult(encodeFrame(KIND_RESPONSE, `${response.status}\n${headerLines(response.headers)}`, new Uint8Array(await response.arrayBuffer())));
   },
 };

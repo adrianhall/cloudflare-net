@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // cfw-config: turns the build manifest into the generated config fragment and the Worker entry module (spec §9.2, DEC-07, DEC-76, DEC-78).
 //   --mode fragment   writes cloudflare.dotnet.ts in the project root (every build, after CoreCompile); with --verify it compares instead
 //                     of writing and fails with CFW2009 when the committed file is stale (DEC-38)
@@ -76,7 +77,7 @@ export function renderFragment(manifest, entrypoint) {
   const exportLines = [];
   for (const o of [...(manifest.durableObjects ?? [])].sort((x, y) => (x.class < y.class ? -1 : x.class > y.class ? 1 : 0))) {
     if (o.renamedFrom) exportLines.push(`    ${o.renamedFrom}: exports.durableObject({ state: "renamed", renamedTo: ${JSON.stringify(o.class)} }),`);
-    exportLines.push(`    ${o.class}: exports.durableObject({ storage: "sqlite" }),`);
+    exportLines.push(`    ${o.class}: exports.durableObject({ storage: "sqlite", state: "created" }),`);
   }
   // Triggers: one `scheduled` per distinct cron expression and one `queue` consumer per queue, sorted so the fragment is deterministic.
   /** @type {string[]} */

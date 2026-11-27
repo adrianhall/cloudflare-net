@@ -1,3 +1,4 @@
+// @ts-check
 // Runtime-pack version policy shared by cfw-stage (patch counts), cfw-scan (allow list) and the tests. Self-contained: publish copies it
 // to bin/worker.reports/tools/ next to cfw-scan.mjs.
 

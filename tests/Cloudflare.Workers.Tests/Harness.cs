@@ -19,7 +19,7 @@ internal static class Harness
         byte[] response;
         if (route >= 0 && (route & 1) == 1)
         {
-            var id = await Entry.HandleFetchAsync(route, 1, 2, frame);
+            var id = await Entry.HandleFetchAsync(route, 1, 2, frame, null);
             response = Entry.TakeResult(id);
         }
         else

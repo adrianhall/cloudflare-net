@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // cfw-report: size report and budget gate (spec §9.1 steps 5-6). Writes size-report.json and size-report.md to --reports-dir (outside the
 // Worker folder), prints a console table and copies verify-stamp.mjs and cfw-scan.mjs (+ data/) into <reports-dir>/tools/ for the
 // template's npm `predeploy` script and the bundle scan after `cf build` (DEC-76).

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // cfw-scan: scan built Worker output for runtime-codegen constructs that workerd forbids (US-RT-01, DEC-50, spec §6.1 rule 1).
 // Hardened port of spikes/shared/cli/cfw-scan.mjs. Text-based and deliberately conservative: it reports every textual match with
 // file(line,col) and a snippet. Reviewed sites are accepted only through a count-pinned allow list keyed by the tested runtime version
@@ -92,10 +93,11 @@ export function stripComments(src) {
       if (c === '"') { state = "dq"; i++; continue; }
       if (c === "`") { ctx.push("tpl"); state = "tpl"; i++; continue; }
       if (c === "/" && regexAllowed()) { state = "regex"; inClass = false; i++; continue; }
-      if (c === "{" && ctx.length && typeof ctx.at(-1) === "object") ctx.at(-1).expr++;
-      if (c === "}" && ctx.length && typeof ctx.at(-1) === "object") {
-        if (ctx.at(-1).expr === 0) { ctx.pop(); state = "tpl"; i++; continue; }
-        ctx.at(-1).expr--;
+      const top = /** @type {{ expr: number } | undefined} */ (typeof ctx.at(-1) === "object" ? ctx.at(-1) : undefined);
+      if (c === "{" && top) top.expr++;
+      if (c === "}" && top) {
+        if (top.expr === 0) { ctx.pop(); state = "tpl"; i++; continue; }
+        top.expr--;
       }
       i++; continue;
     }
@@ -174,7 +176,7 @@ export function scanPaths(paths, { allow = new Set(), allowEntries = [], cwd = p
         const rel = relative(cwd, f);
         const hit = allowEntries.find((a) => a.rule === x.rule && rel.endsWith(a.file) && x.snippet.includes(a.contains));
         if (hit) {
-          matchedPerEntry.set(hit, matchedPerEntry.get(hit) + 1);
+          matchedPerEntry.set(hit, (matchedPerEntry.get(hit) ?? 0) + 1);
           accepted.push({ file: rel, ...x, reason: hit.reason });
         } else findings.push({ file: rel, ...x });
       }

@@ -8,6 +8,7 @@
 //   POST /__cfw/lending?disable=1|0      disable or enable DEC-73 lock lending (negative control of WT-ASYNC-NEST)
 //   POST /__cfw/lock-timeout?ms=N        shorten the lock timeout (0 restores the configured one)
 //   POST /__cfw/hold-timeout?ms=N        shorten the hold timeout (0 restores the configured one)
+//   POST /__cfw/park-cap?ms=N            shorten the cap on a park of an outbound call (0 restores the configured one)
 import { lockSummary, resetPeaks, testHooks } from "./host.mjs";
 
 /**
@@ -37,6 +38,10 @@ export function testFetch(request) {
   if (url.pathname === "/__cfw/hold-timeout" && request.method === "POST") {
     testHooks.holdTimeoutMs = Number(url.searchParams.get("ms") ?? 0);
     return Response.json({ holdTimeoutMs: testHooks.holdTimeoutMs });
+  }
+  if (url.pathname === "/__cfw/park-cap" && request.method === "POST") {
+    testHooks.outboundParkCapMs = Number(url.searchParams.get("ms") ?? 0);
+    return Response.json({ outboundParkCapMs: testHooks.outboundParkCapMs });
   }
   return new Response("unknown test hook", { status: 404 });
 }

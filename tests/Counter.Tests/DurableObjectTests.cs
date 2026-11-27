@@ -242,6 +242,62 @@ public class AlarmTests
     }
 }
 
+[Collection("host-bridge")]
+[Trait("Suite", "UT-DO-ALARM")]
+public class AlarmFailureTests
+{
+    [Fact]
+    public async Task A_failing_alarm_throws_to_the_platform_keeps_its_state_and_succeeds_on_the_retry()
+    {
+        using var app = new CounterApp_();
+        var stub = app.Stub("alarm-retry");
+        await stub.IncrementAsync(9);
+        await stub.FailAlarmsUntil(2);
+        await stub.ScheduleAlarmAsync(0);
+        var failure = await Assert.ThrowsAnyAsync<Exception>(async () => await app.Host.FireAlarmAsync("COUNTERS", "alarm-retry", retryCount: 0));
+        Assert.Contains("alarm failure on purpose (retry 0)", failure.ToString());
+        Assert.Equal(9, await stub.Get());
+        Assert.Equal(0, await stub.Alarms());
+        Assert.Contains(app.Host.Logs, l => l.Level == Cloudflare.Workers.Logging.LogLevel.Error && l.Json.Contains("alarm failure on purpose"));
+        await Assert.ThrowsAnyAsync<Exception>(async () => await app.Host.FireAlarmAsync("COUNTERS", "alarm-retry", retryCount: 1));
+        Assert.Equal(9, await stub.Get());
+        await app.Host.FireAlarmAsync("COUNTERS", "alarm-retry", retryCount: 2);
+        Assert.Equal(0, await stub.Get());
+        Assert.Equal(1, await stub.Alarms());
+        Assert.Contains(app.Host.Logs, l => l.Message == "Alarm fired (retry 2), count reset");
+    }
+}
+
+[Collection("host-bridge")]
+[Trait("Suite", "UT-DO-STORAGE")]
+public class StorageGuardTests
+{
+    [Theory]
+    [InlineData("object")]
+    [InlineData("task")]
+    public async Task An_asynchronous_transaction_body_is_refused_at_run_time_and_rolled_back(string mode)
+    {
+        using var app = new CounterApp_();
+        var stub = app.Stub("async-tx-" + mode);
+        await stub.IncrementAsync(3);
+        var failure = await Assert.ThrowsAnyAsync<Exception>(async () => await stub.AsyncTransactionGuard(mode));
+        Assert.Contains("CFW0013", failure.ToString());
+        Assert.Equal(3, await stub.Get());
+    }
+
+    [Fact]
+    public async Task Raw_refuses_a_number_of_2_to_the_53_or_more_like_D1_does()
+    {
+        using var app = new CounterApp_();
+        var stub = app.Stub("raw-big");
+        await stub.AddNote("small", 1.5);
+        Assert.Single(await stub.NotesRaw());
+        await stub.AddNote("big", 9007199254740992d);
+        var failure = await Assert.ThrowsAnyAsync<Exception>(async () => await stub.NotesRaw());
+        Assert.Contains("2^53", failure.ToString());
+    }
+}
+
 internal sealed class ManualTime(DateTimeOffset start) : TimeProvider
 {
     public override DateTimeOffset GetUtcNow() => start;

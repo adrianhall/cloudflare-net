@@ -143,8 +143,11 @@ describe("WT-CRON", () => {
     assert.match(worker.log(), /"msg":"Heartbeat \*\/5 \* \* \* \*"/);
     await call("PUT", "/kv/cron%3Apoison", "poisoned");
     const failed = await call("GET", "/cdn-cgi/handler/scheduled?cron=0+0+1+1+*");
-    assert.notEqual(failed.status, 200, "an unhandled exception fails the scheduled event");
+    assert.equal(failed.status, 500, "an unhandled exception fails the scheduled event with the platform's 500");
+    assert.equal(failed.text, "exception", "the platform reports a handler exception, not a host or loader error");
     assert.match(worker.log(), /yearly failed: poisoned/);
+    assert.match(worker.log(), /System\.InvalidOperationException/, "the managed exception is the one that failed the event");
+    assert.doesNotMatch(worker.log(), /ReferenceError|is not defined/, "no JavaScript error of the host hides the handler's exception");
     await call("DELETE", "/kv/cron%3Apoison");
     assert.equal((await call("GET", "/cdn-cgi/handler/scheduled?cron=0+0+1+1+*")).status, 200);
     assert.equal(await waitForKey("cron:yearly"), "0 0 1 1 *");

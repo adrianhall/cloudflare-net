@@ -68,10 +68,10 @@ internal static partial class HostImports
     internal static partial string DoNewId(int env, string binding, string? jurisdiction);
 
     [JSImport("doRpcStart", "cfw")]
-    internal static partial Task<string> DoRpcStart(int env, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson);
+    internal static partial Task<string> DoRpcStart(string? invocationToken, int env, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson);
 
     [JSImport("doFetchStart", "cfw")]
-    internal static partial Task<int> DoFetchStart(int env, string binding, bool isName, string value, string? locationHint, byte[] frame);
+    internal static partial Task<int> DoFetchStart(string? invocationToken, int env, string binding, bool isName, string value, string? locationHint, byte[] frame);
 
     [JSImport("takeSchema", "cfw")]
     internal static partial byte[] TakeSchema(int id);
@@ -136,10 +136,10 @@ internal sealed class BrowserHostBridge : IHostBridge
     public string DoNewId(int envHandle, string binding, string? jurisdiction) => HostImports.DoNewId(envHandle, binding, jurisdiction);
 
     public Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson) =>
-        HostImports.DoRpcStart(envHandle, binding, isName, value, locationHint, methodId, argsJson);
+        HostImports.DoRpcStart(InvocationToken.Current, envHandle, binding, isName, value, locationHint, methodId, argsJson);
 
     public Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame) =>
-        HostImports.DoFetchStart(envHandle, binding, isName, value, locationHint, requestFrame);
+        HostImports.DoFetchStart(InvocationToken.Current, envHandle, binding, isName, value, locationHint, requestFrame);
 
     public byte[] TakeSchema(int id) => HostImports.TakeSchema(id);
 

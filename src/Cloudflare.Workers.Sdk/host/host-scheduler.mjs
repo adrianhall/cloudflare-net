@@ -174,3 +174,96 @@ export function updateParked(holder, now) {
 export function activeTime(holder, now) {
   return now - holder.since - holder.parkedMs - (holder.parkedSince === 0 ? 0 : now - holder.parkedSince);
 }
+
+// ---- lending tokens and park attribution (DEC-73): pure functions, so Node tests can run them ----
+/**
+ * @typedef {{ id: string, token: string, since: number, seen: number, orphan: boolean, done: boolean, logical: number, outbound: number, parked: number, parkedSince: number, parkedMs: number }} Holder
+ */
+
+/** A fresh nonce (128 bits). Called when a holder is created, inside a request: never at module scope. */
+export function newNonce() {
+  return crypto.randomUUID().replaceAll("-", "");
+}
+
+/**
+ * Creates the lock holder of an invocation. Its token is `<isolateId>:<holderId>:<nonce>`; only the host and the managed code of this invocation ever see it.
+ * @param {string} isolate
+ * @param {string} id
+ * @param {number} now
+ * @param {string} [nonce] a test seam
+ * @returns {Holder}
+ */
+export function newHolder(isolate, id, now, nonce = newNonce()) {
+  return { id, token: `${isolate}:${id}:${nonce}`, since: now, seen: now, orphan: false, done: false, logical: 1, outbound: 0, parked: 0, parkedSince: 0, parkedMs: 0 };
+}
+
+/** Compares two strings without stopping at the first difference. @param {string} a @param {string} b */
+function sameText(a, b) {
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+/**
+ * Whether `token` is the token of this holder in this isolate: the isolate id equals ours, it names the holder, and the nonce is the one minted for the holder.
+ * Anything else (a forged or stale token, a token of another isolate, a client's header) is not.
+ * @param {Holder | null} holder the current holder
+ * @param {unknown} token
+ * @param {string} isolate this isolate's id
+ */
+export function isHolderToken(holder, token, isolate) {
+  if (!holder || holder.done || typeof token !== "string" || token.length > 200) return false;
+  const parts = token.split(":");
+  if (parts.length !== 3 || parts[2].length < 16) return false;
+  return sameText(parts[0], isolate) && sameText(parts[1], holder.id) && sameText(token, holder.token);
+}
+
+/**
+ * A call may be lent the holder's ticket only when its parent token is the current holder's AND the holder has an outstanding outbound call (it is waiting for
+ * exactly the call that arrives, so nothing else can run managed code).
+ * @param {Holder | null} holder @param {unknown} token @param {string} isolate @param {boolean} [disabled]
+ */
+export function canLendTo(holder, token, isolate, disabled = false) {
+  return !disabled && holder !== null && holder.outbound > 0 && isHolderToken(holder, token, isolate);
+}
+
+/**
+ * Starts the park of an outbound call. The caller proves who it is with the invocation token its managed code passed: only the current holder's own token parks
+ * the holder (and is forwarded to the callee as its parent); an unlocked caller (a synchronous handler, work after the lock was released) parks nothing and
+ * forwards no token. A park of an outbound call counts as parked time only for `capMs`: after that the time is active again (the hold timeout, the suspect state
+ * and the recycle apply); a `capMs` of 0 or less never caps (Workflow steps, P4). `outbound`, which lending needs, keeps counting until the call ends.
+ * @param {Holder | null} holder the current holder
+ * @param {unknown} token the invocation token passed by managed code
+ * @param {string} isolate
+ * @param {{ capMs: number, now?: () => number, setTimer?: (fn: () => void, ms: number) => any, clearTimer?: (t: any) => void }} options
+ * @returns {{ token: string, end: () => void } | null}
+ */
+export function beginPark(holder, token, isolate, { capMs, now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+  if (!holder || !isHolderToken(holder, token, isolate)) return null;
+  holder.outbound++;
+  holder.parked++;
+  updateParked(holder, now());
+  let counted = true;
+  let timer = null;
+  if (capMs > 0) {
+    timer = setTimer(() => {
+      timer = null;
+      if (!counted) return;
+      counted = false;
+      holder.parked--;
+      updateParked(holder, now());
+    }, capMs);
+  }
+  let ended = false;
+  return {
+    token: holder.token,
+    end() {
+      if (ended) return;
+      ended = true;
+      if (timer !== null) clearTimer(timer);
+      holder.outbound--;
+      if (counted) holder.parked--;
+      updateParked(holder, now());
+    },
+  };
+}

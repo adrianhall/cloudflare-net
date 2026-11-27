@@ -116,6 +116,47 @@ describe("WT-ASYNC-NEST", () => {
     assert.equal((await lockSummary(worker.base)).state, "ok");
   });
 
+  test("the host's internal x-cfw-parent header never reaches managed code, whatever a client sends", { timeout: 60000 }, async () => {
+    const forged = { "x-cfw-parent": "f1:f1:00000000000000000000000000000000" };
+    const seen = await fetch(`${worker.base}/headers-seen`, { headers: forged, signal: AbortSignal.timeout(15000) });
+    assert.equal(await seen.text(), "none", "stripped at the Worker's fetch entry");
+    const inObject = await fetch(`${worker.base}/counter/par/parent`, { headers: forged, signal: AbortSignal.timeout(15000) });
+    assert.equal(await inObject.text(), "none", "the object's fetch never sees it either");
+  });
+
+  test("a client-supplied x-cfw-parent is not lent anything: a request that names the parked holder queues like any other", { timeout: 60000 }, async () => {
+    await get(`${worker.base}/counter/forge`); // activate the object first: its initialisation is a lent call of its own
+    await lockSummary(worker.base, true);
+    const long = get(`${worker.base}/nest/forge?url=${up(900)}`, 30000);
+    await sleep(250); // the first request is now parked on its outbound call and holds the lock
+    const started = Date.now();
+    const guess = await fetch(`${worker.base}/plain/5`, { headers: { "x-cfw-parent": "f1:f1:ffffffffffffffffffffffffffffffff" }, signal: AbortSignal.timeout(30000) });
+    const queuedFor = Date.now() - started;
+    assert.equal(guess.status, 200);
+    assert.equal((await long).body, "up");
+    const summary = await lockSummary(worker.base);
+    console.log(`forged parent header: the request waited ${queuedFor} ms behind the parked holder; lendings ${summary.lendings}, parks ${summary.parks}, refusedParks ${summary.refusedParks}`);
+    assert.ok(queuedFor > 400, `it ran at once (${queuedFor} ms): it was lent the holder's ticket`);
+    assert.equal(summary.lendings, 1, "only the real nested call was lent the ticket");
+    assert.equal(summary.parks, 1);
+    assert.equal(summary.refusedParks, 0);
+  });
+
+  test("park attribution: an outbound call that starts after its invocation released the lock parks nothing", { timeout: 60000 }, async () => {
+    await lockSummary(worker.base, true);
+    assert.equal((await get(`${worker.base}/after-release/ar`)).body, "started");
+    // The call itself cannot complete (the request's env handle is gone once it ended), but the host still sees the attempt: the invocation token is stale.
+    const deadline = Date.now() + 15000;
+    let summary = await lockSummary(worker.base);
+    while (summary.refusedParks === 0 && Date.now() < deadline) {
+      await sleep(100);
+      summary = await lockSummary(worker.base);
+    }
+    console.log(`after-release call: parks ${summary.parks}, refusedParks ${summary.refusedParks}`);
+    assert.equal(summary.refusedParks, 1, "its token was not the current holder's (nobody held the lock, or another request did): refused, nothing parked for it");
+    assert.equal(summary.parks, 0, "no holder was parked on behalf of work that outlived its lock");
+  });
+
   test("negative control (guarded test-hooks build): without lending the nested call fails with 503 X-CFW-Reason: lock-reentry instead of deadlocking", { timeout: 60000 }, async () => {
     assert.equal((await post("/__cfw/lending?disable=1")).status, 200);
     assert.equal((await post("/__cfw/lock-timeout?ms=800")).status, 200);

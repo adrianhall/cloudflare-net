@@ -1,0 +1,13 @@
+{
+  "name": "cfw-typecheck",
+  "private": true,
+  "type": "module",
+  "description": "Dev-only: tsc --noEmit over the host and tool scripts (checkJs). Nothing here ships.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

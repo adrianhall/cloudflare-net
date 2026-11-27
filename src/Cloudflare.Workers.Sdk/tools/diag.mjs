@@ -1,3 +1,4 @@
+// @ts-check
 // Canonical MSBuild diagnostics: `origin: error CFWxxxx: text` is picked up by the Exec task and shown as a build error.
 
 /**

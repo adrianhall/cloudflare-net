@@ -14,7 +14,7 @@ public class DefaultsTests
         "MetadataUpdaterSupport", "NullabilityInfoContextSupport", "EnableUnsafeBinaryFormatterSerialization", "WasmBuildNative", "WasmBundlerFriendlyBootConfig",
         "GenerateDocumentationFile", "Nullable", "ImplicitUsings", "LangVersion", "EnableTrimAnalyzer", "EnableAotAnalyzer", "OutputType", "AllowUnsafeBlocks",
         "EmitCompilerGeneratedFiles", "CloudflareAot", "CloudflareAotHint", "CloudflareSizeBudgetKB", "CloudflareSizeBudgetMode", "CloudflareGcNurseryMB",
-        "CloudflareLockTimeoutMs", "CloudflareHoldTimeoutMs", "CloudflareAllowUntestedRuntime", "CloudflareMaxBodyBytes", "CloudflareDetailedErrors",
+        "CloudflareLockTimeoutMs", "CloudflareHoldTimeoutMs", "CloudflareAllowUntestedRuntime", "CloudflareMaxBodyBytes", "CloudflareMaxOutboundParkMs", "CloudflareDetailedErrors",
         "CloudflareConfigFragmentPath", "CloudflareVerifyGeneratedConfig", "CloudflareWorkerDir", "CloudflareTestHooks", "CloudflarePublish", "CloudflareSdkVersion", "CompilerGeneratedFilesOutputPath",
     ];
 
@@ -44,7 +44,7 @@ public class DefaultsTests
             ["ImplicitUsings"] = "enable", ["LangVersion"] = "latest", ["EnableTrimAnalyzer"] = "true", ["EnableAotAnalyzer"] = "true", ["OutputType"] = "Exe",
             ["AllowUnsafeBlocks"] = "true", ["EmitCompilerGeneratedFiles"] = "true", ["CloudflareAot"] = "false", ["CloudflareAotHint"] = "true",
             ["CloudflareSizeBudgetKB"] = "16384", ["CloudflareSizeBudgetMode"] = "Error", ["CloudflareGcNurseryMB"] = "2", ["CloudflareLockTimeoutMs"] = "30000",
-            ["CloudflareHoldTimeoutMs"] = "60000", ["CloudflareAllowUntestedRuntime"] = "false", ["CloudflareMaxBodyBytes"] = "4194304", ["CloudflareDetailedErrors"] = "false",
+            ["CloudflareHoldTimeoutMs"] = "60000", ["CloudflareAllowUntestedRuntime"] = "false", ["CloudflareMaxBodyBytes"] = "4194304", ["CloudflareMaxOutboundParkMs"] = "30000", ["CloudflareDetailedErrors"] = "false",
             ["CloudflareConfigFragmentPath"] = "cloudflare.dotnet.ts", ["CloudflareTestHooks"] = "false", ["CloudflareVerifyGeneratedConfig"] = "false", ["CloudflarePublish"] = "true", ["CloudflareSdkVersion"] = Repo.Version,
         };
         foreach (var (name, value) in expected) Assert.Equal(value, p[name]);

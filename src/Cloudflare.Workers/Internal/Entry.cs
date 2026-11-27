@@ -77,10 +77,12 @@ public static partial class Entry
     /// <param name="envHandle">The host handle of <c>env</c>.</param>
     /// <param name="contextHandle">The host handle of the execution context.</param>
     /// <param name="requestFrame">The HTTP request frame.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A result id; pull the response frame with <see cref="TakeResult"/>.</returns>
     [JSExport]
-    public static async Task<int> HandleFetchAsync(int route, int envHandle, int contextHandle, byte[] requestFrame)
+    public static async Task<int> HandleFetchAsync(int route, int envHandle, int contextHandle, byte[] requestFrame, string? invocationToken)
     {
+        InvocationToken.Set(invocationToken);
         var frame = await FetchPipeline.HandleAsync(s_dispatcher, route, envHandle, contextHandle, requestFrame).ConfigureAwait(false);
         return ResultStore.Put(frame);
     }
@@ -101,10 +103,14 @@ public static partial class Entry
     /// <param name="contextHandle">The host handle of the execution context.</param>
     /// <param name="cron">The cron expression that fired.</param>
     /// <param name="scheduledTimeMs">The scheduled time in Unix milliseconds.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A task that faults when the handler failed.</returns>
     [JSExport]
-    public static Task HandleScheduledAsync(int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs) =>
-        TriggerPipeline.ScheduledAsync(s_dispatcher, index, envHandle, contextHandle, cron, scheduledTimeMs);
+    public static async Task HandleScheduledAsync(int index, int envHandle, int contextHandle, string cron, double scheduledTimeMs, string? invocationToken)
+    {
+        InvocationToken.Set(invocationToken);
+        await TriggerPipeline.ScheduledAsync(s_dispatcher, index, envHandle, contextHandle, cron, scheduledTimeMs).ConfigureAwait(false);
+    }
 
     /// <summary>Runs a synchronous queue consumer (no lock).</summary>
     /// <param name="index">The handler index from the manifest.</param>
@@ -121,10 +127,14 @@ public static partial class Entry
     /// <param name="envHandle">The host handle of <c>env</c>.</param>
     /// <param name="contextHandle">The host handle of the execution context.</param>
     /// <param name="batchFrame">The batch frame: UTF-8 JSON.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A result id; pull the instruction lines with <see cref="TakeResult"/>.</returns>
     [JSExport]
-    public static async Task<int> HandleQueueAsync(int index, int envHandle, int contextHandle, byte[] batchFrame) =>
-        ResultStore.Put(await TriggerPipeline.QueueAsync(s_dispatcher, index, envHandle, contextHandle, batchFrame).ConfigureAwait(false));
+    public static async Task<int> HandleQueueAsync(int index, int envHandle, int contextHandle, byte[] batchFrame, string? invocationToken)
+    {
+        InvocationToken.Set(invocationToken);
+        return ResultStore.Put(await TriggerPipeline.QueueAsync(s_dispatcher, index, envHandle, contextHandle, batchFrame).ConfigureAwait(false));
+    }
 
     /// <summary>Constructs a Durable Object (synchronous). The host calls it once per activation, after the runtime is ready.</summary>
     /// <param name="typeId">The type id of the manifest's <c>durableObjects</c> order.</param>
@@ -141,9 +151,14 @@ public static partial class Entry
 
     /// <summary>Runs <c>OnInitAsync</c> once per object (DEC-74). The host calls it under the lock and awaits it before every event.</summary>
     /// <param name="objectHandle">The managed object handle.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A task that faults when the initialisation failed.</returns>
     [JSExport]
-    public static Task InitObjectAsync(int objectHandle) => Obj(objectHandle).EnsureInitializedAsync();
+    public static async Task InitObjectAsync(int objectHandle, string? invocationToken)
+    {
+        InvocationToken.Set(invocationToken);
+        await Obj(objectHandle).EnsureInitializedAsync().ConfigureAwait(false);
+    }
 
     /// <summary>Runs a synchronous RPC method (no lock).</summary>
     /// <param name="objectHandle">The managed object handle.</param>
@@ -168,10 +183,12 @@ public static partial class Entry
     /// <param name="objectHandle">The managed object handle.</param>
     /// <param name="methodId">The method id of the manifest.</param>
     /// <param name="argsJson">A JSON array of the arguments.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>The JSON result.</returns>
     [JSExport]
-    public static async Task<string> InvokeObjectAsync(int objectHandle, int methodId, string argsJson)
+    public static async Task<string> InvokeObjectAsync(int objectHandle, int methodId, string argsJson, string? invocationToken)
     {
+        InvocationToken.Set(invocationToken);
         try
         {
             return await ObjectDispatcher.InvokeRpcAsync(Obj(objectHandle), methodId, argsJson).ConfigureAwait(false);
@@ -186,10 +203,12 @@ public static partial class Entry
     /// <summary>Runs the object's <c>FetchAsync</c> for a forwarded request.</summary>
     /// <param name="objectHandle">The managed object handle.</param>
     /// <param name="requestFrame">The HTTP request frame.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A result id; pull the response frame with <see cref="TakeResult"/>.</returns>
     [JSExport]
-    public static async Task<int> ObjectFetchAsync(int objectHandle, byte[] requestFrame)
+    public static async Task<int> ObjectFetchAsync(int objectHandle, byte[] requestFrame, string? invocationToken)
     {
+        InvocationToken.Set(invocationToken);
         var obj = Obj(objectHandle);
         try
         {
@@ -208,10 +227,12 @@ public static partial class Entry
     /// <param name="objectHandle">The managed object handle.</param>
     /// <param name="retryCount">The retry count of this delivery.</param>
     /// <param name="isRetry">Whether this delivery is a retry.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation (<see langword="null"/> when it holds no lock); see <see cref="InvocationToken"/>.</param>
     /// <returns>A task that faults when the alarm handler failed.</returns>
     [JSExport]
-    public static async Task ObjectAlarmAsync(int objectHandle, int retryCount, bool isRetry)
+    public static async Task ObjectAlarmAsync(int objectHandle, int retryCount, bool isRetry, string? invocationToken)
     {
+        InvocationToken.Set(invocationToken);
         try
         {
             await Obj(objectHandle).AlarmAsync(new DurableObjects.AlarmInfo(retryCount, isRetry)).ConfigureAwait(false);

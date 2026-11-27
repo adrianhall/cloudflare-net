@@ -141,7 +141,7 @@ public class RouteTests
     {
         var response = Entry.HandleFetch(0, 1, 2, [1, 2, 3]);
         Assert.Equal(500, FrameCodec.DecodeResponse(response).Status);
-        var asyncResponse = Entry.TakeResult(await Entry.HandleFetchAsync(1, 1, 2, [9]));
+        var asyncResponse = Entry.TakeResult(await Entry.HandleFetchAsync(1, 1, 2, [9], null));
         Assert.Equal(500, FrameCodec.DecodeResponse(asyncResponse).Status);
     }
 

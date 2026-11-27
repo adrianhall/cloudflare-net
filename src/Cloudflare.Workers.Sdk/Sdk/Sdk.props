@@ -66,6 +66,7 @@
     <CloudflareHoldTimeoutMs Condition="'$(CloudflareHoldTimeoutMs)' == ''">60000</CloudflareHoldTimeoutMs>
     <CloudflareAllowUntestedRuntime Condition="'$(CloudflareAllowUntestedRuntime)' == ''">false</CloudflareAllowUntestedRuntime>
     <CloudflareMaxBodyBytes Condition="'$(CloudflareMaxBodyBytes)' == ''">4194304</CloudflareMaxBodyBytes>
+    <CloudflareMaxOutboundParkMs Condition="'$(CloudflareMaxOutboundParkMs)' == ''">30000</CloudflareMaxOutboundParkMs>
     <CloudflareDetailedErrors Condition="'$(CloudflareDetailedErrors)' == ''">false</CloudflareDetailedErrors>
     <CloudflareConfigFragmentPath Condition="'$(CloudflareConfigFragmentPath)' == ''">cloudflare.dotnet.ts</CloudflareConfigFragmentPath>
     <CloudflareVerifyGeneratedConfig Condition="'$(CloudflareVerifyGeneratedConfig)' == '' and ('$(ContinuousIntegrationBuild)' == 'true' or '$(CI)' == 'true')">true</CloudflareVerifyGeneratedConfig>

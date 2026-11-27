@@ -62,15 +62,20 @@ public sealed class OrderService(Env env, ILogger<OrderService> logger, IClock c
 /// <summary>The API key check of the admin routes.</summary>
 public static class ApiKey
 {
-    /// <summary>Compares the presented key with the secret in constant time: the time depends on the longer of the two, not on where they differ. A missing key or secret never matches.</summary>
+    /// <summary>
+    /// Compares the presented key with the secret in constant time: the time depends on the longer of the two, not on where they differ. Fails closed: a missing or empty key and a missing
+    /// or empty secret never match (an empty secret must not let an empty header in).
+    /// </summary>
     /// <param name="presented">The header value, or <see langword="null"/>.</param>
     /// <param name="secret">The configured secret.</param>
     /// <returns>True when both are present and equal.</returns>
     public static bool Matches(string? presented, Secret secret)
     {
-        if (presented is null || !secret.HasValue) return false;
+        if (string.IsNullOrEmpty(presented) || !secret.HasValue) return false;
+        var configured = secret.Reveal();
+        if (configured.Length == 0) return false;
         var a = System.Text.Encoding.UTF8.GetBytes(presented);
-        var b = System.Text.Encoding.UTF8.GetBytes(secret.Reveal());
+        var b = System.Text.Encoding.UTF8.GetBytes(configured);
         var difference = a.Length ^ b.Length;
         for (var i = 0; i < Math.Max(a.Length, b.Length); i++)
         {

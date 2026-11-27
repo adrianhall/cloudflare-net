@@ -50,7 +50,7 @@ function responseFromFrame(frame) {
   const nullBody = status === 101 || status === 204 || status === 205 || status === 304;
   const init = new Headers();
   for (const [name, value] of headers) init.append(name, value);
-  return new Response(nullBody ? null : body, { status, headers: init });
+  return new Response(nullBody ? null : /** @type {BodyInit} */ (body), { status, headers: init });
 }
 
 /**
@@ -68,7 +68,10 @@ export async function fetch(request, env, ctx) {
     const body = await readBody(request);
     if (body === null) return problem(413);
     const url = new URL(request.url);
-    const frame = encodeFrame(KIND_REQUEST, `${request.method}\n${request.url}\n${headerLines(request.headers)}`, body);
+    // The lending header is internal: a client can send it, and nothing in a Worker's request is ever a caller's lock token, so it never reaches managed code.
+    const headers = new Headers(request.headers);
+    headers.delete("x-cfw-parent");
+    const frame = encodeFrame(KIND_REQUEST, `${request.method}\n${request.url}\n${headerLines(headers)}`, body);
     envHandle = register(env);
     ctxHandle = register(ctx);
     let route = 0;
@@ -80,7 +83,7 @@ export async function fetch(request, env, ctx) {
         route = exports.Route(request.method, url.pathname);
         return route >= 0 && (route & 1) === 1;
       },
-      call: async (exports) => (route >= 0 && (route & 1) === 1 ? exports.TakeResult(await exports.HandleFetchAsync(route, envHandle, ctxHandle, frame)) : exports.HandleFetch(route, envHandle, ctxHandle, frame)),
+      call: async (exports, token) => (route >= 0 && (route & 1) === 1 ? exports.TakeResult(await exports.HandleFetchAsync(route, envHandle, ctxHandle, frame, token)) : exports.HandleFetch(route, envHandle, ctxHandle, frame)),
     });
     return responseFromFrame(bytes);
   } catch (e) {
@@ -118,7 +121,7 @@ export async function scheduled(event, env, ctx, handlers) {
         id,
         ctxLike: ctx,
         isAsync: h.async,
-        call: async (exports) => (h.async ? await exports.HandleScheduledAsync(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime) : exports.HandleScheduled(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime)),
+        call: async (exports, token) => (h.async ? await exports.HandleScheduledAsync(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime, token) : exports.HandleScheduled(h.index, envHandle, ctxHandle, event.cron, event.scheduledTime)),
       });
     } catch (e) {
       failure ??= e;
@@ -159,7 +162,7 @@ export async function queue(batch, env, ctx, handlers) {
       id,
       ctxLike: ctx,
       isAsync: handler.async,
-      call: async (exports) => (handler.async ? exports.TakeResult(await exports.HandleQueueAsync(handler.index, envHandle, ctxHandle, frame)) : exports.HandleQueue(handler.index, envHandle, ctxHandle, frame)),
+      call: async (exports, token) => (handler.async ? exports.TakeResult(await exports.HandleQueueAsync(handler.index, envHandle, ctxHandle, frame, token)) : exports.HandleQueue(handler.index, envHandle, ctxHandle, frame)),
     });
     const lines = new TextDecoder().decode(bytes).split("\n");
     const seconds = (/** @type {string} */ text) => (text === "-" || text === undefined ? undefined : { delaySeconds: Number(text) });
@@ -208,7 +211,7 @@ export function doInit(ctx, env, typeId) {
 async function doReady(self, id, parent) {
   self.ready ??= (async () => {
     if (!self.objH) self.objH = await run({ id: `${id}c`, ctxLike: self.ctx, isAsync: false, parent, call: (exports) => exports.CreateObject(self.typeId, self.ctxH, self.envH) });
-    await run({ id: `${id}i`, ctxLike: self.ctx, isAsync: true, parent, call: (exports) => exports.InitObjectAsync(self.objH) });
+    await run({ id: `${id}i`, ctxLike: self.ctx, isAsync: true, parent, call: (exports, token) => exports.InitObjectAsync(self.objH, token) });
   })().catch((e) => {
     self.ready = null;
     throw e;
@@ -229,7 +232,7 @@ export async function doRpcRaw(self, methodId, isAsync, argsJson, parent) {
   const id = `d${++nextInvocation}`;
   const token = parent ?? undefined;
   await doReady(self, id, token);
-  return await run({ id, ctxLike: self.ctx, parent: token, isAsync, call: async (exports) => (isAsync ? await exports.InvokeObjectAsync(self.objH, methodId, argsJson) : exports.InvokeObject(self.objH, methodId, argsJson)) });
+  return await run({ id, ctxLike: self.ctx, parent: token, isAsync, call: async (exports, token) => (isAsync ? await exports.InvokeObjectAsync(self.objH, methodId, argsJson, token) : exports.InvokeObject(self.objH, methodId, argsJson)) });
 }
 
 /**
@@ -254,6 +257,7 @@ export async function doRpc(self, methodId, isAsync, args) {
  */
 export async function doFetch(self, request) {
   const id = `d${++nextInvocation}`;
+  // Only a token the host itself attached to an outbound call can lend (run() validates isolate, holder and nonce); the header never reaches managed code.
   const parent = request.headers.get("x-cfw-parent") ?? undefined;
   /** @type {string | undefined} */
   let failure;
@@ -264,7 +268,7 @@ export async function doFetch(self, request) {
     const body = await readBody(new Request(request, { headers }));
     if (body === null) return problem(413);
     const frame = encodeFrame(KIND_REQUEST, `${request.method}\n${request.url}\n${headerLines(headers)}`, body);
-    const bytes = await run({ id, ctxLike: self.ctx, parent, isAsync: true, signal: request.signal, call: async (exports) => exports.TakeResult(await exports.ObjectFetchAsync(self.objH, frame)) });
+    const bytes = await run({ id, ctxLike: self.ctx, parent, isAsync: true, signal: request.signal, call: async (exports, token) => exports.TakeResult(await exports.ObjectFetchAsync(self.objH, frame, token)) });
     return responseFromFrame(bytes);
   } catch (e) {
     if (e instanceof CfwError) return problem(e.status, { reason: e.reason, detail: e.detail });
@@ -282,5 +286,5 @@ export async function doFetch(self, request) {
 export async function doAlarm(self, info) {
   const id = `d${++nextInvocation}`;
   await doReady(self, id, undefined);
-  await run({ id, ctxLike: self.ctx, isAsync: true, call: (exports) => exports.ObjectAlarmAsync(self.objH, info?.retryCount ?? 0, info?.isRetry === true) });
+  await run({ id, ctxLike: self.ctx, isAsync: true, call: (exports, token) => exports.ObjectAlarmAsync(self.objH, info?.retryCount ?? 0, info?.isRetry === true, token) });
 }

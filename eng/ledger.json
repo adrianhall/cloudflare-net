@@ -1,5 +1,5 @@
 {
-  "comment": "The dependency ledger (spec §20, MT-LEDGER): every managed assembly of a published sample, why it ships, and its measured size. Update sizes with `node eng/ledger-check.mjs --update` after a deliberate change.",
+  "comment": "The dependency ledger (spec \u00a720, MT-LEDGER): every managed assembly of a published sample, why it ships, and its measured size. Update sizes with `node eng/ledger-check.mjs --update` after a deliberate change.",
   "tolerance": 0.25,
   "samples": {
     "HelloWorker": {
@@ -254,6 +254,13 @@
       "measured": {
         "Http": 39424
       }
+    }
+  },
+  "devOnly": {
+    "comment": "Dev-only tooling under eng/: never packed, never part of a Worker, absent from every published sample.",
+    "eng/typecheck": {
+      "typescript": "tsc --noEmit over the host and tool scripts (checkJs); catches undefined names such as the isExitStatus bug",
+      "@types/node": "types for the Node built-ins the tool scripts use"
     }
   }
 }

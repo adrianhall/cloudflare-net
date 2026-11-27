@@ -29,6 +29,36 @@ public class CounterHandlers(Env env)
     public async Task<WorkerResponse> Stats([HttpRoute("GET", "counter/{name}/stats")] WorkerRequest req, string name) =>
         await env.Counters.GetByName(name).FetchAsync(req);
 
+    /// <summary>GET /counter/{name}/parent: forwards to the object's <c>fetch</c>, which answers with the <c>x-cfw-parent</c> header it sees (always <c>none</c>).</summary>
+    [CloudflareWorker("Parent")]
+    public async Task<WorkerResponse> Parent([HttpRoute("GET", "counter/{name}/parent")] WorkerRequest req, string name) =>
+        await env.Counters.GetByName(name).FetchAsync(req);
+
+    /// <summary>GET /headers-seen: whether the request that reached the handler still carries the host's internal <c>x-cfw-parent</c> header (it never does).</summary>
+    [CloudflareWorker("HeadersSeen")]
+    public WorkerResponse HeadersSeen([HttpRoute("GET", "headers-seen")] WorkerRequest req)
+    {
+        var res = req.CreateResponse();
+        res.WriteString(req.Headers["x-cfw-parent"] ?? "none");
+        return res;
+    }
+
+    /// <summary>GET /after-release/{name}: starts a Durable Object call that begins after the handler has returned (and released the lock); the answer comes first.</summary>
+    [CloudflareWorker("AfterRelease")]
+    public async Task<WorkerResponse> AfterRelease([HttpRoute("GET", "after-release/{name}")] WorkerRequest req, string name)
+    {
+        var stub = env.Counters.GetByName(name);
+        _ = Task.Run(async () =>
+        {
+            await Task.Yield();
+            await stub.IncrementAsync();
+        });
+        await Task.CompletedTask;
+        var res = req.CreateResponse();
+        res.WriteString("started");
+        return res;
+    }
+
     /// <summary>GET /nest/{name}?url=: Worker → Durable Object → awaited fetch (a nested call: the Worker's call is parked while the object runs).</summary>
     [CloudflareWorker("Nest")]
     public async Task<WorkerResponse> Nest([HttpRoute("GET", "nest/{name}")] WorkerRequest req, string name)
@@ -133,6 +163,7 @@ public class CounterHandlers(Env env)
     {
         var ms = int.Parse(req.Query["ms"] ?? "100");
         var stub = env.Counters.GetByName(name);
+        if (int.TryParse(req.Query["failures"], out var failures)) await stub.FailAlarmsUntil(failures);
         if (ms < 0) await stub.CancelAlarmAsync();
         else await stub.ScheduleAlarmAsync(ms);
         return req.CreateResponse(HttpStatusCode.NoContent);

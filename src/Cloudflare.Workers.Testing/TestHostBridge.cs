@@ -100,7 +100,7 @@ public sealed class TestHostBridge : IHostBridge
             state.ObjectHandle = Entry.CreateObject(typeId, state.Handle, envHandle);
         }
 
-        await Entry.InitObjectAsync(state.ObjectHandle).ConfigureAwait(false);
+        await Entry.InitObjectAsync(state.ObjectHandle, null).ConfigureAwait(false);
         return state;
     }
 
@@ -167,7 +167,7 @@ public sealed class TestHostBridge : IHostBridge
         var state = await ObjectAsync(envHandle, binding, isName, value).ConfigureAwait(false);
         var objects = Entry.ObjectDispatcher;
         return Entry.IsRpcAsync(state.ObjectHandle, methodId)
-            ? await Entry.InvokeObjectAsync(state.ObjectHandle, methodId, argsJson).ConfigureAwait(false)
+            ? await Entry.InvokeObjectAsync(state.ObjectHandle, methodId, argsJson, null).ConfigureAwait(false)
             : Entry.InvokeObject(state.ObjectHandle, methodId, argsJson);
     }
 
@@ -175,7 +175,7 @@ public sealed class TestHostBridge : IHostBridge
     public async Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame)
     {
         var state = await ObjectAsync(envHandle, binding, isName, value).ConfigureAwait(false);
-        var id = await Entry.ObjectFetchAsync(state.ObjectHandle, requestFrame).ConfigureAwait(false);
+        var id = await Entry.ObjectFetchAsync(state.ObjectHandle, requestFrame, null).ConfigureAwait(false);
         return D1Fake.Store(new D1Fake.FakeResult { Schema = [], Body = Entry.TakeResult(id) });
     }
 

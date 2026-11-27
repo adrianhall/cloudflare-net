@@ -26,6 +26,8 @@ export function staticSteps() {
   const files = ["src/Cloudflare.Workers.Sdk", "eng", "tests"].flatMap((d) => mjsFiles(join(root, d)));
   return /** @type {Step[]} */ ([
     ...files.map((f) => ({ name: `node --check ${f.slice(root.length + 1)}`, cmd: "node", args: ["--check", f], cwd: root, timeoutMs: MIN })),
+    { name: "typecheck: npm ci (eng/typecheck, dev-only TypeScript)", cmd: "npm", args: ["ci", "--silent", "--no-audit", "--no-fund"], cwd: join(root, "eng/typecheck"), timeoutMs: 5 * MIN },
+    { name: "typecheck: tsc --noEmit -p eng/typecheck (checkJs over the host and tools)", cmd: "node", args: ["node_modules/typescript/bin/tsc", "--noEmit", "-p", "tsconfig.json"], cwd: join(root, "eng/typecheck"), timeoutMs: 5 * MIN },
     { name: "eng helper tests (process groups, registry) and e2e library tests", cmd: "node", args: ["--test", "eng/test/*.test.mjs", "eng/e2e/test/*.test.mjs"], cwd: root, timeoutMs: 5 * MIN, kind: "node-test" },
     ...["Cloudflare.Workers.Generators", "Cloudflare.Workers.CodeFixes", "Cloudflare.Workers", "Cloudflare.Workers.Testing", "Cloudflare.Workers.Sdk"].map((p) => ({
       name: `dotnet build ${p} (warnings as errors)`, cmd: "dotnet", args: ["build", `src/${p}/${p}.csproj`, "-c", "Release", "--nologo", "-warnaserror"], cwd: root, timeoutMs: 10 * MIN,
@@ -74,5 +76,5 @@ export const layers = {
   generator: () => unitSteps().slice(4),
   sdk: sdkSteps,
   workerd: workerdSteps,
-  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs", "tests/Sdk.IntegrationTests/tools/binding-imports.test.mjs", "tests/Sdk.IntegrationTests/tools/d1-shape.test.mjs", "tests/Sdk.IntegrationTests/tools/park.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
+  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs", "tests/Sdk.IntegrationTests/tools/binding-imports.test.mjs", "tests/Sdk.IntegrationTests/tools/d1-shape.test.mjs", "tests/Sdk.IntegrationTests/tools/park.test.mjs", "tests/Sdk.IntegrationTests/tools/lending-token.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
 };

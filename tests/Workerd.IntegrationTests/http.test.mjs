@@ -142,7 +142,7 @@ describe("WT-HTTP: cancellation", () => {
     assert.equal(afterAbort.tokenCancelledAtEnd, afterNormal.tokenCancelledAtEnd + 1, "the token fired once when the invocation ended");
   });
 
-  test("a request that is queued behind a long one and then abandoned: observed outcome is recorded (request.signal delivery under cf dev)", { timeout: 60000 }, async () => {
+  test("a request that is queued behind a long one and then abandoned: whether it still runs is not asserted (it depends on request.signal reaching the host, which cf dev does not guarantee), but every invocation that starts also ends with its token fired", { timeout: 60000 }, async () => {
     const before = await state();
     const long = call("GET", "/slow/1200");
     await sleep(150);
@@ -150,14 +150,14 @@ describe("WT-HTTP: cancellation", () => {
     const queued = fetch(`${worker.base}/slow/50`, { signal: controller.signal }).catch((e) => String(e.name));
     await sleep(150);
     controller.abort();
-    assert.equal(await queued, "AbortError");
-    assert.equal((await long).text, "slow 1200");
+    assert.equal(await queued, "AbortError", "the client sees its own abort");
+    assert.equal((await long).text, "slow 1200", "the abandoned request does not disturb the one in flight");
     await sleep(800);
     const after = await state();
-    const ran = after.started - before.started - 1; // beyond the long one
-    console.log(`abandoned queued request: ${ran === 0 ? "dropped before it ran (request.signal reached the host's queue)" : "ran anyway (request.signal is not delivered locally)"}`);
-    assert.ok(ran === 0 || ran === 1);
-    assert.equal(after.completed - before.completed, 1 + ran);
-    assert.equal(after.tokenCancelledAtEnd - before.tokenCancelledAtEnd, 1 + ran, "every invocation that started ended with its token fired");
+    const started = after.started - before.started;
+    console.log(`abandoned queued request: ${started === 1 ? "dropped before it ran" : "ran anyway"} (observation only, IMP-50)`);
+    assert.equal(after.completed - before.completed, started, "every invocation that started completed");
+    assert.equal(after.tokenCancelledAtEnd - before.tokenCancelledAtEnd, started, "and its token fired when it ended");
+    assert.equal((await call("GET", "/echo/1")).text, "id 1", "the Worker is healthy afterwards");
   });
 });

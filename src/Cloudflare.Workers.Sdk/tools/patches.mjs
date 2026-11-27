@@ -1,3 +1,4 @@
+// @ts-check
 // The DEC-64 loader patch set (spec §6.1 rule 2): the single definition of patches P1-P6 and P5b, the scheduler-hook assertions
 // A1-A9, the post-conditions and the capture lint. Ported from spikes/S1/scripts/patches.mjs with the S11 adapted patterns
 // (identifiers captured, never hard-coded; P5/P6 also accept "module"; P5b new in .NET 10).

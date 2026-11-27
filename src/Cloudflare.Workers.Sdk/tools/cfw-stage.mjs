@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // cfw-stage: stages a `dotnet publish` output (browser-wasm) as the Worker folder (spec §9.1 packaging steps 1-3, DEC-64, DEC-76).
 //   - applies the loader patch set P1-P6, P5b with exact match counts per tested runtime version (CFW2011), then the post-conditions
 //     and the scheduler-hook assertions A1-A9
@@ -45,7 +46,7 @@ export function extractBootConfig(generated) {
 /**
  * Stages the worker folder. Returns the failures (CFW codes) instead of exiting so tests can drive it.
  * @param {{ publishDir: string, out: string, runtimeVersion: string, hostDir: string, allowUntested?: boolean, aot?: boolean,
- *   testHooks?: boolean, lockTimeoutMs?: number, holdTimeoutMs?: number, maxBodyBytes?: number, gcNurseryMb?: number, detailedErrors?: boolean,
+ *   testHooks?: boolean, lockTimeoutMs?: number, holdTimeoutMs?: number, maxBodyBytes?: number, maxOutboundParkMs?: number, gcNurseryMb?: number, detailedErrors?: boolean,
  *   testedFile?: string }} o
  */
 export const HOOKS_START = "/*@cfw:test-hooks-start*/";
@@ -165,6 +166,7 @@ export function stage(o) {
     lockTimeoutMs: o.lockTimeoutMs ?? 30000,
     holdTimeoutMs: o.holdTimeoutMs ?? 60000,
     maxBodyBytes: o.maxBodyBytes ?? 4194304,
+    maxOutboundParkMs: o.maxOutboundParkMs ?? 30000,
     gcNurseryMB: o.gcNurseryMb ?? 2,
     detailedErrors: o.detailedErrors ?? false,
     aot: o.aot ?? false,
@@ -191,7 +193,7 @@ function main() {
   const r = stage({
     publishDir: String(a["publish-dir"]), out: String(a.out), runtimeVersion: String(a["runtime-version"]), hostDir: String(a["host-dir"]),
     allowUntested: a["allow-untested"] === true, testHooks: a["test-hooks"] === true, aot: a.aot === true, detailedErrors: a["detailed-errors"] === true,
-    lockTimeoutMs: num("lock-timeout-ms"), holdTimeoutMs: num("hold-timeout-ms"), maxBodyBytes: num("max-body-bytes"), gcNurseryMb: num("gc-nursery-mb"),
+    lockTimeoutMs: num("lock-timeout-ms"), holdTimeoutMs: num("hold-timeout-ms"), maxBodyBytes: num("max-body-bytes"), maxOutboundParkMs: num("max-outbound-park-ms"), gcNurseryMb: num("gc-nursery-mb"),
   });
   for (const w of r.warnings) warn(w.code, w.message);
   for (const e of r.errors) error(e.code, e.message, e.file);

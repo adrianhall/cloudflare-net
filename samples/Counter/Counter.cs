@@ -85,6 +85,28 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
         }
     }
 
+    /// <summary>Tries to run an asynchronous body in a synchronous transaction (the runtime guard behind CFW0013): always throws, and the write inside the body is rolled back.</summary>
+    /// <param name="mode"><c>object</c> hides the task behind <c>T = object</c> (the analyzer cannot see it); <c>task</c> passes a <c>Task</c> result (CFW0013 is suppressed here on purpose).</param>
+    public long AsyncTransactionGuard(string mode)
+    {
+        if (mode == "object")
+        {
+            State.Storage.TransactionSync<object>(() =>
+            {
+                State.Storage.Sql.Exec("UPDATE counts SET n = 777 WHERE id = 1");
+                return Task.FromResult(1);
+            });
+        }
+        else
+        {
+#pragma warning disable CFW0013
+            State.Storage.TransactionSync(() => Task.FromResult(1));
+#pragma warning restore CFW0013
+        }
+
+        return Get();
+    }
+
     /// <summary>Reads a key-value entry as JSON text (null when absent).</summary>
     public string? KvGet(string key) => State.Storage.Kv.GetJson(key);
 
@@ -103,9 +125,17 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     /// <summary>Counts the alarms that fired.</summary>
     public int Alarms() => State.Storage.Kv.GetJson("alarms") is { } json ? int.Parse(json, System.Globalization.CultureInfo.InvariantCulture) : 0;
 
+    /// <summary>Makes the next alarm deliveries fail: while the retry count is below <paramref name="failures"/> the alarm handler throws (the platform retries it).</summary>
+    public void FailAlarmsUntil(int failures) => State.Storage.Kv.PutJson("alarm-failures", failures.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
     /// <summary>Resets the count when the alarm fires and records it.</summary>
     public override ValueTask AlarmAsync(AlarmInfo info)
     {
+        if (State.Storage.Kv.GetJson("alarm-failures") is { } failures && info.RetryCount < int.Parse(failures, System.Globalization.CultureInfo.InvariantCulture))
+        {
+            throw new InvalidOperationException($"alarm failure on purpose (retry {info.RetryCount})");
+        }
+
         State.Storage.Sql.Exec("UPDATE counts SET n = 0 WHERE id = 1");
         State.Storage.Kv.PutJson("alarms", (Alarms() + 1).ToString(System.Globalization.CultureInfo.InvariantCulture));
         logger.LogInformation("Alarm fired (retry {RetryCount}), count reset", info.RetryCount);
@@ -145,6 +175,13 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     public override ValueTask<WorkerResponse> FetchAsync(WorkerRequest request)
     {
         var response = request.CreateResponse();
+        if (request.Path.EndsWith("/parent", StringComparison.Ordinal))
+        {
+            // The host's lending header is internal: managed code never sees it, whatever a client sent.
+            response.WriteString(request.Headers["x-cfw-parent"] ?? "none");
+            return ValueTask.FromResult(response);
+        }
+
         response.WriteAsJson(new CounterStats(Get(), Inits(), Alarms(), State.Id));
         return ValueTask.FromResult(response);
     }

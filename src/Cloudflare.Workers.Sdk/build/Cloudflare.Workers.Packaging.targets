@@ -66,7 +66,7 @@
       <_CfwRuntimeVersion Condition="'$(CloudflareRuntimeVersionLabel)' != ''">$(CloudflareRuntimeVersionLabel)</_CfwRuntimeVersion>
       <_CfwScanArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">--allow-untested</_CfwScanArgs>
       <_CfwStageArgs>--publish-dir &quot;$(PublishDir)&quot; --out &quot;$(CloudflareWorkerDir)&quot; --runtime-version &quot;$(_CfwRuntimeVersion)&quot; --host-dir &quot;$(_CloudflareHostDir)&quot;</_CfwStageArgs>
-      <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
+      <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --max-outbound-park-ms $(CloudflareMaxOutboundParkMs) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">$(_CfwStageArgs) --allow-untested</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareDetailedErrors)' == 'true'">$(_CfwStageArgs) --detailed-errors</_CfwStageArgs>

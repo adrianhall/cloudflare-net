@@ -105,7 +105,7 @@ public sealed class TestHost : IDisposable
         var frame = FrameCodec.EncodeRequest(request.Method, url, headers, request.Body is null ? [] : Encoding.UTF8.GetBytes(request.Body));
         var route = Entry.Route(request.Method, routePath);
         byte[] response;
-        if (route >= 0 && (route & 1) == 1) response = Entry.TakeResult(await Entry.HandleFetchAsync(route, _envHandle, 0, frame).ConfigureAwait(false));
+        if (route >= 0 && (route & 1) == 1) response = Entry.TakeResult(await Entry.HandleFetchAsync(route, _envHandle, 0, frame, null).ConfigureAwait(false));
         else response = Entry.HandleFetch(route, _envHandle, 0, frame);
         var decoded = FrameCodec.DecodeResponse(response);
         return new TestResponse(decoded.Status, decoded.Headers, decoded.Body);
@@ -124,7 +124,7 @@ public sealed class TestHost : IDisposable
         var ms = (scheduledTime ?? ServiceDefaults.TimeProvider.GetUtcNow()).ToUnixTimeMilliseconds();
         foreach (var code in handlers)
         {
-            if ((code & 1) == 1) await Entry.HandleScheduledAsync(code >> 1, _envHandle, 0, cron, ms).ConfigureAwait(false);
+            if ((code & 1) == 1) await Entry.HandleScheduledAsync(code >> 1, _envHandle, 0, cron, ms, null).ConfigureAwait(false);
             else Entry.HandleScheduled(code >> 1, _envHandle, 0, cron, ms);
         }
 
@@ -145,7 +145,7 @@ public sealed class TestHost : IDisposable
         var messages = string.Join(",", bodiesJson.Select((b, i) => $"{{\"id\":\"msg-{i}\",\"timestamp\":{now},\"attempts\":1,\"body\":{b}}}"));
         var frame = Encoding.UTF8.GetBytes($"{{\"queue\":{System.Text.Json.JsonSerializer.Serialize(queue)},\"messages\":[{messages}]}}");
         var bytes = (code & 1) == 1
-            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame).ConfigureAwait(false))
+            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame, null).ConfigureAwait(false))
             : Entry.HandleQueue(code >> 1, _envHandle, 0, frame);
         return QueueOutcome.Parse(Encoding.UTF8.GetString(bytes));
     }
@@ -161,14 +161,14 @@ public sealed class TestHost : IDisposable
     /// <param name="name">The object's name.</param>
     /// <param name="retryCount">The retry count to report.</param>
     /// <returns>A task that completes with the handler.</returns>
-    /// <exception cref="InvalidOperationException">The object does not exist or has no alarm.</exception>
+    /// <exception cref="InvalidOperationException">The object does not exist, or has no alarm and <paramref name="retryCount"/> is 0.</exception>
     public async Task FireAlarmAsync(string binding, string name, int retryCount = 0)
     {
         var state = Bridge.Find(binding, name) ?? throw new InvalidOperationException($"No Durable Object '{name}' exists in '{binding}'.");
-        if (state.Alarm < 0) throw new InvalidOperationException($"The Durable Object '{name}' has no alarm.");
+        if (state.Alarm < 0 && retryCount == 0) throw new InvalidOperationException($"The Durable Object '{name}' has no alarm."); // a retry needs none: the platform keeps retrying a failed alarm on its own
         state.Alarm = -1;
-        await Cloudflare.Workers.Internal.Entry.InitObjectAsync(state.ObjectHandle).ConfigureAwait(false);
-        await Cloudflare.Workers.Internal.Entry.ObjectAlarmAsync(state.ObjectHandle, retryCount, retryCount > 0).ConfigureAwait(false);
+        await Cloudflare.Workers.Internal.Entry.InitObjectAsync(state.ObjectHandle, null).ConfigureAwait(false);
+        await Cloudflare.Workers.Internal.Entry.ObjectAlarmAsync(state.ObjectHandle, retryCount, retryCount > 0, null).ConfigureAwait(false);
     }
 
     /// <summary>Runs SQL directly against a Durable Object's storage (a test arrangement or assertion).</summary>
@@ -196,7 +196,7 @@ public sealed class TestHost : IDisposable
         var code = Entry.Dispatcher.FindQueue(queue);
         if (code < 0) throw new InvalidOperationException($"No handler consumes the queue '{queue}'.");
         var bytes = (code & 1) == 1
-            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame).ConfigureAwait(false))
+            ? Entry.TakeResult(await Entry.HandleQueueAsync(code >> 1, _envHandle, 0, frame, null).ConfigureAwait(false))
             : Entry.HandleQueue(code >> 1, _envHandle, 0, frame);
         return Encoding.UTF8.GetString(bytes);
     }

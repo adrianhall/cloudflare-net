@@ -86,4 +86,12 @@ internal static class Descriptors
         Category,
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor AsyncTransaction = new(
+        "CFW0013",
+        "TransactionSync needs a synchronous delegate",
+        "The delegate passed to TransactionSync returns '{0}': an async lambda, a method returning a task or an awaitable result cannot run inside a synchronous transaction; make the body synchronous",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
 }

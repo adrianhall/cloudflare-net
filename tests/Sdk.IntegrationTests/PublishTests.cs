@@ -21,6 +21,24 @@ public class PublishTests(PublishedHelloFixture hello)
     }
 
     [Fact]
+    public void A_consuming_Worker_build_with_the_code_fix_assembly_present_has_no_CS8034_and_no_AD0001()
+    {
+        // The code fixes (CFW0004) ship as a second analyzer asset of Cloudflare.Workers. A consumer that loads it must neither fail to load it (CS8034) nor see an analyzer crash (AD0001).
+        using (var package = System.IO.Compression.ZipFile.OpenRead(Path.Combine(Repo.Feed, $"Cloudflare.Workers.{Repo.Version}.nupkg")))
+        {
+            var analyzers = package.Entries.Select(e => e.FullName).Where(n => n.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal)).ToArray();
+            Assert.Contains("analyzers/dotnet/cs/Cloudflare.Workers.CodeFixes.dll", analyzers);
+            Assert.Contains("analyzers/dotnet/cs/Cloudflare.Workers.Generators.dll", analyzers);
+        }
+
+        var output = hello.PublishResult.Output;
+        Assert.True(hello.PublishResult.Succeeded, output);
+        Assert.DoesNotContain("CS8034", output);
+        Assert.DoesNotContain("AD0001", output);
+        Assert.DoesNotMatch(@"warning CS\d+", output);
+    }
+
+    [Fact]
     public void The_worker_folder_has_the_spec_layout()
     {
         var w = hello.WorkerDir;
@@ -54,7 +72,7 @@ public class PublishTests(PublishedHelloFixture hello)
         Assert.Equal("11.0.0", root.GetProperty("runtime").GetString());
         var total = root.GetProperty("total").GetProperty("bytes").GetInt64();
         Assert.InRange(total, 1, 6L * 1024 * 1024);
-        Assert.InRange(root.GetProperty("host").GetProperty("bytes").GetInt64(), 1, 64 * 1024);
+        Assert.InRange(root.GetProperty("host").GetProperty("bytes").GetInt64(), 1, 96 * 1024); // the host JS carries the DO entries, lock lending and its token checks
     }
 
     [Fact]

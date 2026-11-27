@@ -104,4 +104,19 @@ describe("WT-DO", () => {
     assert.equal((await get(`${worker.base}/counter/alarm-b`)).body, "4", "a cancelled alarm does not fire");
     assert.equal((await get(`${worker.base}/counter/alarm-b/info`)).body.split(",")[0], "0");
   });
+  test("a failing alarm is retried by the platform: the failure is logged, the state is untouched, and the retry reports its retry count", { timeout: 120000 }, async () => {
+    await post("/counter/alarm-f/increment?by=6");
+    assert.equal((await post("/counter/alarm-f/alarm?ms=200&failures=1")).status, 204);
+    const deadline = Date.now() + 90000;
+    let info = [0, 0];
+    while (info[0] === 0 && Date.now() < deadline) {
+      await sleep(500);
+      info = (await get(`${worker.base}/counter/alarm-f/info`)).body.split(",").map(Number);
+    }
+    assert.equal(info[0], 1, "the retry succeeded: the alarm ran to completion once");
+    assert.equal((await get(`${worker.base}/counter/alarm-f`)).body, "0", "the successful retry reset the count");
+    const log = worker.log();
+    assert.match(log, /alarm failure on purpose \(retry 0\)/, "the first delivery failed and was logged");
+    assert.match(log, /"msg":"Alarm fired \(retry 1\), count reset"/, "the platform's retry reported retry count 1");
+  });
 });

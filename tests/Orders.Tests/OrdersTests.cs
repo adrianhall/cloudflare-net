@@ -186,6 +186,8 @@ public class AdminTests
         Assert.False(ApiKey.Matches(null, secret));
         Assert.False(ApiKey.Matches("abc", default));
         Assert.False(ApiKey.Matches(string.Empty, default));
+        Assert.False(ApiKey.Matches(string.Empty, new Secret(string.Empty)), "an empty secret must not let an empty header in");
+        Assert.False(ApiKey.Matches("anything", new Secret(string.Empty)));
         Assert.True(ApiKey.Matches("é✓", new Secret("é✓")));
         Assert.False(ApiKey.Matches("é✓", new Secret("é✗")));
     }

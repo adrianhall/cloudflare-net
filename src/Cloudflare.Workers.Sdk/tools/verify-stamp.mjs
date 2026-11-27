@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // verify-stamp: the build stamp of a Worker folder (DEC-69, spec §9.1 step 6a). Self-contained: publish copies this file to
 // bin/worker.reports/tools/ so the template's npm `predeploy` script needs no SDK path.
 //   node verify-stamp.mjs [workerDir]              verify (default dir: bin/worker); exit 1 on mismatch
