@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { MIN, build, feed, hasWasmTools, installTemplates, listFiles, newProject, publish, run, tempDir, test as dotnetTest, version } from "./lib/templates.mjs";
+import { MIN, build, feed, hasWasmTools, repoRoot, installTemplates, listFiles, newProject, publish, run, tempDir, test as dotnetTest, version } from "./lib/templates.mjs";
 
 /** @type {Awaited<ReturnType<typeof installTemplates>>} */
 let templates;
@@ -136,10 +136,28 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     }
   });
 
+  test("dotnet new cfworker completes with stdin closed and no terminal, without a prompt, and tells the user to run npm install (F-02)", { timeout: 4 * MIN }, async () => {
+    // runCommand starts the child detached (its own session: no controlling terminal) with stdin ignored (/dev/null): a prompt would loop forever, as it did with the npm run-script post-action.
+    const started = Date.now();
+    const r = await run("dotnet", ["new", "cfworker", "-n", "NoTty", "--local-feed", feed, "--no-tests", "--debug:custom-hive", templates.hive], { cwd: work.dir, timeoutMs: 60 * 1000 });
+    const seconds = (Date.now() - started) / 1000;
+    assert.equal(r.timedOut, false, `dotnet new did not finish in 60 s:\n${r.tail}`);
+    assert.equal(r.code, 0, r.tail);
+    assert.ok(seconds < 60, `took ${seconds} s`);
+    assert.doesNotMatch(r.output, /Invalid input|\(y\/n\)|Do you want to run/i);
+    assert.match(r.output, /npm install/);
+    assert.ok(existsSync(join(work.dir, "NoTty/src/NoTty.Worker/package.json")));
+    const manifest = JSON.parse(readFileSync(join(repoRoot, "src/Cloudflare.Workers.Templates/templates/cfworker/.template.config/template.json"), "utf8"));
+    assert.ok(!manifest.postActions.some((a) => /3A7C4B45/i.test(a.actionId)), "the template has no run-script post-action");
+  });
+
   test("the README has the Quick start, the prerequisites and the --aot option", async () => {
     const p = await getHello();
     const readme = readFileSync(join(p.root, "README.md"), "utf8");
     assert.match(readme, /--ignore-scripts/);
+    assert.match(readme, /## Local D1/);
+    assert.match(readme, /LOCAL_D1_ID/);
+    assert.match(readme, /CFW_D1_ID/);
     assert.match(readme, /## Quick start/);
     assert.match(readme, /wasm-tools/);
     assert.match(readme, /npm run deploy/);
@@ -153,8 +171,16 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     assert.ok(!files.includes("tests/Shop.Tests/Tests.Xunit.cs"));
     const env = readFileSync(join(p.worker, "Env.cs"), "utf8");
     for (const s of ["DurableObjectBinding", "WorkflowBinding", 'D1Database("app-db")']) assert.ok(env.includes(s), s);
-    assert.match(readFileSync(join(p.worker, "package.json"), "utf8"), /"migrate:local": "cf d1 migrations apply app-db --local --dir Migrations"/);
-    assert.match(readFileSync(join(p.worker, "cloudflare.config.ts"), "utf8"), /DB: HOST \? bindings\.d1/);
+    assert.match(readFileSync(join(p.worker, "package.json"), "utf8"), /"migrate:local": "cf d1 migrations apply 7b5f2c0e-1d3a-4f6b-9a8e-0c1d2e3f4a5b --local --dir Migrations"/);
+    const config = readFileSync(join(p.worker, "cloudflare.config.ts"), "utf8");
+    // F-21: local versus deployed D1 follows CFW_D1_ID / CFW_D1_NAME, never CFW_WORKER_HOST.
+    assert.match(config, /const DEPLOYED_D1 = Boolean\(D1_ID \|\| process\.env\.CFW_D1_NAME\);/);
+    assert.match(config, /DB: DEPLOYED_D1 \? bindings\.d1\(\{ name: D1_NAME, \.\.\.\(D1_ID \? \{ id: D1_ID \} : \{\}\) \}\) : bindings\.d1\(\{ name: "app-db", id: LOCAL_D1_ID \}\)/);
+    assert.doesNotMatch(config, /HOST \? bindings\.d1/);
+    const localId = /const LOCAL_D1_ID = "([0-9a-f-]{36})"/.exec(config)?.[1];
+    assert.ok(localId, "the local D1 id is pinned in the config");
+    // F-05: `cf d1 migrations apply` takes the id, and the script uses the same one as the config.
+    assert.match(readFileSync(join(p.worker, "package.json"), "utf8"), new RegExp(`"migrate:local": "cf d1 migrations apply ${localId} --local --dir Migrations"`));
     const b = await build(p.root);
     assert.ok(b.ok, b.tail);
     const t = await dotnetTest(p.root);

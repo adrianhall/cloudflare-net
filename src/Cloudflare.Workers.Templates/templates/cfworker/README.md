@@ -14,7 +14,7 @@ A Cloudflare Worker written in C#, built with `Cloudflare.Workers.Sdk`.
 ```bash
 dotnet test                        # unit tests on CoreCLR with the test kit (no workerd needed)
 cd src/CfApp.Worker
-npm install                        # cf and wrangler
+npm install                        # cf and wrangler (dotnet new does not run npm: no prompt, no hang without a terminal)
 dotnet publish -c Release          # produces bin/worker (the Worker folder)
 npm run dev                        # cf dev: workerd on localhost
 curl http://localhost:8787/hello/Ada
@@ -41,6 +41,15 @@ dotnet new cfbinding         --kind d1 --name Db --resource app-db -o . --namesp
 ## AOT (`--aot`)
 
 Created with `--aot`, the Worker project sets `<CloudflareAot>true</CloudflareAot>`: NativeAOT-LLVM compiles your code ahead of time. Start-up is faster, the bundle is larger and publishing takes longer; it needs the `wasm-tools` workload and the LLVM runtime packs. See the trade-offs page of the Cloudflare.Workers documentation before choosing it. Remove the property to go back to the default (interpreted) build.
+
+## Local D1 (projects created with `--d1`)
+
+`cf d1 migrations apply` wants a database **id** even for the local simulation, and the binding that the build generates (`DB: bindings.d1({ name: "app-db" })` in `cloudflare.dotnet.ts`) has no id. So a local run uses a pinned one:
+
+- `LOCAL_D1_ID` in `src/CfApp.Worker/cloudflare.config.ts`: the local `cf dev` binds the database under that id;
+- the same value in the `migrate:local` script of `package.json` (`npm run migrate:local` creates the local database and applies `Migrations/*.sql`).
+
+It is only a label of the local database: any GUID works, as long as both places agree. Deployed runs ignore it: set `CFW_D1_ID` (and `CFW_D1_NAME`) to the database you created with `cf d1 create` (or only `CFW_D1_NAME` to let `cf deploy` provision it). Whether the binding is local or deployed is decided by those variables, never by `CFW_WORKER_HOST`.
 
 ## Configuration
 

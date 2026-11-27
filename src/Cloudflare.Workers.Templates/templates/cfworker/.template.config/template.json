@@ -130,7 +130,7 @@
         "cases": [
           {
             "condition": "(d1)",
-            "value": ", DB: HOST ? bindings.d1({ name: D1_NAME, ...(D1_ID ? { id: D1_ID } : {}) }) : bindings.d1({ name: \"app-db\", id: LOCAL_D1_ID })"
+            "value": ", DB: DEPLOYED_D1 ? bindings.d1({ name: D1_NAME, ...(D1_ID ? { id: D1_ID } : {}) }) : bindings.d1({ name: \"app-db\", id: LOCAL_D1_ID })"
           },
           {
             "condition": "(true)",
@@ -150,7 +150,7 @@
         "cases": [
           {
             "condition": "(d1)",
-            "value": ",\n    \"migrate:local\": \"cf d1 migrations apply app-db --local --dir Migrations\""
+            "value": ",\n    \"migrate:local\": \"cf d1 migrations apply 7b5f2c0e-1d3a-4f6b-9a8e-0c1d2e3f4a5b --local --dir Migrations\""
           },
           {
             "condition": "(true)",
@@ -232,20 +232,14 @@
       "continueOnError": true
     },
     {
-      "id": "npm",
-      "description": "Install cf and Wrangler (npm install in the Worker project folder, src/<Name>.Worker).",
+      "id": "next-steps",
+      "description": "Next: install cf and Wrangler with `npm install` in the Worker project folder (src/<Name>.Worker), then see the README (Quick start).",
       "manualInstructions": [
         {
-          "text": "Run 'npm install' in the Worker project folder (src/<Name>.Worker)"
+          "text": "cd src/<Name>.Worker && npm install"
         }
       ],
-      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
-      "args": {
-        "executable": "npm",
-        "args": "install",
-        "redirectStandardOutput": "false",
-        "redirectStandardError": "false"
-      },
+      "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",
       "continueOnError": true
     }
   ]

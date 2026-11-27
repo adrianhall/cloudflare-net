@@ -43,12 +43,7 @@ export async function installTemplates() {
     hive: hive.dir,
     cleanup: hive.cleanup,
     /** @param {string[]} args @param {string} cwd */
-    dotnetNew: async (args, cwd) => {
-      const r = await run("dotnet", ["new", ...args, "--debug:custom-hive", hive.dir], { cwd, timeoutMs: 5 * MIN });
-      // With scripts not allowed the npm post action is reported as failed (exit code 105) although the template was created and restored: that is the expected outcome here.
-      const created = /was created successfully/.test(r.output) && !/Restore failed/.test(r.output);
-      return { ...r, ok: r.ok || (r.code === 105 && created && !r.timedOut) };
-    },
+    dotnetNew: (args, cwd) => run("dotnet", ["new", ...args, "--debug:custom-hive", hive.dir], { cwd, timeoutMs: 5 * MIN }),
   };
 }
 
@@ -57,7 +52,7 @@ export async function installTemplates() {
  * @param {Awaited<ReturnType<typeof installTemplates>>} templates @param {string} parent @param {string} name @param {string[]} [flags]
  */
 export async function newProject(templates, parent, name, flags = []) {
-  const r = await templates.dotnetNew(["cfworker", "-n", name, "--local-feed", feed, "--allow-scripts", "no", ...flags], parent);
+  const r = await templates.dotnetNew(["cfworker", "-n", name, "--local-feed", feed, ...flags], parent);
   if (!r.ok) throw new Error(`dotnet new cfworker failed:\n${r.tail}`);
   const root = join(parent, name);
   return { root, worker: join(root, "src", `${name}.Worker`), tests: join(root, "tests", `${name}.Tests`), name };
