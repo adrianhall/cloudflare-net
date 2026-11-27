@@ -1,0 +1,712 @@
+{
+  "runId": "0gza4fdj",
+  "worker": "cfw-e2e-0gza4fdj-counter",
+  "host": "cfw-e2e-0gza4fdj-counter.cfapps.uk",
+  "startedAt": "2026-11-27T02:12:15.679Z",
+  "steps": {
+    "publish": {
+      "report": "26 files, 3695.8 KiB uncompressed (3.61 MiB), gzip 1376.8 KiB, host JS 71.5 KiB, budget 9216 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: 117e110810dd93c9",
+    "deploy": {
+      "versionId": "688aed13-1972-4bde-93df-ddb555adea43",
+      "startupTimeMs": 14,
+      "versionReportedStartupTimeMs": 14,
+      "uploadRawKiB": 3729.16,
+      "uploadGzipKiB": 1361.32,
+      "namespacesAfterDeploy": [
+        {
+          "class": "Counter",
+          "sqlite": true
+        }
+      ]
+    },
+    "lifecycle": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "RPC increment and get through the Worker",
+          "ok": true,
+          "detail": "5, 7, get 7"
+        },
+        {
+          "name": "the object's own fetch answers",
+          "ok": true,
+          "detail": "{\"count\":7,\"inits\":1,\"alarms\":0,\"id\":\"<redacted>"
+        },
+        {
+          "name": "OnInitAsync runs once per activation (10 concurrent first requests)",
+          "ok": true,
+          "detail": "inits 1, count 10"
+        },
+        {
+          "name": "a DO method error carries its message; a CFW:<reason>: message maps to Reason",
+          "ok": true,
+          "detail": "plain 502/none, mapped reason overloaded: CFW:overloaded: slow down"
+        },
+        {
+          "name": "the alarm fires deployed, once, and resets the count",
+          "ok": true,
+          "detail": "fired after about 3 s (polled), alarms 1, pending -1"
+        },
+        {
+          "name": "state persists across a new version deploy (count kept, the object re-initialised once)",
+          "ok": true,
+          "detail": "count 7 then 8, inits 1 → 2"
+        }
+      ],
+      "alarmFiredAfterSeconds": 3
+    },
+    "nest": {
+      "scenario": "WT-ASYNC-NEST deployed smoke (Worker → DO → awaited fetch)",
+      "cells": [
+        {
+          "k": 8,
+          "bursts": 20,
+          "requests": 160,
+          "failures": 0,
+          "lockReentry503": 0,
+          "pairs": 160,
+          "colocatedPairs": 0,
+          "distinctDoIsolates": 8,
+          "failureSamples": []
+        },
+        {
+          "k": 16,
+          "bursts": 20,
+          "requests": 320,
+          "failures": 0,
+          "lockReentry503": 0,
+          "pairs": 320,
+          "colocatedPairs": 0,
+          "distinctDoIsolates": 16,
+          "failureSamples": []
+        }
+      ],
+      "colocatedPairsTotal": 0,
+      "lockReentryTotal": 0,
+      "ok": true
+    },
+    "coldDo": {
+      "scenario": "PT-COLD-DO",
+      "budget": {
+        "cpuMs": 310,
+        "wallMs": 760
+      },
+      "n": 10,
+      "cpuBasis": "the first RPC event's CPU of the Durable Object",
+      "cpu": {
+        "n": 10,
+        "min": 75,
+        "p50": 205.5,
+        "p95": 304.15,
+        "max": 319,
+        "mean": 212.8
+      },
+      "wall": {
+        "n": 10,
+        "min": 410,
+        "p50": 533.5,
+        "p95": 630.65,
+        "max": 632,
+        "mean": 534.9
+      },
+      "workerCpu": {
+        "n": 10,
+        "min": 71,
+        "p50": 75.5,
+        "p95": 116.6,
+        "max": 122,
+        "mean": 83.6
+      },
+      "totalCpu": {
+        "n": 10,
+        "min": 151,
+        "p50": 317.5,
+        "p95": 379.25,
+        "max": 395,
+        "mean": 296.4
+      },
+      "external": {
+        "n": 10,
+        "min": 551,
+        "p50": 739.5,
+        "p95": 794,
+        "max": 794,
+        "mean": 699
+      },
+      "sameIsolateRuns": 0,
+      "colos": [
+        "AMS-DOG"
+      ],
+      "vantage": "one client (this Mac), one network path; the spec asks for >= 2 regions, which cannot be produced from here",
+      "verdict": {
+        "cpuP95WithinBudget": true,
+        "wallP95WithinBudget": true,
+        "cpuMaxWithinBudget": false,
+        "wallMaxWithinBudget": true
+      },
+      "excluded": [],
+      "runs": [
+        {
+          "run": 1,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 641,
+          "workerCpuMs": 110,
+          "workerWallMs": 491,
+          "doCpuMs": 173,
+          "totalCpuMs": 283,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 173,
+              "wallMs": 193,
+              "at": 1795745612684
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 2,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 786,
+          "workerCpuMs": 88,
+          "workerWallMs": 617,
+          "doCpuMs": 267,
+          "totalCpuMs": 355,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 267,
+              "wallMs": 289,
+              "at": 1795745627369
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 3,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 551,
+          "workerCpuMs": 76,
+          "workerWallMs": 410,
+          "doCpuMs": 75,
+          "totalCpuMs": 151,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 75,
+              "wallMs": 91,
+              "at": 1795745641486
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 4,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 594,
+          "workerCpuMs": 71,
+          "workerWallMs": 445,
+          "doCpuMs": 153,
+          "totalCpuMs": 224,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 153,
+              "wallMs": 172,
+              "at": 1795745656806
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 5,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 752,
+          "workerCpuMs": 76,
+          "workerWallMs": 609,
+          "doCpuMs": 319,
+          "totalCpuMs": 395,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 319,
+              "wallMs": 340,
+              "at": 1795745671437
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 6,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 743,
+          "workerCpuMs": 122,
+          "workerWallMs": 576,
+          "doCpuMs": 230,
+          "totalCpuMs": 352,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 230,
+              "wallMs": 252,
+              "at": 1795745685540
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 7,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 794,
+          "workerCpuMs": 71,
+          "workerWallMs": 629,
+          "doCpuMs": 283,
+          "totalCpuMs": 354,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 283,
+              "wallMs": 302,
+              "at": 1795745699857
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 8,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 794,
+          "workerCpuMs": 74,
+          "workerWallMs": 632,
+          "doCpuMs": 286,
+          "totalCpuMs": 360,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 286,
+              "wallMs": 387,
+              "at": 1795745715222
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 9,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 736,
+          "workerCpuMs": 75,
+          "workerWallMs": 487,
+          "doCpuMs": 161,
+          "totalCpuMs": 236,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 161,
+              "wallMs": 177,
+              "at": 1795745731749
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 10,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": false,
+          "externalMs": 599,
+          "workerCpuMs": 73,
+          "workerWallMs": 453,
+          "doCpuMs": 181,
+          "totalCpuMs": 254,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 181,
+              "wallMs": 204,
+              "at": 1795745746550
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        }
+      ]
+    },
+    "coldChain": {
+      "scenario": "PT-COLD-CHAIN",
+      "budget": {
+        "cpuMs": 510,
+        "wallMs": 960
+      },
+      "n": 10,
+      "cpuBasis": "Worker + the Durable Object's first RPC CPU",
+      "cpu": {
+        "n": 10,
+        "min": 216,
+        "p50": 267.5,
+        "p95": 382.4,
+        "max": 404,
+        "mean": 279.3
+      },
+      "wall": {
+        "n": 10,
+        "min": 451,
+        "p50": 484,
+        "p95": 632.05,
+        "max": 673,
+        "mean": 519
+      },
+      "workerCpu": {
+        "n": 10,
+        "min": 73,
+        "p50": 82,
+        "p95": 152.95,
+        "max": 157,
+        "mean": 96.9
+      },
+      "totalCpu": {
+        "n": 10,
+        "min": 216,
+        "p50": 267.5,
+        "p95": 382.4,
+        "max": 404,
+        "mean": 279.3
+      },
+      "external": {
+        "n": 10,
+        "min": 604,
+        "p50": 693,
+        "p95": 811.4,
+        "max": 815,
+        "mean": 699.5
+      },
+      "sameIsolateRuns": null,
+      "colos": [
+        "AMS-DOG"
+      ],
+      "vantage": "one client (this Mac), one network path; the spec asks for >= 2 regions, which cannot be produced from here",
+      "verdict": {
+        "cpuP95WithinBudget": true,
+        "wallP95WithinBudget": true,
+        "cpuMaxWithinBudget": true,
+        "wallMaxWithinBudget": true
+      },
+      "excluded": [],
+      "runs": [
+        {
+          "run": 1,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 815,
+          "workerCpuMs": 82,
+          "workerWallMs": 673,
+          "doCpuMs": 322,
+          "totalCpuMs": 404,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 322,
+              "wallMs": 367,
+              "at": 1795745809535
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 2,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 619,
+          "workerCpuMs": 117,
+          "workerWallMs": 465,
+          "doCpuMs": 159,
+          "totalCpuMs": 276,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 159,
+              "wallMs": 182,
+              "at": 1795745823655
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 3,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 613,
+          "workerCpuMs": 76,
+          "workerWallMs": 474,
+          "doCpuMs": 183,
+          "totalCpuMs": 259,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 183,
+              "wallMs": 199,
+              "at": 1795745837587
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 4,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 694,
+          "workerCpuMs": 82,
+          "workerWallMs": 551,
+          "doCpuMs": 194,
+          "totalCpuMs": 276,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 194,
+              "wallMs": 212,
+              "at": 1795745851825
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 5,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 604,
+          "workerCpuMs": 73,
+          "workerWallMs": 466,
+          "doCpuMs": 148,
+          "totalCpuMs": 221,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 148,
+              "wallMs": 167,
+              "at": 1795745866537
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 6,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 634,
+          "workerCpuMs": 76,
+          "workerWallMs": 494,
+          "doCpuMs": 161,
+          "totalCpuMs": 237,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 161,
+              "wallMs": 179,
+              "at": 1795745880713
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 7,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 807,
+          "workerCpuMs": 157,
+          "workerWallMs": 579,
+          "doCpuMs": 199,
+          "totalCpuMs": 356,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 199,
+              "wallMs": 222,
+              "at": 1795745895267
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 8,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 760,
+          "workerCpuMs": 148,
+          "workerWallMs": 582,
+          "doCpuMs": 160,
+          "totalCpuMs": 308,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 160,
+              "wallMs": 179,
+              "at": 1795745910121
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 9,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 757,
+          "workerCpuMs": 76,
+          "workerWallMs": 455,
+          "doCpuMs": 140,
+          "totalCpuMs": 216,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 140,
+              "wallMs": 179,
+              "at": 1795745925146
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 10,
+          "status": 200,
+          "workerFresh": true,
+          "freshActivation": true,
+          "sameIsolate": null,
+          "externalMs": 692,
+          "workerCpuMs": 82,
+          "workerWallMs": 451,
+          "doCpuMs": 158,
+          "totalCpuMs": 240,
+          "doEvents": [
+            {
+              "id": "<redacted>",
+              "type": "jsrpc",
+              "rpc": null,
+              "cpuMs": 158,
+              "wallMs": 174,
+              "at": 1795745939221
+            }
+          ],
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        }
+      ]
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gza4fdj-counter: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gza4fdj-counter: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gza4fdj-counter-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gza4fdj-counter.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0gza4fdj-counter: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T02:19:54.898Z"
+}

@@ -157,6 +157,65 @@ describe("WT-ASYNC-NEST", () => {
     assert.equal(summary.parks, 0, "no holder was parked on behalf of work that outlived its lock");
   });
 
+  for (const kind of ["fetch", "rpc"]) {
+    test(`a forged lending tag through the Durable Object ${kind} entry is not lent the lock: it goes through run() and queues behind the parked holder`, { timeout: 90000 }, async () => {
+      const name = `fg-${kind}`;
+      await get(`${worker.base}/counter/${name}`); // activate the object: its initialisation would otherwise be a lent call of its own
+      await get(`${worker.base}/counter/${name}-long`); // and the object the long request calls
+      const forged = (/** @type {string} */ parent) => post(`/__cfw/forge?kind=${kind}&name=${name}&parent=${encodeURIComponent(parent)}`).then((r) => r.json());
+      const baseline = await forged("anything");
+      assert.ok(baseline.ms < 600, `with nobody holding the lock the call is quick (${baseline.ms} ms)`);
+      if (kind === "fetch") assert.equal(baseline.seen, "none", "the object never sees the lending header");
+      await lockSummary(worker.base, true);
+      const long = get(`${worker.base}/nest/${name}-long?url=${up(1500)}`, 30000);
+      await sleep(300);
+      const holder = await (await fetch(`${worker.base}/__cfw/holder`)).json();
+      assert.ok(holder.id, "the long request is the lock holder, parked on its outbound call");
+      const guesses = [`${holder.isolate}:${holder.id}:${"0".repeat(32)}`, `${holder.isolate}:${holder.id}:${"f".repeat(32)}`, holder.id, `other:${holder.id}:${"0".repeat(32)}`];
+      // Every guess is sent while the holder is parked; none is lent, so all queue behind it.
+      const answers = await Promise.all(guesses.map((g) => forged(g)));
+      answers.forEach((answer, i) => {
+        assert.ok(answer.ms > 400, `the forged tag ${guesses[i].slice(0, 18)}… was lent the lock: it answered after ${answer.ms} ms instead of queueing`);
+        if (kind === "fetch") assert.equal(answer.seen, "none");
+      });
+      assert.equal((await long).body, "up");
+      assert.ok((await forged(guesses[0])).ms < 600, "after the holder finished nothing is queued");
+      const summary = await lockSummary(worker.base);
+      console.log(`forged ${kind} tag: lendings ${summary.lendings}, parks ${summary.parks}`);
+      assert.equal(summary.lendings, 1, "only the real nested call of the long request was lent the ticket");
+    });
+  }
+
+  test("the outbound park cap (/__cfw/park-cap) returns parked time to active; without it the whole wait is credited as parked", { timeout: 90000 }, async () => {
+    // A parked tree with no callee running managed code is what lending-off produces: the holder waits on its outbound call, the callee queues for the lock.
+    assert.equal((await post("/__cfw/lending?disable=1")).status, 200);
+    assert.equal((await post("/__cfw/lock-timeout?ms=1500")).status, 200);
+    try {
+      await get(`${worker.base}/counter/capped`);
+      assert.equal((await post("/__cfw/park-cap?ms=300")).status, 200);
+      await lockSummary(worker.base, true);
+      const capped = await get(`${worker.base}/try-nest/capped?url=${up()}`, 30000);
+      assert.equal(capped.headers.get("x-cfw-reason"), "lock-reentry");
+      const withCap = await lockSummary(worker.base);
+      console.log(`park cap 300 ms: cappedParks ${withCap.cappedParks}, credited parked time ${withCap.lastParkedMs} ms`);
+      assert.equal(withCap.cappedParks, 1, "the cap fired once");
+      assert.ok(withCap.lastParkedMs >= 250 && withCap.lastParkedMs <= 700, `credited ${withCap.lastParkedMs} ms: only the time up to the cap counts as parked`);
+
+      assert.equal((await post("/__cfw/park-cap?ms=0")).status, 200); // back to the configured cap (30 s)
+      await lockSummary(worker.base, true);
+      assert.equal((await get(`${worker.base}/try-nest/capped?url=${up()}`, 30000)).headers.get("x-cfw-reason"), "lock-reentry");
+      const without = await lockSummary(worker.base);
+      console.log(`default cap: cappedParks ${without.cappedParks}, credited parked time ${without.lastParkedMs} ms`);
+      assert.equal(without.cappedParks, 0);
+      assert.ok(without.lastParkedMs >= 1200, `credited ${without.lastParkedMs} ms: the whole wait is parked time below the cap`);
+    } finally {
+      await post("/__cfw/park-cap?ms=0");
+      await post("/__cfw/lending?disable=0");
+      await post("/__cfw/lock-timeout?ms=0");
+    }
+    assert.equal((await get(`${worker.base}/nest/after-cap?url=${up()}`)).body, "up", "with lending back on the same call works");
+  });
+
   test("negative control (guarded test-hooks build): without lending the nested call fails with 503 X-CFW-Reason: lock-reentry instead of deadlocking", { timeout: 60000 }, async () => {
     assert.equal((await post("/__cfw/lending?disable=1")).status, 200);
     assert.equal((await post("/__cfw/lock-timeout?ms=800")).status, 200);

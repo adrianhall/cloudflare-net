@@ -1,4 +1,4 @@
-using System.Buffers;
+using Cloudflare.Workers.DurableObjects;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -14,7 +14,7 @@ internal sealed class D1Response
 }
 
 /// <summary>
-/// The D1 transport (DEC-13, DEC-71): the request is a small JSON document written with <see cref="Utf8JsonWriter"/>; the host answers with a result
+/// The D1 transport (DEC-13, DEC-71): the request is a small JSON document written by hand (no System.Text.Json); the host answers with a result
 /// id, and .NET pulls a schema frame and then either the array-row JSON body (small results, read with <see cref="Utf8JsonReader"/>) or typed columns
 /// (more than 32 rows or 8 KB) with <c>TakeI32</c>, <c>TakeF64</c> and <c>TakeStr</c>.
 /// </summary>
@@ -22,49 +22,52 @@ internal static class D1Client
 {
     internal const int MaxBoundParameters = 100;
 
+    /// <summary>
+    /// Builds the request text by hand: <c>Utf8JsonWriter</c> would load System.Text.Json for a document of a fixed shape, which costs 15 to 30 ms of CPU on the first
+    /// use in the interpreter (IMP-58). Strings are escaped by <see cref="RpcJson.Quote"/>.
+    /// </summary>
     internal static byte[] WriteRequest(string op, IReadOnlyList<(string Sql, D1Value[] Values)> statements, string? execSql = null)
     {
-        var buffer = new ArrayBufferWriter<byte>(256);
-        using (var w = new Utf8JsonWriter(buffer))
+        var sb = new StringBuilder(256);
+        sb.Append("{\"op\":").Append(RpcJson.Quote(op));
+        if (op == "exec") sb.Append(",\"sql\":").Append(execSql is null ? "null" : RpcJson.Quote(execSql));
+        else
         {
-            w.WriteStartObject();
-            w.WriteString("op", op);
-            if (op == "exec") w.WriteString("sql", execSql);
-            else
+            sb.Append(",\"statements\":[");
+            var first = true;
+            foreach (var (sql, values) in statements)
             {
-                w.WriteStartArray("statements");
-                foreach (var (sql, values) in statements)
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append("{\"sql\":").Append(RpcJson.Quote(sql)).Append(",\"params\":[");
+                for (var i = 0; i < values.Length; i++)
                 {
-                    w.WriteStartObject();
-                    w.WriteString("sql", sql);
-                    w.WriteStartArray("params");
-                    foreach (var v in values) WriteValue(w, v);
-                    w.WriteEndArray();
-                    w.WriteEndObject();
+                    if (i > 0) sb.Append(',');
+                    AppendValue(sb, values[i]);
                 }
 
-                w.WriteEndArray();
+                sb.Append("]}");
             }
 
-            w.WriteEndObject();
+            sb.Append(']');
         }
 
-        return buffer.WrittenSpan.ToArray();
+        return Encoding.UTF8.GetBytes(sb.Append('}').ToString());
     }
 
-    private static void WriteValue(Utf8JsonWriter w, D1Value v)
+    private static void AppendValue(StringBuilder sb, D1Value v)
     {
         switch (v.Kind)
         {
-            case D1ValueKind.Null: w.WriteNullValue(); break;
-            case D1ValueKind.Integer: w.WriteNumberValue(v.AsInt64()); break;
-            case D1ValueKind.Real: w.WriteNumberValue(v.AsDouble()); break;
-            case D1ValueKind.Text: w.WriteStringValue(v.AsString()); break;
-            default:
-                w.WriteStartObject();
-                w.WriteBase64String("$b", v.AsBytes());
-                w.WriteEndObject();
+            case D1ValueKind.Null: sb.Append("null"); break;
+            case D1ValueKind.Integer: sb.Append(v.AsInt64().ToString(CultureInfo.InvariantCulture)); break;
+            case D1ValueKind.Real:
+                var d = v.AsDouble();
+                if (!double.IsFinite(d)) throw new ArgumentException("NaN and infinity cannot be bound as D1 values.");
+                sb.Append(d.ToString("R", CultureInfo.InvariantCulture));
                 break;
+            case D1ValueKind.Text: sb.Append(RpcJson.Quote(v.AsString())); break;
+            default: sb.Append("{\"$b\":\"").Append(Convert.ToBase64String(v.AsBytes())).Append("\"}"); break;
         }
     }
 

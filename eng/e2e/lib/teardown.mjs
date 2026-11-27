@@ -32,7 +32,9 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
     // Access protects the Worker: it must not be removed while the Worker may still be serving. Stop here, keep the manifest, let a later teardown finish.
     const { scripts } = await list();
     const stillListed = scripts.items.some((x) => x.id === names.worker || x.name === names.worker);
-    if (r.code !== 0 || stillListed) {
+    // A Worker that was never uploaded (the deploy failed before it) answers 10007 "does not exist": it is gone, and Access can go.
+    const neverExisted = r.code !== 0 && /\[10007\]|does not exist on your account/.test(r.output) && !stillListed;
+    if ((r.code !== 0 && !neverExisted) || stillListed) {
       const reason = `the Worker ${names.worker} ${stillListed ? "is still listed" : "delete failed"}; Access was NOT removed (the Worker must stay behind it). Fix the cause and run: node eng/e2e/cli/e2e.mjs teardown ${run.runId}`;
       log(`TEARDOWN INCOMPLETE: ${reason}`);
       run.note("teardown", { gone: false, problems: [reason] });

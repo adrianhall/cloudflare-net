@@ -1,7 +1,10 @@
 // @ts-check
 // Entry kinds of the host (DEC-75): frame marshalling, the handle table and failure mapping around host.mjs's run().
 // P1 exports `fetch`; scheduled, queue and the Durable Object / Workflow entries are added in later phases.
-import { CfwError, ensureRuntime, run } from "./host.mjs";
+import { CfwError, ensureRuntime, experiment, run } from "./host.mjs";
+/*@cfw:test-hooks-start*/
+import { setExperiment } from "./host.mjs";
+/*@cfw:test-hooks-end*/
 import config from "./host-config.generated.mjs";
 import { KIND_REQUEST, KIND_RESPONSE, decodeFrame, encodeFrame, headerLines, parseResponseHead, register, release } from "./host-imports.mjs";
 
@@ -195,6 +198,9 @@ export async function queue(batch, env, ctx, handlers) {
  * @returns {DoSelf}
  */
 export function doInit(ctx, env, typeId) {
+  /*@cfw:test-hooks-start*/
+  setExperiment(ctx.id?.name);
+  /*@cfw:test-hooks-end*/
   ctx.blockConcurrencyWhile(async () => {
     await ensureRuntime();
   });
@@ -211,7 +217,7 @@ export function doInit(ctx, env, typeId) {
 async function doReady(self, id, parent) {
   self.ready ??= (async () => {
     if (!self.objH) self.objH = await run({ id: `${id}c`, ctxLike: self.ctx, isAsync: false, parent, call: (exports) => exports.CreateObject(self.typeId, self.ctxH, self.envH) });
-    await run({ id: `${id}i`, ctxLike: self.ctx, isAsync: true, parent, call: (exports, token) => exports.InitObjectAsync(self.objH, token) });
+    if (!experiment("noinit")) await run({ id: `${id}i`, ctxLike: self.ctx, isAsync: true, parent, call: (exports, token) => exports.InitObjectAsync(self.objH, token) });
   })().catch((e) => {
     self.ready = null;
     throw e;
@@ -231,7 +237,10 @@ async function doReady(self, id, parent) {
 export async function doRpcRaw(self, methodId, isAsync, argsJson, parent) {
   const id = `d${++nextInvocation}`;
   const token = parent ?? undefined;
+  if (experiment("jssql")) self.ctx.storage.sql.exec("SELECT 1").toArray(); // experiment: what the platform charges for the first SQL use, without .NET
+  if (experiment("norpc")) return "1"; // experiment: the object is activated and the runtime is up, nothing else happens
   await doReady(self, id, token);
+  if (experiment("nocall")) return "1"; // experiment: create (and init) the managed object, skip the method call
   return await run({ id, ctxLike: self.ctx, parent: token, isAsync, call: async (exports, token) => (isAsync ? await exports.InvokeObjectAsync(self.objH, methodId, argsJson, token) : exports.InvokeObject(self.objH, methodId, argsJson)) });
 }
 

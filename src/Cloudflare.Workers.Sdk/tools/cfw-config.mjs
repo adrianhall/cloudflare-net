@@ -144,7 +144,7 @@ export function renderWorker(template, manifest, { testHooks = false } = {}) {
   const queues = (manifest.queues ?? []).map((/** @type {any} */ x) => ({ queue: x.queue, index: x.index, async: x.async }));
   // A test-hooks build (never deployed: verify-stamp refuses it) answers /__cfw/* itself before the host sees the request.
   const fetchLine = testHooks
-    ? "  fetch: (request, env, ctx) => testFetch(request) ?? hostFetch(request, env, ctx),"
+    ? "  fetch: (request, env, ctx) => testFetch(request, env) ?? hostFetch(request, env, ctx),"
     : "  fetch: (request, env, ctx) => hostFetch(request, env, ctx),";
   const defaultExport = [
     ...(scheduled.length ? [`const scheduledHandlers = ${JSON.stringify(scheduled)};`] : []),

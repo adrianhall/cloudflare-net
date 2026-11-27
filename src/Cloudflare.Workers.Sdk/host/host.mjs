@@ -52,14 +52,16 @@ export function ensureRuntime() {
 }
 
 async function start() {
-  const api = await dotnet
-    .withConfig(bootConfig)
-    .withDiagnosticTracing(false)
-    .withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${config.gcNurseryMB}m`)
-    .create();
+  let nursery = config.gcNurseryMB;
+  /*@cfw:test-hooks-start*/
+  for (const flag of testHooks.experiment) if (/^gc\d+$/.test(flag)) nursery = Number(flag.slice(2)); // experiment: gc<N> = nursery of N MiB, gc0 = the runtime's default
+  /*@cfw:test-hooks-end*/
+  let builder = dotnet.withConfig(bootConfig).withDiagnosticTracing(false);
+  if (nursery > 0) builder = builder.withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${nursery}m`); // 0 = the runtime's own default
+  const api = await builder.create();
   api.setModuleImports("cfw", { ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart) });
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).
-  installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
+  if (!experiment("nosched")) installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
   await api.runMain();
   isolate.startError = undefined; // a successful retry returns runtimeState() to ok
@@ -76,19 +78,49 @@ async function start() {
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
  * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
  * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
-export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0 };
+export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0, experiment: new Set() };
+
+/**
+ * Cold-start experiments (IMP-54 diagnosis): a Durable Object whose name is `exp-<flag>[+<flag>…]-…` runs its isolate with those host features off. Flags:
+ * nosched (no scheduler fallback hook), nolinger (no idle-aware linger), nobeat (no holder heartbeat), nolock (no call lock), noinit (no InitObjectAsync call), norpc (no managed call at all), jssql (run one SQL statement in JavaScript first), nocall (create and init, no method call), gc<N> (nursery of N MiB, gc0 = the runtime's default).
+ * @param {unknown} name
+ */
+export function setExperiment(name) {
+  const m = /(?:^|[^a-z])exp-([a-z+]+)-/.exec(String(name ?? ""));
+  testHooks.experiment = new Set(m ? m[1].split("+") : []);
+  console.log(JSON.stringify({ level: "info", msg: "cfw.experiment", category: "Cloudflare.Workers.Host", props: { flags: [...testHooks.experiment] } }));
+}
 /*@cfw:test-hooks-end*/
+
+/*@cfw:test-hooks-start*/
+/** The current lock holder's id and this isolate's id (the token's nonce is never exposed): the forged-token tests build a plausible guess from them. */
+export function testHolder() {
+  return { id: lockState.held?.id ?? null, isolate: isolateId() };
+}
+/*@cfw:test-hooks-end*/
+
+/**
+ * Whether a cold-start experiment flag is set. Always false in a production build: the flags exist only in a test-hooks build.
+ * @param {string} flag
+ */
+export function experiment(flag) {
+  let on = false;
+  /*@cfw:test-hooks-start*/
+  on = testHooks.experiment.has(flag);
+  /*@cfw:test-hooks-end*/
+  return on;
+}
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -164,7 +196,7 @@ function outboundParkCap() {
  */
 function parking(fn) {
   return async (invocationToken, ...args) => {
-    const park = beginPark(lockState.held, invocationToken, isolateId(), { capMs: outboundParkCap() });
+    const park = beginPark(lockState.held, invocationToken, isolateId(), { capMs: outboundParkCap(), onCap: () => void peaks.cappedParks++ });
     if (park) peaks.parks++;
     else if (invocationToken) peaks.refusedParks++; // a token that is not the current holder's: work that outlived its lock, or a stale or forged token
     try {
@@ -281,6 +313,7 @@ async function acquire(id, signal, parent) {
 function releaseLock(id) {
   if (lockState.held?.id === id) {
     lockState.held.done = true;
+    peaks.lastParkedMs = Math.round(lockState.held.parkedMs); // the parked time the holder was credited with (a capped park is credited only up to the cap)
     lockState.held = null;
   }
 }
@@ -340,7 +373,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     if (!async) return await call(rt.exports, null);
     let locked = true;
     /*@cfw:test-hooks-start*/
-    locked = !testHooks.disableLock;
+    locked = !testHooks.disableLock && !testHooks.experiment.has("nolock");
     /*@cfw:test-hooks-end*/
     /** @type {Holder | null} */
     let tree = null; // set when this call runs under a ticket lent by the holder it was made from (DEC-73)
@@ -378,7 +411,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
       throw e;
     }
     if (locked && !tree) {
-      startHeartbeat(/** @type {Holder} */ (lockState.held));
+      if (!experiment("nobeat")) startHeartbeat(/** @type {Holder} */ (lockState.held));
       p.then(() => releaseLock(id), () => releaseLock(id)); // fast path; if the request was cancelled this never runs (the orphan rule covers it)
     }
     try {
@@ -396,7 +429,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     throw e;
   } finally {
     // DEC-65/DEC-69: keep the context alive until Mono is idle so zero-delay timeouts fire, in every lingering entry kind.
-    if (async) ctxLike?.waitUntil(lingerUntilIdle());
+    if (async && !experiment("nolinger")) ctxLike?.waitUntil(lingerUntilIdle());
     if (needRecycle) ctxLike?.waitUntil(recycleIsolate());
   }
 }

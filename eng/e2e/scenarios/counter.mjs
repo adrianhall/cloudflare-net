@@ -169,7 +169,7 @@ async function nestedBursts({ names, token, ks, bursts, stamp, log }) {
 
 /**
  * Cold measurements: per run a new version (`cf deploy --message`), one first request with a fresh object name, then the platform's CPU and wall time
- * from Workers Logs. `do`: Worker → DO. `chain`: Worker → DO → DO (depth 1). Valid runs: first request of a fresh Worker isolate and a fresh activation.
+ * from Workers Logs. `do`: Worker → DO. `chain`: the spec's chain, a cold Worker and one cold DO (depth 0), the sum of the Worker and the DO first-RPC CPU. Valid runs: first request of a fresh Worker isolate and a fresh activation.
  * @param {{ kind: "do" | "chain", run: RunManifest, runId: string, stamp: string, token: { clientId: string, clientSecret: string }, runs: number, log: (l: string) => void }} o
  */
 async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
@@ -186,11 +186,11 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     const deploy = await cfDeploy(run, `${label} ${runId} run ${i}`, { dir: COUNTER_DIR });
     await sleep(1500);
     const ip = await resolveHost(host);
-    const path = kind === "do" ? `/cold/${name}?rid=${rid}` : `/chain-cold/${name}?depth=1&rid=${rid}`;
+    const path = kind === "do" ? `/cold/${name}?rid=${rid}` : `/chain-cold/${name}?depth=0&rid=${rid}`;
     const first = await httpsRequest({ host, ip, path, token, timeoutMs: 90000 }).catch((e) => ({ status: 0, body: String(e), headers: /** @type {Record<string, any>} */ ({}), ms: NaN, ttfbMs: NaN }));
     const workerFresh = String(first.headers["x-isolate-request"] ?? "") === "1";
     const [doIsolate, doActivation] = String(first.headers["x-do-isolate"] ?? "|").split("|");
-    const doIds = kind === "do" ? [String(first.headers["x-do-id"] ?? "")] : String(first.headers["x-do-ids"] ?? "").split(",").slice(0, 2).filter(Boolean);
+    const doIds = kind === "do" ? [String(first.headers["x-do-id"] ?? "")] : String(first.headers["x-do-ids"] ?? "").split(",").slice(0, 1).filter(Boolean);
     const freshActivation = kind === "do" ? doActivation === "1" : true;
     const rec = { run: i, rid, versionId: deploy.versionId, startupTimeMs: deploy.startupTimeMs, status: first.status, workerFresh, freshActivation, sameIsolate: kind === "do" ? doIsolate === String(first.headers["x-isolate"]) : null, doIds, externalMs: Math.round(first.ms) };
     records.push(rec);
@@ -217,11 +217,14 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     const dos = events.filter((x) => x.executionModel === "durableObject" && r.doIds.includes(x.durableObjectId));
     r.worker = w ? { cpuMs: w.cpuTimeMs, wallMs: w.wallTimeMs, colo: w.colo, scriptVersion: w.scriptVersion, outcome: w.outcome } : null;
     r.versionMatches = w ? w.scriptVersion === r.versionId : null;
-    r.doEvents = dos.map((x) => ({ id: x.durableObjectId, type: x.eventType, rpc: x.rpcMethod, cpuMs: x.cpuTimeMs, wallMs: x.wallTimeMs, at: x.timestamp }));
-    r.doCpuMs = dos.reduce((a, x) => a + (x.cpuTimeMs ?? 0), 0);
+    // PT-COLD-DO / PT-COLD-CHAIN measure the FIRST RPC of each object only (spec §14): per object the first invocation event that has a CPU time.
+    /** @type {typeof dos} */
+    const firsts = r.doIds.flatMap((/** @type {string} */ id) => dos.filter((x) => x.durableObjectId === id && Number.isFinite(x.cpuTimeMs)).sort((a, b) => a.timestamp - b.timestamp).slice(0, 1));
+    r.doEvents = firsts.map((x) => ({ id: x.durableObjectId, type: x.eventType, rpc: x.rpcMethod, cpuMs: x.cpuTimeMs, wallMs: x.wallTimeMs, at: x.timestamp }));
+    r.doCpuMs = firsts.reduce((a, x) => a + (x.cpuTimeMs ?? 0), 0);
     r.totalCpuMs = (w?.cpuTimeMs ?? NaN) + r.doCpuMs;
   }
-  const used = records.filter((r) => r.status === 200 && r.workerFresh && r.freshActivation && r.worker && r.versionMatches && r.doEvents.length >= (kind === "do" ? 1 : 2));
+  const used = records.filter((r) => r.status === 200 && r.workerFresh && r.freshActivation && r.worker && r.versionMatches && r.doEvents.length >= 1);
   const cpu = summarize(used.map((r) => (kind === "do" ? r.doCpuMs : r.totalCpuMs)));
   const totalCpu = summarize(used.map((r) => r.totalCpuMs));
   const workerCpu = summarize(used.map((r) => r.worker.cpuMs));
@@ -234,7 +237,7 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     cpuMaxWithinBudget: cpu.max !== null && cpu.max <= budget.cpuMs,
     wallMaxWithinBudget: wall.max !== null && wall.max <= budget.wallMs,
   };
-  const cpuWhat = kind === "do" ? "Durable Object events' CPU" : "Worker + both Durable Objects' CPU";
+  const cpuWhat = kind === "do" ? "the first RPC event's CPU of the Durable Object" : "Worker + the Durable Object's first RPC CPU";
   log(`${label}: n=${used.length} valid; ${cpuWhat} p50 ${cpu.p50} / p95 ${cpu.p95} / max ${cpu.max} ms (budget ${budget.cpuMs}); Worker wall p50 ${wall.p50} / p95 ${wall.p95} / max ${wall.max} ms (budget ${budget.wallMs}); Worker-only CPU p50 ${workerCpu.p50}, all-invocation CPU p50 ${totalCpu.p50} / max ${totalCpu.max}`);
   if (sampleRaw) log(`no Durable Object events matched; a DO event looks like: ${JSON.stringify(sampleRaw).slice(0, 700)}`);
   return {

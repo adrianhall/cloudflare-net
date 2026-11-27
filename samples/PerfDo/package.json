@@ -1,0 +1,16 @@
+{
+  "name": "perfdo-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare.Workers for .NET sample: minimal Durable Objects for the cold-start A/B (not part of CI).",
+  "scripts": {
+    "build": "dotnet publish -c Release",
+    "dev": "cf dev",
+    "predeploy": "node bin/worker.reports/tools/verify-stamp.mjs",
+    "deploy": "cf deploy"
+  },
+  "devDependencies": {
+    "cf": "1.0.0-rc.5",
+    "wrangler": "^4.168.0"
+  }
+}

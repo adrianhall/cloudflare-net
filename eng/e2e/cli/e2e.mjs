@@ -4,6 +4,7 @@
 //   e2e hello    [--cold-runs 10] [--bursts 50]   the P1 deployed hello leg; always tears down (also on failure) and verifies by name
 //   e2e orders                                    the P2 deployed Orders leg (ET-MIGRATE, ET-SECRETS, ET-TAIL); always tears down and verifies by name
 //   e2e counter  [--cold-runs 10] [--bursts 50]   the P3 deployed Counter leg (ET-DO-LIFECYCLE, PT-COLD-DO, PT-COLD-CHAIN, nested bursts); always tears down
+//   e2e perf <spike|perfdo|counter> [--plan version:min:10,name:min:10] [--label L] [--publish-args "-p:..."]   the DO cold-start A/B (IMP-54 diagnosis); always tears down
 //   e2e teardown <runid>                          delete a run's Worker (then Access); verify by exact name; exit 1 if anything remains
 //   e2e verify   <runid>                          read-only: complete paginated listings, exit 1 if the run's resources exist
 //   e2e list                                      run manifests on this machine
@@ -15,6 +16,7 @@ import { reap, verifyGone } from "../lib/verify.mjs";
 import { helloLeg } from "../scenarios/hello.mjs";
 import { counterLeg } from "../scenarios/counter.mjs";
 import { ordersLeg } from "../scenarios/orders.mjs";
+import { perfLeg } from "../scenarios/perf.mjs";
 
 loadRepoEnv();
 const [, , cmd, ...rest] = process.argv;
@@ -32,6 +34,12 @@ const commands = {
   },
   async counter() {
     const r = await counterLeg({ coldRuns: Number(opt("cold-runs", "10")), bursts: Number(opt("bursts", "50")) });
+    process.exitCode = r.ok ? 0 : 1;
+  },
+  async perf() {
+    const variant = rest.find((a) => !a.startsWith("--")) ?? "";
+    const publishArgs = opt("publish-args", "") ? opt("publish-args", "").split(" ") : [];
+    const r = await perfLeg({ variant, plan: opt("plan", "") || undefined, label: opt("label", variant), publishArgs });
     process.exitCode = r.ok ? 0 : 1;
   },
   async teardown() {
@@ -57,7 +65,7 @@ const commands = {
 };
 
 if (!(cmd in commands)) {
-  console.error("usage: e2e <hello|orders|counter|teardown|verify|list|reap> [options]");
+  console.error("usage: e2e <hello|orders|counter|perf|teardown|verify|list|reap> [options]");
   process.exit(2);
 }
 await commands[/** @type {keyof typeof commands} */ (cmd)]();

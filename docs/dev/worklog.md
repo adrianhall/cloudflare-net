@@ -140,3 +140,33 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - **Deviations:** (1) the host JS limit in the MT size test went 64 → 96 KiB (the host is now 67.7 KiB: DO entries, tokens); the limit is a test constant, not a spec number. (2) `state: "created"` (IMP-45) is emitted: `cf build` accepts it and the deployed Counter leg re-run `0gz54bk0` (2 cold runs, 3 bursts; result file not kept) deployed two versions with it and passed ET-DO-LIFECYCLE; teardown verified by name. (3) There is no service-binding fetch import yet, so only the DO imports take the token. (4) The `tsc` config has `noImplicitAny` off (the tools are untyped JavaScript).
 - **Verified:** full `node eng/ci.mjs` green (4.4 min): 25 eng/e2e, 135 runtime, 8 Orders, 30 Jobs, 18 UT-DO, 199 generator, 31 SDK, 61 workerd, plus tsc and 19 park/token node tests.
 
+## 2026-11-27 — DO cold-start diagnosis (IMP-54): measurement, A/B, fix
+
+- **The measurement was wrong (IMP-59).** `/cold` made two RPCs (the second, `Isolate()`, costs 19-66 ms warm) and the harness summed both DO events and charged the second to the Worker's wall; the chain had two cold objects instead of the spec's one. Both fixed: one RPC (`IncrementWithIsolateAsync`), first CPU-bearing event only, chain = Worker + one object. The spike's own method matches: first DO event of the object, Worker warm for `do`, fresh version for `chain`.
+- **A/B, all from one vantage (AMS), same day, interleaved runs.** First-RPC CPU of the object (p50 / p95, ms), n in brackets:
+
+  | Variant | p50 | p95 |
+  | --- | ---: | ---: |
+  | (a) S2 spike Counter, warm Worker, fresh name (30) | 88 | 121 |
+  | (a) S2 spike, fresh version, `/do` (10) | 80 | 133 |
+  | (a) S2 spike, fresh version, `/chain`: DO event (10) | 80.5 | 115 |
+  | (b) product minimal DO: sync RPC, constant (30) | 93-103 | 134-194 |
+  | (b) + `norpc` (boot only) / `nocall` (create + init) | 91 / 91.5 | 169 / 168 |
+  | (b) + host features off (sched, linger, beat, init) | 93.5 | 151 |
+  | (b) + nursery 1 / 4 / 8 MiB / default (gc0) | 110 / 103.5 / 101 / 92 | 166 / 179 / 117 / 176 |
+  | (b) + first `Utf8JsonWriter` / `Utf8JsonReader` / `JsonDocument` | 111.5 / 118.5 / 120 | 181 / 169 / 197 |
+  | (b) + one-argument RPC, before the fix | 127.5-131 | 215-223 |
+  | (b) + one-argument RPC, after the fix | 107.5 | 194 |
+  | (b) + SQL: init / one query / both | 116-129 / 122-140 / 124-141 | 186-206 / 223-229 / 217-273 |
+  | (b) + SQL, `jssql` (platform share) | 95.5 | 191 |
+  | (c) Counter, warm Worker, fresh name (30), before / after the fix | 169.5 / 158.5 | 236 / 256 |
+  | (c) Counter, fresh version (10), before / after the fix | 170.5 / 164 | 271 / 213 |
+
+  Worker CPU (fresh version): spike 82 / 173, product 84-120 / 150-250. Raw data: `eng/e2e/results/perf-*.json`.
+- **Sizes (`size-report.json`, spike `dotnet/` folder).** Spike 3,716 KB (wasm 1,567 KB, CoreLib 1,372, STJ 209); PerfDo 3,464 (wasm 1,236, CoreLib 1,333, STJ 170, Cloudflare.Workers 82); Counter 3,795 (wasm 1,237, CoreLib 1,416, STJ 241, Cloudflare.Workers 109, Counter 103, System.Private.Uri 60 against 10, System.Linq 16). The product closure is not larger than the spike's except for the Counter's own code, Uri and STJ (+32 KB over PerfDo's), so it is not the cause of the floor.
+- **Fix** (tests: 159 runtime, 200 generator, 12 `lending-token` node tests unchanged, 24 new `RpcJsonTests` cases): zero-parameter methods skip the argument parse; `RpcArgs` and `RpcJson.Read/Quote` replace `JsonDocument`/`RpcContext` in the RPC envelope; `D1Client.WriteRequest` builds its text by hand. No change to DEC-67 (nursery 2 MiB). Test-hook experiment flags and `perf` legs: IMP-60.
+- **Corrected PT-COLD-DO / PT-COLD-CHAIN, run `0gza4fdj`** (`eng/e2e/results/p3-counter-0gza4fdj.json`, n = 10 each, one vantage): DO first RPC CPU p50 205.5 / p95 304 / max 319 (budget 310); Worker wall p95 631 (760). Chain CPU p50 267.5 / p95 382 / max 404 (510); wall p95 632 (960). Both inside the budgets at p95; the DO number has a 2 % margin. `p3-counter-0gz3mfuz.json` is superseded.
+- **Tests added** from the review: outbound park cap (`/__cfw/park-cap`, WT-ASYNC-NEST: cap 300 ms credits about 300 ms of a parked wait, default cap credits the whole wait); forged lending tags through the DO `fetch` and RPC entries (`/__cfw/forge`, four guesses each, all queue behind the parked holder, `lendings` stays 1).
+- **Teardown:** every leg verified by name (worker, Access app, policy, domain, DO namespaces gone); the failed first spike attempt left Access, removed by `e2e teardown`, after which teardown treats `[10007]` as gone.
+- **Verified:** full `node eng/ci.mjs` green (4.1 min): 25 eng/e2e, 159 runtime, 8 Orders, 30 Jobs, 18 UT-DO, 200 generator, 31 SDK, 64 workerd (15 WT-ASYNC-NEST), tsc clean.
+

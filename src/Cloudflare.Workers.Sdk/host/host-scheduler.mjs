@@ -235,10 +235,10 @@ export function canLendTo(holder, token, isolate, disabled = false) {
  * @param {Holder | null} holder the current holder
  * @param {unknown} token the invocation token passed by managed code
  * @param {string} isolate
- * @param {{ capMs: number, now?: () => number, setTimer?: (fn: () => void, ms: number) => any, clearTimer?: (t: any) => void }} options
+ * @param {{ capMs: number, onCap?: () => void, now?: () => number, setTimer?: (fn: () => void, ms: number) => any, clearTimer?: (t: any) => void }} options
  * @returns {{ token: string, end: () => void } | null}
  */
-export function beginPark(holder, token, isolate, { capMs, now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
+export function beginPark(holder, token, isolate, { capMs, onCap = () => {}, now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout }) {
   if (!holder || !isHolderToken(holder, token, isolate)) return null;
   holder.outbound++;
   holder.parked++;
@@ -252,6 +252,7 @@ export function beginPark(holder, token, isolate, { capMs, now = () => performan
       counted = false;
       holder.parked--;
       updateParked(holder, now());
+      onCap();
     }, capMs);
   }
   let ended = false;

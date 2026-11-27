@@ -81,6 +81,32 @@ public class DurableObjectGeneratorTests
     }
 
     [Fact]
+    public void The_RPC_envelope_does_not_load_System_Text_Json_for_primitives_and_a_method_without_parameters_reads_no_arguments()
+    {
+        var plain = GeneratorHarness.Generated(GeneratorHarness.Run("""
+            using Cloudflare.Workers.DurableObjects;
+            [DurableObject]
+            public partial class C(DurableObjectState state) : DurableObject(state)
+            {
+                public int Ping() => 1;
+            }
+            """), "DurableObjects.g.cs");
+        Assert.DoesNotContain("JsonDocument", plain);
+        Assert.DoesNotContain("RpcArgs", plain);
+        var withArgs = GeneratorHarness.Generated(GeneratorHarness.Run("""
+            using Cloudflare.Workers.DurableObjects;
+            [DurableObject]
+            public partial class C(DurableObjectState state) : DurableObject(state)
+            {
+                public int Ping(int x) => x;
+            }
+            """), "DurableObjects.g.cs");
+        Assert.DoesNotContain("JsonDocument", withArgs);
+        Assert.Contains("RpcArgs.Parse(argsJson)", withArgs);
+        Assert.Contains("RpcJson.Read<int>(json)", withArgs);
+    }
+
+    [Fact]
     public void Primitive_types_use_RpcJson_and_other_types_the_context_and_defaults_are_kept()
     {
         var text = GeneratorHarness.Generated(GeneratorHarness.Run(Src), "DurableObjects.g.cs");

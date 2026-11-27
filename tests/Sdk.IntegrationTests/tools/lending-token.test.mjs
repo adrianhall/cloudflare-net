@@ -126,10 +126,13 @@ describe("the cap on a park of an outbound call", () => {
   test("past the cap the parked time counts as active again; the call stays outstanding so lending still works", () => {
     const c = clock();
     const h = holder();
-    const park = beginPark(h, h.token, ISOLATE, { capMs: 30000, ...c });
+    let capped = 0;
+    const park = beginPark(h, h.token, ISOLATE, { capMs: 30000, onCap: () => capped++, ...c });
     c.advance(29999);
+    assert.equal(capped, 0);
     assert.equal(activeTime(h, c.now()), 0, "still within the cap: all parked");
     c.advance(1);
+    assert.equal(capped, 1, "the cap was reported once");
     assert.equal(h.parked, 0, "the park no longer counts");
     assert.equal(h.outbound, 1, "the outbound call is still outstanding");
     assert.equal(canLendTo(h, h.token, ISOLATE), true, "a callee can still be lent the ticket");

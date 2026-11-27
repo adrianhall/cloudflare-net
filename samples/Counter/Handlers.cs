@@ -59,6 +59,18 @@ public class CounterHandlers(Env env)
         return res;
     }
 
+    /// <summary>GET /do-first/{name}: one RPC to a fresh object (the cold-start A/B: the Worker and the object are both cold); the id header says which object it was.</summary>
+    [CloudflareWorker("DoFirst")]
+    public async Task<WorkerResponse> DoFirst([HttpRoute("GET", "do-first/{name}")] WorkerRequest req, string name)
+    {
+        var res = req.CreateResponse();
+        Identify(res);
+        var stub = env.Counters.GetByName(name);
+        res.Headers.Set("x-do-id", stub.Id.ToString());
+        res.WriteString((await stub.IncrementAsync()).ToString());
+        return res;
+    }
+
     /// <summary>GET /nest/{name}?url=: Worker → Durable Object → awaited fetch (a nested call: the Worker's call is parked while the object runs).</summary>
     [CloudflareWorker("Nest")]
     public async Task<WorkerResponse> Nest([HttpRoute("GET", "nest/{name}")] WorkerRequest req, string name)
@@ -216,18 +228,17 @@ public class CounterHandlers(Env env)
         res.Headers.Set("x-isolate-request", IsolateInfo.NextRequest().ToString());
     }
 
-    /// <summary>GET /cold/{name}: a first Worker → Durable Object call (an asynchronous increment), then the object's isolate; the headers say which isolates served it (PT-COLD-DO).</summary>
+    /// <summary>GET /cold/{name}: ONE Worker → Durable Object call (an asynchronous increment that also reports the object's isolate); the headers say which isolates served it (PT-COLD-DO measures that first RPC only).</summary>
     [CloudflareWorker("Cold")]
     public async Task<WorkerResponse> Cold([HttpRoute("GET", "cold/{name}")] WorkerRequest req, string name)
     {
         var res = req.CreateResponse();
         Identify(res);
         var stub = env.Counters.GetByName(name);
-        var count = await stub.IncrementAsync();
-        var isolate = await stub.Isolate();
+        var answer = (await stub.IncrementWithIsolateAsync()).Split('|');
         res.Headers.Set("x-do-id", stub.Id.ToString());
-        res.Headers.Set("x-do-isolate", isolate);
-        res.WriteString(count.ToString());
+        res.Headers.Set("x-do-isolate", $"{answer[1]}|{answer[2]}");
+        res.WriteString(answer[0]);
         return res;
     }
 

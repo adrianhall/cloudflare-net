@@ -294,9 +294,9 @@ internal sealed class DurableObjectGenerator : IIncrementalGenerator
         if (objects.Any(o => o.Methods.Any(m => m.Params.Any(p => !p.Primitive) || (m.ReturnType.Length > 0 && !m.ReturnPrimitive))))
         {
             sb.AppendLine();
-            sb.AppendLine("    private static T ArgJson<T>(global::System.Text.Json.JsonElement a, int index, T fallback) =>");
-            sb.AppendLine("        a.ValueKind == global::System.Text.Json.JsonValueKind.Array && a.GetArrayLength() > index");
-            sb.AppendLine("            ? (a[index].ValueKind == global::System.Text.Json.JsonValueKind.Null ? default! : global::System.Text.Json.JsonSerializer.Deserialize(a[index], global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>())!)");
+            sb.AppendLine("    private static T ArgJson<T>(global::Cloudflare.Workers.DurableObjects.RpcArgs a, int index, T fallback) =>");
+            sb.AppendLine("        a.Count > index");
+            sb.AppendLine("            ? (a.Token(index) == \"null\" ? default! : global::System.Text.Json.JsonSerializer.Deserialize(a.Token(index), global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>())!)");
             sb.AppendLine("            : fallback;");
             sb.AppendLine();
             sb.AppendLine("    private static string WriteJson<T>(T value) => value is null ? \"null\" : global::System.Text.Json.JsonSerializer.Serialize(value, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>());");
@@ -354,8 +354,12 @@ internal sealed class DurableObjectGenerator : IIncrementalGenerator
                 ? $"    private static async global::System.Threading.Tasks.Task<string> {name}_InvokeAsync({o.FullName} o, int id, string argsJson)"
                 : $"    private static string {name}_Invoke({o.FullName} o, int id, string argsJson)");
             sb.AppendLine("    {");
-            sb.AppendLine("        using var document = global::System.Text.Json.JsonDocument.Parse(argsJson);");
-            sb.AppendLine("        var a = document.RootElement;");
+            // A method without parameters never reads the arguments: parsing "[]" would load the JSON reader for nothing (first-call cost of the interpreter).
+            if (o.Methods.Any(m => m.IsAsync == isAsync && m.Params.Length > 0))
+            {
+                sb.AppendLine("        var a = global::Cloudflare.Workers.DurableObjects.RpcArgs.Parse(argsJson);");
+            }
+
             sb.AppendLine("        switch (id)");
             sb.AppendLine("        {");
             foreach (var m in o.Methods.Where(m => m.IsAsync == isAsync))
@@ -396,7 +400,7 @@ internal sealed class DurableObjectGenerator : IIncrementalGenerator
             if (m.ReturnType.Length > 0)
             {
                 sb.AppendLine(m.ReturnPrimitive
-                    ? $"        using var document = global::System.Text.Json.JsonDocument.Parse(\"[\" + json + \"]\");\n        return global::Cloudflare.Workers.DurableObjects.RpcJson.Arg<{m.ReturnType}>(document.RootElement, 0, default!);"
+                    ? $"        return global::Cloudflare.Workers.DurableObjects.RpcJson.Read<{m.ReturnType}>(json);"
                     : $"        return global::System.Text.Json.JsonSerializer.Deserialize(json, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<{m.ReturnType}>())!;");
             }
 

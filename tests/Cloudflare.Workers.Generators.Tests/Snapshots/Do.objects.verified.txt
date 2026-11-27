@@ -57,8 +57,6 @@ internal sealed class ObjectDispatcher : global::Cloudflare.Workers.DurableObjec
 
     private static string Demo_Counter_Invoke(global::Demo.Counter o, int id, string argsJson)
     {
-        using var document = global::System.Text.Json.JsonDocument.Parse(argsJson);
-        var a = document.RootElement;
         switch (id)
         {
             case 1:
@@ -74,8 +72,7 @@ internal sealed class ObjectDispatcher : global::Cloudflare.Workers.DurableObjec
 
     private static async global::System.Threading.Tasks.Task<string> Demo_Counter_InvokeAsync(global::Demo.Counter o, int id, string argsJson)
     {
-        using var document = global::System.Text.Json.JsonDocument.Parse(argsJson);
-        var a = document.RootElement;
+        var a = global::Cloudflare.Workers.DurableObjects.RpcArgs.Parse(argsJson);
         switch (id)
         {
             case 2:
@@ -91,8 +88,6 @@ internal sealed class ObjectDispatcher : global::Cloudflare.Workers.DurableObjec
 
     private static string Demo_Plain_Invoke(global::Demo.Plain o, int id, string argsJson)
     {
-        using var document = global::System.Text.Json.JsonDocument.Parse(argsJson);
-        var a = document.RootElement;
         switch (id)
         {
             case 1:
@@ -103,17 +98,15 @@ internal sealed class ObjectDispatcher : global::Cloudflare.Workers.DurableObjec
 
     private static async global::System.Threading.Tasks.Task<string> Demo_Plain_InvokeAsync(global::Demo.Plain o, int id, string argsJson)
     {
-        using var document = global::System.Text.Json.JsonDocument.Parse(argsJson);
-        var a = document.RootElement;
         switch (id)
         {
             default: throw new global::System.InvalidOperationException("Plain has no asynchronous RPC method " + id + ".");
         }
     }
 
-    private static T ArgJson<T>(global::System.Text.Json.JsonElement a, int index, T fallback) =>
-        a.ValueKind == global::System.Text.Json.JsonValueKind.Array && a.GetArrayLength() > index
-            ? (a[index].ValueKind == global::System.Text.Json.JsonValueKind.Null ? default! : global::System.Text.Json.JsonSerializer.Deserialize(a[index], global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>())!)
+    private static T ArgJson<T>(global::Cloudflare.Workers.DurableObjects.RpcArgs a, int index, T fallback) =>
+        a.Count > index
+            ? (a.Token(index) == "null" ? default! : global::System.Text.Json.JsonSerializer.Deserialize(a.Token(index), global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>())!)
             : fallback;
 
     private static string WriteJson<T>(T value) => value is null ? "null" : global::System.Text.Json.JsonSerializer.Serialize(value, global::Cloudflare.Workers.Generated.WorkerJsonExtensions.Info<T>());
@@ -126,16 +119,14 @@ public static class CounterRpcExtensions
     public static async global::System.Threading.Tasks.ValueTask<int> Get(this global::Cloudflare.Workers.DurableObjects.DurableObjectStub<global::Demo.Counter> stub)
     {
         var json = await stub.InvokeAsync(1, "[]").ConfigureAwait(false);
-        using var document = global::System.Text.Json.JsonDocument.Parse("[" + json + "]");
-        return global::Cloudflare.Workers.DurableObjects.RpcJson.Arg<int>(document.RootElement, 0, default!);
+        return global::Cloudflare.Workers.DurableObjects.RpcJson.Read<int>(json);
     }
 
     /// <summary>Calls <c>Counter.IncrementAsync</c> on the object.</summary>
     public static async global::System.Threading.Tasks.ValueTask<long> IncrementAsync(this global::Cloudflare.Workers.DurableObjects.DurableObjectStub<global::Demo.Counter> stub, long by = 1L)
     {
         var json = await stub.InvokeAsync(2, "[" + global::Cloudflare.Workers.DurableObjects.RpcJson.Write<long>(by) + "]").ConfigureAwait(false);
-        using var document = global::System.Text.Json.JsonDocument.Parse("[" + json + "]");
-        return global::Cloudflare.Workers.DurableObjects.RpcJson.Arg<long>(document.RootElement, 0, default!);
+        return global::Cloudflare.Workers.DurableObjects.RpcJson.Read<long>(json);
     }
 
     /// <summary>Calls <c>Counter.MoveAsync</c> on the object.</summary>
@@ -149,8 +140,7 @@ public static class CounterRpcExtensions
     public static async global::System.Threading.Tasks.ValueTask<string> Named(this global::Cloudflare.Workers.DurableObjects.DurableObjectStub<global::Demo.Counter> stub)
     {
         var json = await stub.InvokeAsync(4, "[]").ConfigureAwait(false);
-        using var document = global::System.Text.Json.JsonDocument.Parse("[" + json + "]");
-        return global::Cloudflare.Workers.DurableObjects.RpcJson.Arg<string>(document.RootElement, 0, default!);
+        return global::Cloudflare.Workers.DurableObjects.RpcJson.Read<string>(json);
     }
 
     /// <summary>Calls <c>Counter.Reset</c> on the object.</summary>
@@ -174,8 +164,7 @@ public static class PlainRpcExtensions
     public static async global::System.Threading.Tasks.ValueTask<string> Ping(this global::Cloudflare.Workers.DurableObjects.DurableObjectStub<global::Demo.Plain> stub)
     {
         var json = await stub.InvokeAsync(1, "[]").ConfigureAwait(false);
-        using var document = global::System.Text.Json.JsonDocument.Parse("[" + json + "]");
-        return global::Cloudflare.Workers.DurableObjects.RpcJson.Arg<string>(document.RootElement, 0, default!);
+        return global::Cloudflare.Workers.DurableObjects.RpcJson.Read<string>(json);
     }
 
 }

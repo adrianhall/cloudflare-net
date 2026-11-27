@@ -5,6 +5,7 @@ import { runCommand } from "../../lib/proc.mjs";
 import { reconcileAccess } from "./access.mjs";
 import { SAMPLE_DIR, REPO_ROOT, loadRepoEnv } from "./env.mjs";
 import { httpsRequest, waitFor } from "./http.mjs";
+import { OWNED_NAME } from "./run.mjs";
 import { resolveHost } from "./measure.mjs";
 
 const MIN = 60 * 1000;
@@ -29,8 +30,8 @@ export function assertNotHooksBuild(workerDir = join(SAMPLE_DIR, "bin/worker")) 
 }
 
 /** Publishes the sample (Release) and returns the output tail. */
-export async function publishSample(log = console.log, dir = SAMPLE_DIR) {
-  const out = must("dotnet publish", await runCommand("dotnet", ["publish", "-c", "Release", "--nologo"], { cwd: dir, timeoutMs: 15 * MIN }));
+export async function publishSample(log = console.log, dir = SAMPLE_DIR, extraArgs = []) {
+  const out = must("dotnet publish", await runCommand("dotnet", ["publish", "-c", "Release", "--nologo", ...extraArgs], { cwd: dir, timeoutMs: 15 * MIN }));
   const report = /cfw-report: (.*)/.exec(out)?.[1] ?? "";
   log(`published: ${report}`);
   return { report };
@@ -72,10 +73,11 @@ export function parseDeployOutput(out) {
  * `cf deploy` of the sample under the run's name on its custom domain. The env tells cloudflare.config.ts the name and host.
  * @param {import("./run.mjs").RunManifest} run
  * @param {string} message
- * @param {{ dir?: string, env?: Record<string, string>, args?: string[] }} [o] the sample, extra environment for cloudflare.config.ts, extra `cf deploy` arguments (for example `--secrets-file`)
+ * @param {{ dir?: string, env?: Record<string, string>, args?: string[], allowTestHooks?: boolean }} [o] the sample, extra environment for cloudflare.config.ts, extra `cf deploy` arguments (for example `--secrets-file`)
  */
-export async function cfDeploy(run, message, { dir = SAMPLE_DIR, env = {}, args = [] } = {}) {
-  assertNotHooksBuild(join(dir, "bin/worker"));
+export async function cfDeploy(run, message, { dir = SAMPLE_DIR, env = {}, args = [], allowTestHooks = false } = {}) {
+  // Only the cold-start experiments (eng/e2e/scenarios/perf.mjs, a throwaway cfw-e2e- Worker behind Access) deploy a test-hooks build, on purpose.
+  if (!allowTestHooks || !OWNED_NAME.test(run.names.worker)) assertNotHooksBuild(join(dir, "bin/worker"));
   loadRepoEnv();
   const started = Date.now();
   const r = await runCommand(join(dir, "node_modules/.bin/cf"), ["deploy", "--message", message, ...args], {

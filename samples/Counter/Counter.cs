@@ -30,6 +30,13 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     public ValueTask<long> IncrementAsync(long by = 1) =>
         ValueTask.FromResult(State.Storage.Sql.Exec("UPDATE counts SET n = n + ?1 WHERE id = 1 RETURNING n", by).Scalar<long>());
 
+    /// <summary>Adds one and reports <c>count|isolate|activation</c> in the same call: the cold-start measurements (PT-COLD-DO) need the isolate facts without a second RPC.</summary>
+    public ValueTask<string> IncrementWithIsolateAsync()
+    {
+        var count = State.Storage.Sql.Exec("UPDATE counts SET n = n + 1 WHERE id = 1 RETURNING n").Scalar<long>();
+        return ValueTask.FromResult($"{count}|{IsolateInfo.Id}|{_activation}");
+    }
+
     /// <summary>Reads the count (synchronous RPC: no lock, no linger).</summary>
     public long Get() => State.Storage.Sql.Exec("SELECT n FROM counts WHERE id = 1").Scalar<long>();
 

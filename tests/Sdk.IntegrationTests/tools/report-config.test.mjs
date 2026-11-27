@@ -324,7 +324,7 @@ describe("guarded test hooks (never shipped)", () => {
     const template = readFileSync(join(hostDir, "worker.template.mjs"), "utf8");
     const withHooks = config.renderWorker(template, {}, { testHooks: true });
     assert.match(withHooks, /import \{ testFetch \} from "\.\/host-test-hooks\.mjs";/);
-    assert.match(withHooks, /testFetch\(request\) \?\? hostFetch\(request, env, ctx\)/);
+    assert.match(withHooks, /testFetch\(request, env\) \?\? hostFetch\(request, env, ctx\)/);
     assert.doesNotMatch(config.renderWorker(template, {}), /testFetch|host-test-hooks/);
   });
 
