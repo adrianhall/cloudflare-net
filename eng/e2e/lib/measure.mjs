@@ -99,3 +99,52 @@ export async function queryInvocationEvents(service, from, to, { pageSize = 100,
   }
   return out;
 }
+
+/**
+ * The identity of a failed answer, so that a failure is attributable afterwards (the host's own 503 carries `x-cfw-reason` and a problem+json body; the platform's does not).
+ * @param {{ status: number, headers: Record<string, any>, body?: string }} r
+ */
+export function failureIdentity(r) {
+  const header = (/** @type {string} */ name) => (r.headers[name] === undefined ? null : String(r.headers[name]));
+  const contentType = header("content-type");
+  const body = String(r.body ?? "");
+  return {
+    status: r.status,
+    cfwReason: header("x-cfw-reason"),
+    retryAfter: header("retry-after"),
+    server: header("server"),
+    cfRay: header("cf-ray"),
+    contentType,
+    problemJson: /^application\/problem\+json/i.test(contentType ?? ""),
+    bodyExcerpt: body.slice(0, 160).replace(/\s+/g, " "),
+  };
+}
+
+/** One line for the log. @param {ReturnType<typeof failureIdentity>} i */
+export function describeIdentity(i) {
+  return `HTTP ${i.status}, x-cfw-reason ${i.cfwReason ?? "-"}, retry-after ${i.retryAfter ?? "-"}, server ${i.server ?? "?"}, cf-ray ${i.cfRay ?? "-"}, ${i.problemJson ? "host problem+json" : `not problem+json (${i.contentType ?? "no content-type"})`}, body "${i.bodyExcerpt}"`;
+}
+
+/**
+ * The error events of a Worker's Workers Logs (message and trigger), for a failed run: tells a platform limit (memory, CPU) or a runtime start failure from a host answer.
+ * @param {string} service @param {number} from
+ */
+export async function workersLogErrors(service, from, limit = 12) {
+  const body = {
+    queryId: `e2e-err-${service}`,
+    view: "events",
+    limit: 100,
+    timeframe: { from: from - 60000, to: Date.now() + 60000 },
+    parameters: { filters: [{ key: "$metadata.service", type: "string", operation: "eq", value: service }], filterCombination: "and" },
+  };
+  const r = await cfApiRaw("POST", `/accounts/${accountId()}/workers/observability/telemetry/query`, { body });
+  /** @type {any[]} */
+  const events = r.result?.events?.events ?? [];
+  const errors = events.filter((e) => e.$metadata?.level === "error" && e.$metadata?.type === "cf-worker").map((e) => ({ trigger: e.$metadata.trigger, message: String(e.$metadata.message ?? "").split("\n")[0].slice(0, 160) }));
+  const outcomes = {};
+  for (const e of events) {
+    const o = e.$workers?.outcome;
+    if (o && o !== "ok") /** @type {any} */ (outcomes)[o] = ((/** @type {any} */ (outcomes))[o] ?? 0) + 1;
+  }
+  return { events: events.length, outcomes, errors: errors.slice(0, limit) };
+}

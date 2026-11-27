@@ -10,7 +10,7 @@ import { findLeaks } from "../lib/leaks.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 import { cfApiList } from "../lib/cloudflare.mjs";
 import { assertNotHooksBuild, parseDeployOutput, startupGate } from "../lib/deploy.mjs";
-import { percentile, summarize } from "../lib/measure.mjs";
+import { describeIdentity, failureIdentity, percentile, summarize } from "../lib/measure.mjs";
 import { OWNED_NAME, RunManifest, namesFor, newRunId, workerNameFor } from "../lib/run.mjs";
 
 const host = (/** @type {string} */ w) => `${w}.example.test`;
@@ -226,3 +226,14 @@ describe("orders run identity and leak search", () => {
     }
   });
 });
+
+describe("failure identity", () => {
+  test("a host answer is told from a platform answer by x-cfw-reason and the problem+json body", () => {
+    const host = failureIdentity({ status: 503, headers: { "x-cfw-reason": "lock-timeout", "retry-after": "1", "content-type": "application/problem+json; charset=utf-8", server: "cloudflare", "cf-ray": "abc-AMS" }, body: '{"title":"Service Unavailable"}' });
+    assert.deepEqual([host.cfwReason, host.retryAfter, host.problemJson, host.cfRay], ["lock-timeout", "1", true, "abc-AMS"]);
+    const platform = failureIdentity({ status: 503, headers: { server: "cloudflare", "content-type": "text/plain; charset=UTF-8", "cf-ray": "def-AMS" }, body: "error code: 1102 \n" });
+    assert.deepEqual([platform.cfwReason, platform.problemJson, platform.bodyExcerpt], [null, false, "error code: 1102 "]);
+    assert.match(describeIdentity(platform), /x-cfw-reason -, .*cf-ray def-AMS, not problem\+json .*error code: 1102/);
+  });
+});
+

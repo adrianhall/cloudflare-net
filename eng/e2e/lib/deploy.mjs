@@ -1,5 +1,5 @@
 // Publishing, the Wrangler-bundle scan, the predeploy stamp check, the Access-first deploy and the smoke checks (ET-QUICKSTART, spec §14.9).
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { runCommand } from "../../lib/proc.mjs";
 import { reconcileAccess } from "./access.mjs";
@@ -31,6 +31,10 @@ export function assertNotHooksBuild(workerDir = join(SAMPLE_DIR, "bin/worker")) 
 
 /** Publishes the sample (Release) and returns the output tail. */
 export async function publishSample(log = console.log, dir = SAMPLE_DIR, extraArgs = []) {
+  // A JIT publish after an AOT publish of the same project can reuse the AOT build's IL-stripped assemblies (the wasm publish steps are incremental and key on
+  // timestamps): the Worker then dies when the runtime loads (Mono "NIY ... <Module>:.cctor"; the platform answers 503, error code 1102, "exceeded memory"),
+  // and the stamp does not notice. The e2e legs always publish from clean publish intermediates (IMP-77).
+  for (const stale of [["bin", "Release", "net11.0", "publish"], ["obj", "Release", "net11.0", "wasm"], ["obj", "Release", "net11.0", "linked"]]) rmSync(join(dir, ...stale), { recursive: true, force: true });
   const out = must("dotnet publish", await runCommand("dotnet", ["publish", "-c", "Release", "--nologo", ...extraArgs], { cwd: dir, timeoutMs: 15 * MIN }));
   const report = /cfw-report: (.*)/.exec(out)?.[1] ?? "";
   log(`published: ${report}`);

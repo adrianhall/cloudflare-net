@@ -9,7 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { accessThenDeploy, cfDeploy, predeployStamp, publishSample, scanWranglerBundle, versionStartupTime } from "../lib/deploy.mjs";
 import { COUNTER_DIR, RESULTS_DIR, RUNS_DIR, hostnameFor, loadRepoEnv } from "../lib/env.mjs";
 import { httpsRequest, waitFor } from "../lib/http.mjs";
-import { queryInvocationEvents, resolveHost, summarize } from "../lib/measure.mjs";
+import { describeIdentity, failureIdentity, queryInvocationEvents, resolveHost, summarize } from "../lib/measure.mjs";
 import { RunManifest, namesFor, newRunId } from "../lib/run.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
@@ -198,6 +198,10 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
     const doIds = kind === "do" ? [String(first.headers["x-do-id"] ?? "")] : String(first.headers["x-do-ids"] ?? "").split(",").slice(0, 1).filter(Boolean);
     const freshActivation = kind === "do" ? doActivation === "1" : true;
     const rec = { run: i, rid, versionId: deploy.versionId, startupTimeMs: deploy.startupTimeMs, status: first.status, workerFresh, freshActivation, sameIsolate: kind === "do" ? doIsolate === String(first.headers["x-isolate"]) : null, doIds, externalMs: Math.round(first.ms) };
+    if (rec.status !== 200) {
+      rec.identity = failureIdentity(first);
+      log(`${label} run ${i}: ${describeIdentity(rec.identity)}`);
+    }
     records.push(rec);
     const countsAsValid = rec.status === 200 && workerFresh && freshActivation;
     if (countsAsValid) valid++;

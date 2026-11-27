@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { accessThenDeploy, cfDeploy, publishSample } from "../lib/deploy.mjs";
 import { COUNTER_DIR, REPO_ROOT, RESULTS_DIR, RUNS_DIR, hostnameFor, loadRepoEnv } from "../lib/env.mjs";
 import { httpsRequest } from "../lib/http.mjs";
-import { queryInvocationEvents, resolveHost, summarize } from "../lib/measure.mjs";
+import { describeIdentity, failureIdentity, queryInvocationEvents, resolveHost, summarize, workersLogErrors } from "../lib/measure.mjs";
 import { RunManifest, namesFor, newRunId } from "../lib/run.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
@@ -95,10 +95,19 @@ export async function perfLeg({ variant, plan, publishArgs = [], label = variant
     /** @param {string} path */
     const call = async (path) => httpsRequest({ host, ip: await ip(), path, token, timeoutMs: 90000 }).catch((e) => ({ status: 0, body: String(e), headers: /** @type {Record<string, any>} */ ({}), ms: NaN, ttfbMs: NaN }));
     // The deploy above is itself a fresh version; wait until the route answers (Access and the new version settle) with a throwaway name.
+    /** @type {any} */
+    let readyAnswer = null;
     for (let i = 0; i < 24; i++) {
-      const r = await call(def.kinds[items[0].kind](`ready${stamp}${i}`, `ready-${stamp}-${i}`));
-      if (r.status === 200) break;
+      readyAnswer = await call(def.kinds[items[0].kind](`ready${stamp}${i}`, `ready-${stamp}-${i}`));
+      if (readyAnswer.status === 200) break;
+      if (i % 6 === 5) log(`  readiness: ${describeIdentity(failureIdentity(readyAnswer))}`);
       await sleep(5000);
+    }
+    // A bundle that never answers 200 fails the leg now, with the identity of the answer and the Worker's error events, instead of burning every run on it.
+    if (readyAnswer?.status !== 200) {
+      result.readinessFailure = { identity: failureIdentity(readyAnswer), workersLogs: await workersLogErrors(worker, Date.now() - 20 * 60 * 1000).catch((e) => String(e)) };
+      log(`!!! readiness failed: ${JSON.stringify(result.readinessFailure).slice(0, 1200)}`);
+      throw new Error(`the deployed route never answered 200 (${describeIdentity(failureIdentity(readyAnswer))})`);
     }
     const startedAt = Date.now();
     /** @type {any[]} */
@@ -127,9 +136,10 @@ export async function perfLeg({ variant, plan, publishArgs = [], label = variant
         /* a non-200 answer has no parsable body */
       }
       const countsAsValid = r.status === 200 && parsed.doId !== "" && (item.mode === "name" || parsed.workerFresh);
-      const rec = { item: index, mode: item.mode, kind: item.kind, run: i, rid, status: r.status, doId: parsed.doId, workerFresh: parsed.workerFresh, versionId: deployed?.versionId ?? null, externalMs: Math.round(r.ms) };
+      const identity = r.status === 200 ? null : failureIdentity(r);
+      const rec = { item: index, mode: item.mode, kind: item.kind, run: i, rid, status: r.status, ...(identity ? { identity } : {}), doId: parsed.doId, workerFresh: parsed.workerFresh, versionId: deployed?.versionId ?? null, externalMs: Math.round(r.ms) };
       records.push(rec);
-      log(`${item.mode}:${item.kind}${item.flags ? ":" + item.flags : ""} run ${i}: HTTP ${r.status}, Worker fresh ${parsed.workerFresh}, external ${rec.externalMs} ms${countsAsValid ? "" : ` (excluded; reason ${r.headers["x-cfw-reason"] ?? "-"}, body ${String(r.body).slice(0, 120).replace(/\s+/g, " ")})`}`);
+      log(`${item.mode}:${item.kind}${item.flags ? ":" + item.flags : ""} run ${i}: HTTP ${r.status}, Worker fresh ${parsed.workerFresh}, external ${rec.externalMs} ms${countsAsValid ? "" : ` (excluded; ${describeIdentity(failureIdentity(r))})`}`);
       return countsAsValid;
     };
     // Version-mode items are interleaved round-robin (each run is a deploy): platform CPU drifts over minutes, so the variants of one comparison must share

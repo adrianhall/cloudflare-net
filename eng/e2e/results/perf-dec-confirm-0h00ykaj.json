@@ -1,0 +1,200 @@
+{
+  "runId": "0h00ykaj",
+  "variant": "counter",
+  "label": "dec-confirm",
+  "worker": "cfw-e2e-0h00ykaj-counter",
+  "host": "cfw-e2e-0h00ykaj-counter.cfapps.uk",
+  "plan": [
+    {
+      "mode": "version",
+      "kind": "first",
+      "runs": 10,
+      "flags": ""
+    }
+  ],
+  "publishArgs": [],
+  "startedAt": "2026-11-27T11:51:56.889Z",
+  "items": [
+    {
+      "mode": "version",
+      "kind": "first",
+      "flags": "",
+      "n": 10,
+      "doCpu": {
+        "n": 10,
+        "min": 180,
+        "p50": 277.5,
+        "p95": 397.3,
+        "max": 472,
+        "mean": 267.5
+      },
+      "doWall": {
+        "n": 10,
+        "min": 197,
+        "p50": 309,
+        "p95": 425.35,
+        "max": 505,
+        "mean": 291.4
+      },
+      "workerCpu": {
+        "n": 10,
+        "min": 70,
+        "p50": 118,
+        "p95": 157,
+        "max": 157,
+        "mean": 111.5
+      },
+      "workerWall": {
+        "n": 10,
+        "min": 484,
+        "p50": 637,
+        "p95": 851.25,
+        "max": 921,
+        "mean": 647.1
+      },
+      "chainCpu": {
+        "n": 10,
+        "min": 255,
+        "p50": 372,
+        "p95": 548.9,
+        "max": 629,
+        "mean": 379
+      },
+      "colos": [
+        "AMS-DOG"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 157,
+          "workerWallMs": 766,
+          "doCpuMs": 294,
+          "doWallMs": 317,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 2,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 135,
+          "workerWallMs": 583,
+          "doCpuMs": 192,
+          "doWallMs": 214,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 3,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 75,
+          "workerWallMs": 484,
+          "doCpuMs": 180,
+          "doWallMs": 198,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 4,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 120,
+          "workerWallMs": 674,
+          "doCpuMs": 290,
+          "doWallMs": 315,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 5,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 124,
+          "workerWallMs": 696,
+          "doCpuMs": 306,
+          "doWallMs": 328,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 6,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 73,
+          "workerWallMs": 600,
+          "doCpuMs": 269,
+          "doWallMs": 310,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 7,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 157,
+          "workerWallMs": 921,
+          "doCpuMs": 472,
+          "doWallMs": 505,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 8,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 88,
+          "workerWallMs": 543,
+          "doCpuMs": 181,
+          "doWallMs": 197,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 9,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 70,
+          "workerWallMs": 514,
+          "doCpuMs": 205,
+          "doWallMs": 222,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 10,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 116,
+          "workerWallMs": 690,
+          "doCpuMs": 286,
+          "doWallMs": 308,
+          "doLater": [],
+          "versionMatches": true
+        }
+      ]
+    }
+  ],
+  "publish": {
+    "report": "26 files, 3726.1 KiB uncompressed (3.64 MiB), gzip 1386.0 KiB, host JS 95.8 KiB, budget 9216 KiB (Error), JIT"
+  },
+  "deploy": {
+    "versionId": "c4fd9ec0-cbd8-4fd9-8a32-03fe1841581f",
+    "startupTimeMs": 15,
+    "uploadRawKiB": 3746.55,
+    "uploadGzipKiB": 1366.26
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h00ykaj-counter: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h00ykaj-counter: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h00ykaj-counter-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h00ykaj-counter.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0h00ykaj-counter: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T11:55:42.191Z"
+}

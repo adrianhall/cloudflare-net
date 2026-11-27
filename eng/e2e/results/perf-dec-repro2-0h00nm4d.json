@@ -1,0 +1,107 @@
+{
+  "runId": "0h00nm4d",
+  "variant": "counter",
+  "label": "dec-repro2",
+  "worker": "cfw-e2e-0h00nm4d-counter",
+  "host": "cfw-e2e-0h00nm4d-counter.cfapps.uk",
+  "plan": [
+    {
+      "mode": "version",
+      "kind": "first",
+      "runs": 10,
+      "flags": ""
+    }
+  ],
+  "publishArgs": [],
+  "startedAt": "2026-11-27T11:45:22.613Z",
+  "items": [],
+  "publish": {
+    "report": "26 files, 3726.1 KiB uncompressed (3.64 MiB), gzip 1379.8 KiB, host JS 95.8 KiB, budget 9216 KiB (Error), JIT"
+  },
+  "deploy": {
+    "versionId": "3e437a4c-df88-4e3b-8f37-2c535eb55aeb",
+    "startupTimeMs": 14,
+    "uploadRawKiB": 3746.55,
+    "uploadGzipKiB": 1360.35
+  },
+  "readinessFailure": {
+    "identity": {
+      "status": 503,
+      "cfwReason": null,
+      "retryAfter": null,
+      "server": "cloudflare",
+      "cfRay": "a610e68808918b2b-AMS-DOG",
+      "contentType": "text/plain; charset=UTF-8",
+      "problemJson": false,
+      "bodyExcerpt": "error code: 1102 "
+    },
+    "workersLogs": {
+      "events": 68,
+      "outcomes": {
+        "exceededMemory": 17
+      },
+      "errors": [
+        {
+          "trigger": "GET /do-first/readymwyx00c517",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c517",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c516",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c516",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c515",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c515",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c514",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c514",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c513",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c513",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c512",
+          "message": "Worker exceeded memory limit."
+        },
+        {
+          "trigger": "GET /do-first/readymwyx00c512",
+          "message": "[MONO] * Assertion: should not be reached at /__w/1/s/src/runtime/src/mono/mono/mini/interp/interp.c:4135"
+        }
+      ]
+    }
+  },
+  "failure": "Error: the deployed route never answered 200 (HTTP 503, x-cfw-reason -, retry-after -, server cloudflare, cf-ray a610e68808918b2b-AMS-DOG, not problem+json (text/plain; charset=UTF-8), body \"error code: 1102 \")\n    at perfLeg (file://<repo>/eng/e2e/scenarios/perf.mjs:110:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.perf (file://<repo>/eng/e2e/cli/e2e.mjs:60:15)\n    at async file://<repo>/eng/e2e/cli/e2e.mjs:89:1",
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0h00nm4d-counter: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0h00nm4d-counter: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0h00nm4d-counter-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0h00nm4d-counter.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0h00nm4d-counter: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T11:48:14.914Z"
+}
