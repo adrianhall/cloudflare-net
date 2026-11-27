@@ -39,6 +39,30 @@
            Text="The wasm-tools workload is missing, but this build needs a native relink (InvariantGlobalization=true, AOT or a heap link flag). Install it with: dotnet workload install wasm-tools" />
   </Target>
 
+  <!-- ===== AOT / interpreter intermediates (IMP-77) =====
+    The WebAssembly publish steps are incremental and key on file timestamps, not on CloudflareAot: a JIT publish after an AOT publish of the same project reused the AOT build's
+    IL-stripped assemblies (obj/<cfg>/<tfm>/wasm, linked, the publish folder) and staged a Worker that cannot start. The mode that produced the intermediates is recorded in
+    obj/<cfg>/<tfm>/cfw-aot-mode.txt; when the mode of this build differs (or nothing is recorded), the publish intermediates are removed before anything reads them. Same mode: nothing is
+    touched, so repeated AOT publishes keep the AOT compiler cache. cfw-stage then checks the result (CFW2017) as the second line. -->
+  <Target Name="_CloudflareIsolateAotIntermediates" BeforeTargets="_CheckForInvalidConfigurationAndPlatform"
+          Condition="'$(CloudflarePublish)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_CfwModeFile>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)cfw-aot-mode.txt', '$(MSBuildProjectDirectory)'))</_CfwModeFile>
+      <_CfwModeNow>aot=$(CloudflareAot);stripil=$(WasmStripILAfterAOT)</_CfwModeNow>
+      <_CfwModeBefore Condition="Exists('$(_CfwModeFile)')">$([System.IO.File]::ReadAllText('$(_CfwModeFile)').Trim())</_CfwModeBefore>
+      <_CfwIntermediateDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))</_CfwIntermediateDir>
+      <_CfwPublishFolder>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</_CfwPublishFolder>
+      <_CfwModeChanged Condition="'$(_CfwModeBefore)' != '$(_CfwModeNow)'">true</_CfwModeChanged>
+      <!-- Only folders inside the project's own output are ever removed: a PublishDir set elsewhere is left alone (cfw-stage still refuses a stripped assembly). -->
+      <_CfwPublishInsideProject Condition="$(_CfwPublishFolder.StartsWith('$(MSBuildProjectDirectory)'))">true</_CfwPublishInsideProject>
+    </PropertyGroup>
+    <Message Importance="high" Condition="'$(_CfwModeChanged)' == 'true' and '$(_CfwModeBefore)' != ''" Text="cloudflare: the build mode changed ($(_CfwModeBefore) -> $(_CfwModeNow)); removing the publish intermediates of the other mode." />
+    <RemoveDir Condition="'$(_CfwModeChanged)' == 'true'" Directories="$(_CfwIntermediateDir)wasm;$(_CfwIntermediateDir)linked" />
+    <RemoveDir Condition="'$(_CfwModeChanged)' == 'true' and '$(_CfwPublishInsideProject)' == 'true'" Directories="$(_CfwPublishFolder)" />
+    <MakeDir Directories="$(_CfwIntermediateDir)" />
+    <WriteLinesToFile Condition="'$(_CfwModeChanged)' == 'true'" File="$(_CfwModeFile)" Lines="$(_CfwModeNow)" Overwrite="true" />
+  </Target>
+
   <!-- ===== CloudflareGenerateConfig: cloudflare.dotnet.ts after CoreCompile, on every build (DEC-07, DEC-38) ===== -->
   <Target Name="CloudflareGenerateConfig" AfterTargets="CoreCompile" DependsOnTargets="_CloudflareProbeNode"
           Condition="'$(DesignTimeBuild)' != 'true' and '$(CloudflareGenerateConfig)' != 'false'">
@@ -68,6 +92,8 @@
       <_CfwStageArgs>--publish-dir &quot;$(PublishDir)&quot; --out &quot;$(CloudflareWorkerDir)&quot; --runtime-version &quot;$(_CfwRuntimeVersion)&quot; --host-dir &quot;$(_CloudflareHostDir)&quot;</_CfwStageArgs>
       <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --max-outbound-park-ms $(CloudflareMaxOutboundParkMs) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot</_CfwStageArgs>
+      <_CfwStageArgs>$(_CfwStageArgs) --assembly &quot;$(TargetName)&quot;</_CfwStageArgs>
+      <_CfwStageArgs Condition="'$(WasmStripILAfterAOT)' == 'false'">$(_CfwStageArgs) --no-strip-il</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">$(_CfwStageArgs) --allow-untested</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareDetailedErrors)' == 'true'">$(_CfwStageArgs) --detailed-errors</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareTestHooks)' == 'true'">$(_CfwStageArgs) --test-hooks</_CfwStageArgs>
