@@ -17,6 +17,7 @@ import { runCommand, startProcess } from "../../lib/proc.mjs";
 import { dotnetEnv } from "../../../tests/Templates.Tests/lib/templates.mjs";
 import { parseDeployOutput, versionStartupTime } from "../lib/deploy.mjs";
 import { reconcileAccess } from "../lib/access.mjs";
+import { accountId, cfApiRaw } from "../lib/cloudflare.mjs";
 import { E2E_PREFIX, REPO_ROOT, RESULTS_DIR, RUNS_DIR, hostnameFor, loadRepoEnv } from "../lib/env.mjs";
 import { httpsRequest, waitFor } from "../lib/http.mjs";
 import { resolveHost } from "../lib/measure.mjs";
@@ -177,7 +178,23 @@ export async function todoLeg({ log = console.log, readme = false } = {}) {
     const anon = await waitFor(async () => httpsRequest({ host: names.host, ip: await ip(), path: "/todos", timeoutMs: 30000 }), (r) => r.status === 302 || r.status === 403, { tries: 40, delayMs: 5000 });
     log(`unauthenticated: HTTP ${anon.status ?? anon.error}`);
     /** @param {string} path @param {string} [method] @param {unknown} [body] */
-    const call = async (path, method = "GET", body) => httpsRequest({ host: names.host, ip: await ip(), path, method, body: body === undefined ? undefined : JSON.stringify(body), token, timeoutMs: 60000 });
+    const call = async (path, method = "GET", body) => {
+      // A request that cannot even resolve or connect (the name of a new custom domain is not everywhere yet, ENOTFOUND) is retried, a few seconds apart; an answer of any status is not.
+      /** @type {Awaited<ReturnType<typeof httpsRequest>> | undefined} */
+      let r;
+      for (let attempt = 1; !r; attempt++) {
+        try {
+          r = await httpsRequest({ host: names.host, ip: await ip(), path, method, body: body === undefined ? undefined : JSON.stringify(body), token, timeoutMs: 60000 });
+        } catch (e) {
+          if (attempt >= 6 || !/ENOTFOUND|EAI_AGAIN|ECONNRESET|ECONNREFUSED|ETIMEDOUT/.test(String(e))) throw e;
+          log(`  note: ${method} ${path}: ${String(e).slice(0, 100)}; retry ${attempt}`);
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+        }
+      }
+      // An answer the smoke does not expect from the Worker (a 5xx, or a 403 from Access): keep what identifies it (diagnosis of an intermittent platform answer).
+      if (r.status >= 500 || r.status === 403) log(`  note: ${method} ${path} answered ${r.status} (server ${r.headers.server ?? "?"}, x-cfw-reason ${r.headers["x-cfw-reason"] ?? "-"}, cf-ray ${String(r.headers["cf-ray"] ?? "?").slice(0, 24)}, body ${String(r.body).replace(/\s+/g, " ").slice(0, 200)})`);
+      return r;
+    };
     const ready = await waitFor(() => call("/todos"), (r) => r.status === 200, { tries: 24, delayMs: 5000 });
     /** @type {{ name: string, ok: boolean, detail: string }[]} */
     const checks = [];
@@ -205,7 +222,7 @@ export async function todoLeg({ log = console.log, readme = false } = {}) {
     check("completed filter", filtered.items.length === 1 && filtered.items[0].id === 1, `${filtered.items.length} item(s)`);
     const del = await call(`/todos/${id}`, "DELETE");
     const missing = await call(`/todos/${id}`);
-    check("delete then 404 problem+json", del.status === 204 && missing.status === 404 && String(missing.headers["content-type"]).startsWith("application/problem+json"), `${del.status}, ${missing.status}`);
+    check("delete then 404 problem+json", del.status === 204 && missing.status === 404 && String(missing.headers["content-type"]).startsWith("application/problem+json"), `${del.status}, ${missing.status}${del.status === 204 ? "" : ` (delete answered: server ${del.headers.server ?? "?"}, content-type ${del.headers["content-type"] ?? "?"}, cf-ray ${String(del.headers["cf-ray"] ?? "?").slice(0, 24)}, body ${String(del.body).replace(/\s+/g, " ").slice(0, 160)})`}`);
     result.steps.smoke = { anonymousStatus: anon.status, ok: checks.every((c) => c.ok) && (anon.status === 302 || anon.status === 403), checks };
     if (!result.steps.smoke.ok) throw new Error("smoke checks failed");
 
@@ -235,6 +252,7 @@ export async function todoLeg({ log = console.log, readme = false } = {}) {
     failure = e;
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
     log(`!!! leg failed: ${String(e)}`);
+    result.workerLogs = await workerErrorLogs(names.worker, Date.parse(result.startedAt) - 60000, log);
   } finally {
     if (readmeTeardown) {
       const r = await readmeTeardown();
@@ -255,4 +273,25 @@ export async function todoLeg({ log = console.log, readme = false } = {}) {
     log(`results written to ${file}`);
   }
   return { ok: !failure && teardown.ok, result };
+}
+
+/**
+ * Diagnosis of a failed leg: the error-level log lines and the failing invocations of the Worker from Workers Logs (they appear 10-40 s late: polled once after 45 s). Never throws.
+ * @param {string} worker @param {number} from @param {(l: string) => void} log
+ */
+async function workerErrorLogs(worker, from, log) {
+  try {
+    await new Promise((r) => setTimeout(r, 45000));
+    const body = { queryId: `e2e-${worker}`, view: "events", limit: 100, timeframe: { from, to: Date.now() + 60000 }, parameters: { filters: [{ key: "$metadata.service", type: "string", operation: "eq", value: worker }], filterCombination: "and" } };
+    const r = await cfApiRaw("POST", `/accounts/${accountId()}/workers/observability/telemetry/query`, { body });
+    const events = /** @type {any[]} */ (r.result?.events?.events ?? []);
+    const interesting = events.filter((e) => /"level":"error"|"outcome":"(?!ok)|exception|Error/.test(JSON.stringify(e)));
+    log(`worker logs: ${events.length} event(s), ${interesting.length} with an error`);
+    const lines = interesting.slice(0, 12).map((e) => sanitize(JSON.stringify({ at: e.timestamp, outcome: e.$workers?.outcome, status: e.$workers?.event?.response?.status, source: e.source })).slice(0, 600));
+    for (const l of lines) log(`  ${l}`);
+    return lines;
+  } catch (e) {
+    log(`worker logs: not available (${String(e).slice(0, 120)})`);
+    return [];
+  }
 }

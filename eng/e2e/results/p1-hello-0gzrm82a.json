@@ -1,0 +1,286 @@
+{
+  "runId": "0gzrm82a",
+  "worker": "cfw-e2e-0gzrm82a-hello",
+  "host": "cfw-e2e-0gzrm82a-hello.cfapps.uk",
+  "startedAt": "2026-11-27T08:30:08.100Z",
+  "steps": {
+    "publish": {
+      "report": "19 files, 2854.3 KiB uncompressed (2.79 MiB), gzip 1069.5 KiB, host JS 93.1 KiB, budget 6144 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: d8851bf9d445632a",
+    "deploy": {
+      "versionId": "1829a010-db5b-46a0-96fa-443819201119",
+      "startupTimeMs": 14,
+      "versionReportedStartupTimeMs": 14,
+      "uploadRawKiB": 2871.47,
+      "uploadGzipKiB": 1053.36,
+      "deployWallMs": 10542
+    },
+    "startupGate": {
+      "startupTimeMs": 14,
+      "gate": "pass",
+      "warnMs": 60,
+      "failMs": 120
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "anonymousLocation": null,
+      "results": [
+        {
+          "path": "/hello/Ada",
+          "status": 200,
+          "ms": 412,
+          "ok": true
+        },
+        {
+          "path": "/delay/50",
+          "status": 200,
+          "ms": 175,
+          "ok": true
+        },
+        {
+          "path": "/fetch",
+          "status": 200,
+          "ms": 82,
+          "ok": true
+        }
+      ],
+      "ok": true
+    },
+    "ptCold": {
+      "scenario": "PT-COLD hello (JIT)",
+      "budget": {
+        "cpuMs": 520,
+        "wallMs": 600,
+        "failWallMs": 900
+      },
+      "n": 9,
+      "cpu": {
+        "n": 9,
+        "min": 55,
+        "p50": 111,
+        "p95": 206.6,
+        "max": 223,
+        "mean": 120.89
+      },
+      "wall": {
+        "n": 9,
+        "min": 55,
+        "p50": 112,
+        "p95": 208.2,
+        "max": 225,
+        "mean": 121.67
+      },
+      "warmCpu": {
+        "n": 30,
+        "min": 1,
+        "p50": 5,
+        "p95": 133.6,
+        "max": 163,
+        "mean": 39.8
+      },
+      "external": {
+        "n": 9,
+        "min": 168,
+        "p50": 278,
+        "p95": 370.2,
+        "max": 391,
+        "mean": 274.67
+      },
+      "startupTimeMs": {
+        "n": 11,
+        "min": 14,
+        "p50": 15,
+        "p95": 20.5,
+        "max": 22,
+        "mean": 15.64
+      },
+      "colos": [
+        "AMS-DOG"
+      ],
+      "vantage": "one client (this Mac), one network path; the spec asks for >= 2 regions, which cannot be produced from here",
+      "verdict": {
+        "cpuP95WithinBudget": true,
+        "wallP95WithinBudget": true,
+        "cpuMaxWithinBudget": true,
+        "wallMaxWithinBudget": true
+      },
+      "excluded": [
+        {
+          "run": 8,
+          "why": "not the first request in a fresh isolate"
+        },
+        {
+          "run": 10,
+          "why": "answered by another version"
+        }
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 339,
+          "startupTimeMs": 15,
+          "cpuMs": 182,
+          "wallMs": 183,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 2,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 391,
+          "startupTimeMs": 22,
+          "cpuMs": 223,
+          "wallMs": 225,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 3,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 316,
+          "startupTimeMs": 14,
+          "cpuMs": 163,
+          "wallMs": 163,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 4,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 295,
+          "startupTimeMs": 14,
+          "cpuMs": 111,
+          "wallMs": 112,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 5,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 168,
+          "startupTimeMs": 16,
+          "cpuMs": 59,
+          "wallMs": 60,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 6,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 255,
+          "startupTimeMs": 19,
+          "cpuMs": 85,
+          "wallMs": 85,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 7,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 278,
+          "startupTimeMs": 14,
+          "cpuMs": 112,
+          "wallMs": 113,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 8,
+          "status": 200,
+          "firstInIsolate": false,
+          "externalMs": 101,
+          "startupTimeMs": 15,
+          "cpuMs": 1,
+          "wallMs": 1,
+          "colo": "AMS-DOG",
+          "versionMatches": false
+        },
+        {
+          "run": 9,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 233,
+          "startupTimeMs": 15,
+          "cpuMs": 98,
+          "wallMs": 99,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        },
+        {
+          "run": 10,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 163,
+          "startupTimeMs": 14,
+          "cpuMs": 59,
+          "wallMs": 60,
+          "colo": "AMS-DOG",
+          "versionMatches": false
+        },
+        {
+          "run": 11,
+          "status": 200,
+          "firstInIsolate": true,
+          "externalMs": 197,
+          "startupTimeMs": 14,
+          "cpuMs": 55,
+          "wallMs": 55,
+          "colo": "AMS-DOG",
+          "versionMatches": true
+        }
+      ]
+    },
+    "burst": {
+      "scenario": "WT-ASYNC-PAR deployed smoke (/delay/50)",
+      "delayMs": 50,
+      "cells": [
+        {
+          "k": 8,
+          "bursts": 50,
+          "requests": 400,
+          "failures": 0,
+          "colocatedBursts": 0,
+          "distinctIsolates": 9,
+          "maxIsolatesInOneBurst": 7,
+          "startOrderViolations": 0,
+          "failureSamples": []
+        },
+        {
+          "k": 16,
+          "bursts": 50,
+          "requests": 800,
+          "failures": 0,
+          "colocatedBursts": 0,
+          "distinctIsolates": 10,
+          "maxIsolatesInOneBurst": 9,
+          "startOrderViolations": 0,
+          "failureSamples": []
+        }
+      ],
+      "ok": true
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzrm82a-hello: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzrm82a-hello: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzrm82a-hello-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzrm82a-hello.cfapps.uk: gone (domains 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T08:34:32.604Z"
+}

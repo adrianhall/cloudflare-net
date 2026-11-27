@@ -24,6 +24,23 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
   const problems = [];
   log(`== teardown ${names.worker} (run ${run.runId})`);
 
+  // 0. Detach the Worker from its queue (exact per-run name, only if this run recorded it): a Worker that is a queue consumer cannot be deleted while it is attached
+  // ([10064] "Cannot delete this Worker as it is a consumer for a Queue"), and the queue cannot be deleted while a Worker still has a binding to it ([11005]): the consumer goes
+  // first, then the Worker, then the queue.
+  if (planned("queue") && names.queue) {
+    try {
+      const { queues } = await list();
+      for (const q of (queues?.items ?? []).filter((x) => x.queue_name === names.queue || x.name === names.queue)) {
+        for (const c of (q.consumers ?? []).filter((/** @type {any} */ x) => x.script === names.worker)) {
+          await cfApi("DELETE", `/accounts/${accountId()}/queues/${q.queue_id ?? q.id}/consumers/${c.consumer_id}`, { allow404: true });
+          log(`detached ${names.worker} as a consumer of queue ${names.queue}`);
+        }
+      }
+    } catch (e) {
+      problems.push(`queue consumer removal failed: ${String(e)}`);
+    }
+  }
+
   // 1. Worker (exact name). `--force` is required for non-interactive runs.
   if (planned("worker") || planned("custom-domain")) {
     const r = await exec("cf", ["workers", "delete", names.worker, "--force"], { cwd: run.dir, timeoutMs: 5 * 60 * 1000, env: process.env });
@@ -49,8 +66,7 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
     if (r.code !== 0) log(r.output.split("\n").slice(-6).join("\n"));
   }
 
-  // 1c. The Queue (exact name, only if this run recorded it: the leg recorded it only after finding no queue of that name before its deploy, so a queue of that name is the run's;
-  // its name is not e2e-prefixed): after the Worker (its consumer), by the id found for the exact name.
+  // 1c. The Queue itself (after the Worker and its binding are gone), by the id found for the exact per-run name.
   if (planned("queue") && names.queue) {
     try {
       const { queues } = await list();

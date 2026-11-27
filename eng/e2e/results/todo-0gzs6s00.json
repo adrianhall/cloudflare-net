@@ -1,0 +1,91 @@
+{
+  "runId": "0gzs6s00",
+  "worker": "cfw-e2e-0gzs6s00-todo",
+  "host": "cfw-e2e-0gzs6s00-todo.cfapps.uk",
+  "d1": "cfw-e2e-0gzs6s00-db",
+  "startedAt": "2026-11-27T08:42:28.791Z",
+  "steps": {
+    "migrate": {
+      "appliedFirst": true,
+      "idempotent": true,
+      "firstOutput": "[\n  {\n    \"name\": \"0001_init.sql\",\n    \"status\": \"✅\"\n  }\n]"
+    },
+    "deploy": {
+      "versionId": "f5ec83f4-1d0b-4f20-8ab2-dada181e98a1",
+      "startupTimeMs": 19,
+      "uploadRawKiB": 3581.98,
+      "uploadGzipKiB": 1303.36,
+      "deployWallMs": 16045,
+      "versionReportedStartupTimeMs": 19,
+      "stampLines": 2,
+      "cleanScan": true
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "ok": true,
+      "checks": [
+        {
+          "name": "list of an empty database",
+          "ok": true,
+          "detail": "200 {\"items\":[]}"
+        },
+        {
+          "name": "create",
+          "ok": true,
+          "detail": "201 location /todos/1"
+        },
+        {
+          "name": "get",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "put",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "complete",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "validation is 400 problem+json with field errors",
+          "ok": true,
+          "detail": "400 {\"title\":\"One or more fields are invalid.\",\"status\":400,\"errors\":{\"title\":[\"titl"
+        },
+        {
+          "name": "paging",
+          "ok": true,
+          "detail": "2+2 items"
+        },
+        {
+          "name": "completed filter",
+          "ok": true,
+          "detail": "1 item(s)"
+        },
+        {
+          "name": "delete then 404 problem+json",
+          "ok": true,
+          "detail": "204, 404"
+        }
+      ]
+    }
+  },
+  "mode": "harness",
+  "failure": "Error: getaddrinfo ENOTFOUND cfw-e2e-0gzs6s00-todo.cfapps.uk\n    at GetAddrInfoReqWrap.onlookupall [as oncomplete] (node:dns:122:26)",
+  "workerLogs": [
+    "{\"at\":1795768981118,\"source\":{\"level\":\"warn\",\"msg\":\"create rejected: 2 invalid field(s): title,dueDate\",\"category\":\"Todo.Worker.Handlers.TodoHandlers\",\"invocation\":\"inv-5\",\"handler\":\"CreateTodo\",\"props\":{\"Operation\":\"create\",\"Fields\":\"title,dueDate\",\"ErrorCount\":2},\"scope\":{\"cfRay\":\"a60fd7c3fa29c45a\"}}}"
+  ],
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzs6s00-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzs6s00-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzs6s00-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzs6s00-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gzs6s00-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T08:44:18.232Z"
+}

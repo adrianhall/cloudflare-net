@@ -1,0 +1,88 @@
+{
+  "runId": "0gzrxglb",
+  "worker": "cfw-e2e-0gzrxglb-todo",
+  "host": "cfw-e2e-0gzrxglb-todo.cfapps.uk",
+  "d1": "cfw-e2e-0gzrxglb-db",
+  "startedAt": "2026-11-27T08:36:52.410Z",
+  "steps": {
+    "migrate": {
+      "appliedFirst": true,
+      "idempotent": true,
+      "firstOutput": "[\n  {\n    \"name\": \"0001_init.sql\",\n    \"status\": \"✅\"\n  }\n]"
+    },
+    "deploy": {
+      "versionId": "16342091-3c35-4086-8235-86b922aa5f95",
+      "startupTimeMs": 15,
+      "uploadRawKiB": 3581.98,
+      "uploadGzipKiB": 1303.36,
+      "deployWallMs": 19358,
+      "versionReportedStartupTimeMs": 15,
+      "stampLines": 2,
+      "cleanScan": true
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "ok": false,
+      "checks": [
+        {
+          "name": "list of an empty database",
+          "ok": true,
+          "detail": "200 {\"items\":[]}"
+        },
+        {
+          "name": "create",
+          "ok": true,
+          "detail": "201 location /todos/1"
+        },
+        {
+          "name": "get",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "put",
+          "ok": false,
+          "detail": "500"
+        },
+        {
+          "name": "complete",
+          "ok": false,
+          "detail": "500"
+        },
+        {
+          "name": "validation is 400 problem+json with field errors",
+          "ok": true,
+          "detail": "400 {\"title\":\"One or more fields are invalid.\",\"status\":400,\"errors\":{\"title\":[\"titl"
+        },
+        {
+          "name": "paging",
+          "ok": true,
+          "detail": "2+2 items"
+        },
+        {
+          "name": "completed filter",
+          "ok": false,
+          "detail": "0 item(s)"
+        },
+        {
+          "name": "delete then 404 problem+json",
+          "ok": true,
+          "detail": "204, 404"
+        }
+      ]
+    }
+  },
+  "mode": "harness",
+  "failure": "Error: smoke checks failed\n    at todoLeg (file://<repo>/eng/e2e/scenarios/todo.mjs:210:39)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.todo (file://<repo>/eng/e2e/cli/e2e.mjs:54:15)\n    at async file://<repo>/eng/e2e/cli/e2e.mjs:89:1",
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzrxglb-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzrxglb-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzrxglb-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzrxglb-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gzrxglb-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T08:38:01.129Z"
+}

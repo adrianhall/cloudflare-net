@@ -21,8 +21,8 @@ export const DO_COLD_BUDGET = { cpuMs: 310, wallMs: 760 };
 export const CHAIN_COLD_BUDGET = { cpuMs: 510, wallMs: 960 };
 const NEST_URL = "https://cloudflare.com/cdn-cgi/trace";
 
-/** @param {{ coldRuns?: number, bursts?: number, ks?: number[], log?: (l: string) => void }} [o] */
-export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], log = console.log } = {}) {
+/** @param {{ coldRuns?: number, bursts?: number, ks?: number[], kinds?: string[], log?: (l: string) => void }} [o] `kinds`: which cold measurements to run (default both) */
+export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], kinds = ["do", "chain"], log = console.log } = {}) {
   loadRepoEnv();
   const runId = newRunId();
   const run = RunManifest.create(runId, RUNS_DIR, namesFor(runId, hostnameFor, "counter"));
@@ -105,8 +105,8 @@ export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], log
     if (!result.steps.nest.ok) throw new Error("the nested-call bursts had failures");
 
     // ---- PT-COLD-DO and PT-COLD-CHAIN ----
-    result.steps.coldDo = await measureCold({ kind: "do", run, runId, stamp, token, runs: coldRuns, log });
-    result.steps.coldChain = await measureCold({ kind: "chain", run, runId, stamp, token, runs: coldRuns, log });
+    if (kinds.includes("do")) result.steps.coldDo = await measureCold({ kind: "do", run, runId, stamp, token, runs: coldRuns, log });
+    if (kinds.includes("chain")) result.steps.coldChain = await measureCold({ kind: "chain", run, runId, stamp, token, runs: coldRuns, log });
   } catch (e) {
     failure = e;
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
@@ -183,7 +183,12 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
   for (let i = 1; i <= runs + 6 && valid < runs; i++) {
     const rid = `${kind}-${stamp}-${i}`;
     const name = `${kind}${stamp}x${i}`;
-    const deploy = await cfDeploy(run, `${label} ${runId} run ${i}`, { dir: COUNTER_DIR });
+    // A `cf deploy` that hangs (the 10 min cap of cfDeploy) is retried once: it is the CLI or the platform, not the measurement.
+    const deploy = await cfDeploy(run, `${label} ${runId} run ${i}`, { dir: COUNTER_DIR }).catch((e) => {
+      if (!/timed out/.test(String(e))) throw e;
+      log(`${label} run ${i}: cf deploy timed out; retrying once`);
+      return cfDeploy(run, `${label} ${runId} run ${i} (retry)`, { dir: COUNTER_DIR });
+    });
     await sleep(1500);
     const ip = await resolveHost(host);
     const path = kind === "do" ? `/cold/${name}?rid=${rid}` : `/chain-cold/${name}?depth=0&rid=${rid}`;

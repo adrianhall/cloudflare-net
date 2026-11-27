@@ -117,6 +117,14 @@ export async function ordersLeg({ log = console.log } = {}) {
     log(`ET-ORDERS-FLOW: order ${flowId}: sequence ${sequence}, charged/Running with the queue's "placed" after ${reachedCharge.events?.length} events, ship ${shipped.status}, completed ${completed.status === "completed"} (events ${JSON.stringify(completed.events)})`);
     result.steps.flow = { orderId: flowId, sequence, reachedCharge: reachedCharge.status, ship: shipped.status, completed: completed.status, workflow: completed.workflowState, events: completed.events };
     if (reachedCharge.status !== "charged" || shipped.status !== 202 || completed.status !== "completed" || !completed.events.includes("placed")) throw new Error(`ET-ORDERS-FLOW failed: ${JSON.stringify(result.steps.flow)}`);
+    // The timeout path: an order that is not shipped within 5 s ends shipping-timeout (the platform's waitForEvent timeout, caught in RunAsync).
+    const slow = await httpsRequest({ host: names.host, ip: await ip(), path: "/orders", method: "POST", body: JSON.stringify({ customer: "Slow", amountCents: 100, note: null, shipWithinSeconds: 5 }), token, timeoutMs: 60000 });
+    const slowId = JSON.parse(slow.body).id;
+    const slowStatus = async () => JSON.parse((await call(`/orders/${slowId}/status`)).body);
+    const timedOut = await waitFor(slowStatus, (x) => x.status === "shipping-timeout" && x.workflowState === "Complete", { tries: 40, delayMs: 3000 });
+    log(`ET-ORDERS-FLOW: order ${slowId} not shipped within 5 s: ${timedOut.status} (${timedOut.detail})`);
+    result.steps.flow.timeout = { orderId: slowId, status: timedOut.status, workflow: timedOut.workflowState };
+    if (timedOut.status !== "shipping-timeout") throw new Error(`ET-ORDERS-FLOW timeout path failed: ${JSON.stringify(result.steps.flow.timeout)}`);
 
     // ---- ET-SECRETS: the secret guards a real route; set with --secrets-file, rotated with `cf workers secrets update` ----
     /** @param {string | null} key @param {number} [id] a fresh order is created when no id is given */

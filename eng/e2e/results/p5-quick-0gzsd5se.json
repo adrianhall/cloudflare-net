@@ -1,0 +1,55 @@
+{
+  "runId": "0gzsd5se",
+  "worker": "cfw-e2e-0gzsd5se-quick",
+  "host": "cfw-e2e-0gzsd5se-quick.cfapps.uk",
+  "startedAt": "2026-11-27T08:46:17.954Z",
+  "steps": {
+    "template": {
+      "dotnetNew": "cfworker -n Greeter",
+      "workerDir": "<temp>/Greeter/src/Greeter.Worker"
+    },
+    "negativeHooksPredeploy": {
+      "exitCode": 1,
+      "cfw2014": true,
+      "line": ".cloudflare/output/v1/workers/default/bundle/worker.js(11193,1): error CFW2014: test-hook seam (host-test-hooks) in a build without CloudflareTestHooks"
+    },
+    "deploy": {
+      "versionId": "5d6e4f89-fb69-44a1-8316-fbfe8c0fd5d9",
+      "startupTimeMs": 25,
+      "uploadRawKiB": 3252.19,
+      "uploadGzipKiB": 1172.28,
+      "deployWallMs": 16743,
+      "versionReportedStartupTimeMs": 25,
+      "stampLines": 2,
+      "cleanScan": true
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "results": [
+        {
+          "path": "/hello/Ada",
+          "status": 200,
+          "ms": 234,
+          "ok": true
+        },
+        {
+          "path": "/hello/Ada/json",
+          "status": 200,
+          "ms": 170,
+          "ok": true
+        }
+      ]
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzsd5se-quick: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzsd5se-quick: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzsd5se-quick-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzsd5se-quick.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0gzsd5se-quick: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T08:47:32.364Z"
+}

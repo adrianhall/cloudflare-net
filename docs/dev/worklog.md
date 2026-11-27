@@ -270,3 +270,30 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - F-02, F-14, F-21, F-05 (docs) and the queue name as listed in IMP-74; F-18 is the by-design double `stamp ok:` (documented in the DX file). The DX file has a new "Resolved in" column (only those cells filled).
 - New SDK behaviour: `CFW_QUEUE_<NAME>` queue renames (fragment + host mapping), the `CloudflareWorkerProject` marker and Worker-only analyzers. Tests: generator 378 (both project kinds for each Worker-only rule, structured literals), report-config 17, WT-ORDERS-QUEUE, TT-PROJECT (+ stdin-closed `dotnet new`, D1 config, README), e2e lib 17.
 
+## Final deployed verification on 0175fd6 (e2e: final verification on 0175fd6)
+
+Tree: `0175fd6` plus the e2e harness fixes below. Account before and after: 0 `cfw-e2e-` Workers, Access apps and policies, custom domains, D1 databases, queues, Workflows and DO namespaces (`e2e reap --older-than-hours 0` lists none; the whole account holds 0 workers, apps, D1 databases, queues and Workflows). The `cfnet-spikes` token was not touched. No `cf dev`, `workerd`, wrangler or e2e process is left.
+
+| Leg | Run | Stamp (`stamp ok`) | Result |
+| --- | --- | --- | --- |
+| `e2e hello` | `0gzrm82a` | `d8851bf9d445632a` | pass: startup 14 ms (version-reported), upload 2,871 KiB (gzip 1,053), anonymous 403, token 200s; PT-COLD n=9 valid: CPU p50 111 / p95 206.6 / max 223 ms (budget 520), wall p50 112 / p95 208 / max 225 (600); bursts K=8/16: 0 failures |
+| `e2e todo` | `0gzsb0lu` | `d471e411621b79f2` (folder stamp of the deployed build) | pass after 3 intermittent failures (below): CRUD, validation, paging, filter, delete, tail; startup 16 ms, upload 3,582 KiB (gzip 1,303) |
+| `e2e quick` | `0gzsd5se` | two `stamp ok` lines asserted | pass: negative CFW2014 check exit 1; `npm run deploy` startup 25 ms, upload 3,252 KiB; `/hello/Ada` 200 |
+| Counter PT-COLD-DO | `0gzsgdfu` | (build `2cf00f5144b74241`) | n=34 valid (2 excluded: answered by another version) |
+| Counter PT-COLD-CHAIN | `0gztygix` | `2cf00f5144b74241` | n=36 valid; lifecycle, nested bursts K=8/16: 0 failures, 0 lock-reentry |
+| `e2e orders` | `0gzupxgc` | `28b01444c3cc0004` | pass: migrations 0001+0002, Counter DO sequence 1, OrderWorkflow reserve/charge/shipped/complete, timeout path (5 s) `shipping-timeout`, queue `cfw-e2e-0gzupxgc-orders-q` consumed (`placed` recorded) and deleted, ET-SECRETS rotate, tail; startup 27 ms, upload 3,717 KiB (gzip 1,350) |
+
+**PT-COLD (this Mac, AMS, one vantage; n = valid runs):**
+
+| | n | CPU p50 / p95 / max (budget) | runs over the CPU budget | wall p50 / p95 / max (budget) | runs over the wall budget |
+| --- | --- | --- | --- | --- | --- |
+| DO activation (first RPC CPU of the object) | 34 | 209 / 392.5 / 497 ms (310) | 8 of 34 | 565.5 / 832.4 / 960 ms (760) | 4 of 34 |
+| Chain (Worker + DO first RPC CPU) | 36 | 337 / 550.5 / 636 ms (510) | 3 of 36 | 589 / 811.8 / 894 ms (960) | 0 of 36 |
+
+**Both CPU budgets are exceeded at the 95th percentile with n >= 30** (the P3 gate's 304 vs 310 came from n = 10); the chain wall budget holds, the DO wall budget does not. To be handled by the lead (§20.4 rows, budgets or the DO cold-start work), not changed here.
+
+**Findings and harness fixes (test side only, no product change):**
+- Todo: three intermittent failures before the final pass: `DELETE` answered 403 once (`0gzrul8n`), `PUT`/complete answered 500 once (`0gzrxglb`), and the tail step failed with `getaddrinfo ENOTFOUND` (`0gzs6s00`). The scenario now logs the identity of an unexpected 5xx or 403 (server, `x-cfw-reason`, cf-ray, body), retries a request that cannot resolve or connect, and on failure prints the error events of Workers Logs. Five later runs (4 clean passes after the 500) did not reproduce the 403 or the 500: not explained, not reproduced; the DNS failure was the harness (a new custom domain not yet resolvable by the system resolver).
+- Counter: one `cf deploy` hung to its 10 min cap in PT-COLD-CHAIN run 16 (`0gzsgdfu`); the leg now retries a timed-out cold-run deploy once and has `--kinds do,chain`; the chain was measured in a second leg.
+- Orders teardown: the first deployed Orders run (`0gzuj0pu`, all checks passed) could not delete the Worker (`[10064]` it is a queue consumer) nor the queue (`[11005]` a Worker still binds it). Teardown now detaches the Worker as a consumer, deletes the Worker, the Workflow, then the queue; that run was torn down by hand with the new code and verified gone; the Orders leg was re-run (`0gzupxgc`) and ends clean. A timeout-path check was added to ET-ORDERS-FLOW.
+

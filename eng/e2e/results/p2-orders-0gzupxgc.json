@@ -1,0 +1,121 @@
+{
+  "runId": "0gzupxgc",
+  "worker": "cfw-e2e-0gzupxgc-orders",
+  "host": "cfw-e2e-0gzupxgc-orders.cfapps.uk",
+  "d1": "cfw-e2e-0gzupxgc-db",
+  "startedAt": "2026-11-27T09:37:09.051Z",
+  "steps": {
+    "publish": {
+      "report": "26 files, 3694.1 KiB uncompressed (3.61 MiB), gzip 1373.7 KiB, host JS 94.2 KiB, budget 9216 KiB (Error), JIT"
+    },
+    "bundleScan": {
+      "summary": "cfw-scan: runtime 11.0.0: 1 file(s) scanned, 0 finding(s), 0 count warning(s), 9 accepted (reviewed)",
+      "unreviewed": 0
+    },
+    "predeploy": "stamp ok: 28b01444c3cc0004",
+    "migrate": {
+      "databaseId": "<id>",
+      "firstOutput": "    \"name\": \"0001_init.sql\",\n    \"status\": \"✅\"\n  },\n  {\n    \"name\": \"0002_fulfilment.sql\",\n    \"status\": \"✅\"\n  }\n]",
+      "secondOutput": "[]",
+      "appliedFirst": true,
+      "idempotent": true
+    },
+    "deploy": {
+      "versionId": "d2441748-db8f-4cd1-9234-fa68f981779e",
+      "startupTimeMs": 27,
+      "versionReportedStartupTimeMs": 27,
+      "uploadRawKiB": 3717.4,
+      "uploadGzipKiB": 1349.92
+    },
+    "smoke": {
+      "ok": true,
+      "checks": [
+        {
+          "name": "count of an empty database",
+          "ok": true,
+          "detail": "200 0"
+        },
+        {
+          "name": "create an order",
+          "ok": true,
+          "detail": "201 {\"id\":1,\"currency\":\"EUR\"}"
+        },
+        {
+          "name": "get the order",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "an atomic batch that fails rolls back",
+          "ok": true,
+          "detail": "409, count 1"
+        },
+        {
+          "name": "int64 beyond 2^53 is refused and readable as text",
+          "ok": true,
+          "detail": "422"
+        }
+      ]
+    },
+    "flow": {
+      "orderId": 2,
+      "sequence": "1",
+      "reachedCharge": "charged",
+      "ship": 202,
+      "completed": "completed",
+      "workflow": "Complete",
+      "events": [
+        "placed",
+        "status:reserved",
+        "status:charged",
+        "status:completed"
+      ],
+      "timeout": {
+        "orderId": 3,
+        "status": "shipping-timeout",
+        "workflow": "Complete"
+      }
+    },
+    "tail": {
+      "ok": true,
+      "eventIsJson": true,
+      "loggedFields": [
+        "level",
+        "msg",
+        "category",
+        "invocation",
+        "handler"
+      ],
+      "excerpt": "{\"source\":{\"level\":\"info\",\"msg\":\"Created order 8 for Tail: 5 cents at 2026-11-27T09:38:12.8950000+00:00\",\"category\":\"Orders.OrderService\",\"invocation\":\"inv-5\",\"handler\":\"CreateOrder\",\"props\":{\"OrderId\":8,\"Customer\":\"Tail\",\"AmountCents\":5,\"Now\":\"2026-11-27T09:38:12.8950000+00:00\"},\"scope\":{\"cfRay\":\"a610289e6ee68b22\"}},\"dataset\":\"\",\"timestamp\":1795772292895,\"$workers\":{\"scriptName\":\"cfw-e2e-0gzupxgc-orders\",\"scriptVersion\":{\"id\":\"ee50967b-4f75-4ec5-bec5-11e5ce4a92c1\"},\"eventType\":\"fetch\",\"executio",
+      "logObjectFound": true
+    },
+    "secrets": {
+      "withoutKey": 401,
+      "wrongKey": 401,
+      "uploaded": 204,
+      "unknownId": 404,
+      "afterUpdate": {
+        "newValue": 204,
+        "newValueAgain": 204,
+        "oldValue": 401
+      },
+      "checkedTargets": 58,
+      "foundIn": [],
+      "redactedInTailedLogs": true
+    }
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzupxgc-orders: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzupxgc-orders: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzupxgc-orders-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzupxgc-orders.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0gzupxgc-orders: gone (namespaces 0 listed over 1 page(s))",
+      "verify: workflow cfw-e2e-0gzupxgc-orders-order-workflow: gone (workflows 0 listed over 1 page(s))",
+      "verify: queue cfw-e2e-0gzupxgc-orders-q: gone (queues 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gzupxgc-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T09:38:42.917Z"
+}
