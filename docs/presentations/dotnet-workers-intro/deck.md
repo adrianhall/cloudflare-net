@@ -26,6 +26,8 @@ style: |
   table { font-size: 0.78em; }
   th { background: #F38020; color: #ffffff; }
   .small { font-size: 0.75em; }
+  blockquote { border-left: 8px solid #F38020; background: #fdf0e3; margin: 0.6em 0 0; padding: 0.3em 0.8em; font-size: 0.9em; }
+  blockquote p { margin: 0; }
 ---
 
 <!-- _class: lead -->
@@ -206,9 +208,10 @@ public sealed partial record TodoItem(
 // in TodoService: Db.Prepare("SELECT … WHERE id = ?").Bind(id).AllAsync<TodoItem>()
 ```
 
-- The generator emits the binding in **`cloudflare.dotnet.ts`** and the row mapper: **no reflection, no EF Core**
+> **Source generators emit the binding and row mappers**
 
 <!--
+Why: there is no reflection on Workers (no runtime code generation, and EF Core is out), so the binding and the row mapper are generated at build time instead. The generator emits the typed Env binding into cloudflare.dotnet.ts (imported by the user-owned cloudflare.config.ts) and the [D1Row] mapper: no reflection, no EF Core.
 Real code from samples/Todo (Env.cs and Models.cs, with the doc comments removed). The last line is a pattern paraphrased from the Todo README ("Prepare(...).Bind(...).AllAsync<TodoItem>()"), shown as a comment, not compiled code.
 [D1Row] maps columns to the record, e.g. DueDate is column due_date. Ids stay far below 2^53.
 The sample has 32 unit tests on the test kit's D1Fake, which run on CoreCLR in about 1 s without workerd.
