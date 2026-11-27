@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
 // cfw-report: size report and budget gate (spec §9.1 steps 5-6). Writes size-report.json and size-report.md to --reports-dir (outside the
-// Worker folder), prints a console table and copies verify-stamp.mjs and cfw-scan.mjs (+ data/) into <reports-dir>/tools/ for the
+// Worker folder), prints a console table and copies verify-stamp.mjs, cfw-scan.mjs, cfw-nodecompat.mjs (+ diag.mjs, data/) into <reports-dir>/tools/ for the
 // template's npm `predeploy` script and the bundle scan after `cf build` (DEC-76).
 // The budget gate fails with CFW2001 (Error mode), reports a warning (Warning mode) or is skipped (Off) when the uncompressed
 // total, or a per-asset cap, is exceeded.
@@ -115,6 +115,8 @@ function main() {
   writeFileSync(join(reportsDir, "size-report.md"), renderMarkdown(report, baseline));
   cpSync(join(here, "verify-stamp.mjs"), join(reportsDir, "tools/verify-stamp.mjs"));
   cpSync(join(here, "cfw-scan.mjs"), join(reportsDir, "tools/cfw-scan.mjs"));
+  cpSync(join(here, "cfw-nodecompat.mjs"), join(reportsDir, "tools/cfw-nodecompat.mjs"));
+  cpSync(join(here, "diag.mjs"), join(reportsDir, "tools/diag.mjs"));
   cpSync(join(here, "runtime-version.mjs"), join(reportsDir, "tools/runtime-version.mjs"));
   cpSync(join(here, "data"), join(reportsDir, "tools/data"), { recursive: true });
 

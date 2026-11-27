@@ -12,7 +12,14 @@
 //   POST /__cfw/forge?kind=fetch|rpc&name=N&parent=T[&binding=COUNTERS]   call a Durable Object with a forged lending tag (header or {$cfw}) and report how long it took
 //   POST /__cfw/suspect?set=1|0         mark the runtime suspect or clear the mark (a parked workflow run must not resume in a suspect runtime)
 //   POST /__cfw/park-cap?ms=N            shorten the cap on a park of an outbound call (0 restores the configured one)
-import { lockSummary, resetPeaks, testHolder, testHooks, testSetSuspect } from "./host.mjs";
+//   POST /__cfw/poison?entry=worker|do|any   the next managed call of that entry kind fails like a fatal runtime exit (WT-DEAD-RUNTIME); entry= clears it
+//   POST /__cfw/fail-start?n=N           the next N runtime starts fail before .NET is created (the failed-start retry of WT-DEAD-RUNTIME)
+//   POST /__cfw/recycle-size?chunks=N    the recycle allocates N x 16 MiB of JS memory instead of 40 (0 restores it; local runs)
+//   GET  /__cfw/node-env                 what the loader's environment detection sees: process and process.versions.node (WT-NODECOMPAT)
+//   GET  /__cfw/memory[?gc=1]            the runtime's linear memory in bytes (high-water: wasm memory never shrinks) and the live handle count (PT-MEM, CT-HANDLES)
+//   GET  /__cfw/lock-summary also carries `handles` (the JS handle table) and `linearBytes`
+import { handleCount } from "./host-imports.mjs";
+import { lockSummary, resetPeaks, testHolder, testHooks, testRuntimePromise, testSetSuspect } from "./host.mjs";
 
 /**
  * @param {Request} request
@@ -25,7 +32,24 @@ export function testFetch(request, env) {
   if (url.pathname === "/__cfw/lock-summary") {
     const summary = lockSummary();
     if (url.searchParams.get("reset") === "1") resetPeaks();
-    return Response.json(summary);
+    return memory().then((m) => Response.json({ ...summary, handles: handleCount(), linearBytes: m.linearBytes }));
+  }
+  if (url.pathname === "/__cfw/memory") return memory().then((m) => Response.json({ ...m, handles: handleCount() }));
+  if (url.pathname === "/__cfw/node-env") {
+    const p = /** @type {any} */ (globalThis).process;
+    return Response.json({ processDefined: typeof p !== "undefined", node: typeof p !== "undefined" ? (p.versions?.node ?? null) : null });
+  }
+  if (url.pathname === "/__cfw/poison" && request.method === "POST") {
+    testHooks.poison = url.searchParams.get("entry") ?? "";
+    return Response.json({ poison: testHooks.poison });
+  }
+  if (url.pathname === "/__cfw/fail-start" && request.method === "POST") {
+    testHooks.failStarts = Number(url.searchParams.get("n") ?? 1);
+    return Response.json({ failStarts: testHooks.failStarts });
+  }
+  if (url.pathname === "/__cfw/recycle-size" && request.method === "POST") {
+    testHooks.recycleChunks = Number(url.searchParams.get("chunks") ?? 0);
+    return Response.json({ recycleChunks: testHooks.recycleChunks });
   }
   if (url.pathname === "/__cfw/lock" && request.method === "POST") {
     testHooks.disableLock = url.searchParams.get("disable") === "1";
@@ -75,4 +99,22 @@ async function forge(url, env) {
     seen = await stub.incrementAsync(1, { $cfw: parent });
   }
   return Response.json({ kind: q.get("kind"), ms: Date.now() - started, seen });
+}
+
+/**
+ * The linear memory of the .NET runtime (the wasm memory buffer; it only grows, so the current size is the high-water mark), or null before the runtime started. The Mono heap is not
+ * separately readable from JS without managed code; linear memory is what the 128 MiB isolate limit counts.
+ * @returns {Promise<{ started: boolean, linearBytes: number | null }>}
+ */
+async function memory() {
+  const promise = testRuntimePromise();
+  if (!promise) return { started: false, linearBytes: null };
+  try {
+    const { api } = await promise;
+    const m = api.Module ?? {};
+    const bytes = m.HEAPU8?.byteLength ?? m.wasmMemory?.buffer?.byteLength ?? m.asm?.memory?.buffer?.byteLength ?? null;
+    return { started: true, linearBytes: bytes };
+  } catch {
+    return { started: false, linearBytes: null };
+  }
 }

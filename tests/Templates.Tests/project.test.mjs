@@ -91,14 +91,15 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     assert.equal(readFileSync(join(p.root, "nuget.config"), "utf8").includes(feed), true, "the local feed is in nuget.config");
   });
 
-  test("package.json scripts: the predeploy guard runs build, bundle, scan and the stamp check, and deploy is prebuilt", async () => {
+  test("package.json scripts: the predeploy guard runs build, bundle, scan, the Node compat check and the stamp check, and deploy is prebuilt", async () => {
     const p = await getHello();
     const { scripts } = JSON.parse(readFileSync(join(p.worker, "package.json"), "utf8"));
     assert.equal(scripts.build, "dotnet publish -c Release");
     assert.equal(scripts.bundle, "cf build --mode production");
     assert.equal(scripts.scan, "node bin/worker.reports/tools/cfw-scan.mjs .cloudflare/output");
+    assert.equal(scripts.nodecompat, "node bin/worker.reports/tools/cfw-nodecompat.mjs .cloudflare/output");
     assert.equal(scripts.dev, "cf dev");
-    assert.equal(scripts.predeploy, "npm run build && npm run bundle && npm run scan && node bin/worker.reports/tools/verify-stamp.mjs");
+    assert.equal(scripts.predeploy, "npm run build && npm run bundle && npm run scan && npm run nodecompat && node bin/worker.reports/tools/verify-stamp.mjs");
     assert.equal(scripts.deploy, "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production", "deploy runs the stamp check itself: --ignore-scripts or another package manager cannot skip it");
   });
 
@@ -118,7 +119,7 @@ describe("TT-PROJECT: dotnet new cfworker", () => {
     const r = await publish(p.worker);
     assert.ok(r.ok, r.tail);
     assert.equal(readFileSync(join(p.worker, "cloudflare.dotnet.ts"), "utf8"), before, "the initial copy shipped by the template equals what the build generates");
-    for (const f of ["bin/worker/worker.mjs", "bin/worker/host.mjs", "bin/worker/dotnet/dotnet.native.wasm", "bin/worker.reports/tools/verify-stamp.mjs", "bin/worker.reports/tools/cfw-scan.mjs"]) {
+    for (const f of ["bin/worker/worker.mjs", "bin/worker/host.mjs", "bin/worker/dotnet/dotnet.native.wasm", "bin/worker.reports/tools/verify-stamp.mjs", "bin/worker.reports/tools/cfw-scan.mjs", "bin/worker.reports/tools/cfw-nodecompat.mjs", "bin/worker.reports/tools/diag.mjs"]) {
       assert.ok(existsSync(join(p.worker, f)), `${f} is missing after publish`);
     }
   });

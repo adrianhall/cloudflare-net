@@ -60,6 +60,7 @@ describe("WT-QUICKSTART", () => {
     assert.ok(clean.ok, clean.tail);
     assert.match(clean.output, /stamp ok: [0-9a-f]+/);
     assert.match(clean.output, /0 finding\(s\)/);
+    assert.match(clean.output, /cfw-nodecompat: .*Node compat is off/);
   });
 
   test("npm run deploy refuses a test-hooks build even with --ignore-scripts (the deploy script checks the stamp itself)", { timeout: 40 * MIN }, async () => {

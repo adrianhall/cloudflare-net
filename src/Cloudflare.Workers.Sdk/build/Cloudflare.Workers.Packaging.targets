@@ -9,6 +9,7 @@
     <_CloudflareToolsDir Condition="'$(_CloudflareToolsDir)' == ''">$(MSBuildThisFileDirectory)../tools/</_CloudflareToolsDir>
     <_CloudflareHostDir Condition="'$(_CloudflareHostDir)' == ''">$(MSBuildThisFileDirectory)../host/</_CloudflareHostDir>
     <_CloudflareNode>&quot;$(CloudflareNodePath)&quot;</_CloudflareNode>
+    <CloudflareConfigFile Condition="'$(CloudflareConfigFile)' == ''">$(MSBuildProjectDirectory)/cloudflare.config.ts</CloudflareConfigFile>
     <CloudflareReportsDir Condition="'$(CloudflareReportsDir)' == ''">$(CloudflareWorkerDir).reports</CloudflareReportsDir>
     <!-- Where the wasm-tools workload packs live; overridable so the CFW2003 check can be tested without uninstalling the workload. -->
     <CloudflareWasmToolsProbeDir Condition="'$(CloudflareWasmToolsProbeDir)' == ''">$(NetCoreTargetingPackRoot)</CloudflareWasmToolsProbeDir>
@@ -112,6 +113,8 @@
           Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-config.mjs&quot; --mode worker --manifest-root &quot;$(CompilerGeneratedFilesOutputPath)&quot; --project-dir &quot;$(MSBuildProjectDirectory)&quot; --worker-dir &quot;$(CloudflareWorkerDir)&quot; --template &quot;$(_CloudflareHostDir)worker.template.mjs&quot; $(_CfwWorkerArgs)" />
     <!-- 6a: build stamp over every script of the folder (DEC-69) -->
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-stamp.mjs&quot; &quot;$(CloudflareWorkerDir)&quot;" />
+    <!-- US-RT-09 / CFW2010: heuristic scan of the literal compatibility date and flags of cloudflare.config.ts (a warning; it cannot see computed configs, the predeploy check of the evaluated config can) -->
+    <Exec Condition="Exists('$(CloudflareConfigFile)')" WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-nodecompat.mjs&quot; --scan &quot;$(CloudflareConfigFile)&quot;" />
     <!-- 2: strict cfw-scan with the reviewed allow list of this runtime version (CFW2004) -->
     <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(_CloudflareNode) &quot;$(_CloudflareToolsDir)cfw-scan.mjs&quot; &quot;$(CloudflareWorkerDir)&quot; --runtime &quot;$(_CfwRuntimeVersion)&quot; $(_CfwScanArgs)" />
   </Target>

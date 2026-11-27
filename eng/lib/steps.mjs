@@ -84,6 +84,7 @@ export function templateSteps() {
   return /** @type {Step[]} */ ([
     { name: "TT-ITEMS: item templates added to a fresh project", cmd: "node", args: ["--test", "--test-timeout=1500000", "items.test.mjs"], cwd: dir, timeoutMs: 40 * MIN, kind: "node-test" },
     { name: "TT-PROJECT, TT-VSCODE, TT-AOT: dotnet new cfworker", cmd: "node", args: ["--test", "--test-timeout=2400000", "project.test.mjs"], cwd: dir, timeoutMs: 75 * MIN, kind: "node-test" },
+    { name: "MT-AOT-SWITCH: AOT, interpreter, AOT, interpreter publishes in one directory (CFW2017)", cmd: "node", args: ["--test", "--test-timeout=4200000", "aot-switch.test.mjs"], cwd: dir, timeoutMs: 75 * MIN, kind: "node-test" },
     { name: "WT-QUICKSTART: template -> publish -> cf dev -> curl", cmd: "node", args: ["--test", "--test-timeout=1800000", "quickstart.test.mjs"], cwd: dir, timeoutMs: 45 * MIN, kind: "node-test" },
   ]);
 }

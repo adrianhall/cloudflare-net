@@ -31,8 +31,8 @@ export class CfwError extends Error {
 
 const GAP = { staleMs: 2000, holderStaleMs: 250, drainGraceMs: 60, overdueMs: 250, onTimeMs: 50, heartbeatMs: 5 };
 
-/** @type {{ id: string | undefined, startError: string | undefined, hog: unknown }} */
-const isolate = { id: undefined, startError: undefined, hog: undefined };
+/** @type {{ id: string | undefined, startError: string | undefined, hog: unknown, started: boolean }} */
+const isolate = { id: undefined, startError: undefined, hog: undefined, started: false };
 /** The isolate id is created on first use, inside a request. */
 export function isolateId() {
   return (isolate.id ??= Math.random().toString(16).slice(2, 10));
@@ -54,6 +54,10 @@ export function ensureRuntime() {
 async function start() {
   let nursery = config.gcNurseryMB;
   /*@cfw:test-hooks-start*/
+  if (testHooks.failStarts > 0) {
+    testHooks.failStarts--;
+    throw new Error("injected runtime start failure (test hook)");
+  }
   for (const flag of testHooks.experiment) if (/^gc\d+$/.test(flag)) nursery = Number(flag.slice(2)); // experiment: gc<N> = nursery of N MiB, gc0 = the runtime's default
   /*@cfw:test-hooks-end*/
   let builder = dotnet.withConfig(bootConfig).withDiagnosticTracing(false);
@@ -68,6 +72,7 @@ async function start() {
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
   await api.runMain();
   isolate.startError = undefined; // a successful retry returns runtimeState() to ok
+  isolate.started = true;
   console.log(JSON.stringify({ level: "info", msg: "dotnet.started", category: "Cloudflare.Workers.Host", props: { aot: config.aot, build: buildInfo.sha } }));
   return { api, exports: assemblyExports.Cloudflare.Workers.Internal.Entry };
 }
@@ -88,7 +93,7 @@ const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, 
  * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
  * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
-export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0, experiment: new Set(), grants: /** @type {string[]} */ ([]) };
+export const testHooks = { failStarts: 0, poison: "", recycleChunks: 0, disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0, experiment: new Set(), grants: /** @type {string[]} */ ([]) };
 
 /**
  * Cold-start experiments (IMP-54 diagnosis): a Durable Object whose name is `exp-<flag>[+<flag>…]-…` runs its isolate with those host features off. Flags:
@@ -106,6 +111,11 @@ export function setExperiment(name) {
 /** The current lock holder's id and this isolate's id (the token's nonce is never exposed): the forged-token tests build a plausible guess from them. */
 export function testHolder() {
   return { id: lockState.held?.id ?? null, isolate: isolateId() };
+}
+
+/** The memoised runtime promise (undefined before the first start), for the memory probe of the test hooks. */
+export function testRuntimePromise() {
+  return runtimePromise;
 }
 
 /** Marks the runtime suspect (or clears the mark), to test that a parked workflow run is never resumed in it. @param {boolean} on */
@@ -581,7 +591,11 @@ async function recycleIsolate() {
   if (lockState.recycled) return;
   lockState.recycled = true;
   const hog = [];
-  for (let i = 0; i < 40; i++) hog.push(new Uint8Array(16 * 1024 * 1024).fill(1)); // about 640 MiB of JS memory
+  let chunks = 40;
+  /*@cfw:test-hooks-start*/
+  if (testHooks.recycleChunks > 0) chunks = testHooks.recycleChunks; // local tests: do not allocate 640 MiB of JS memory
+  /*@cfw:test-hooks-end*/
+  for (let i = 0; i < chunks; i++) hog.push(new Uint8Array(16 * 1024 * 1024).fill(1)); // about 640 MiB of JS memory
   isolate.hog = hog.length;
 }
 
@@ -610,6 +624,13 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
       throw new CfwError(503, "runtime-suspect", `the .NET runtime of this isolate is suspect (${lockState.suspect.reason})`);
     }
     const rt = await ensureRuntime();
+    /*@cfw:test-hooks-start*/
+    // WT-DEAD-RUNTIME: the next managed call of the chosen entry kind fails the way a fatal runtime exit does (the text DEC-68 recognises).
+    if (testHooks.poison && (testHooks.poison === "any" || testHooks.poison === (ctxLike && "storage" in ctxLike ? "do" : "worker"))) {
+      testHooks.poison = "";
+      throw new Error("Program terminated with exit(1) (injected by the test hook)");
+    }
+    /*@cfw:test-hooks-end*/
     async = typeof isAsync === "function" ? isAsync(rt.exports) : isAsync;
     if (!async) {
       // A synchronous call runs to its end without the lock (it cannot yield): whatever it arms is its own, not a released run's.
@@ -696,5 +717,5 @@ export function runtimeState() {
 
 /** Compact lock counters and the build stamp, for logs and error details. */
 export function lockSummary() {
-  return { build: buildInfo.sha, state: runtimeState(), rescues: schedState.rescues, lockTimeouts: lockState.lockTimeouts, holdTimeouts: lockState.holdTimeouts, orphans: lockState.orphans, queued: lockState.queue.length, ...peaks };
+  return { build: buildInfo.sha, state: runtimeState(), started: isolate.started, startError: isolate.startError ?? null, dead: lockState.dead, recycled: lockState.recycled, rescues: schedState.rescues, lockTimeouts: lockState.lockTimeouts, holdTimeouts: lockState.holdTimeouts, orphans: lockState.orphans, queued: lockState.queue.length, ...peaks };
 }
