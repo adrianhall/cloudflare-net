@@ -32,7 +32,7 @@ internal sealed class TodoApi : IDisposable
     /// <summary>Creates a todo and returns its id.</summary>
     internal async Task<long> Create(string title, string? notes = null, string? dueDate = null)
     {
-        // Hand-built JSON: the analyzers also run in this project and reject reflection-based JsonSerializer calls (CFW0006). Test values contain no quotes.
+        // Hand-built JSON (a leftover of the time the Worker analyzers also ran in test projects; JsonSerializer would work here now). Test values contain no quotes.
         var notesPart = notes is null ? "null" : $"\"{notes}\"";
         var duePart = dueDate is null ? "null" : $"\"{dueDate}\"";
         var response = await Post($$"""{"title":"{{title}}","notes":{{notesPart}},"dueDate":{{duePart}}}""");

@@ -1,0 +1,7 @@
+<Project>
+  <!-- Makes CloudflareWorkerProject visible to the analyzers of this package. Cloudflare.Workers.Sdk sets it to true in a Worker project; a project that does not use the SDK but
+       wants the Worker-only rules (CFW0006, 0007, 0008, 0014, 0015, 0016, 0018) sets <CloudflareWorkerProject>true</CloudflareWorkerProject> itself. -->
+  <ItemGroup>
+    <CompilerVisibleProperty Include="CloudflareWorkerProject" />
+  </ItemGroup>
+</Project>

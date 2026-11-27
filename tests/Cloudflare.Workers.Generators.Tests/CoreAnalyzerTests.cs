@@ -26,7 +26,7 @@ public class CoreAnalyzerTests
             """);
         var errors = compilation.GetDiagnostics().Where(d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).Select(d => d.ToString()).ToArray();
         Assert.Empty(errors);
-        var diagnostics = await compilation.WithAnalyzers([new CoreAnalyzer()]).GetAnalyzerDiagnosticsAsync();
+        var diagnostics = await compilation.WithAnalyzers([new CoreAnalyzer()], GeneratorHarness.Options()).GetAnalyzerDiagnosticsAsync();
         Assert.DoesNotContain(diagnostics, d => d.Id == "AD0001");
         return diagnostics.Select(d => d.Id + ":" + d.Severity).OrderBy(x => x, StringComparer.Ordinal).ToArray();
     }
@@ -226,5 +226,102 @@ public class CoreAnalyzerTests
     public async Task CFW0015_accepts_a_Var_default_of_an_ordinary_property(string code)
     {
         Assert.Empty(await Analyze(code, "using Cloudflare.Workers.Bindings;"));
+    }
+
+    // ---- structured literals are not secrets (the entropy rule)
+
+    [Theory]
+    [InlineData("string json = \"{\\\"title\\\":\\\"Buy milk 1x2y3z\\\"}\";")]
+    [InlineData("string json = \"{\\\"id\\\":1,\\\"token\\\":null,\\\"x\\\":\\\"aB3dE5gH7jK9\\\"}\";")]
+    [InlineData("string pair = \"customer:aB3dE5gH7jK9mN2pQ4rS6tU8\";")]
+    [InlineData("string sentence = \"The order aB3dE5gH7jK9mN2pQ4rS6tU8 shipped\";")]
+    [InlineData("string list = \"[1,2,3,aB3dE5gH7jK9mN2pQ4rS6tU8]\";")]
+    [InlineData("string quoted = \"say \\\"aB3dE5gH7jK9mN2pQ4rS6tU8\\\"\";")]
+    public async Task CFW0015_entropy_rule_accepts_json_like_and_structured_literals(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    [Fact]
+    public async Task CFW0015_entropy_rule_still_flags_an_unstructured_random_token_and_a_named_secret_holding_json()
+    {
+        Assert.Equal(["CFW0015:Warning"], await Analyze("string x = \"8f3Kd92LmQp0ZxVb7TyUe1RwNs4Ag6Hj\";"));
+        Assert.Equal(["CFW0015:Warning"], await Analyze("string Password = \"{\\\"hunter2\\\":1}\";"));
+    }
+
+    // ---- the Worker-only rules are reported only in a Worker project (build_property.CloudflareWorkerProject)
+
+    private static async Task<string[]> AnalyzeAs(bool worker, string members)
+    {
+        var compilation = GeneratorHarness.Compile($$"""
+            using System;
+            using System.Collections.Generic;
+            using System.Threading.Tasks;
+            namespace Demo;
+            public class C
+            {
+                {{members}}
+            }
+            """);
+        var diagnostics = await compilation.WithAnalyzers([new CoreAnalyzer(), new PortingAnalyzer()], GeneratorHarness.Options(worker)).GetAnalyzerDiagnosticsAsync();
+        Assert.DoesNotContain(diagnostics, d => d.Id == "AD0001");
+        return diagnostics.Select(d => d.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+    }
+
+    [Theory]
+    [InlineData("int M(Task<int> t) => t.Result;", "CFW0007")]
+    [InlineData("object M(Type t) => Activator.CreateInstance(t);", "CFW0008")]
+    [InlineData("static int s_count;", "CFW0014")]
+    [InlineData("string apiKey = \"sk_live_51Habcdefghijklmnop\";", "CFW0015")]
+    [InlineData("object M() => new System.Net.Http.HttpClient();", "CFW0016")]
+    [InlineData("object M(FunctionContext c) => c; class FunctionContext { }", null)]
+    public async Task The_Worker_only_rules_are_reported_in_a_Worker_project_and_not_in_a_test_project_or_library(string code, string? id)
+    {
+        var worker = await AnalyzeAs(true, code);
+        var library = await AnalyzeAs(false, code);
+        if (id is not null) Assert.Contains(id, worker);
+        Assert.Empty(library);
+    }
+
+    [Fact]
+    public async Task CFW0018_is_reported_in_a_Worker_project_only()
+    {
+        var code = "public HttpResponseData Run(HttpRequestData req) => null!;";
+        Assert.Contains("CFW0018", await AnalyzeAs(true, code));
+        Assert.DoesNotContain("CFW0018", await AnalyzeAs(false, code));
+    }
+
+    [Fact]
+    public async Task CFW0006_is_reported_in_a_Worker_project_only_the_other_generator_rules_in_both()
+    {
+        const string source = """
+            public sealed record Thing(int X);
+            public static class U { public static string S(Thing t) => System.Text.Json.JsonSerializer.Serialize(t); }
+            """;
+        Assert.Contains("CFW0006", GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(true, source)));
+        Assert.DoesNotContain("CFW0006", GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(false, source)));
+        // An attribute-driven rule (CFW0003: a [WorkerEnv] class must be partial) is reported in both kinds of project.
+        const string notPartial = "using Cloudflare.Workers.Bindings; namespace Demo; [WorkerEnv] public class Env { }";
+        Assert.Contains("CFW0003", GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(true, notPartial)));
+        Assert.Contains("CFW0003", GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(false, notPartial)));
+    }
+
+    [Fact]
+    public async Task The_workflow_determinism_rules_run_in_a_project_that_is_not_a_Worker_project_too()
+    {
+        var compilation = GeneratorHarness.Compile("""
+            using System;
+            using System.Threading.Tasks;
+            using Cloudflare.Workers;
+            using Cloudflare.Workers.Workflows;
+            namespace Demo;
+            [Workflow]
+            public partial class W : Workflow<int, int>
+            {
+                public override async Task<int> RunAsync(WorkflowEvent<int> evt, WorkflowStep step) { var g = Guid.NewGuid(); step.DoAsync("a", () => Task.FromResult(1)); return 0; }
+            }
+            """);
+        var ids = (await compilation.WithAnalyzers([new WorkflowAnalyzer()], GeneratorHarness.Options(false)).GetAnalyzerDiagnosticsAsync()).Select(d => d.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+        Assert.Equal(["CFW0002", "CFW0019"], ids);
     }
 }

@@ -27,7 +27,7 @@ public class PortingTests
             .WithMetadataReferences(GeneratorHarness.References));
         var document = project.AddDocument("Source0.cs", SourceText.From(source));
         var compilation = (await document.Project.GetCompilationAsync())!;
-        var all = await compilation.WithAnalyzers([new PortingAnalyzer()]).GetAnalyzerDiagnosticsAsync();
+        var all = await compilation.WithAnalyzers([new PortingAnalyzer()], GeneratorHarness.Options()).GetAnalyzerDiagnosticsAsync();
         Assert.DoesNotContain(all, d => d.Id == "AD0001");
         return (all.Where(d => d.Id == "CFW0018").OrderBy(d => d.Location.SourceSpan.Start).ToList(), document);
     }
@@ -86,7 +86,7 @@ public class PortingTests
         var current = document;
         for (var i = 0; i < 3; i++)
         {
-            var d = (await (await current.Project.GetCompilationAsync())!.WithAnalyzers([new PortingAnalyzer()]).GetAnalyzerDiagnosticsAsync()).First(x => x.Id == "CFW0018");
+            var d = (await (await current.Project.GetCompilationAsync())!.WithAnalyzers([new PortingAnalyzer()], GeneratorHarness.Options()).GetAnalyzerDiagnosticsAsync()).First(x => x.Id == "CFW0018");
             var actions = new List<CodeAction>();
             await new PortingCodeFixProvider().RegisterCodeFixesAsync(new CodeFixContext(current, d, (a, _) => actions.Add(a), CancellationToken.None));
             var ops = await actions.Single().GetOperationsAsync(CancellationToken.None);

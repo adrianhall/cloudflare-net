@@ -31,6 +31,10 @@
     <None Include="../Cloudflare.Workers.Generators/bin/$(Configuration)/netstandard2.0/Cloudflare.Workers.Generators.dll"
           Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
   </ItemGroup>
+  <!-- The compiler-visible CloudflareWorkerProject property for the analyzers (build and buildTransitive: a test project reaches the package through the Worker project). -->
+  <ItemGroup>
+    <None Include="build/Cloudflare.Workers.props" Pack="true" PackagePath="build;buildTransitive" />
+  </ItemGroup>
   <!-- The code fixes (CFW0004) travel as a second analyzer asset: an IDE loads them next to the generators; the compiler ignores them; no Worker ever references them. -->
   <ItemGroup>
     <ProjectReference Include="../Cloudflare.Workers.CodeFixes/Cloudflare.Workers.CodeFixes.csproj"

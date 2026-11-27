@@ -38,7 +38,11 @@ public sealed class PortingAnalyzer : DiagnosticAnalyzer
     {
         context.EnableConcurrentExecution();
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.RegisterSyntaxNodeAction(Check, SyntaxKind.IdentifierName);
+        // CFW0018 helps when porting code TO a Worker: a Worker project only.
+        context.RegisterCompilationStartAction(start =>
+        {
+            if (WorkerProject.IsWorker(start.Options.AnalyzerConfigOptionsProvider.GlobalOptions)) start.RegisterSyntaxNodeAction(Check, SyntaxKind.IdentifierName);
+        });
     }
 
     private static void Check(SyntaxNodeAnalysisContext context)

@@ -38,9 +38,14 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
     {
         context.EnableConcurrentExecution();
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
-        context.RegisterOperationAction(CheckOperation, OperationKind.Invocation, OperationKind.PropertyReference, OperationKind.ObjectCreation);
-        context.RegisterSymbolAction(CheckStatic, SymbolKind.Field, SymbolKind.Property);
-        context.RegisterSyntaxNodeAction(CheckLiteral, SyntaxKind.StringLiteralExpression);
+        // CFW0007, 0008, 0014, 0015 and 0016 describe code that runs in the Worker: only a Worker project gets them (WorkerProject).
+        context.RegisterCompilationStartAction(start =>
+        {
+            if (!WorkerProject.IsWorker(start.Options.AnalyzerConfigOptionsProvider.GlobalOptions)) return;
+            start.RegisterOperationAction(CheckOperation, OperationKind.Invocation, OperationKind.PropertyReference, OperationKind.ObjectCreation);
+            start.RegisterSymbolAction(CheckStatic, SymbolKind.Field, SymbolKind.Property);
+            start.RegisterSyntaxNodeAction(CheckLiteral, SyntaxKind.StringLiteralExpression);
+        });
     }
 
     // ---------------------------------------------------------------- CFW0007, CFW0008, CFW0016
@@ -200,7 +205,7 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
         if (!isVarDefault && (text.Length < 8 || text.Any(char.IsWhiteSpace))) return;
         if (text.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || text.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return;
         var named = name is not null && SecretName.IsMatch(name);
-        if (named || (text.Length >= 24 && !text.Any(char.IsWhiteSpace) && LooksRandom(text)))
+        if (named || (text.Length >= 24 && !IsStructured(text) && LooksRandom(text)))
         {
             context.ReportDiagnostic(Diagnostic.Create(Descriptors.SecretLiteral, literal.GetLocation(), named
                 ? (isVarDefault
@@ -239,6 +244,9 @@ public sealed class CoreAnalyzer : DiagnosticAnalyzer
 
         return (null, false);
     }
+
+    /// <summary>JSON, a template or a sentence is structured text, not a random secret: it contains braces, brackets, quotes, a colon or whitespace.</summary>
+    private static bool IsStructured(string text) => text.Any(c => char.IsWhiteSpace(c) || c is '{' or '}' or '[' or ']' or '"' or ':');
 
     private static bool LooksRandom(string text)
     {

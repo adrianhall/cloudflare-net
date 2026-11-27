@@ -3,6 +3,7 @@ using System.Reflection;
 using Cloudflare.Workers.Generators;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Diagnostics;
 using Xunit;
 
 namespace Cloudflare.Workers.Generators.Tests;
@@ -27,18 +28,48 @@ internal static class GeneratorHarness
             s_references.Value,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
-    internal static GeneratorDriver CreateDriver(bool track = false) =>
+    /// <summary>The global analyzer options of a Worker project (<c>build_property.CloudflareWorkerProject=true</c>, set by the SDK) or of a test project or library (no such property).</summary>
+    internal sealed class ProjectKind(bool worker) : AnalyzerConfigOptionsProvider
+    {
+        public static ProjectKind Worker { get; } = new(true);
+
+        public static ProjectKind Library { get; } = new(false);
+
+        public override AnalyzerConfigOptions GlobalOptions { get; } = new Options(worker);
+
+        public override AnalyzerConfigOptions GetOptions(SyntaxTree tree) => GlobalOptions;
+
+        public override AnalyzerConfigOptions GetOptions(AdditionalText textFile) => GlobalOptions;
+
+        private sealed class Options(bool worker) : AnalyzerConfigOptions
+        {
+            public override bool TryGetValue(string key, out string value)
+            {
+                value = worker && key == "build_property.CloudflareWorkerProject" ? "true" : string.Empty;
+                return worker && key == "build_property.CloudflareWorkerProject";
+            }
+        }
+    }
+
+    /// <summary>Analyzer options for <c>WithAnalyzers</c>: a Worker project by default.</summary>
+    internal static AnalyzerOptions Options(bool worker = true) => new([], worker ? ProjectKind.Worker : ProjectKind.Library);
+
+    internal static GeneratorDriver CreateDriver(bool track = false, bool worker = true) =>
         CSharpGeneratorDriver.Create(
             generators: [new HandlerGenerator().AsSourceGenerator(), new ManifestGenerator().AsSourceGenerator(), new EnvGenerator().AsSourceGenerator(), new ProgramGenerator().AsSourceGenerator(), new D1RowGenerator().AsSourceGenerator(), new JsonContextGenerator().AsSourceGenerator(), new DurableObjectGenerator().AsSourceGenerator(), new WorkflowGenerator().AsSourceGenerator()],
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: track),
-            parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
+            parseOptions: new CSharpParseOptions(LanguageVersion.Preview),
+            optionsProvider: worker ? ProjectKind.Worker : ProjectKind.Library);
 
     internal sealed record Result(GeneratorDriverRunResult Run, Compilation Output, ImmutableArray<Diagnostic> Diagnostics);
 
-    internal static Result Run(params string[] sources)
+    internal static Result Run(params string[] sources) => RunAs(true, sources);
+
+    /// <summary>Runs the generators as a Worker project (<paramref name="worker"/> true) or as a test project or library.</summary>
+    internal static Result RunAs(bool worker, params string[] sources)
     {
         var compilation = Compile(sources);
-        var driver = CreateDriver().RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
+        var driver = CreateDriver(worker: worker).RunGeneratorsAndUpdateCompilation(compilation, out var output, out var diagnostics);
         return new Result(driver.GetRunResult(), output, diagnostics);
     }
 

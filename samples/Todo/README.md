@@ -51,7 +51,6 @@ Each of these is code you can delete when the SDK catches up (see `docs/dx-feedb
 | The hand-rolled `Problem` record and field-error convention | `Models.cs`, `Handlers/TodoHandlers.cs` | an SDK problem+json / validation helper |
 | `content-type: application/problem+json` set **after** `WriteAsJson` (which writes `application/json`) | `TodoHandlers.Problem` | `WriteAsJson(value, status, contentType)` or a problem helper |
 | `List<D1Value>` and `Bind(args.ToArray())` for optional filters (no implicit conversion for nullable values) | `TodoService.ListAsync` | nullable conversions on `D1Value` |
-| `.editorconfig` with `CFW0015 = none` in the unit-test project (JSON test literals look like secrets); hand-built JSON in the fixture because CFW0006 forbids reflection-based `JsonSerializer` in tests too | `tests/Todo.Tests` | analyzers scoped to Worker projects; a tighter CFW0015 |
 | Hand-written query parsing and body error handling (`req.Query[...]`, `JsonException` to 400) | `TodoHandlers` | typed query/body parameters |
 | `[Collection("host-bridge")]` with parallelization disabled on every test class (one fake host at a time) | `tests/Todo.Tests` | a parallel-safe `TestHost` |
 
@@ -141,4 +140,4 @@ tests/CfDev/                 cf dev integration test (node:test)
 1. Copy `samples/Todo`, rename the project and namespace, change `[D1Database("todo-db")]`, the worker name and `LOCAL_D1_ID` (any new GUID).
 2. Inside this repository the root `nuget.config` and `global.json` apply; outside it you need a `nuget.config` for the Cloudflare.Workers packages and `global.json` with `msbuild-sdks` (what `dotnet new cfworker` generates).
 3. The test project here references the packaged `Cloudflare.Workers.Testing`, like a user would.
-4. JSON: every type that crosses a boundary must be in `AppJson` (source generation only); don't call `JsonSerializer` without type info (CFW0006), also not in tests.
+4. JSON: every type that crosses a boundary must be in `AppJson` (source generation only); don't call `JsonSerializer` without type info (CFW0006) in the Worker project (the Worker-only analyzers do not run in the test project, so tests may use reflection-based JSON).

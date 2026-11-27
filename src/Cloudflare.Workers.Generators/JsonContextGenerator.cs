@@ -54,7 +54,9 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
         handlerUses = handlerUses.Combine(objectUses).Select(static (x, _) => x.Left.AddRange(x.Right));
         handlerUses = handlerUses.Combine(workflowUses).Select(static (x, _) => x.Left.AddRange(x.Right));
-        context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
+        // CFW0006 is reported only in a Worker project (WorkerProject): a test project may use reflection-based JSON.
+        var worker = context.AnalyzerConfigOptionsProvider.Select(static (p, _) => WorkerProject.IsWorker(p.GlobalOptions));
+        context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts).Combine(worker), static (spc, input) => Emit(spc, input.Left.Left, input.Left.Right, input.Right));
     }
 
     private static JsonUse[] ObjectUses(GeneratorAttributeSyntaxContext ctx, CancellationToken ct)
@@ -170,7 +172,7 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         return null;
     }
 
-    private static void Emit(SourceProductionContext context, ImmutableArray<JsonUse> uses, ImmutableArray<JsonContext> contexts)
+    private static void Emit(SourceProductionContext context, ImmutableArray<JsonUse> uses, ImmutableArray<JsonContext> contexts, bool reportDiagnostics)
     {
         var owners = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var c in contexts.OrderBy(c => c.FullName, StringComparer.Ordinal))
@@ -186,15 +188,15 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         {
             if (use.Method == "reflection")
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"JsonSerializer.{use.TypeName} without a JsonTypeInfo or JsonSerializerContext uses reflection, which trimming and AOT do not support; pass the type info of a source-generated JsonSerializerContext (spec §6.10)."));
+                if (reportDiagnostics) context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"JsonSerializer.{use.TypeName} without a JsonTypeInfo or JsonSerializerContext uses reflection, which trimming and AOT do not support; pass the type info of a source-generated JsonSerializerContext (spec §6.10)."));
             }
             else if (!use.Resolvable)
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type of {use.Method} must be a concrete type known at compile time."));
+                if (reportDiagnostics) context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type of {use.Method} must be a concrete type known at compile time."));
             }
             else if (!owners.ContainsKey(use.TypeName))
             {
-                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"{use.TypeName.Replace("global::", string.Empty)} is not in a JsonSerializerContext: add [JsonSerializable(typeof({use.TypeName.Replace("global::", string.Empty)}))] to a partial class deriving from JsonSerializerContext."));
+                if (reportDiagnostics) context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"{use.TypeName.Replace("global::", string.Empty)} is not in a JsonSerializerContext: add [JsonSerializable(typeof({use.TypeName.Replace("global::", string.Empty)}))] to a partial class deriving from JsonSerializerContext."));
             }
             else used.Add(use.TypeName);
         }

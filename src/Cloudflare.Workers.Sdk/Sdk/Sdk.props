@@ -26,7 +26,13 @@
     <UseMonoRuntime Condition="'$(UseMonoRuntime)' == '' and '$(CloudflarePublish)' != 'true'">false</UseMonoRuntime>
 
     <UsingCloudflareWorkersSdk>true</UsingCloudflareWorkersSdk>
+    <!-- The marker of a Worker project for the analyzers (build_property.CloudflareWorkerProject): the Worker-only rules (CFW0006, 0007, 0008, 0014, 0015, 0016, 0018) are reported
+         only where it is true. A test project or a class library that references the runtime has no such property and gets none of them. -->
+    <CloudflareWorkerProject>true</CloudflareWorkerProject>
   </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="CloudflareWorkerProject" />
+  </ItemGroup>
 
   <!-- With a host RID the WebAssembly props do not import StaticWebAssets, yet its targets do: import the props ourselves.
        _CloudflareImportedStaticWebAssets remembers the decision for Sdk.targets (RuntimeIdentifier can change in the project body). -->
