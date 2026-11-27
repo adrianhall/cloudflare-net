@@ -106,7 +106,7 @@ async function forge(url, env) {
  * The memory of the .NET runtime: the linear memory (the wasm memory buffer; it only grows, so the current size is the high-water mark) and, with `managed`, the managed heap read from
  * inside .NET by the test-hooks-only MemoryProbe (GC.GetTotalMemory and GC.GetGCMemoryInfo). `gc` runs a full collection first. Null figures before the runtime started.
  * @param {boolean} gc @param {boolean} [managed]
- * @returns {Promise<{ started: boolean, linearBytes: number | null, managed?: Record<string, number | boolean> | null }>}
+ * @returns {Promise<{ started: boolean, linearBytes: number | null, managed?: Record<string, number | boolean | string> | null }>}
  */
 async function memory(gc, managed = false) {
   const promise = testRuntimePromise();
@@ -116,7 +116,7 @@ async function memory(gc, managed = false) {
     const m = api.Module ?? {};
     const bytes = m.HEAPU8?.byteLength ?? m.wasmMemory?.buffer?.byteLength ?? m.asm?.memory?.buffer?.byteLength ?? null;
     if (!managed) return { started: true, linearBytes: bytes };
-    /** @type {Record<string, number | boolean> | null} */
+    /** @type {Record<string, number | boolean | string> | null} */
     let heap = null;
     try {
       const exports = await api.getAssemblyExports(/** @type {any} */ (config).assembly);

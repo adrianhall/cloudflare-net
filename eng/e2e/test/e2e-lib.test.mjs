@@ -12,6 +12,7 @@ import { cfApiList } from "../lib/cloudflare.mjs";
 import { assertNotHooksBuild, parseDeployOutput, startupGate } from "../lib/deploy.mjs";
 import { describeIdentity, failureIdentity, percentile, summarize } from "../lib/measure.mjs";
 import { BUDGETS } from "../../lib/budgets.mjs";
+import { MEMORY_GATE_BYTES, summarizeMemory } from "../scenarios/memory.mjs";
 import { OWNED_NAME, RunManifest, namesFor, newRunId, workerNameFor } from "../lib/run.mjs";
 
 const host = (/** @type {string} */ w) => `${w}.example.test`;
@@ -237,6 +238,30 @@ describe("failure identity", () => {
     const platform = failureIdentity({ status: 503, headers: { server: "cloudflare", "content-type": "text/plain; charset=UTF-8", "cf-ray": "def-AMS" }, body: "error code: 1102 \n" });
     assert.deepEqual([platform.cfwReason, platform.problemJson, platform.bodyExcerpt], [null, false, "error code: 1102 "]);
     assert.match(describeIdentity(platform), /x-cfw-reason -, .*cf-ray def-AMS, not problem\+json .*error code: 1102/);
+  });
+});
+
+describe("deployed memory summary (IMP-80)", () => {
+  const MIB = 1048576;
+  const group = (/** @type {string} */ eventType, /** @type {string} */ status, /** @type {number} */ requests, /** @type {number} */ p50, /** @type {number} */ p999) => ({ eventType, status, requests, errors: 0, memoryP50: p50 * MIB, memoryP90: p50 * MIB, memoryP99: p999 * MIB, memoryP999: p999 * MIB, cpuP50: 1, cpuP999: 2 });
+
+  test("the gate is 64 MiB; P999 is the worst group's; a figure above it is flagged and exceededMemory is counted", () => {
+    assert.equal(MEMORY_GATE_BYTES, 64 * MIB);
+    const ok = summarizeMemory("hello", { groups: [group("fetch", "ok", 90, 40, 50), group("fetch", "exceededMemory", 2, 60, 70)], requests: 92, polls: 2, caughtUp: true }, 92);
+    assert.equal(ok.memoryMiB.p999, 70);
+    assert.equal(ok.overGate, true);
+    assert.equal(ok.exceededMemoryInvocations, 2);
+    assert.deepEqual(ok.statuses, { ok: 90, exceededMemory: 2 });
+    const fine = summarizeMemory("hello", { groups: [group("fetch", "ok", 100, 40.04, 63.9)], requests: 100, polls: 1, caughtUp: true }, 100);
+    assert.equal(fine.overGate, false);
+    assert.equal(fine.memoryMiB.p50, 40);
+  });
+
+  test("no data is reported as NaN, not as a pass", () => {
+    const none = summarizeMemory("todo", { groups: [], requests: 0, polls: 1, caughtUp: false }, 100);
+    assert.ok(Number.isNaN(none.memoryMiB.p999));
+    assert.equal(none.overGate, false);
+    assert.equal(none.caughtUp, false);
   });
 });
 

@@ -82,7 +82,8 @@ export function todoNames(runId) {
 }
 
 /** @param {{ log?: (l: string) => void }} [o] */
-export async function todoLeg({ log = console.log, readme = false } = {}) {
+/** @param {{ log?: (l: string) => void, readme?: boolean, afterChecks?: (ctx: { names: any, token: { id: string, clientId: string, clientSecret: string }, call: (path: string, method?: string, body?: unknown) => Promise<any>, log: (l: string) => void }) => Promise<unknown> }} [o] `afterChecks`: the deployed memory scenario (CRUD load) runs after the smoke checks, before teardown */
+export async function todoLeg({ log = console.log, readme = false, afterChecks } = {}) {
   loadRepoEnv();
   const runId = newRunId();
   const run = RunManifest.create(runId, RUNS_DIR, todoNames(runId));
@@ -248,6 +249,7 @@ export async function todoLeg({ log = console.log, readme = false } = {}) {
     result.steps.tail = { ok: hasFields && !leaksTitle, structuredFields: hasFields, todoTextInLogs: leaksTitle, excerpt: sanitize(line.slice(0, 600)) };
     log(`tail: captured one event (${line.length} bytes), structured fields ${hasFields}, todo text in logs ${leaksTitle}`);
     if (!hasFields || leaksTitle) throw new Error("the tailed log line lacks the structured fields, or a title leaked into the logs");
+    if (afterChecks) result.steps.memoryLoad = await afterChecks({ names, token, call, log });
   } catch (e) {
     failure = e;
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
