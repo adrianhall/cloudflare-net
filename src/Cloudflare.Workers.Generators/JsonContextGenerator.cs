@@ -54,7 +54,8 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
         handlerUses = handlerUses.Combine(objectUses).Select(static (x, _) => x.Left.AddRange(x.Right));
         handlerUses = handlerUses.Combine(workflowUses).Select(static (x, _) => x.Left.AddRange(x.Right));
-        // CFW0006 is reported only in a Worker project (WorkerProject): a test project may use reflection-based JSON.
+        // The reflection-JsonSerializer part of CFW0006 is reported only in a Worker project (WorkerProject): a test project may use reflection-based JSON. The uncovered-type and
+        // unresolvable-type errors concern the SDK's own APIs and attributes (handlers, Durable Object RPC, workflow payloads, queue bodies) and are reported wherever they are used.
         var worker = context.AnalyzerConfigOptionsProvider.Select(static (p, _) => WorkerProject.IsWorker(p.GlobalOptions));
         context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts).Combine(worker), static (spc, input) => Emit(spc, input.Left.Left, input.Left.Right, input.Right));
     }
@@ -192,11 +193,11 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             }
             else if (!use.Resolvable)
             {
-                if (reportDiagnostics) context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type of {use.Method} must be a concrete type known at compile time."));
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"The type of {use.Method} must be a concrete type known at compile time."));
             }
             else if (!owners.ContainsKey(use.TypeName))
             {
-                if (reportDiagnostics) context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"{use.TypeName.Replace("global::", string.Empty)} is not in a JsonSerializerContext: add [JsonSerializable(typeof({use.TypeName.Replace("global::", string.Empty)}))] to a partial class deriving from JsonSerializerContext."));
+                context.ReportDiagnostic(Diagnostic.Create(Descriptors.JsonType, use.Location?.ToLocation(), $"{use.TypeName.Replace("global::", string.Empty)} is not in a JsonSerializerContext: add [JsonSerializable(typeof({use.TypeName.Replace("global::", string.Empty)}))] to a partial class deriving from JsonSerializerContext."));
             }
             else used.Add(use.TypeName);
         }

@@ -247,6 +247,40 @@ public class TriggerGeneratorTests
         Assert.True(problems.Length == 0, string.Join("\n", problems));
     }
 
+    [Theory]
+    [InlineData("[Var(Name = \"CFW_QUEUES\", Default = \"x\")] public partial string Anything { get; }")]
+    [InlineData("[Var(Default = \"x\")] public partial string CfwQueues { get; }")]
+    [InlineData("[Secret(Name = \"CFW_QUEUE_ORDER_EVENTS\")] public partial Secret Anything { get; }")]
+    [InlineData("[KvNamespace(\"cache\", Name = \"CFW_ANYTHING\")] public partial KvNamespace Cache { get; }")]
+    public void The_CFW_prefix_is_reserved_for_the_SDK_CFW0009(string property)
+    {
+        var result = GeneratorHarness.Run($$"""
+            using Cloudflare.Workers.Bindings;
+            namespace Demo;
+            [WorkerEnv]
+            public partial class Env { {{property}} }
+            """);
+        Assert.Contains("CFW0009", GeneratorHarness.GeneratorErrorIds(result));
+        Assert.Contains("reserved", GeneratorHarness.DescribeErrors(result));
+    }
+
+    [Fact]
+    public void Names_that_merely_resemble_the_reserved_prefix_are_fine()
+    {
+        var result = GeneratorHarness.Run("""
+            using Cloudflare.Workers.Bindings;
+            namespace Demo;
+            [WorkerEnv]
+            public partial class Env
+            {
+                [Var(Name = "CFWX_QUEUES", Default = "x")] public partial string A { get; }
+                [Var(Name = "MY_CFW_QUEUES", Default = "x")] public partial string B { get; }
+                [Var(Name = "cfw_queues", Default = "x")] public partial string C { get; }
+            }
+            """);
+        Assert.DoesNotContain("CFW0009", GeneratorHarness.GeneratorErrorIds(result));
+    }
+
     [Fact]
     public void A_service_binding_property_of_the_wrong_type_is_CFW0009()
     {

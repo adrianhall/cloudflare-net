@@ -51,6 +51,56 @@ export function readManifest(file) {
   return manifest;
 }
 
+/** An error of the fragment generator with its CFW2xxx id (printed in the canonical format by the caller). */
+class ConfigError extends Error {
+  /** @param {string} code @param {string} message */
+  constructor(code, message) {
+    super(message);
+    this.code = code;
+  }
+}
+
+/** The variable that overrides the deployed name of a declared queue: CFW_QUEUE_<NAME>, the name upper-snake. @param {string} declared */
+const queueVariable = (declared) => `CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+
+/**
+ * The generated TypeScript that resolves the deployed queue names when the config is loaded: every override is validated (a queue name is 1 to 63 letters, digits and dashes, starting and
+ * ending with a letter or digit), two declared queues may not end up with one deployed name, and the host's map is built without ever collapsing an entry.
+ * @param {string[]} declared the declared queue names, sorted
+ * @returns {string[]} lines
+ */
+function queueHelpers(declared) {
+  return [
+    "// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES). An override must be a valid queue name",
+    "// and no two queues may be deployed under one name (CFW2016).",
+    `const declaredQueues: string[] = ${JSON.stringify(declared)};`,
+    "const deployedQueues = new Map<string, string>();",
+    "for (const declared of declaredQueues) {",
+    '  const variable = `CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;',
+    "  const override = process.env[variable];",
+    "  const deployed = override ?? declared;",
+    "  if (override !== undefined && !/^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(override)) {",
+    '    throw new Error(`cloudflare.dotnet.ts: error CFW2016: ${variable} is ${JSON.stringify(override)}: a queue name is 1 to 63 letters, digits and dashes and starts and ends with a letter or a digit`);',
+    "  }",
+    "  for (const [other, name] of deployedQueues) {",
+    "    if (name === deployed) throw new Error(`cloudflare.dotnet.ts: error CFW2016: the queues \"${other}\" and \"${declared}\" would both be deployed as \"${deployed}\"`);",
+    "  }",
+    "  deployedQueues.set(declared, deployed);",
+    "}",
+    "const queueName = (declared: string): string => deployedQueues.get(declared) ?? declared;",
+    "const queueMap = (consumers: string[]): Record<string, string> => {",
+    "  const map = new Map<string, string>();",
+    "  for (const declared of consumers) {",
+    "    const deployed = queueName(declared);",
+    "    if (map.has(deployed)) throw new Error(`cloudflare.dotnet.ts: error CFW2016: the deployed queue name \"${deployed}\" is mapped twice`);",
+    "    map.set(deployed, declared);",
+    "  }",
+    "  return Object.fromEntries(map);",
+    "};",
+    "",
+  ];
+}
+
 /**
  * Content of cloudflare.dotnet.ts: functions of the worker name (DEC-78). The bindings come from the manifest, sorted by env name:
  * `bindings.d1({ name })` for a D1 database, `bindings.text(default)` for a variable that has a default (a variable without one is the user's to
@@ -101,9 +151,18 @@ export function renderFragment(manifest, entrypoint) {
   }
   const queueNames = [...new Set([...(manifest.bindings ?? []).filter((/** @type {any} */ b) => b.type === "queue").map((/** @type {any} */ b) => b.queue), ...(manifest.queues ?? []).flatMap((/** @type {any} */ q) => [q.queue, q.deadLetterQueue].filter(Boolean))])].sort();
   // The deployed name of a queue can differ from the name in the attributes (a per-run queue in a shared account, a staging copy): CFW_QUEUE_<NAME> (the name upper-snake) overrides it. A consumer
-  // is dispatched by the name it was declared with, so the host gets the map deployed name -> declared name in the CFW_QUEUES variable.
+  // is dispatched by the name it was declared with, so the host gets the map deployed name -> declared name in the CFW_QUEUES variable. Two declared names that need the same variable
+  // are refused at build time (CFW2015); an invalid or empty override and two queues that would be deployed under one name are refused when the config is loaded (CFW2016).
+  /** @type {Map<string, string>} */
+  const variables = new Map();
+  for (const name of queueNames) {
+    const variable = queueVariable(name);
+    const other = variables.get(variable);
+    if (other !== undefined) throw new ConfigError("CFW2015", `the queues "${other}" and "${name}" both use the variable ${variable} for a per-environment name: rename one of them (a queue name is distinguished by letters, digits and dashes, and the variable name folds dashes and underscores together)`);
+    variables.set(variable, name);
+  }
   const consumerQueues = [...new Set((manifest.queues ?? []).map((/** @type {any} */ q) => q.queue))].sort();
-  if (consumerQueues.length) env.push(`    CFW_QUEUES: bindings.text(JSON.stringify({ ${consumerQueues.map((q) => `[queueName(${JSON.stringify(q)})]: ${JSON.stringify(q)}`).join(", ")} })),`);
+  if (consumerQueues.length) env.push(`    CFW_QUEUES: bindings.text(JSON.stringify(queueMap(${JSON.stringify(consumerQueues)}))),`);
   const imports = [...(env.length ? ["bindings"] : []), ...(exportLines.length ? ["exports"] : []), ...(triggerLines.length ? ["triggers"] : [])];
   const usesWorker = env.some((l) => l.includes("{ worker,") || l.includes("${worker}"));
   const lines = [
@@ -111,7 +170,7 @@ export function renderFragment(manifest, entrypoint) {
     "// Regenerated on every build and committed (DEC-07); a stale copy fails the CI build check CFW2009.",
     ...(imports.length ? [`import { ${imports.join(", ")} } from "cf/config";`] : []),
     "",
-    ...(queueNames.length ? ["// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES).", "const queueName = (declared: string): string => process.env[`CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, \"_\")}`] ?? declared;", ""] : []),
+    ...(queueNames.length ? queueHelpers(queueNames) : []),
     "export const generated = {",
     `  entrypoint: ${JSON.stringify(entrypoint)},`,
     ...(env.length ? [`  env: (${usesWorker ? "worker" : "_worker"}: string) => ({`, ...env, "  }),"] : ["  env: (_worker: string) => ({}),"]),
@@ -228,7 +287,16 @@ function main() {
   if (mode === "fragment") {
     const fragmentPath = resolve(projectDir, String(a.fragment ?? "cloudflare.dotnet.ts"));
     const rel = relative(projectDir, join(workerDir, "worker.mjs")).split(sep).join("/");
-    const content = renderFragment(manifest, rel.startsWith(".") ? rel : "./" + rel);
+    /** @type {string} */
+    let content;
+    try {
+      content = renderFragment(manifest, rel.startsWith(".") ? rel : "./" + rel);
+    } catch (e) {
+      if (!(e instanceof ConfigError)) throw e;
+      error(e.code, e.message, manifestFile);
+      return 1;
+    }
+
     if (a.verify) {
       const current = existsSync(fragmentPath) ? readFileSync(fragmentPath, "utf8") : null;
       if (current !== content) {

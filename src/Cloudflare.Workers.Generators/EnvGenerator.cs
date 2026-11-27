@@ -161,6 +161,13 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                     continue;
                 }
 
+                // The CFW_ prefix belongs to the SDK: CFW_QUEUES (the deployed -> declared queue names of the Worker host) and whatever follows it.
+                if (envName.StartsWith("CFW_", StringComparison.Ordinal))
+                {
+                    diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"The env binding name '{envName}' of property '{property.Name}' is reserved: names that start with CFW_ belong to the SDK (for example CFW_QUEUES); set Name = \"…\" to another name.", propertyLocation));
+                    continue;
+                }
+
                 if (seen.TryGetValue(envName, out var other))
                 {
                     diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Properties '{other}' and '{property.Name}' resolve to the same env binding name '{envName}'; set Name = \"…\" on one of them.", propertyLocation));

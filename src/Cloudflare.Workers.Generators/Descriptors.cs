@@ -193,4 +193,13 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         helpLinkUri: "docs/diagnostics/CFW0018.md");
+
+    public static readonly DiagnosticDescriptor NotWorkerProject = new(
+        "CFW0021",
+        "Worker code in a project that is not a Worker project",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0021.md");
 }

@@ -324,4 +324,69 @@ public class CoreAnalyzerTests
         var ids = (await compilation.WithAnalyzers([new WorkflowAnalyzer()], GeneratorHarness.Options(false)).GetAnalyzerDiagnosticsAsync()).Select(d => d.Id).OrderBy(x => x, StringComparer.Ordinal).ToArray();
         Assert.Equal(["CFW0002", "CFW0019"], ids);
     }
+
+    // ---- CFW0006 in a class library that has handlers and no CloudflareWorkerProject (review fix)
+
+    private const string LibraryWithHandlers = """
+        using System.Text.Json;
+        using System.Threading.Tasks;
+        using Cloudflare.Workers;
+        using Cloudflare.Workers.Bindings;
+        namespace Demo;
+        public sealed record Thing(int X);
+        public sealed record Body(string Id);
+        public class H
+        {
+            [CloudflareWorker("Get")] public Thing Get([HttpRoute("GET", "thing")] WorkerRequest r) => new(1);
+            [CloudflareWorker("Post")] public async Task<WorkerResponse> Post([HttpRoute("POST", "thing")] WorkerRequest r) { var b = await r.ReadFromJsonAsync<Body>(); return r.CreateResponse(); }
+            public string Reflect(Thing t) => JsonSerializer.Serialize(t);
+        }
+        """;
+
+    [Fact]
+    public void CFW0006_for_a_type_no_context_covers_is_reported_in_a_class_library_without_the_property_and_the_reflection_overload_is_not()
+    {
+        var library = GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(false, LibraryWithHandlers), Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        Assert.Equal(["CFW0006", "CFW0006"], library); // the handler's return type and ReadFromJsonAsync<Body>: the SDK's own APIs; not the JsonSerializer.Serialize reflection call
+        var worker = GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(true, LibraryWithHandlers), Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        Assert.Equal(["CFW0006", "CFW0006", "CFW0006"], worker); // plus the reflection call
+    }
+
+    [Fact]
+    public void CFW0006_stays_quiet_in_a_class_library_when_the_types_are_covered()
+    {
+        var covered = LibraryWithHandlers.Replace("public string Reflect(Thing t) => JsonSerializer.Serialize(t);", string.Empty).Replace("public class H", "[System.Text.Json.Serialization.JsonSerializable(typeof(Thing))] [System.Text.Json.Serialization.JsonSerializable(typeof(Body))] public partial class Ctx : System.Text.Json.Serialization.JsonSerializerContext { }\npublic class H");
+        Assert.Empty(GeneratorHarness.DiagnosticIds(GeneratorHarness.RunAs(false, covered), Microsoft.CodeAnalysis.DiagnosticSeverity.Error));
+    }
+
+    // ---- CFW0021: SDK attributes in a project that is not a Worker project
+
+    private static async Task<string[]> ScopeInfo(bool worker, string source)
+    {
+        var compilation = GeneratorHarness.Compile(source);
+        var diagnostics = await compilation.WithAnalyzers([new WorkerScopeAnalyzer()], GeneratorHarness.Options(worker)).GetAnalyzerDiagnosticsAsync();
+        Assert.DoesNotContain(diagnostics, d => d.Id == "AD0001");
+        Assert.All(diagnostics, d => Assert.Equal(Microsoft.CodeAnalysis.DiagnosticSeverity.Info, d.Severity));
+        return diagnostics.Select(d => d.Id + ":" + d.GetMessage()).ToArray();
+    }
+
+    [Theory]
+    [InlineData("using Cloudflare.Workers; namespace Demo; public class H { [CloudflareWorker(\"A\")] public WorkerResponse A([HttpRoute(\"GET\", \"a\")] WorkerRequest r) => r.CreateResponse(); [CloudflareWorker(\"B\")] public WorkerResponse B([HttpRoute(\"GET\", \"b\")] WorkerRequest r) => r.CreateResponse(); }", "a [CloudflareWorker] handler")]
+    [InlineData("using Cloudflare.Workers.DurableObjects; namespace Demo; [DurableObject] public partial class C(DurableObjectState s) : DurableObject(s) { }", "a [DurableObject] class")]
+    [InlineData("using System.Threading.Tasks; using Cloudflare.Workers; using Cloudflare.Workers.Workflows; namespace Demo; [Workflow] public partial class W : Workflow<int, int> { public override Task<int> RunAsync(WorkflowEvent<int> e, WorkflowStep s) => Task.FromResult(0); }", "a [Workflow] class")]
+    public async Task CFW0021_is_reported_once_in_a_project_that_is_not_a_Worker_project_and_names_the_property_to_opt_in(string source, string what)
+    {
+        var info = Assert.Single(await ScopeInfo(false, source));
+        Assert.StartsWith("CFW0021:", info);
+        Assert.Contains(what, info);
+        Assert.Contains("<CloudflareWorkerProject>true</CloudflareWorkerProject>", info);
+        Assert.Empty(await ScopeInfo(true, source));
+    }
+
+    [Fact]
+    public async Task CFW0021_is_not_reported_where_no_SDK_attribute_is_used()
+    {
+        Assert.Empty(await ScopeInfo(false, "namespace Demo; public class Plain { public int M() => 1; }"));
+        Assert.Empty(await ScopeInfo(false, "using Cloudflare.Workers.Bindings; namespace Demo; [WorkerEnv] public partial class Env { }"));
+    }
 }

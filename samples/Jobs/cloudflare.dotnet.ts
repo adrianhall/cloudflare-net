@@ -2,8 +2,32 @@
 // Regenerated on every build and committed (DEC-07); a stale copy fails the CI build check CFW2009.
 import { bindings, triggers } from "cf/config";
 
-// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES).
-const queueName = (declared: string): string => process.env[`CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`] ?? declared;
+// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES). An override must be a valid queue name
+// and no two queues may be deployed under one name (CFW2016).
+const declaredQueues: string[] = ["jobs","mails"];
+const deployedQueues = new Map<string, string>();
+for (const declared of declaredQueues) {
+  const variable = `CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+  const override = process.env[variable];
+  const deployed = override ?? declared;
+  if (override !== undefined && !/^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(override)) {
+    throw new Error(`cloudflare.dotnet.ts: error CFW2016: ${variable} is ${JSON.stringify(override)}: a queue name is 1 to 63 letters, digits and dashes and starts and ends with a letter or a digit`);
+  }
+  for (const [other, name] of deployedQueues) {
+    if (name === deployed) throw new Error(`cloudflare.dotnet.ts: error CFW2016: the queues "${other}" and "${declared}" would both be deployed as "${deployed}"`);
+  }
+  deployedQueues.set(declared, deployed);
+}
+const queueName = (declared: string): string => deployedQueues.get(declared) ?? declared;
+const queueMap = (consumers: string[]): Record<string, string> => {
+  const map = new Map<string, string>();
+  for (const declared of consumers) {
+    const deployed = queueName(declared);
+    if (map.has(deployed)) throw new Error(`cloudflare.dotnet.ts: error CFW2016: the deployed queue name "${deployed}" is mapped twice`);
+    map.set(deployed, declared);
+  }
+  return Object.fromEntries(map);
+};
 
 export const generated = {
   entrypoint: "./bin/worker/worker.mjs",
@@ -12,7 +36,7 @@ export const generated = {
     JOBS: bindings.queue({ name: queueName("jobs") }),
     MAILS: bindings.queue({ name: queueName("mails") }),
     UPLOADS: bindings.r2({ name: "uploads" }),
-    CFW_QUEUES: bindings.text(JSON.stringify({ [queueName("jobs")]: "jobs", [queueName("mails")]: "mails" })),
+    CFW_QUEUES: bindings.text(JSON.stringify(queueMap(["jobs","mails"]))),
   }),
   exports: (_worker: string) => ({}),
   triggers: (_worker: string) => [
