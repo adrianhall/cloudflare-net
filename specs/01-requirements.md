@@ -102,7 +102,7 @@ As **Sam**, I want a numbered `.sql` file created in `Migrations/` so that schem
 
 As **Sam**, I want an item template that adds a D1/KV/R2/Queue/Service/Var/Secret binding so that I do not hand-write attributes. (CLI equivalent of US-DX-07; promoted to Must for the POC.)
 
-- `--type`, `--name`, `--resource`, `--env-name` generate `Env.<Name>.cs`, a `partial class Env` with one attributed partial property; no existing file is edited.
+- `--kind`, `--name`, `--resource`, `--env-name`, `--namespace` generate `Env.<Name>.cs` (`--kind service` writes only an explanatory comment until service bindings land; 02 §20.4), a `partial class Env` with one attributed partial property; no existing file is edited.
 - A duplicate or invalid env binding name is reported by the analyzer (`CFW0009`) at build time.
 
 ### US-DX-12 — Debug .NET in workerd · **Could**
