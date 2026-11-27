@@ -44,6 +44,8 @@ internal sealed class FakeBridge : IHostBridge
     public string DoNewId(int envHandle, string binding, string? jurisdiction) => throw new NotSupportedException();
     public Task<string> DoRpcAsync(int envHandle, string binding, bool isName, string value, string? locationHint, int methodId, string argsJson) => throw new NotSupportedException();
     public Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame) => throw new NotSupportedException();
+
+    public Task<int> ServiceFetchAsync(int envHandle, string binding, byte[] requestFrame) => throw new NotSupportedException();
     public Task<string> WorkflowStepAsync(int stepHandle, string op, string name, string argsJson, int callbackId) => throw new NotSupportedException();
     public Task<string> WorkflowClientAsync(int envHandle, string binding, string op, string argsJson) => throw new NotSupportedException();
 

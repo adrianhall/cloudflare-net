@@ -60,7 +60,7 @@ async function start() {
   if (nursery > 0) builder = builder.withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${nursery}m`); // 0 = the runtime's own default
   const api = await builder.create();
   api.setModuleImports("cfw", {
-    ...trackImports({ ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart), wfClient: workflowClient }),
+    ...trackImports({ ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart), serviceFetchStart: parking(stubCalls.serviceFetchStart), wfClient: workflowClient }),
     wfStep: workflowParking((/** @type {string | null} */ parent, /** @type {number} */ stepHandle, /** @type {string} */ op, /** @type {string} */ name, /** @type {string} */ argsJson, /** @type {number} */ callbackId) => workflowStepCall(parent, stepHandle, op, name, argsJson, callbackId)),
   });
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).

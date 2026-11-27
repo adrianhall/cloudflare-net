@@ -73,6 +73,9 @@ internal static partial class HostImports
     [JSImport("doFetchStart", "cfw")]
     internal static partial Task<int> DoFetchStart(string? invocationToken, int env, string binding, bool isName, string value, string? locationHint, byte[] frame);
 
+    [JSImport("serviceFetchStart", "cfw")]
+    internal static partial Task<int> ServiceFetchStart(string? invocationToken, int env, string binding, byte[] frame);
+
     [JSImport("wfStep", "cfw")]
     internal static partial Task<string> WfStep(string? invocationToken, int stepHandle, string op, string name, string argsJson, int callbackId);
 
@@ -146,6 +149,9 @@ internal sealed class BrowserHostBridge : IHostBridge
 
     public Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame) =>
         HostImports.DoFetchStart(InvocationToken.Current, envHandle, binding, isName, value, locationHint, requestFrame);
+
+    public Task<int> ServiceFetchAsync(int envHandle, string binding, byte[] requestFrame) =>
+        HostImports.ServiceFetchStart(InvocationToken.Current, envHandle, binding, requestFrame);
 
     public Task<string> WorkflowStepAsync(int stepHandle, string op, string name, string argsJson, int callbackId) =>
         HostImports.WfStep(InvocationToken.Current, stepHandle, op, name, argsJson, callbackId);

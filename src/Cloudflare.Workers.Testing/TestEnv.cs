@@ -17,6 +17,8 @@ public sealed class TestEnv
 
     internal Dictionary<string, QueueFake> Queues { get; } = new(StringComparer.Ordinal);
 
+    internal Dictionary<string, ServiceFake> Services { get; } = new(StringComparer.Ordinal);
+
     /// <summary>Creates an empty environment.</summary>
     /// <returns>The environment.</returns>
     public static TestEnv Create() => new();
@@ -97,6 +99,16 @@ public sealed class TestEnv
         where T : Cloudflare.Workers.DurableObjects.DurableObject
     {
         Objects[binding] = typeof(T).FullName!;
+        return this;
+    }
+
+    /// <summary>Binds a service binding fake under an env binding name.</summary>
+    /// <param name="binding">The env binding name (for example <c>AUTH</c>).</param>
+    /// <param name="service">The fake (a handler, or <see cref="ServiceFake.To(TestHost)"/> another Worker's host).</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithService(string binding, ServiceFake service)
+    {
+        Services[binding] = service;
         return this;
     }
 }

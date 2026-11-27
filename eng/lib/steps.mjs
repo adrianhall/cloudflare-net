@@ -43,6 +43,7 @@ export function unitSteps() {
     { name: "UT-ENV (KV, R2), UT-QUEUE, UT-CRON: Jobs.Tests (sample on the fakes)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Jobs.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "UT-WF-*: Onboarding.Tests (Workflow sample on the simulator)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Onboarding.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "UT-DO-*: Counter.Tests (Durable Object sample on the fakes)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Counter.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+    { name: "UT-SVC: Services.Tests (service binding sample on the service fake)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Services.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "GT-*: Cloudflare.Workers.Generators.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Generators.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
   ]);
 }
@@ -63,6 +64,7 @@ export function workerdSteps(o = {}) {
     { name: "dotnet publish samples/Jobs (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Jobs"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Counter (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Counter"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Onboarding (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Onboarding"), timeoutMs: 15 * MIN },
+    { name: "dotnet publish samples/Services (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Services"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Http (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Http"), timeoutMs: 15 * MIN },
     { name: "MT-LEDGER: dependency ledger vs the published samples", cmd: "node", args: ["eng/ledger-check.mjs"], cwd: root, timeoutMs: MIN },
     {
@@ -88,7 +90,7 @@ export function templateSteps() {
 export const layers = {
   static: staticSteps,
   unit: unitSteps,
-  generator: () => unitSteps().slice(5),
+  generator: () => unitSteps().slice(6),
   sdk: sdkSteps,
   workerd: workerdSteps,
   templates: templateSteps,

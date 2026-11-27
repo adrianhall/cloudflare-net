@@ -109,6 +109,7 @@ describe("TT-ITEMS: item templates", () => {
       ["cfbinding", "--kind", "var", "--name", "Currency", "--resource", "EUR", "-o", ".", "--namespace", "Shop.Worker"],
       ["cfbinding", "--kind", "secret", "--name", "ApiToken", "-o", ".", "--namespace", "Shop.Worker"],
       ["cfbinding", "--kind", "kv", "--name", "Sessions", "--resource", "sessions", "--env-name", "SESS", "-o", ".", "--namespace", "Shop.Worker"],
+      ["cfbinding", "--kind", "service", "--name", "Auth", "--resource", "auth-worker", "-o", ".", "--namespace", "Shop.Worker"],
     ], (w) => {
       assert.match(read(w, "Env.Db.cs"), /\[D1Database\("app-db"\)\]\s+public partial D1Database Db/);
       assert.match(read(w, "Env.Cache.cs"), /\[KvNamespace\("cache"\)\]/);
@@ -119,7 +120,7 @@ describe("TT-ITEMS: item templates", () => {
       assert.match(read(w, "Env.Sessions.cs"), /\[KvNamespace\("sessions", Name = "SESS"\)\]/);
     });
     const generated = read(worker, "cloudflare.dotnet.ts");
-    for (const key of ["DB:", "CACHE:", "UPLOADS:", "JOBS:", "CURRENCY:", "API_TOKEN:", "SESS:"]) assert.ok(generated.includes(key), `${key} in cloudflare.dotnet.ts`);
+    for (const key of ["DB:", "CACHE:", "UPLOADS:", "JOBS:", "CURRENCY:", "API_TOKEN:", "SESS:", "AUTH:"]) assert.ok(generated.includes(key), `${key} in cloudflare.dotnet.ts`);
   });
 
   test("cfbinding with a duplicate env name fails the build with CFW0009", { timeout: 15 * MIN }, async () => {
@@ -134,10 +135,11 @@ describe("TT-ITEMS: item templates", () => {
     assert.match(b.output, /error CFW0009/);
   });
 
-  test("cfbinding --kind service explains that the generator has no service binding yet and still builds", { timeout: 15 * MIN }, async () => {
-    await addAndVerify([["cfbinding", "--kind", "service", "--name", "Billing", "--resource", "billing-worker", "-o", ".", "--namespace", "Shop.Worker"]], (worker) => {
-      assert.match(read(worker, "Env.Billing.cs"), /Service bindings are not supported by the generator yet/);
+  test("cfbinding --kind service declares a real service binding (fetch) and the fragment binds the Worker", { timeout: 15 * MIN }, async () => {
+    const { worker } = await addAndVerify([["cfbinding", "--kind", "service", "--name", "Billing", "--resource", "billing-worker", "-o", ".", "--namespace", "Shop.Worker"]], (w) => {
+      assert.match(read(w, "Env.Billing.cs"), /\[ServiceBinding\("billing-worker"\)\]\s+public partial ServiceBinding Billing/);
     });
+    assert.match(read(worker, "cloudflare.dotnet.ts"), /BILLING: bindings\.worker\(\{ worker: "billing-worker" \}\)/);
   });
 
   test("cfenv writes an Env.cs skeleton that replaces the project's Env", { timeout: 15 * MIN }, async () => {

@@ -85,6 +85,11 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                         resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
                         expectedType = "Cloudflare.Workers.Bindings.QueueProducer<T>";
                         break;
+                    case "Cloudflare.Workers.Bindings.ServiceBindingAttribute":
+                        kind = "service";
+                        resource = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
+                        expectedType = "Cloudflare.Workers.Bindings.ServiceBinding";
+                        break;
                     case "Cloudflare.Workers.DurableObjects.DurableObjectBindingAttribute":
                         kind = "do";
                         expectedType = "Cloudflare.Workers.DurableObjects.DurableObjectNamespace<T>";
@@ -221,6 +226,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                 case "queue":
                 case "do":
                 case "wf":
+                case "service":
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new {p.TypeName}(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
                     break;
                 case "var":

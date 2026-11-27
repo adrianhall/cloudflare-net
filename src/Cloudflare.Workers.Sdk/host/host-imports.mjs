@@ -546,6 +546,18 @@ export const stubCalls = {
     const response = await stubOf(envHandle, binding, isName, value, hint).fetch(new Request(url, { method, headers: init, body: method === "GET" || method === "HEAD" || body.length === 0 ? undefined : /** @type {BodyInit} */ (body) }));
     return putResult(encodeFrame(KIND_RESPONSE, `${response.status}\n${headerLines(response.headers)}`, new Uint8Array(await response.arrayBuffer())));
   },
+  // A service binding call (US-ENV-08): `env.NAME.fetch(request)` under the caller's token, exactly like a Durable Object fetch (the callee, in the same isolate, is lent the ticket).
+  serviceFetchStart: /** @param {string | null} token @param {number} envHandle @param {string} binding @param {Uint8Array} frame */ async (token, envHandle, binding, frame) => {
+    const service = /** @type {any} */ (lookup(envHandle))?.[binding];
+    if (!service || typeof service.fetch !== "function") throw new Error(`the service binding ${binding} is not available in this environment`);
+    const { head, body } = decodeFrame(frame, KIND_REQUEST);
+    const { method, url, headers } = parseRequestHead(head);
+    const init = new Headers(headers);
+    init.delete("x-cfw-parent"); // never forward a header the user's code copied from somewhere: the host sets it only for its own, validated token
+    if (token) init.set("x-cfw-parent", token);
+    const response = await service.fetch(new Request(url, { method, headers: init, body: method === "GET" || method === "HEAD" || body.length === 0 ? undefined : /** @type {BodyInit} */ (body) }));
+    return putResult(encodeFrame(KIND_RESPONSE, `${response.status}\n${headerLines(response.headers)}`, new Uint8Array(await response.arrayBuffer())));
+  },
 };
 
 // ---- Workflows (P4) ----

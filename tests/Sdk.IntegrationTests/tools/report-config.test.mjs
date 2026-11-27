@@ -111,6 +111,13 @@ describe("cfw-config", () => {
     assert.match(a, /triggers: \(_worker: string\)/);
   });
 
+  test("GT-CONFIG: a service binding is bindings.worker({ worker }) (cf 1.0.0-rc.5, fetch only, no exportName)", () => {
+    const manifest = { version: 1, worker: "Demo", http: [], bindings: [{ name: "BILLING_SVC", type: "service", worker: "billing" }, { name: "AUTH", type: "service", worker: "auth-worker" }] };
+    const text = config.renderFragment(manifest, "./bin/worker/worker.mjs");
+    assert.match(text, /import \{ bindings \} from "cf\/config";/);
+    assert.match(text, /env: \(_worker: string\) => \(\{\n    AUTH: bindings\.worker\(\{ worker: "auth-worker" \}\),\n    BILLING_SVC: bindings\.worker\(\{ worker: "billing" \}\),\n  \}\),/);
+  });
+
   test("GT-CONFIG: bindings of the manifest become env entries, sorted, with defaults and no secret values", () => {
     const manifest = {
       version: 1,

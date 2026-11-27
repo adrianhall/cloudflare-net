@@ -73,6 +73,8 @@ export async function fetch(request, env, ctx) {
     if (body === null) return problem(413);
     const url = new URL(request.url);
     // The lending header is internal: a client can send it, and nothing in a Worker's request is ever a caller's lock token, so it never reaches managed code.
+    // The lending tag (a service binding call from this isolate, DEC-73): run() validates isolate, holder and nonce, so a forged or foreign tag just queues; it never reaches managed code.
+    const parent = request.headers.get("x-cfw-parent") ?? undefined;
     const headers = new Headers(request.headers);
     headers.delete("x-cfw-parent");
     const frame = encodeFrame(KIND_REQUEST, `${request.method}\n${request.url}\n${headerLines(headers)}`, body);
@@ -83,6 +85,7 @@ export async function fetch(request, env, ctx) {
       id,
       ctxLike: ctx,
       signal: request.signal,
+      parent,
       isAsync: (exports) => {
         route = exports.Route(request.method, url.pathname);
         return route >= 0 && (route & 1) === 1;

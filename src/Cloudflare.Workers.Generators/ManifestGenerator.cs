@@ -125,6 +125,7 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
                 case "kv": sb.Append(",\"type\":\"kv\",\"namespace\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "r2": sb.Append(",\"type\":\"r2\",\"bucket\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "queue": sb.Append(",\"type\":\"queue\",\"queue\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "service": sb.Append(",\"type\":\"service\",\"worker\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "do": sb.Append(",\"type\":\"durableObject\",\"class\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "wf": sb.Append(",\"type\":\"workflow\",\"class\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "var":

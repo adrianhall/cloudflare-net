@@ -225,3 +225,8 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - **Found on the way:** the spec's `scan` script failed on a clean build (fixed in `cfw-scan`, IMP-69); `dotnet new` item options `--type` and `--output` are reserved (renamed, IMP-68); the first build of a generated project from a stale NuGet settings cache after an invalid `nuget.config` (an MSBuild node kept the broken file): the tests disable node reuse.
 - **Deviations:** none of the host files were touched. P4 hardening (exact `armedWhileReleased` on the suspended-step path, repark test) is queued for after P5.
 
+## Minimal service binding (IMP-72)
+
+- `ServiceBinding` (fetch only) end to end: attribute, struct, host import with the DO-fetch park and lending rules, manifest and fragment (`bindings.worker({ worker })`, verified in the `@cloudflare/config` rc.4 types and by `cf dev`), test-kit fake, `cfbinding --kind service`. `samples/Services` is a self binding (one Worker per `cf dev`). WT-SVC: 9 cases, lending 5/5 and `refusedLends` 0 for an async callee, 503 `lock-reentry` after 808 ms with lending off, 24 concurrent calls FIFO with no timeout. The `lockTimeouts` and `holdTimeouts` counters are lifetime counters: tests compare the difference.
+- Deviation: the URL overload returns a `FetchResponse` (readable), not a `WorkerResponse` as the brief said; the `WorkerRequest` overload returns a `WorkerResponse`.
+

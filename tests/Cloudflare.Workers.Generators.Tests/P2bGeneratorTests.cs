@@ -222,6 +222,46 @@ public class TriggerGeneratorTests
     }
 
     [Fact]
+    public void A_service_binding_is_generated_with_the_env_name_and_lands_in_the_manifest()
+    {
+        var result = GeneratorHarness.Run("""
+            using Cloudflare.Workers;
+            using Cloudflare.Workers.Bindings;
+            namespace Demo;
+            [WorkerEnv]
+            public partial class Env
+            {
+                [ServiceBinding("auth-worker")] public partial ServiceBinding Auth { get; }
+                [ServiceBinding("billing", Name = "BILLING_SVC")] public partial ServiceBinding Billing { get; }
+            }
+            public class H(Env env) { [CloudflareWorker("S")] public async System.Threading.Tasks.Task<WorkerResponse> S([HttpRoute("GET", "s")] WorkerRequest r) => await env.Auth.FetchAsync(r); }
+            """);
+        Assert.True(GeneratorHarness.GeneratorErrorIds(result).Length == 0, GeneratorHarness.DescribeErrors(result));
+        var env = GeneratorHarness.Generated(result, "Env.g.cs");
+        Assert.Contains("ServiceBinding(Handle, \"AUTH\")", env);
+        Assert.Contains("ServiceBinding(Handle, \"BILLING_SVC\")", env);
+        var manifest = GeneratorHarness.Generated(result, "CloudflareManifest.g.cs");
+        Assert.Contains("{\"name\":\"AUTH\",\"type\":\"service\",\"worker\":\"auth-worker\"}", manifest);
+        Assert.Contains("{\"name\":\"BILLING_SVC\",\"type\":\"service\",\"worker\":\"billing\"}", manifest);
+        var problems = GeneratorHarness.CompileProblems(result);
+        Assert.True(problems.Length == 0, string.Join("\n", problems));
+    }
+
+    [Fact]
+    public void A_service_binding_property_of_the_wrong_type_is_CFW0009()
+    {
+        var result = GeneratorHarness.Run("""
+            using Cloudflare.Workers;
+            using Cloudflare.Workers.Bindings;
+            namespace Demo;
+            [WorkerEnv]
+            public partial class Env { [ServiceBinding("auth")] public partial KvNamespace Auth { get; } }
+            public class H(Env env) { [CloudflareWorker("S")] public WorkerResponse S([HttpRoute("GET", "s")] WorkerRequest r) => r.CreateResponse(); }
+            """);
+        Assert.Contains("CFW0009", GeneratorHarness.GeneratorErrorIds(result));
+    }
+
+    [Fact]
     public void Sending_a_type_no_context_covers_is_CFW0006()
     {
         var result = GeneratorHarness.Run("""

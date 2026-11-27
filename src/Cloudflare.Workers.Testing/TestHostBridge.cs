@@ -181,6 +181,16 @@ public sealed class TestHostBridge : IHostBridge
     }
 
     /// <inheritdoc/>
+    public async Task<int> ServiceFetchAsync(int envHandle, string binding, byte[] requestFrame)
+    {
+        if (!_envs[envHandle].Services.TryGetValue(binding, out var service)) throw new InvalidOperationException($"The test environment has no service bound as '{binding}'.");
+        var request = FrameCodec.DecodeRequest(requestFrame);
+        var headers = request.Headers.ToDictionary(h => h.Key, h => h.Value, StringComparer.OrdinalIgnoreCase);
+        var response = await service.HandleAsync(new TestRequest(request.Method, request.Url, request.Body.Length == 0 ? null : System.Text.Encoding.UTF8.GetString(request.Body), headers)).ConfigureAwait(false);
+        return D1Fake.Store(new D1Fake.FakeResult { Schema = [], Body = FrameCodec.EncodeResponse(response.Status, response.Headers, response.Body) });
+    }
+
+    /// <inheritdoc/>
     public Task<string> WorkflowStepAsync(int stepHandle, string op, string name, string argsJson, int callbackId) => WorkflowSimulator.StepAsync(stepHandle, op, name, argsJson, callbackId);
 
     /// <inheritdoc/>

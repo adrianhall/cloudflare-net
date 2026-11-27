@@ -27,8 +27,9 @@ public partial class Env
     public partial QueueProducer<CfItemMessage> CfItem { get; }
 //#endif
 //#if (service)
-    // Service bindings are not supported by the generator yet (deferred, IMP-41): there is no attribute to declare one. Bind the other Worker in cloudflare.config.ts
-    // (bindings.service) and call it through the platform until the attribute exists. Intended name: CfItem for the Worker CfResource.
+    /// <summary>A service binding to the Worker CfResource: <c>await env.CfItem.FetchAsync(request)</c> (fetch only; typed RPC is not part of v1). The resource is the name of the bound Worker.</summary>
+    [ServiceBinding("CfResource"CfNameArg)]
+    public partial ServiceBinding CfItem { get; }
 //#endif
 //#if (var)
     /// <summary>A plain-text variable; CfResource is its default value.</summary>

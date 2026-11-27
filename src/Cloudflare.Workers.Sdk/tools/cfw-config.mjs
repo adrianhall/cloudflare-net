@@ -70,6 +70,8 @@ export function renderFragment(manifest, entrypoint) {
     else if (b.type === "kv") env.push(`    ${b.name}: bindings.kv(),`);
     else if (b.type === "r2") env.push(`    ${b.name}: bindings.r2({ name: ${JSON.stringify(b.bucket)} }),`);
     else if (b.type === "queue") env.push(`    ${b.name}: bindings.queue({ name: ${JSON.stringify(b.queue)} }),`);
+    // A service binding (cf 1.0.0-rc.5, @cloudflare/config `bindings.worker({ worker, exportName?, props? })`): `worker` is the name of the bound Worker; fetch only, no exportName.
+    else if (b.type === "service") env.push(`    ${b.name}: bindings.worker({ worker: ${JSON.stringify(b.worker)} }),`);
     else if (b.type === "durableObject") env.push(`    ${b.name}: bindings.durableObject({ worker, exportName: ${JSON.stringify(b.class)} }),`);
     // A workflow binding always names the Worker (DEC-78): the platform workflow name is account-unique, so it is derived from the Worker name.
     else if (b.type === "workflow") {

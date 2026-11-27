@@ -143,6 +143,13 @@ public interface IHostBridge
     /// <returns>A host result id whose bytes are the response frame.</returns>
     Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame);
 
+    /// <summary>Sends an HTTP request to a service binding (<c>env.NAME.fetch(request)</c>), under the invocation token like a Durable Object fetch (lending and parking, DEC-73).</summary>
+    /// <param name="envHandle">The host handle of the env.</param>
+    /// <param name="binding">The env binding name.</param>
+    /// <param name="requestFrame">The HTTP request frame.</param>
+    /// <returns>A host result id whose bytes are the response frame.</returns>
+    Task<int> ServiceFetchAsync(int envHandle, string binding, byte[] requestFrame);
+
     /// <summary>Runs one platform <c>step.*</c> call of a workflow run and waits for it (the run's lock is released while it is outstanding).</summary>
     /// <param name="stepHandle">The host handle of the platform step object.</param>
     /// <param name="op"><c>do</c>, <c>sleep</c>, <c>sleepUntil</c> or <c>waitForEvent</c>.</param>
