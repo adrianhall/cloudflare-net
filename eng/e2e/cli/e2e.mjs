@@ -5,6 +5,7 @@
 //   e2e orders                                    the P2 deployed Orders leg (ET-MIGRATE, ET-SECRETS, ET-TAIL); always tears down and verifies by name
 //   e2e counter  [--cold-runs 10] [--bursts 50]   the P3 deployed Counter leg (ET-DO-LIFECYCLE, PT-COLD-DO, PT-COLD-CHAIN, nested bursts); always tears down
 //   e2e quick                                     the P5 ET-QUICKSTART on the template output (negative CFW2014 predeploy check, then deploy via the template's npm run deploy)
+//   e2e todo                                      the deployed Todo model sample (D1 migrations, npm run deploy, CRUD smoke through Access, log tail); always tears down and verifies by name
 //   e2e wf                                        the P4 deployed Workflow leg (ET-WF: create, sleep, event, complete); always tears down (Worker, Workflow, Access) and verifies by name
 //   e2e perf <spike|perfdo|counter> [--plan version:min:10,name:min:10] [--label L] [--publish-args "-p:..."]   the DO cold-start A/B (IMP-54 diagnosis); always tears down
 //   e2e teardown <runid>                          delete a run's Worker (then Access); verify by exact name; exit 1 if anything remains
@@ -21,6 +22,7 @@ import { ordersLeg } from "../scenarios/orders.mjs";
 import { perfLeg } from "../scenarios/perf.mjs";
 import { wfLeg } from "../scenarios/wf.mjs";
 import { quickLeg } from "../scenarios/quick.mjs";
+import { todoLeg } from "../scenarios/todo.mjs";
 
 loadRepoEnv();
 const [, , cmd, ...rest] = process.argv;
@@ -46,6 +48,10 @@ const commands = {
   },
   async quick() {
     const r = await quickLeg();
+    process.exitCode = r.ok ? 0 : 1;
+  },
+  async todo() {
+    const r = await todoLeg();
     process.exitCode = r.ok ? 0 : 1;
   },
   async perf() {
@@ -77,7 +83,7 @@ const commands = {
 };
 
 if (!(cmd in commands)) {
-  console.error("usage: e2e <hello|orders|counter|wf|quick|perf|teardown|verify|list|reap> [options]");
+  console.error("usage: e2e <hello|orders|counter|wf|quick|todo|perf|teardown|verify|list|reap> [options]");
   process.exit(2);
 }
 await commands[/** @type {keyof typeof commands} */ (cmd)]();
