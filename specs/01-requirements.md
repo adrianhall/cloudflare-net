@@ -4,7 +4,7 @@
 | --- | --- |
 | **Status** | Draft v0.11 |
 | **Date** | 2026-11-26 |
-| **Owners** | TBD |
+| **Owners** | Adrian Hall <ahall@cloudflare.com> with AI assistance |
 | **Related docs** | [00-project-brief.md](00-project-brief.md) · [02-specification.md](02-specification.md) |
 
 **MoSCoW**: **Must** = required for the first public (1.0) release; **Should** = important, 1.0 if feasible, else 1.x; **Could** = desirable, only if cheap; **Won't** = explicitly out of scope for this release.
@@ -165,7 +165,7 @@ As **Dana**, I want trimming, invariant globalization and feature switches set b
 
 - Defaults include full trimming, invariant globalization/timezone, no ICU, jiterpreter off, single thread, Mono runtime, AOT off, `MONO_GC_PARAMS=nursery-size=2m` and the default initial heap (DEC-67).
 - Every default is documented with its size effect and how to override.
-- A hello-world build meets the budget in 02 §5 (3.17 MB raw / 1.14 MB gzip, 3.10 MiB deployed, against the 6.0 MiB / 2.2 MiB budgets). The Orders ≤ 9.0 MiB budget applies to the JIT build (3.62 MiB measured).
+- A hello-world build meets the budget in 02 §5 (3.17 MB raw / 1.14 MB gzip, 3.10 MiB deployed, against the 32 MiB budget (50 % of the documented 64 MiB) and the informational 2.2 MiB Brotli target; Orders 3.62 MiB measured; size discipline is also enforced by the dependency ledger).
 - `InvariantGlobalization=true` forces a native relink, so the **`wasm-tools` workload is a documented template prerequisite**; a missing workload is a build error (`CFW2003`). The prebuilt runtime is used only with ICU (`InvariantGlobalization=false`), which costs +2.3 MB raw / +0.88 MB gzip (02 DEC-48).
 
 ### US-SDK-04 — Size budget gate · **Must**
@@ -188,7 +188,7 @@ As **Mo**, I want a per-assembly size report so that I can see what a dependency
 As **Jo**, I want `-p:CloudflareAot=true` so that I can trade size for CPU speed knowingly.
 
 - Requires `wasm-tools` workload; clear error if missing.
-- Size report shows the delta; budget gate still applies, with the AOT budgets (hello ≤ 8.0 MiB, Orders ≤ 10.5 MiB; measured 7.17 / 9.45 MiB) and startup gate 110 / 200 ms (02 §5.2, DEC-66).
+- Size report shows the delta; budget gate still applies, with the same 32 MiB size budget (measured 7.17 / 9.45 MiB, Counter 10.79 MiB) and the same 500 ms startup gate (02 §5.2, DEC-37, DEC-66).
 - Default stays off for the POC (confirmed by the user, 2026-11-26). `dotnet new cfworker --aot` sets `CloudflareAot=true` and the template README names it. An informational, suppressible hint (`CFW2012`, never a warning or error) tells STJ source-generation projects with AOT off that AOT may cut JSON CPU. A docs page (02 §13.5.1) gives the interpreter-versus-AOT trade-off table (measured numbers with sources, provisional values marked), when to turn AOT on or off, and a symptom → action table; `size-report.json` and the startup log state `aot`. Docs state the trade: no benefit for hello-class Workers; for Orders cold CPU p95 −9 to −18 % in IAD (AOT budgets provisional: one IAD batch) and JSON 6–19× faster; recommended for JSON-heavy or cold-start-sensitive apps.
 
 ### US-SDK-07 — Test projects can reference Worker code · **Must**
@@ -685,10 +685,10 @@ As **Mo**, I want runtime-generated WebAssembly turned off so that the Worker is
 As **Dana**, I want the .NET runtime to start lazily on the first request so that the Worker passes deploy validation and avoids global-scope violations.
 
 - **Lazy (first-request) initialisation is the only mode.** `CloudflareStartup=Eager` was removed (02 DEC-15): runtime init needs `setTimeout(0)`, which workerd forbids in global scope, and a promise created by a request that has ended can never settle (a promise created by another live request is fine, so concurrent first requests share the init promise; 02 DEC-15). Partial-eager was closed by S2 (instantiate is < 2 % of init).
-- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use `startup_time_ms` from `cf workers versions get <id or latest> --worker <name>` or the `Worker Startup Time: N ms` line of `cf deploy` (module parse + global scope only; p95 ≤ 35 ms JIT, 71 ms AOT; gate warn 60 / fail 120 ms JIT, 110 / 200 AOT).
-- A separate cold-first-request budget applies (final, S2: hello CPU ≤ 520 ms / wall ≤ 600 ms (hello CPU provisional, one IAD batch); Orders JIT CPU ≤ 735 ms / wall ≤ 915 ms; Orders AOT ≤ 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
+- Local `cf workers check` timing is recorded in the size report for trends; hard startup gates use `startup_time_ms` from `cf workers versions get <id or latest> --worker <name>` or the `Worker Startup Time: N ms` line of `cf deploy` (module parse + global scope only; p95 ≤ 35 ms JIT, 71 ms AOT; gate **500 ms** for JIT and AOT, 50 % of the documented 1 s; DEC-37).
+- A cold-first-request **CPU budget of 15 s** applies (50 % of the documented 30 s Paid default; hello, Orders JIT and AOT); wall time is measured and reported, **not gated** (S2 reference, not a gate: hello 520 / 600, Orders 735 / 915, AOT 665 / 835 ms), measured from platform-reported CPU/wall (Workers Logs telemetry query API) and external wall time, **never from in-Worker clocks** (PT-COLD).
 - Docs state the plan implication: init is charged to the first request's CPU; every cold request measured exceeds the Free plan's 10 ms (by 3.4× to ≈ 59×), so **Paid is the baseline** and Free is not viable ([limits](https://developers.cloudflare.com/workers/platform/limits/)).
-- DO instances usually get their own isolate but may share one (S2: 2 of 90; S8: 12 of 12 separate), so **per-instance state must not live in C# statics** (DEC-41). Each DO activation pays its own cold start (budget CPU ≤ 310 ms / wall ≤ 760 ms, including ≈ 240 ms of platform overhead) and a Worker → DO chain with both cold has its own budget (CPU ≤ 510 ms, wall ≤ 960 ms); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
+- DO instances usually get their own isolate but may share one (S2: 2 of 90; S8: 12 of 12 separate), so **per-instance state must not live in C# statics** (DEC-41). Each DO activation pays its own cold start (CPU budget 15 s; wall reported, not gated; S2 reference 310 / 760 ms, including ≈ 240 ms of platform overhead) and a Worker → DO chain with both cold has the same 15 s CPU budget (S2 reference 510 / 960 ms); measured in S2 (PT-COLD-DO, PT-COLD-CHAIN).
 - The pump (DEC-65) is required for `fetch`, `queue` and `scheduled`, not for DO RPC/`fetch`/`alarm()` in the sequential case. **Overlapping async managed calls are serialised per isolate by a FIFO call lock in every entry kind, DO classes included** (DEC-69, Settled for `fetch` and DO; WT-ASYNC-PAR); lock timeouts return 503 with `X-CFW-Reason`.
 - **Documented limitation (DEC-70):** async .NET work is serialised per isolate (latency ≈ K × call time, throughput ≈ 1 / call latency); scale relies on more isolates, not concurrency within one; sync calls are unaffected.
 
@@ -1003,7 +1003,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 
 | Story | Change |
 |-------|--------|
-| US-RT-03 | Final cold budgets (hello 520/600, Orders JIT 735/915, AOT 665/835, DO 310/760, chain 510/960); startup gate source and 60/120 (AOT 110/200); Paid baseline with the limits URL; DO isolate sharing and statics rule; pump per entry kind (DEC-65); concurrency open (TR-19) |
+| US-RT-03 | Cold-start budgets at 50 % of the documented limits (CPU 15 s, startup 500 ms, no wall budget for HTTP and DO RPC/HTTP; the S2 figures are reference data); startup gate source; Paid baseline with the limits URL; DO isolate sharing and statics rule; pump per entry kind (DEC-65); concurrency open (TR-19) |
 | US-RT-06 | S8 defaults (DEC-67); memory calibration; dead-runtime recovery (DEC-68, WT-DEAD-RUNTIME) |
 | US-SDK-03, US-SDK-06 | Heap/GC defaults; AOT opt-in with its own size and startup budgets (DEC-66) |
 | US-SDK-07, US-DX-09 | Candidate A Settled; CFW3001–CFW3003; `-p:CloudflarePublish=true` for `-t:Publish`; MTP runner in `global.json`, `xunit.v3` only, `.slnx`; VS Code debug recipe is a background `-waitForDebugger` task |
@@ -1042,6 +1042,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-RT-01, US-DO-02, US-WF-02 | **v0.11 review fixes:** sync/async decided before routing (`Route`, manifest `async` flags); Workflow run ticket lent while parked on `step.*` calls and parked time excluded from the hold timeout (DEC-73) |
 | US-TRG-01, US-ENV-07 | **P2 implementation notes:** the `CFW0004` code fix is **delivered** under US-TRG-01; queue bodies are JSON-only |
 | US-WF-07 | **P4:** the new diagnostics `CFW0019` (unawaited step) and `CFW0020` (mutated capture) and the `CFW0002` code fix are delivered (US-WF-07 is a Must) |
+| US-RT-03, US-SDK-03, US-SDK-06 | **v0.11 budgets (user decision):** 50 % of the documented platform limits: startup 500 ms (one gate), CPU 15 s, upload 32 MiB, memory 64 MB; the PT-COLD-DO/CHAIN deviation against US-RT-03 is closed (met) |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**. Musts only partly met in the POC (DocFX site, usability sessions, hosted CI pipelines, Windows and Linux legs) are listed in 02 §20.4.
 
