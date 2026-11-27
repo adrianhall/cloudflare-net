@@ -121,7 +121,7 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 |---|---|---|
 | **Workers** | HTTP, cron, and queue consumers, secrets | Streaming bodies |
 | **Durable Objects** | RPC and `fetch`, SQL (`SqlCursor`) and KV-style storage, alarms, typed stubs, call lock and lending | WebSockets and hibernation, typed durable objects |
-| **Workflows** | `RunAsync` with durable steps, retry policy, sleep, **human in the loop** (wait for event with timeout), client | Instance listing |
+| **Workflows** | `RunAsync` with durable steps, retry policy, sleep, human in the loop (wait for event with timeout), client | Instance listing |
 
 <style scoped>table { font-size: 0.68em; }</style>
 
