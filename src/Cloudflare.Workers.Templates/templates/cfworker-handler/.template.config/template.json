@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Handler",
+  "name": "Cloudflare Worker handler",
+  "description": "A handler class with one HTTP route, cron or queue trigger.",
+  "shortName": "cfworker-handler",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "trigger": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "http",
+      "choices": [
+        {
+          "choice": "http",
+          "description": "An HTTP route"
+        },
+        {
+          "choice": "cron",
+          "description": "A cron trigger"
+        },
+        {
+          "choice": "queue",
+          "description": "A queue consumer"
+        }
+      ],
+      "description": "The trigger."
+    },
+    "http": {
+      "type": "computed",
+      "value": "(trigger == \"http\")"
+    },
+    "cron": {
+      "type": "computed",
+      "value": "(trigger == \"cron\")"
+    },
+    "queue": {
+      "type": "computed",
+      "value": "(trigger == \"queue\")"
+    },
+    "method": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The HTTP method of the route.",
+      "defaultValue": "GET",
+      "replaces": "CfMethod"
+    },
+    "route": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The route template, for example orders/{id}.",
+      "defaultValue": "cfitem",
+      "replaces": "CfRoute"
+    },
+    "routeParams": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "route",
+        "steps": [
+          {
+            "regex": "^[^{}]*$",
+            "replacement": ""
+          },
+          {
+            "regex": "[^{}]*\\{(\\w+)(?::\\w+)?\\}",
+            "replacement": ", string $1"
+          },
+          {
+            "regex": "(?<=string \\w+)[^\\w,][^,]*$",
+            "replacement": ""
+          }
+        ]
+      },
+      "replaces": "CfRouteParams"
+    },
+    "schedule": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The 5-field cron schedule.",
+      "defaultValue": "0 * * * *",
+      "replaces": "CfSchedule"
+    },
+    "queueName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The queue to consume.",
+      "defaultValue": "jobs",
+      "replaces": "CfQueue"
+    },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The namespace of the class.",
+      "defaultValue": "Handlers",
+      "replaces": "CfNamespace"
+    }
+  },
+  "sourceName": "CfItem",
+  "forms": {
+    "lowerCase": {
+      "identifier": "lowerCase"
+    }
+  }
+}

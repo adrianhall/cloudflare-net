@@ -1,0 +1,54 @@
+// WT-QUICKSTART (spec §14.8): the Quick start of the generated README, end to end on the local runtime: template -> npm install -> publish -> `cf dev` -> curl.
+// Also: a fresh clone (no build output) loads cloudflare.config.ts. Needs the packed packages, wasm-tools, and network access for npm and nuget.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import { get, startWorkerd } from "../Workerd.IntegrationTests/lib/fixture.mjs";
+import { MIN, installTemplates, newProject, publish, run, tempDir } from "./lib/templates.mjs";
+
+/** @type {Awaited<ReturnType<typeof installTemplates>>} */
+let templates;
+/** @type {Awaited<ReturnType<typeof newProject>>} */
+let project;
+/** @type {Awaited<ReturnType<typeof startWorkerd>> | undefined} */
+let worker;
+const work = tempDir("wt-quickstart");
+
+before(async () => {
+  templates = await installTemplates();
+  project = await newProject(templates, work.dir, "Greeter");
+}, { timeout: 8 * MIN });
+after(() => {
+  worker?.stop();
+  templates?.cleanup();
+  work.cleanup();
+});
+
+describe("WT-QUICKSTART", () => {
+  test("a fresh clone has no build output, yet cloudflare.config.ts loads (the committed cloudflare.dotnet.ts is there)", { timeout: 6 * MIN }, async () => {
+    assert.equal(existsSync(join(project.worker, "bin")), false, "fresh: no build output");
+    const npm = await run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], { cwd: project.worker, timeoutMs: 5 * MIN });
+    assert.ok(npm.ok, npm.tail);
+    const probe = `const m = await import("./cloudflare.config.ts"); const w = m.default.worker; console.log(JSON.stringify({ name: w.name, entrypoint: w.entrypoint, date: w.compatibilityDate, env: Object.keys(w.env) }));`;
+    const r = await run("node", ["--input-type=module", "-e", probe], { cwd: project.worker, timeoutMs: MIN });
+    assert.ok(r.ok, r.tail);
+    const loaded = JSON.parse(r.output.trim().split("\n").at(-1) ?? "{}");
+    assert.equal(loaded.name, "greeter-worker");
+    assert.equal(loaded.entrypoint, "./bin/worker/worker.mjs");
+    assert.deepEqual(loaded.env, ["GREETING"]);
+  });
+
+  test("dotnet publish, cf dev and curl: GET /hello/Ada answers, the JSON route answers, an unknown route is 404", { timeout: 25 * MIN }, async () => {
+    const p = await publish(project.worker);
+    assert.ok(p.ok, p.tail);
+    worker = await startWorkerd(project.worker);
+    const hello = await get(`${worker.base}/hello/Ada`, 60000);
+    assert.equal(hello.status, 200);
+    assert.equal(hello.body, "Hello, Ada!");
+    const json = await get(`${worker.base}/hello/Ada/json`, 30000);
+    assert.equal(json.body, '{"message":"Hello, Ada!"}');
+    assert.equal((await get(`${worker.base}/nothing`, 30000)).status, 404);
+    assert.ok(readFileSync(join(project.worker, "bin/worker/worker.mjs"), "utf8").length > 0);
+  });
+});

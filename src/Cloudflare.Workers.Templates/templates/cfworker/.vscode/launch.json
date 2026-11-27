@@ -1,0 +1,13 @@
+{
+  // Debugging the unit tests: start the "test (debug)" task (the test host waits for a debugger), then attach by the name of the test-host process.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Attach to CfApp.Tests",
+      "type": "coreclr",
+      "request": "attach",
+      "processName": "CfApp.Tests",
+      "preLaunchTask": "test (debug)"
+    }
+  ]
+}

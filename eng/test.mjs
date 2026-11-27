@@ -1,4 +1,4 @@
-// Runs one test layer (replaces eng/test.ps1, DEC-79). Usage: node eng/test.mjs --layer static|unit|generator|sdk|workerd|tools [--bursts N]
+// Runs one test layer (replaces eng/test.ps1, DEC-79). Usage: node eng/test.mjs --layer static|unit|generator|sdk|workerd|templates|tools [--bursts N]
 import { runSteps } from "./lib/runner.mjs";
 import { layers, workerdSteps } from "./lib/steps.mjs";
 

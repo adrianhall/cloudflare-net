@@ -1,0 +1,190 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Workflow",
+  "name": "Cloudflare Workflow",
+  "description": "A Workflow class with input and output records and, unless --no-binding, its Env binding.",
+  "shortName": "cfworkflow",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The namespace of the class.",
+      "defaultValue": "Workflows",
+      "replaces": "CfNamespace"
+    },
+    "envNamespace": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "envNamespaceArg",
+        "defaultValue": "",
+        "fallbackVariableName": "envNamespaceDefault"
+      },
+      "replaces": "CfEnvNamespace"
+    },
+    "envNamespaceArg": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The namespace of Env.",
+      "defaultValue": ""
+    },
+    "envNamespaceDefault": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "namespace",
+        "steps": [
+          {
+            "regex": "\\.(Handlers|DurableObjects|Workflows)$",
+            "replacement": ""
+          }
+        ]
+      }
+    },
+    "input": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The input record (default: <Name>Input). (--input-record: --output is the output folder of dotnet new.)",
+      "defaultValue": ""
+    },
+    "defaultInput": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "$",
+            "replacement": "Input"
+          }
+        ]
+      }
+    },
+    "inputFinal": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "input",
+        "defaultValue": "",
+        "fallbackVariableName": "defaultInput"
+      },
+      "replaces": "CfInput"
+    },
+    "output": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The output record (default: <Name>Output).",
+      "defaultValue": ""
+    },
+    "defaultOutput": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "$",
+            "replacement": "Output"
+          }
+        ]
+      }
+    },
+    "outputFinal": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "output",
+        "defaultValue": "",
+        "fallbackVariableName": "defaultOutput"
+      },
+      "replaces": "CfOutput"
+    },
+    "bindingName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The Env property (default: the plural of the class name).",
+      "defaultValue": ""
+    },
+    "pluralName": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "name",
+        "steps": [
+          {
+            "regex": "$",
+            "replacement": "s"
+          }
+        ]
+      }
+    },
+    "bindingFinal": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "bindingName",
+        "defaultValue": "",
+        "fallbackVariableName": "pluralName"
+      },
+      "replaces": "CfBinding"
+    },
+    "bindingFile": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "bindingName",
+        "defaultValue": "",
+        "fallbackVariableName": "pluralName"
+      },
+      "fileRename": "CfBindingFile"
+    },
+    "noBinding": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Does not create the Env.<BindingName>.cs file.",
+      "defaultValue": "false"
+    },
+    "binding": {
+      "type": "computed",
+      "value": "(!noBinding)"
+    }
+  },
+  "sourceName": "CfItem",
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!binding)",
+          "exclude": [
+            "Env.CfBindingFile.cs"
+          ]
+        }
+      ]
+    }
+  ],
+  "forms": {
+    "lowerCase": {
+      "identifier": "lowerCase"
+    }
+  }
+}

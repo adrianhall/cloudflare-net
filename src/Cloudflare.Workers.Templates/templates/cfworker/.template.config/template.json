@@ -1,0 +1,252 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Worker",
+  "name": "Cloudflare Worker (.NET)",
+  "description": "A Cloudflare Worker written in C#: a Worker project, a test project on the test kit, and the cf configuration.",
+  "shortName": "cfworker",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "CfApp",
+  "preferNameDirectory": true,
+  "primaryOutputs": [
+    {
+      "path": "CfApp.slnx"
+    }
+  ],
+  "symbols": {
+    "durableObjects": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Adds a Durable Object (SQLite storage, RPC) and its binding."
+    },
+    "workflow": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Adds a Workflow and its binding."
+    },
+    "d1": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Adds a D1 database binding and a first migration."
+    },
+    "aot": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Publishes with NativeAOT-LLVM (CloudflareAot): faster start, larger bundle, see the README."
+    },
+    "noTests": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Does not create the test project."
+    },
+    "tests": {
+      "type": "computed",
+      "value": "(!noTests)"
+    },
+    "testFramework": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "xunit",
+      "choices": [
+        {
+          "choice": "xunit",
+          "description": "xUnit v3 on Microsoft.Testing.Platform"
+        },
+        {
+          "choice": "mstest",
+          "description": "MSTest on Microsoft.Testing.Platform"
+        }
+      ],
+      "description": "The test framework."
+    },
+    "xunit": {
+      "type": "computed",
+      "value": "(testFramework == \"xunit\")"
+    },
+    "mstest": {
+      "type": "computed",
+      "value": "(testFramework == \"mstest\")"
+    },
+    "noVscode": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Does not create the .vscode folder."
+    },
+    "vscode": {
+      "type": "computed",
+      "value": "(!noVscode)"
+    },
+    "localFeed": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "./packages",
+      "replaces": "__LOCAL_FEED__",
+      "description": "The folder with the Cloudflare.Workers*.nupkg files, written to nuget.config (relative to it, or absolute)."
+    },
+    "sdkVersion": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "$CFW_VERSION$",
+      "replaces": "__SDK_VERSION__",
+      "description": "The version of Cloudflare.Workers.Sdk and Cloudflare.Workers.Testing."
+    },
+    "compatibilityDate": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "$CFW_COMPAT_DATE$",
+      "replaces": "__COMPAT_DATE__",
+      "description": "The Workers compatibility date (2026-11-17 or later)."
+    },
+    "packageName": {
+      "type": "derived",
+      "datatype": "text",
+      "valueSource": "name",
+      "valueTransform": "lowerCase",
+      "replaces": "__PACKAGE_NAME__"
+    },
+    "d1Config": {
+      "type": "generated",
+      "generator": "switch",
+      "datatype": "text",
+      "replaces": "__D1_CONFIG__",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "text",
+        "cases": [
+          {
+            "condition": "(d1)",
+            "value": ", DB: HOST ? bindings.d1({ name: D1_NAME, ...(D1_ID ? { id: D1_ID } : {}) }) : bindings.d1({ name: \"app-db\", id: LOCAL_D1_ID })"
+          },
+          {
+            "condition": "(true)",
+            "value": ""
+          }
+        ]
+      }
+    },
+    "migrateScript": {
+      "type": "generated",
+      "generator": "switch",
+      "datatype": "text",
+      "replaces": "__MIGRATE_SCRIPT__",
+      "parameters": {
+        "evaluator": "C++",
+        "datatype": "text",
+        "cases": [
+          {
+            "condition": "(d1)",
+            "value": ",\n    \"migrate:local\": \"cf d1 migrations apply app-db --local --dir Migrations\""
+          },
+          {
+            "condition": "(true)",
+            "value": ""
+          }
+        ]
+      }
+    }
+  },
+  "forms": {
+    "lowerCase": {
+      "identifier": "lowerCase"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!tests)",
+          "exclude": [
+            "tests/**"
+          ]
+        },
+        {
+          "condition": "(!xunit)",
+          "exclude": [
+            "tests/CfApp.Tests/Tests.Xunit.cs"
+          ]
+        },
+        {
+          "condition": "(!mstest)",
+          "exclude": [
+            "tests/CfApp.Tests/Tests.MSTest.cs"
+          ]
+        },
+        {
+          "condition": "(!vscode)",
+          "exclude": [
+            ".vscode/**"
+          ]
+        },
+        {
+          "condition": "(!durableObjects)",
+          "exclude": [
+            "src/CfApp.Worker/DurableObjects/**"
+          ]
+        },
+        {
+          "condition": "(!workflow)",
+          "exclude": [
+            "src/CfApp.Worker/Workflows/**"
+          ]
+        },
+        {
+          "condition": "(!d1)",
+          "exclude": [
+            "src/CfApp.Worker/Migrations/**"
+          ]
+        },
+        {
+          "exclude": [
+            "**/bin/**",
+            "**/obj/**"
+          ]
+        }
+      ]
+    }
+  ],
+  "postActions": [
+    {
+      "id": "restore",
+      "description": "Restore the NuGet packages (the Cloudflare.Workers packages come from the local feed in nuget.config).",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    },
+    {
+      "id": "npm",
+      "description": "Install cf and Wrangler (npm install in the Worker project folder, src/<Name>.Worker).",
+      "manualInstructions": [
+        {
+          "text": "Run 'npm install' in the Worker project folder (src/<Name>.Worker)"
+        }
+      ],
+      "actionId": "3A7C4B45-1F5D-4A30-959A-51B88E82B5D2",
+      "args": {
+        "executable": "npm",
+        "args": "install",
+        "redirectStandardOutput": "false",
+        "redirectStandardError": "false"
+      },
+      "continueOnError": true
+    }
+  ]
+}

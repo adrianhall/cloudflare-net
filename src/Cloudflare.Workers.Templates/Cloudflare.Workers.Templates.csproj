@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The template pack (spec §9.5): `dotnet new install artifacts/packages/Cloudflare.Workers.Templates.<version>.nupkg`. No code: only content. -->
+  <PropertyGroup>
+    <PackageId>Cloudflare.Workers.Templates</PackageId>
+    <Description>dotnet new templates for Cloudflare Workers written in C#: cfworker (project), cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding and cfenv (items).</Description>
+    <PackageType>Template</PackageType>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+    <!-- The templates contain dot files (.gitignore, .vscode, .template.config): pack them. -->
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Stamped into the templates at pack time: the SDK version and the Workers compatibility date (tested with workerd 1.20261123.1; the date is >= 2026-11-17). -->
+    <CfwCompatibilityDate>2026-11-17</CfwCompatibilityDate>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TemplateFile Include="templates/**/*" Exclude="templates/**/template.json;templates/**/bin/**;templates/**/obj/**" />
+    <TemplateJson Include="templates/**/template.json" />
+  </ItemGroup>
+
+  <!-- A task instead of WriteLinesToFile: MSBuild rewrites backslashes in item text (the JSON escapes) as path separators. -->
+  <UsingTask TaskName="StampFile" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <Version ParameterType="System.String" Required="true" />
+      <CompatibilityDate ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var text = File.ReadAllText(Source).Replace("$CFW_VERSION$", Version).Replace("$CFW_COMPAT_DATE$", CompatibilityDate);
+        Directory.CreateDirectory(Path.GetDirectoryName(Destination));
+        File.WriteAllText(Destination, text);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <!-- template.json files carry $CFW_VERSION$ and $CFW_COMPAT_DATE$: copy them to obj/ with the real values, and pack the copies. -->
+  <Target Name="StampTemplates" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <PropertyGroup>
+      <StampDir>$(MSBuildProjectDirectory)/$(IntermediateOutputPath)stamped/</StampDir>
+    </PropertyGroup>
+    <StampFile Source="%(TemplateJson.FullPath)" Destination="$(StampDir)%(TemplateJson.RecursiveDir)template.json" Version="$(Version)" CompatibilityDate="$(CfwCompatibilityDate)" />
+    <ItemGroup>
+      <Content Include="@(TemplateFile)" Pack="true" PackagePath="content/templates/%(RecursiveDir)%(Filename)%(Extension)" />
+      <Content Include="$(StampDir)%(TemplateJson.RecursiveDir)template.json" Pack="true" PackagePath="content/templates/%(TemplateJson.RecursiveDir)template.json" />
+    </ItemGroup>
+  </Target>
+
+</Project>

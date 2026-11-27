@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Env",
+  "name": "Cloudflare Worker Env",
+  "description": "An Env.cs skeleton with sample bindings.",
+  "shortName": "cfenv",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The namespace of Env.",
+      "defaultValue": "Worker",
+      "replaces": "CfNamespace"
+    }
+  }
+}

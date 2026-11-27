@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CfApp.Worker/CfApp.Worker.csproj" />
+  </Folder>
+  <!--#if (tests)-->
+  <Folder Name="/tests/">
+    <Project Path="tests/CfApp.Tests/CfApp.Tests.csproj" />
+  </Folder>
+  <!--#endif-->
+</Solution>

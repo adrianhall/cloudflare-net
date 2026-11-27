@@ -1,0 +1,3 @@
+-- Migration CfSeq: CfItem
+-- Apply it locally with `npm run migrate:local` (or: cf d1 migrations apply <database> --local --dir Migrations).
+-- Money is stored as integer cents; ids stay below 2^53.

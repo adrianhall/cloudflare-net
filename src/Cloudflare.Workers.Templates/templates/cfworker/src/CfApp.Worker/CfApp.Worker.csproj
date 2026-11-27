@@ -1,0 +1,19 @@
+<Project Sdk="Cloudflare.Workers.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>CfApp.Worker</RootNamespace>
+    <!--#if (aot)-->
+    <CloudflareAot>true</CloudflareAot>
+    <!--#endif-->
+  </PropertyGroup>
+  <!--#if (d1)-->
+
+  <ItemGroup>
+    <!-- The migrations are applied with `cf d1 migrations apply`; they are never part of the bundle. -->
+    <Content Remove="Migrations/**" />
+    <None Include="Migrations/**" />
+  </ItemGroup>
+  <!--#endif-->
+
+</Project>

@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS1591;xUnit1051;CA1416</NoWarn>
+    <!--#if (mstest)-->
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <!--#endif-->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--#if (xunit)-->
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <!--#endif-->
+    <!--#if (mstest)-->
+    <PackageReference Include="MSTest" Version="4.5.3" />
+    <!--#endif-->
+    <PackageReference Include="Cloudflare.Workers.Testing" Version="__SDK_VERSION__" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/CfApp.Worker/CfApp.Worker.csproj" />
+  </ItemGroup>
+  <!--#if (d1)-->
+
+  <ItemGroup>
+    <!-- The tests apply the migrations to the D1 fake. -->
+    <Content Include="../../src/CfApp.Worker/Migrations/*.sql" Link="Migrations/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!--#endif-->
+
+</Project>

@@ -1,0 +1,150 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Binding",
+  "name": "Cloudflare binding",
+  "description": "An Env.<Name>.cs file with one attributed partial property.",
+  "shortName": "cfbinding",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "type": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "d1",
+      "choices": [
+        {
+          "choice": "d1"
+        },
+        {
+          "choice": "kv"
+        },
+        {
+          "choice": "r2"
+        },
+        {
+          "choice": "queue"
+        },
+        {
+          "choice": "service"
+        },
+        {
+          "choice": "var"
+        },
+        {
+          "choice": "secret"
+        }
+      ],
+      "description": "The kind of binding: d1, kv, r2, queue, service, var or secret. (Named --kind: --type is a reserved option of dotnet new.)"
+    },
+    "d1": {
+      "type": "computed",
+      "value": "(type == \"d1\")"
+    },
+    "kv": {
+      "type": "computed",
+      "value": "(type == \"kv\")"
+    },
+    "r2": {
+      "type": "computed",
+      "value": "(type == \"r2\")"
+    },
+    "queue": {
+      "type": "computed",
+      "value": "(type == \"queue\")"
+    },
+    "service": {
+      "type": "computed",
+      "value": "(type == \"service\")"
+    },
+    "var": {
+      "type": "computed",
+      "value": "(type == \"var\")"
+    },
+    "secret": {
+      "type": "computed",
+      "value": "(type == \"secret\")"
+    },
+    "namespace": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The namespace of Env.",
+      "defaultValue": "Worker",
+      "replaces": "CfNamespace"
+    },
+    "resource": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The resource name (default: the lower-case name); for a variable, its default value.",
+      "defaultValue": ""
+    },
+    "nameLower": {
+      "type": "derived",
+      "datatype": "text",
+      "valueSource": "name",
+      "valueTransform": "lowerCase",
+      "replaces": "CfNameLower"
+    },
+    "resourceFinal": {
+      "type": "generated",
+      "generator": "coalesce",
+      "datatype": "text",
+      "parameters": {
+        "sourceVariableName": "resource",
+        "defaultValue": "",
+        "fallbackVariableName": "nameLower"
+      },
+      "replaces": "CfResource"
+    },
+    "envName": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The env binding name (Name = ...), when it must differ from the UPPER_SNAKE name of the property.",
+      "defaultValue": ""
+    },
+    "nameArg": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "envName",
+        "steps": [
+          {
+            "regex": "^(.+)$",
+            "replacement": ", Name = \"$1\""
+          }
+        ]
+      },
+      "replaces": "CfNameArg"
+    },
+    "secretArg": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "envName",
+        "steps": [
+          {
+            "regex": "^(.+)$",
+            "replacement": "Name = \"$1\""
+          }
+        ]
+      },
+      "replaces": "CfSecretArg"
+    }
+  },
+  "sourceName": "CfItem",
+  "forms": {
+    "lowerCase": {
+      "identifier": "lowerCase"
+    }
+  }
+}

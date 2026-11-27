@@ -72,11 +72,25 @@ export function workerdSteps(o = {}) {
   ]);
 }
 
+/**
+ * CI-4: the template pack (TT-PROJECT, TT-ITEMS, TT-VSCODE, TT-AOT, WT-QUICKSTART). The tests install artifacts/packages/Cloudflare.Workers.Templates into a throw-away template hive,
+ * generate projects into temp directories and build, test and publish them against the local feed (CI-2 packs first); they need network access to nuget.org and npm.
+ */
+export function templateSteps() {
+  const dir = join(root, "tests/Templates.Tests");
+  return /** @type {Step[]} */ ([
+    { name: "TT-ITEMS: item templates added to a fresh project", cmd: "node", args: ["--test", "--test-timeout=1500000", "items.test.mjs"], cwd: dir, timeoutMs: 40 * MIN, kind: "node-test" },
+    { name: "TT-PROJECT, TT-VSCODE, TT-AOT: dotnet new cfworker", cmd: "node", args: ["--test", "--test-timeout=2400000", "project.test.mjs"], cwd: dir, timeoutMs: 75 * MIN, kind: "node-test" },
+    { name: "WT-QUICKSTART: template -> publish -> cf dev -> curl", cmd: "node", args: ["--test", "--test-timeout=1800000", "quickstart.test.mjs"], cwd: dir, timeoutMs: 45 * MIN, kind: "node-test" },
+  ]);
+}
+
 export const layers = {
   static: staticSteps,
   unit: unitSteps,
   generator: () => unitSteps().slice(5),
   sdk: sdkSteps,
   workerd: workerdSteps,
+  templates: templateSteps,
   tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs", "tests/Sdk.IntegrationTests/tools/binding-imports.test.mjs", "tests/Sdk.IntegrationTests/tools/d1-shape.test.mjs", "tests/Sdk.IntegrationTests/tools/park.test.mjs", "tests/Sdk.IntegrationTests/tools/lending-token.test.mjs", "tests/Sdk.IntegrationTests/tools/workflow-imports.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
 };

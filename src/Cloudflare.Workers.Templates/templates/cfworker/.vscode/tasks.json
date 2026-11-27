@@ -1,0 +1,37 @@
+{
+  // `build` and `test` run on CoreCLR. `publish` makes the Worker folder; the cf tasks need `npm install` in src/CfApp.Worker first.
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "build", "type": "process", "command": "dotnet", "args": ["build", "CfApp.slnx"], "group": "build", "problemMatcher": "$msCompile" },
+    { "label": "test", "type": "process", "command": "dotnet", "args": ["test", "--solution", "CfApp.slnx"], "group": "test", "problemMatcher": "$msCompile" },
+    {
+      "label": "test (debug)",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["run", "--project", "tests/CfApp.Tests", "--", "-waitForDebugger"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "cfworker-test-debug",
+        "pattern": { "regexp": "^$" },
+        "background": { "activeOnStart": true, "beginsPattern": "^.*Starting.*$", "endsPattern": "Waiting for debugger to be attached" }
+      }
+    },
+    { "label": "publish", "type": "process", "command": "dotnet", "args": ["publish", "src/CfApp.Worker", "-c", "Release"], "problemMatcher": "$msCompile" },
+    {
+      "label": "cf: dev",
+      "type": "process",
+      "command": "npx",
+      "args": ["cf", "dev"],
+      "options": { "cwd": "${workspaceFolder}/src/CfApp.Worker" },
+      "dependsOn": ["publish"],
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "cfworker-dev",
+        "pattern": { "regexp": "^$" },
+        "background": { "activeOnStart": true, "beginsPattern": "^.*Starting.*$", "endsPattern": "Ready on" }
+      }
+    },
+    { "label": "cf: deploy", "type": "process", "command": "npm", "args": ["run", "deploy"], "options": { "cwd": "${workspaceFolder}/src/CfApp.Worker" }, "problemMatcher": [] },
+    { "label": "cf: d1 migrate (local)", "type": "process", "command": "npx", "args": ["cf", "d1", "migrations", "apply", "app-db", "--local", "--dir", "Migrations"], "options": { "cwd": "${workspaceFolder}/src/CfApp.Worker" }, "problemMatcher": [] }
+  ]
+}

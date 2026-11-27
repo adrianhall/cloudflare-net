@@ -37,6 +37,7 @@ So after changing anything under `src/`: `node eng/pack.mjs`, then build the sam
 | CI-1 | `Cloudflare.Workers.Tests` (UT-HTTP-ROUTE, UT-HTTP-MSG, CT-FRAME, UT-FETCH), `Cloudflare.Workers.Generators.Tests` (GT-HANDLER snapshots) | .NET |
 | CI-2 | `node eng/pack.mjs`, then `Sdk.IntegrationTests` (MT-SDK-BUILD, -DEFAULTS, -PUBLISH, -GUARDS, MT-LOADER-PATCH, MT-SIZE-GATE, MT-CONFIG-VERIFY); each test publishes real fixtures | .NET, Node, wasm-tools |
 | CI-3 | publish `samples/HelloWorker`, then `tests/Workerd.IntegrationTests` under `cf dev` on a random port (WT-QUICKSTART, WT-ASYNC-SEQ, WT-ASYNC-PAR, WT-NOCODEGEN) | the above, `npm install` in the sample |
+| CI-4 | the template pack: `tests/Templates.Tests` (TT-PROJECT, TT-ITEMS, TT-VSCODE, TT-AOT, WT-QUICKSTART); needs network for nuget and npm |
 
 `node eng/ci.mjs --stage CI-1,CI-2` runs a subset; `node eng/test.mjs --layer unit|generator|sdk|workerd|tools|static` runs one layer. `CFW_BURSTS` (default 50)
 sets the bursts per cell of WT-ASYNC-PAR. Generator snapshots are updated with `CFW_UPDATE_SNAPSHOTS=1 dotnet test` in the generator test project; review the diff.

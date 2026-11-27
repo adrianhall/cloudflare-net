@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Cloudflare Workers for .NET contributors",
+  "classifications": [
+    "Cloud",
+    "Cloudflare",
+    "Workers",
+    "WebAssembly"
+  ],
+  "identity": "Cloudflare.Workers.Templates.Migration",
+  "name": "Cloudflare D1 migration",
+  "description": "A numbered SQL migration file (Migrations/NNNN_name.sql).",
+  "shortName": "cfmigration",
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "seq": {
+      "type": "parameter",
+      "datatype": "text",
+      "description": "The sequence number (the CLI cannot compute the next one: see the numbers with `ls Migrations`).",
+      "defaultValue": "1"
+    },
+    "seqPadded": {
+      "type": "generated",
+      "generator": "regex",
+      "datatype": "text",
+      "parameters": {
+        "source": "seq",
+        "steps": [
+          {
+            "regex": "^(\\d)$",
+            "replacement": "000$1"
+          },
+          {
+            "regex": "^(\\d\\d)$",
+            "replacement": "00$1"
+          },
+          {
+            "regex": "^(\\d\\d\\d)$",
+            "replacement": "0$1"
+          }
+        ]
+      },
+      "replaces": "CfSeq",
+      "fileRename": "CfSeq"
+    }
+  },
+  "sourceName": "CfItem"
+}
