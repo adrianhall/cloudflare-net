@@ -28,9 +28,10 @@ The output is JSON with `id`, `client_id` and `client_secret`. Read the values i
 tok() { node -p 'const t=require("fs").readFileSync(process.env.HOME+"/.todo-demo-token.json","utf8"); JSON.parse(t.slice(t.indexOf("{")))[process.argv[1]]' "$1"; }
 export TOKEN_ID=$(tok id) CLIENT_ID=$(tok client_id) CLIENT_SECRET=$(tok client_secret)
 test -n "$TOKEN_ID" && test -n "$CLIENT_ID" && test -n "$CLIENT_SECRET" && echo "token vars set"
+node -e 'const t=require("fs").readFileSync(process.env.HOME+"/.todo-demo-token.json","utf8"),j=JSON.parse(t.slice(t.indexOf("{")));console.log({id:j.id,name:j.name,has_client_id:!!j.client_id,has_client_secret:!!j.client_secret})'   # no secret printed
 ```
 
-Check it exists (ids and names only, no secrets): `npx cf zero-trust access service-tokens list`. Do not run `echo $CLIENT_SECRET` or `set -x`, and export these again in every new shell. `TOKEN_ID` is what the Access policy includes (step 4); `$CLIENT_ID` / `$CLIENT_SECRET` go in the `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers. Whether `cf` accepts the `--profile` default with `npx` as with the global install is **(verify)**; the repo's own scripts ran these commands through `cf` with a `cf auth login` profile.
+Check it exists (ids and names only, no secrets): `npx cf zero-trust access service-tokens list`. Do not run `echo $CLIENT_SECRET` or `set -x`, and export these again in every new shell. `TOKEN_ID` is what the Access policy includes (step 4); `$CLIENT_ID` / `$CLIENT_SECRET` go in the `CF-Access-Client-Id` / `CF-Access-Client-Secret` headers. Confirmed 2026-11-27: `npx cf` uses the `cf auth login` session, and the create command also works from the repo root.
 
 **One-minute smoke (do it before going on stage):**
 
