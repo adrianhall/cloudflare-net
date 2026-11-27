@@ -47,14 +47,14 @@ Source: specs/00-project-brief.md §1, §1A.
 
 **Customers want to build Workers applications using .NET.**
 
-- **Who:** .NET teams, Azure Functions and ASP.NET Core teams in particular
-- **Why:** they already have C# skills and C# code, and don't want a rewrite in another language
+- **Who:** enterprises with a stable of C# / .NET developers
+- **Why:** they don't want to re-tool their teams to another language, and want to reuse the C# skills and code they have
 - **Why Workers:** low latency at the edge, close to users
 - **Today:** Workers supports JS/TS, Python and Rust, but **no supported .NET path**
 
 <!--
-Brief §1 and §2: "No .NET on Workers. .NET teams (and Azure Functions teams in particular) cannot use Workers, Durable Objects or Workflows without rewriting in another language."
-Personas in brief §6: Priya (Azure Functions developer), Sam (.NET developer new to Cloudflare), Jo (Cloudflare/JS developer adding .NET), Dana (platform engineer).
+Brief §1 and §2: "No .NET on Workers. .NET teams cannot use Workers, Durable Objects or Workflows without rewriting in another language."
+The customer is the enterprise with an established base of C# developers; the cost they want to avoid is re-tooling and retraining teams, and rewriting working C# code.
 Edge latency is the motivation for Workers itself; the repo does not quantify it, so do not quote a number.
 -->
 
