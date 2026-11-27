@@ -4,12 +4,13 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { ensurePublished, get, repoRoot, startWorkerd } from "./lib/fixture.mjs";
+import { capWorkerd, ensurePublished, get, repoRoot, startWorkerd } from "./lib/fixture.mjs";
 
 const dir = join(repoRoot, "samples/Http");
 
 /** @type {Awaited<ReturnType<typeof startWorkerd>>} */
 let worker;
+capWorkerd(() => worker); // hard caps: the cf dev tree is killed by PID when a test or the suite overruns
 
 before(async () => {
   await ensurePublished(dir);

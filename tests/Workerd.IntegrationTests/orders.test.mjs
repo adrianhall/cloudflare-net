@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { runCommand } from "../../eng/lib/proc.mjs";
 import { findLeaks } from "../../eng/e2e/lib/leaks.mjs";
-import { ensurePublished, repoRoot, startWorkerd } from "./lib/fixture.mjs";
+import { capWorkerd, deadline, diagnostics, ensurePublished, repoRoot, startWorkerd } from "./lib/fixture.mjs";
 
 const dir = join(repoRoot, "samples/Orders");
 const LOCAL_D1_ID = "7b5f2c0e-1d3a-4f6b-9a8e-0c1d2e3f4a5b"; // pinned in samples/Orders/cloudflare.config.ts
@@ -16,6 +16,7 @@ const golden = JSON.parse(readFileSync(join(repoRoot, "tests/Parity/orders-scrip
 
 /** @type {Awaited<ReturnType<typeof startWorkerd>>} */
 let worker;
+capWorkerd(() => worker); // hard caps: the cf dev tree is killed by PID when a test or the suite overruns
 
 // A throwaway secret for the local run: generated here, written to the git-ignored .dev.vars next to the config, removed afterwards, never committed.
 const secret = `local-throwaway-${randomBytes(18).toString("hex")}`;
@@ -45,7 +46,7 @@ async function run(step) {
 }
 
 describe("WT-D1", () => {
-  test("the parity script gives the same results as the D1 fake (small JSON frames and large typed columns, batch rollback, int64 boundary)", { timeout: 300000 }, async () => {
+  test("the parity script gives the same results as the D1 fake (small JSON frames and large typed columns, batch rollback, int64 boundary)", { timeout: 120000 }, async () => {
     const actual = [];
     for (const step of script) actual.push(await run(step));
     assert.deepEqual(actual, golden);
@@ -108,11 +109,11 @@ describe("WT-ORDERS-FLOW", () => {
     const id = Number(/\/orders\/(\d+)/.exec(r.headers.get("location") ?? "")?.[1]);
     return { id, sequence: Number(r.headers.get("x-order-sequence")), instance: r.headers.get("x-workflow-instance"), body: await r.json() };
   };
-  /** Polls the status route until the predicate holds. @param {number} id @param {(s: any) => boolean} predicate */
+  /** Polls the status route until the predicate holds (monotonic deadline: a machine sleep does not count). On a miss the failure carries the host's lock and park summary and the log tail. @param {number} id @param {(s: any) => boolean} predicate */
   async function until(id, predicate, ms = 60000) {
-    const deadline = Date.now() + ms;
+    const limit = deadline(ms);
     let last;
-    while (Date.now() < deadline) {
+    while (!limit.expired()) {
       const r = await api(`/orders/${id}/status`);
       if (r.status === 200) {
         last = await r.json();
@@ -120,10 +121,10 @@ describe("WT-ORDERS-FLOW", () => {
       }
       await sleep(200);
     }
-    assert.fail(`order ${id} did not reach the state in ${ms} ms; last: ${JSON.stringify(last)}\nworker log tail:\n${worker.log().split("\n").slice(-12).join("\n")}`);
+    assert.fail(`order ${id} did not reach the state in ${ms} ms; last: ${JSON.stringify(last)}\n${await diagnostics(worker, [`/orders/${id}/status`])}`);
   }
 
-  test("place, charge, record 'placed' from the queue, ship, complete: the status shows every step", { timeout: 180000 }, async () => {
+  test("place, charge, record 'placed' from the queue, ship, complete: the status shows every step", { timeout: 120000 }, async () => {
     const a = await place("Ada");
     assert.deepEqual(a.body, { id: a.id, currency: "EUR" });
     assert.equal(a.instance, `order-${a.id}`);
@@ -163,7 +164,7 @@ describe("WT-ORDERS-FLOW", () => {
     assert.match(s.detail, /not shipped within 2 s/);
   });
 
-  test("shipping or reading the status of an unknown order is 404", async () => {
+  test("shipping or reading the status of an unknown order is 404", { timeout: 60000 }, async () => {
     assert.equal((await api("/orders/987654/ship", { method: "POST" })).status, 404);
     assert.equal((await api("/orders/987654/status")).status, 404);
   });

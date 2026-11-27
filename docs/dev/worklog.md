@@ -259,3 +259,9 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
   ```
 - **Deviations:** the README's tear down deletes the database before the harness removes Access (planned order Worker, Access, D1), because the README is run as written; the database is not behind Access. The sample sits in `samples/Todo/src` and `samples/Todo/tests`, not the flat `samples/<Name>` plus `tests/<Name>.Tests` layout of the other samples (files outside the sample were out of scope); the test project references the packaged `Cloudflare.Workers.Testing`.
 - **Decision log:** IMP-73.
+
+## Orders: test caps, hang diagnosis, ledger, e2e resources (IMP-73)
+
+- The 920 s run was a **machine sleep** (pmset: Sleep 07:25:38, DarkWake 07:41:00 = 922 s; test 920.8 s). 40 stress iterations plus 30 suite runs: no hang; host counters all zero. Caps and a monotonic `deadline` added so a sleeping or wedged machine cannot make a test run long without a hard stop. Workerd suites after the change: 98 passed.
+- Ledger: Orders measured 3,789,988 B (gzip 1,409,097); new assemblies explained (IMP-73). e2e: names, verify, teardown and the Orders leg know the workflow, the queue and the Durable Object; untested against the account.
+

@@ -1,36 +1,36 @@
 {
-  "comment": "The dependency ledger (spec §20, MT-LEDGER): every managed assembly of a published sample, why it ships, and its measured size. Update sizes with `node eng/ledger-check.mjs --update` after a deliberate change.",
+  "comment": "The dependency ledger (spec \u00a720, MT-LEDGER): every managed assembly of a published sample, why it ships, and its measured size. Update sizes with `node eng/ledger-check.mjs --update` after a deliberate change.",
   "tolerance": 0.25,
   "samples": {
     "HelloWorker": {
-      "totalBytes": 2899441,
-      "gzipBytes": 1088790,
-      "brotliBytes": 1012167
+      "totalBytes": 2929992,
+      "gzipBytes": 1097623,
+      "brotliBytes": 1020862
     },
     "Orders": {
-      "totalBytes": 3598415,
-      "gzipBytes": 1337116,
-      "brotliBytes": 1241449
+      "totalBytes": 3789988,
+      "gzipBytes": 1409097,
+      "brotliBytes": 1307722
     },
     "Jobs": {
-      "totalBytes": 3588812,
-      "gzipBytes": 1331767,
-      "brotliBytes": 1235799
+      "totalBytes": 3619875,
+      "gzipBytes": 1340873,
+      "brotliBytes": 1244720
     },
     "Counter": {
-      "totalBytes": 3791606,
-      "gzipBytes": 1412328,
-      "brotliBytes": 1312687
+      "totalBytes": 3822669,
+      "gzipBytes": 1421725,
+      "brotliBytes": 1321731
     },
     "Http": {
-      "totalBytes": 3441081,
-      "gzipBytes": 1276153,
-      "brotliBytes": 1186222
+      "totalBytes": 3472144,
+      "gzipBytes": 1285307,
+      "brotliBytes": 1195003
     },
     "Onboarding": {
-      "totalBytes": 3567086,
-      "gzipBytes": 1323693,
-      "brotliBytes": 1231355
+      "totalBytes": 3621333,
+      "gzipBytes": 1343593,
+      "brotliBytes": 1249945
     }
   },
   "assemblies": {
@@ -45,12 +45,12 @@
         "Onboarding"
       ],
       "measured": {
-        "HelloWorker": 58368,
-        "Orders": 90624,
-        "Jobs": 91136,
-        "Counter": 109056,
-        "Http": 53760,
-        "Onboarding": 87040
+        "HelloWorker": 64000,
+        "Orders": 141312,
+        "Jobs": 96768,
+        "Counter": 114688,
+        "Http": 59392,
+        "Onboarding": 95744
       }
     },
     "HelloWorker": {
@@ -68,7 +68,7 @@
         "Orders"
       ],
       "measured": {
-        "Orders": 77312
+        "Orders": 133632
       }
     },
     "System.Private.CoreLib": {
@@ -83,11 +83,11 @@
       ],
       "measured": {
         "HelloWorker": 1034240,
-        "Orders": 1367552,
+        "Orders": 1374208,
         "Jobs": 1294336,
         "Counter": 1416192,
         "Http": 1295360,
-        "Onboarding": 1355264
+        "Onboarding": 1359872
       }
     },
     "System.Runtime.InteropServices.JavaScript": {
@@ -129,20 +129,22 @@
       }
     },
     "System.Private.Uri": {
-      "reason": "Uri parsing for routes and fetch",
+      "reason": "Uri parsing for routes and fetch; Orders (9.7 KB, the small build) has it since the Durable Object and service-binding paths of Cloudflare.Workers (the only referrer in the Worker folder besides itself) became reachable through the fulfilment's DO fetch/RPC, workflow and queue code; the Counter sample's 60 KB is the full implementation (it uses Uri members the others do not)",
       "samples": [
         "HelloWorker",
         "Jobs",
         "Counter",
         "Http",
-        "Onboarding"
+        "Onboarding",
+        "Orders"
       ],
       "measured": {
         "HelloWorker": 9728,
         "Jobs": 9728,
         "Counter": 60416,
         "Http": 9728,
-        "Onboarding": 9728
+        "Onboarding": 9728,
+        "Orders": 9728
       }
     },
     "System.Text.Json": {
@@ -155,7 +157,7 @@
         "Onboarding"
       ],
       "measured": {
-        "Orders": 217600,
+        "Orders": 238080,
         "Jobs": 231936,
         "Counter": 229376,
         "Http": 208384,
@@ -206,7 +208,7 @@
         "Onboarding"
       ],
       "measured": {
-        "Orders": 14336,
+        "Orders": 15872,
         "Jobs": 15872,
         "Counter": 14336,
         "Http": 14336,
@@ -223,9 +225,10 @@
         "Onboarding"
       ],
       "measured": {
-        "Orders": 9728,
+        "Orders": 13824,
         "Jobs": 10240,
-        "Counter": 15872
+        "Counter": 15872,
+        "Onboarding": 13824
       }
     },
     "Jobs": {
@@ -234,33 +237,37 @@
         "Jobs"
       ],
       "measured": {
-        "Jobs": 98304
+        "Jobs": 98816
       }
     },
     "System.Collections": {
-      "reason": "type-forwarding facade (7.5 KB) referenced by the Jobs sample's KV/queue code and the generated middleware chain; reviewed, no extra implementation ships",
+      "reason": "type-forwarding facade (7.5 KB) referenced by the Jobs sample's KV/queue code, the generated middleware chain and, since the fulfilment, Orders (Cloudflare.Workers, Orders, System.Linq and System.Text.Json reference it: the Dictionary/List/queue types of the workflow, the counter and the queue consumer paths); reviewed, no extra implementation ships",
       "samples": [
         "Jobs",
         "Counter",
         "Http",
-        "Onboarding"
+        "Onboarding",
+        "Orders"
       ],
       "measured": {
         "Jobs": 7680,
-        "Counter": 7680
+        "Counter": 7680,
+        "Orders": 7680
       }
     },
     "System.Security.Cryptography": {
-      "reason": "type-forwarding facade (7 KB) referenced from the BCL by the Jobs sample; reviewed, no cryptography implementation ships",
+      "reason": "type-forwarding facade (7 KB), referenced by System.Private.CoreLib and System.Text.Json (checked by listing the assembly references of every managed file of the Orders Worker folder): it comes in with the JSON paths of the workflow, queue and counter code, NOT from the API-key compare (that compare is hand-rolled and constant-time: no CryptographicOperations), so replacing it would not remove it; reviewed, no cryptography implementation ships",
       "samples": [
         "Jobs",
         "Counter",
         "Http",
-        "Onboarding"
+        "Onboarding",
+        "Orders"
       ],
       "measured": {
         "Jobs": 7168,
-        "Counter": 7168
+        "Counter": 7168,
+        "Orders": 7168
       }
     },
     "Counter": {
@@ -269,7 +276,7 @@
         "Counter"
       ],
       "measured": {
-        "Counter": 104448
+        "Counter": 104960
       }
     },
     "Http": {
@@ -278,7 +285,7 @@
         "Http"
       ],
       "measured": {
-        "Http": 39424
+        "Http": 39936
       }
     },
     "Onboarding": {
@@ -287,7 +294,7 @@
         "Onboarding"
       ],
       "measured": {
-        "Onboarding": 64000
+        "Onboarding": 71680
       }
     }
   },

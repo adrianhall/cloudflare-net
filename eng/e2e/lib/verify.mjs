@@ -14,6 +14,8 @@ export async function listAll() {
   const doNamespaces = await cfApiList(`/accounts/${acc}/workers/durable_objects/namespaces`).catch((e) => ({ items: /** @type {any[]} */ ([]), pages: 0, unsupported: String(e).slice(0, 200) }));
   // The account's Workflows (they outlive the Worker that declared them). A failing listing is reported as unsupported, never as "empty".
   const workflows = await cfApiList(`/accounts/${acc}/workflows`).catch((e) => ({ items: /** @type {any[]} */ ([]), pages: 0, unsupported: String(e).slice(0, 200) }));
+  // The account's Queues (the Orders leg owns one, by exact name). A failing listing is reported as unsupported, never as "empty".
+  const queues = await cfApiList(`/accounts/${acc}/queues`).catch((e) => ({ items: /** @type {any[]} */ ([]), pages: 0, unsupported: String(e).slice(0, 200) }));
   const [scripts, apps, policies, domains, databases] = await Promise.all([
     cfApiList(`/accounts/${acc}/workers/scripts`),
     cfApiList(`/accounts/${acc}/access/apps`),
@@ -21,15 +23,16 @@ export async function listAll() {
     cfApiList(`/accounts/${acc}/workers/domains`),
     cfApiList(`/accounts/${acc}/d1/database`),
   ]);
-  return { scripts, apps, policies, domains, databases, doNamespaces, workflows };
+  return { scripts, apps, policies, domains, databases, doNamespaces, workflows, queues };
 }
 
 /**
  * Checks by exact name that a run's resources are gone. Returns the lines to print and whether everything is gone.
- * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, workflow?: string, durableObjects?: boolean }} names
+ * @param {{ worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, workflow?: string, durableObjects?: boolean, queue?: string }} names
  */
 export async function verifyGone(names) {
-  const { scripts, apps, policies, domains, databases, doNamespaces, workflows } = await listAll();
+  const { scripts, apps, policies, domains, databases, doNamespaces, workflows, queues } = await listAll();
+  const qs = names.queue ? (queues?.items ?? []).filter((x) => x.queue_name === names.queue || x.name === names.queue) : [];
   const wf = names.workflow ? workflows.items.filter((x) => x.name === names.workflow) : [];
   const dos = names.durableObjects ? doNamespaces.items.filter((x) => x.script === names.worker) : [];
   const db = names.d1 ? databases.items.filter((x) => x.name === names.d1) : [];
@@ -44,9 +47,10 @@ export async function verifyGone(names) {
     `verify: custom domain ${names.host}: ${d.length ? "STILL ATTACHED" : "gone"} (domains ${listed(domains)})`,
     ...(names.durableObjects ? [`verify: durable object namespaces of ${names.worker}: ${dos.length ? "STILL EXIST " + dos.map((x) => x.class ?? x.name).join(",") : "gone"} (namespaces ${"unsupported" in doNamespaces ? "listing unsupported: " + doNamespaces.unsupported : listed(doNamespaces)})`] : []),
     ...(names.workflow ? [`verify: workflow ${names.workflow}: ${wf.length ? "STILL EXISTS" : "gone"} (${"unsupported" in workflows ? "listing unsupported: " + workflows.unsupported : "workflows " + listed(workflows)})`] : []),
+    ...(names.queue ? [`verify: queue ${names.queue}: ${qs.length ? "STILL EXISTS" : "gone"} (${queues && "unsupported" in queues ? "listing unsupported: " + queues.unsupported : "queues " + listed(queues ?? { items: [], pages: 0 })})`] : []),
     ...(names.d1 ? [`verify: d1 database ${names.d1}: ${db.length ? "STILL EXISTS" : "gone"} (databases ${listed(databases)})`] : []),
   ];
-  return { gone: !(w.length || a.length || p.length || d.length || db.length || dos.length || wf.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d, databases: db, doNamespaces: dos, workflows: wf } };
+  return { gone: !(w.length || a.length || p.length || d.length || db.length || dos.length || wf.length || qs.length), lines, remaining: { workers: w, apps: a, policies: p, domains: d, databases: db, doNamespaces: dos, workflows: wf } };
 }
 
 /**

@@ -5,12 +5,13 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { ensurePublished, get, lockSummary, repoRoot, startWorkerd } from "./lib/fixture.mjs";
+import { capWorkerd, ensurePublished, get, lockSummary, repoRoot, startWorkerd } from "./lib/fixture.mjs";
 
 const dir = join(repoRoot, "samples/Services");
 
 /** @type {Awaited<ReturnType<typeof startWorkerd>>} */
 let worker;
+capWorkerd(() => worker); // hard caps: the cf dev tree is killed by PID when a test or the suite overruns
 before(async () => {
   rmSync(join(dir, ".cloudflare/state"), { recursive: true, force: true });
   await ensurePublished(dir);
@@ -21,7 +22,7 @@ after(() => worker?.stop());
 const call = (/** @type {string} */ path, /** @type {RequestInit} */ init = {}) => fetch(`${worker.base}${path}`, { ...init, signal: AbortSignal.timeout(30000) });
 
 describe("WT-SVC: service binding (fetch), self binding", () => {
-  test("a call by URL reaches the bound Worker and the answer is readable (status, header, body)", async () => {
+  test("a call by URL reaches the bound Worker and the answer is readable (status, header, body)", { timeout: 60000 }, async () => {
     await lockSummary(worker.base, true);
     const r = await call("/relay/hello/Ada");
     assert.equal(r.status, 200);
@@ -30,25 +31,25 @@ describe("WT-SVC: service binding (fetch), self binding", () => {
     assert.equal(r.headers.get("x-upstream-served-by"), "services");
   });
 
-  test("method, headers and body are passed on and come back", async () => {
+  test("method, headers and body are passed on and come back", { timeout: 60000 }, async () => {
     const r = await call("/relay/echo", { method: "POST", body: "hello service" });
     assert.equal(await r.text(), "HELLO SERVICE");
     assert.equal(r.headers.get("x-trace"), "relay-1");
   });
 
-  test("a non-200 answer of the bound Worker is the answer", async () => {
+  test("a non-200 answer of the bound Worker is the answer", { timeout: 60000 }, async () => {
     const r = await call("/relay/teapot");
     assert.equal(r.status, 418);
     assert.equal(await r.text(), "short and stout");
   });
 
-  test("the WorkerRequest overload forwards a request and returns the answer as it is", async () => {
+  test("the WorkerRequest overload forwards a request and returns the answer as it is", { timeout: 60000 }, async () => {
     const r = await call("/proxy/hello/Grace");
     assert.equal(r.status, 200);
     assert.equal(await r.text(), "Hello, Grace!");
   });
 
-  test("an ASYNC callee in the same isolate is lent the caller's ticket: no lock timeout, nothing refused, a lending counted", async () => {
+  test("an ASYNC callee in the same isolate is lent the caller's ticket: no lock timeout, nothing refused, a lending counted", { timeout: 60000 }, async () => {
     const before = await lockSummary(worker.base, true);
     assert.equal(before.state, "ok");
     for (let i = 0; i < 5; i++) assert.equal(await (await call(`/relay/async/n${i}`)).text(), `Async hello, n${i}!`);
@@ -62,7 +63,7 @@ describe("WT-SVC: service binding (fetch), self binding", () => {
     assert.equal(s.fifoViolations, 0);
   });
 
-  test("a synchronous callee needs no lending (it runs without the lock)", async () => {
+  test("a synchronous callee needs no lending (it runs without the lock)", { timeout: 60000 }, async () => {
     const before = await lockSummary(worker.base, true);
     assert.equal(before.state, "ok");
     assert.equal(await (await call("/relay/hello/Sync")).text(), "relayed: Hello, Sync!");

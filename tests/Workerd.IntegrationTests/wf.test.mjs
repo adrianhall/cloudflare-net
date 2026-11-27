@@ -5,12 +5,13 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
-import { ensurePublished, get, lockSummary, repoRoot, startUpstream, startWorkerd } from "./lib/fixture.mjs";
+import { capWorkerd, ensurePublished, get, lockSummary, repoRoot, startUpstream, startWorkerd } from "./lib/fixture.mjs";
 
 const dir = join(repoRoot, "samples/Onboarding");
 
 /** @type {Awaited<ReturnType<typeof startWorkerd>>} */
 let worker;
+capWorkerd(() => worker, { perTestMs: 180000 }); // hard caps: the cf dev tree is killed by PID when a test or the suite overruns
 before(async () => {
   rmSync(join(dir, ".cloudflare/state"), { recursive: true, force: true });
   await ensurePublished(dir);

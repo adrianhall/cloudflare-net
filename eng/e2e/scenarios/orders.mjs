@@ -1,7 +1,9 @@
 // The P2 deployed Orders leg (spec §20.2): ET-MIGRATE (a per-run D1 database, remote migrations, idempotent re-apply), ET-SECRETS (a throwaway
 // secret uploaded with --secrets-file, read by the Worker, absent from logs, config and fragment) and ET-TAIL (`cf observability tail` captures a
 // JSON log line). The secret guards `DELETE /orders/{id}` (X-Api-Key): ET-SECRETS asserts 401/204, then rotates it with `cf workers secrets update`. Resources: Worker cfw-e2e-<runid>-orders with its Access app and policy (created before the deploy) and D1 cfw-e2e-<runid>-db.
-// Teardown order: Worker, Access, D1; everything is verified gone by exact name.
+// The reference app's fulfilment is exercised too (ET-ORDERS-FLOW): the Workflow <worker>-order-workflow, the OrderCounter Durable Object and the queue order-events (fixed name: the leg
+// refuses to start if the account already has one, and tears down only a queue it recorded).
+// Teardown order: Worker, Workflow, Queue, Access, D1; everything is verified gone by exact name.
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,6 +14,7 @@ import { httpsRequest, waitFor } from "../lib/http.mjs";
 import { findLeaks } from "../lib/leaks.mjs";
 import { resolveHost } from "../lib/measure.mjs";
 import { RunManifest, namesFor, newRunId } from "../lib/run.mjs";
+import { listAll } from "../lib/verify.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
@@ -50,6 +53,13 @@ export async function ordersLeg({ log = console.log } = {}) {
     result.steps.predeploy = await predeployStamp(log, ORDERS_DIR);
     const token = await requireServiceToken();
 
+    // ---- the queue name is fixed (order-events): never touch one that is not ours ----
+    const existingQueues = await listAll();
+    if ("unsupported" in existingQueues.queues) throw new Error(`cannot list queues, so cannot prove order-events is free: ${existingQueues.queues.unsupported}`);
+    if (existingQueues.queues.items.some((q) => (q.queue_name ?? q.name) === names.queue)) throw new Error(`the account already has a queue named ${names.queue}: not ours, so the Orders leg does not run (delete it yourself if it is a leftover)`);
+    run.record("workflow", names.workflow, "planned");
+    run.record("queue", names.queue, "planned");
+
     // ---- ET-MIGRATE ----
     run.record("d1", names.d1, "planned");
     const created = must("cf d1 create", await runCommand(cf, ["d1", "create", "--name", names.d1], { cwd: ORDERS_DIR, timeoutMs: 3 * MIN, env: process.env }));
@@ -60,11 +70,11 @@ export async function ordersLeg({ log = console.log } = {}) {
     const apply = () => runCommand(cf, ["d1", "migrations", "apply", databaseId, "--dir", "Migrations"], { cwd: ORDERS_DIR, timeoutMs: 5 * MIN, env: process.env });
     const first = must("cf d1 migrations apply (first)", await apply());
     const second = must("cf d1 migrations apply (second, idempotent)", await apply());
-    const appliedFirst = /0001_init\.sql/.test(first) && /✅|applied|success/i.test(first);
+    const appliedFirst = /0001_init\.sql/.test(first) && /0002_fulfilment\.sql/.test(first) && /✅|applied|success/i.test(first);
     const secondQuiet = !/0001_init\.sql[\s\S]*✅/.test(second);
-    log(`migrations: first apply ${appliedFirst ? "applied 0001_init.sql" : "UNEXPECTED"}; re-apply ${secondQuiet ? "applied nothing" : "UNEXPECTED"}`);
+    log(`migrations: first apply ${appliedFirst ? "applied 0001_init.sql and 0002_fulfilment.sql" : "UNEXPECTED"}; re-apply ${secondQuiet ? "applied nothing" : "UNEXPECTED"}`);
     result.steps.migrate = { databaseId: "<id>", firstOutput: sanitize(first.trim().split("\n").slice(-8).join("\n")), secondOutput: sanitize(second.trim().split("\n").slice(-8).join("\n")), appliedFirst, idempotent: secondQuiet };
-    if (!appliedFirst || !secondQuiet) throw new Error("ET-MIGRATE: the first apply did not apply 0001_init.sql or the re-apply was not a no-op");
+    if (!appliedFirst || !secondQuiet) throw new Error("ET-MIGRATE: the first apply did not apply 0001_init.sql and 0002_fulfilment.sql or the re-apply was not a no-op");
 
     // ---- deploy (Access first, then the Worker with its secret) ----
     mkdirSync(run.dir, { recursive: true });
@@ -99,6 +109,18 @@ export async function ordersLeg({ log = console.log } = {}) {
     check("int64 beyond 2^53 is refused and readable as text", int64.status === 422 && int64.body.endsWith("9007199254740993"), `${int64.status}`);
     result.steps.smoke = { ok: checks.every((c) => c.ok), checks };
     if (!result.steps.smoke.ok) throw new Error("smoke checks failed");
+
+    // ---- ET-ORDERS-FLOW: the fulfilment on the platform (D1 + the customer's Durable Object + OrderWorkflow + the order-events queue) ----
+    const placed = await httpsRequest({ host: names.host, ip: await ip(), path: "/orders", method: "POST", body: JSON.stringify({ customer: "Flow", amountCents: 4200, note: null }), token, timeoutMs: 60000 });
+    const flowId = JSON.parse(placed.body).id;
+    const flowStatus = async () => JSON.parse((await call(`/orders/${flowId}/status`)).body);
+    const reachedCharge = await waitFor(flowStatus, (x) => x.status === "charged" && x.workflowState === "Running" && x.events.includes("placed"), { tries: 40, delayMs: 3000 });
+    const shipped = await call(`/orders/${flowId}/ship?carrier=dhl`, "POST");
+    const completed = await waitFor(flowStatus, (x) => x.status === "completed" && x.workflowState === "Complete", { tries: 40, delayMs: 3000 });
+    const sequence = placed.headers?.["x-order-sequence"] ?? null;
+    log(`ET-ORDERS-FLOW: order ${flowId}: sequence ${sequence}, charged/Running with the queue's "placed" after ${reachedCharge.events?.length} events, ship ${shipped.status}, completed ${completed.status === "completed"} (events ${JSON.stringify(completed.events)})`);
+    result.steps.flow = { orderId: flowId, sequence, reachedCharge: reachedCharge.status, ship: shipped.status, completed: completed.status, workflow: completed.workflowState, events: completed.events };
+    if (reachedCharge.status !== "charged" || shipped.status !== 202 || completed.status !== "completed" || !completed.events.includes("placed")) throw new Error(`ET-ORDERS-FLOW failed: ${JSON.stringify(result.steps.flow)}`);
 
     // ---- ET-SECRETS: the secret guards a real route; set with --secrets-file, rotated with `cf workers secrets update` ----
     /** @param {string | null} key @param {number} [id] a fresh order is created when no id is given */

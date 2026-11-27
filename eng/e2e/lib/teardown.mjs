@@ -49,6 +49,20 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
     if (r.code !== 0) log(r.output.split("\n").slice(-6).join("\n"));
   }
 
+  // 1c. The Queue (exact name, only if this run recorded it: the leg recorded it only after finding no queue of that name before its deploy, so a queue of that name is the run's;
+  // its name is not e2e-prefixed): after the Worker (its consumer), by the id found for the exact name.
+  if (planned("queue") && names.queue) {
+    try {
+      const { queues } = await list();
+      for (const q of (queues?.items ?? []).filter((x) => x.queue_name === names.queue || x.name === names.queue)) {
+        await cfApi("DELETE", `/accounts/${accountId()}/queues/${q.queue_id ?? q.id}`, { allow404: true });
+        log(`deleted queue ${names.queue}`);
+      }
+    } catch (e) {
+      problems.push(`queue removal failed: ${String(e)}`);
+    }
+  }
+
   // 2. The custom domain, only if the Worker delete left it attached (exact hostname, recorded by this run).
   if (planned("custom-domain")) {
     const { domains } = await list();

@@ -8,13 +8,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { runCommand } from "../../eng/lib/proc.mjs";
-import { ensurePublished, get, lockSummary, repoRoot, sampleDir, startUpstream, startWorkerd } from "./lib/fixture.mjs";
+import { capWorkerd, ensurePublished, get, lockSummary, repoRoot, sampleDir, startUpstream, startWorkerd } from "./lib/fixture.mjs";
 
 const BURSTS = Number(process.env.CFW_BURSTS ?? 50);
 const PAR_DELAY_MS = 20;
 
 /** @type {Awaited<ReturnType<typeof startWorkerd>>} */
 let worker;
+capWorkerd(() => worker, { perTestMs: 300000 }); // hard caps: the cf dev tree is killed by PID when a test or the suite overruns
 /** @type {Awaited<ReturnType<typeof startUpstream>>} */
 let upstream;
 
