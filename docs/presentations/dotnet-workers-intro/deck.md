@@ -99,7 +99,7 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 
 ## Constraints: what you'll run into
 
-- **Cold start > 150 ms**, so the Free plan isn't enough
+- **Cold start ~100 ms CPU**, so the Free plan isn't enough
 - **One request's async .NET work at a time per isolate.** Concurrent requests queue; `Task.WhenAll` inside a request is fine
 - **No reflection:** source generators instead; no EF Core, no reflection-based JSON
 - **Integers limited to JavaScript's 2^53**
