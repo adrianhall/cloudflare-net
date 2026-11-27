@@ -220,34 +220,66 @@ public class TodoApiTests
     }
 
     [Fact]
-    public async Task Every_operation_logs_one_structured_entry_without_user_content()
+    public async Task Every_operation_writes_exactly_one_structured_entry_without_user_content()
     {
         using var api = new TodoApi();
         var id = await api.Create("TOP-SECRET-TITLE", "TOP-SECRET-NOTES");
-        await api.Get($"/todos/{id}");
-        await api.Get("/todos");
-        await api.Send("PUT", $"/todos/{id}", """{"title":"TOP-SECRET-TITLE-2"}""");
-        await api.Send("PATCH", $"/todos/{id}/complete");
-        await api.Send("DELETE", $"/todos/{id}");
-        await api.Send("DELETE", $"/todos/{id}");
-        await api.Post("""{"title":""}""");
+        Assert.Single(api.Host.Logs); // the create above
 
-        var messages = api.Host.Logs.Select(l => l.Message).ToList();
-        string[] expected =
+        // (request, the entry it must write)
+        (string Method, string Path, string? Body, string Message)[] steps =
         [
-            "create todo 1: created", "get todo 1: found", "list: last_page (1 items)", "update todo 1: updated", "complete todo 1: completed",
-            "delete todo 1: deleted", "delete todo 1: not_found", "create rejected",
+            ("GET", $"/todos/{id}", null, "get todo 1: found"),
+            ("GET", "/todos", null, "list: last_page (1 items)"),
+            ("PUT", $"/todos/{id}", """{"title":"TOP-SECRET-TITLE-2"}""", "update todo 1: updated"),
+            ("PATCH", $"/todos/{id}/complete", null, "complete todo 1: completed"),
+            ("POST", "/todos", """{"title":""}""", "create rejected"),
+            ("DELETE", $"/todos/{id}", null, "delete todo 1: deleted"),
+            ("DELETE", $"/todos/{id}", null, "delete todo 1: not_found"),
+            ("GET", $"/todos/{id}", null, "get todo 1: not_found"),
         ];
-        foreach (var line in expected) Assert.Contains(messages, m => m.StartsWith(line));
+        foreach (var (method, path, body, message) in steps)
+        {
+            var before = api.Host.Logs.Count;
+            await api.Send(method, path, body);
+            var written = api.Host.Logs.Skip(before).ToList();
+            var entry = Assert.Single(written);
+            Assert.StartsWith(message, entry.Message);
+        }
 
         // Named holes survive as structured properties: the entry is one JSON object, so Workers Logs can filter on them.
-        var created = api.Host.Logs.First(l => l.Message.StartsWith("create todo 1"));
+        var created = api.Host.Logs.First();
         Assert.Contains("\"Operation\":\"create\"", created.Json);
         Assert.Contains("\"TodoId\":1,", created.Json);
         Assert.Contains("\"Outcome\":\"created\"", created.Json);
         Assert.Contains("\"DurationMs\":", created.Json);
         Assert.Contains("\"handler\":\"CreateTodo\"", created.Json);
         Assert.DoesNotContain(api.Host.Logs, l => l.Json.Contains("TOP-SECRET"));
+    }
+
+    [Theory]
+    [InlineData("POST", "/todos", """{"title":"TOP-SECRET-TITLE"}""", "create")]
+    [InlineData("GET", "/todos/1", null, "get")]
+    [InlineData("GET", "/todos", null, "list")]
+    [InlineData("PUT", "/todos/1", """{"title":"TOP-SECRET-TITLE"}""", "update")]
+    [InlineData("PATCH", "/todos/1/complete", null, "complete")]
+    [InlineData("DELETE", "/todos/1", null, "delete")]
+    public async Task A_d1_failure_is_a_500_problem_and_exactly_one_error_entry(string method, string path, string? body, string operation)
+    {
+        using var api = new TodoApi();
+        api.Db.Execute("DROP TABLE todos");
+        var response = await api.Send(method, path, body);
+        Assert.Equal(500, response.Status);
+        Assert.StartsWith("application/problem+json", response.Headers["content-type"]);
+        Assert.DoesNotContain("todos", response.Text); // no table name, SQL or exception text reaches the client
+
+        var entry = Assert.Single(api.Host.Logs);
+        Assert.Equal(Cloudflare.Workers.Logging.LogLevel.Error, entry.Level);
+        Assert.StartsWith($"{operation} todo ", entry.Message);
+        Assert.Contains("\"Outcome\":\"error\"", entry.Json);
+        Assert.Contains("\"Operation\":\"" + operation + "\"", entry.Json);
+        Assert.Contains("\"ExceptionType\":\"D1Exception\"", entry.Json);
+        Assert.DoesNotContain("TOP-SECRET", entry.Json);
     }
 
     private static List<string> Titles(JsonElement page) => page.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("title").GetString()!).ToList();

@@ -10,7 +10,7 @@
     "test:cfdev": "node --test --test-timeout=900000 ../../tests/CfDev/todo.cfdev.test.mjs",
     "migrate:local": "cf d1 migrations apply 7b5f2c0e-1d3a-4f6b-9a8e-0c1d2e3f4a5b --local --dir Migrations",
     "predeploy": "npm run build && npm run bundle && npm run scan && node bin/worker.reports/tools/verify-stamp.mjs",
-    "deploy": "cf deploy --prebuilt --mode production"
+    "deploy": "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production"
   },
   "devDependencies": {
     "cf": "1.0.0-rc.5",

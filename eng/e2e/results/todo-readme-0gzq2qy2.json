@@ -1,0 +1,92 @@
+{
+  "runId": "0gzq2qy2",
+  "worker": "cfw-e2e-0gzq2qy2-todo",
+  "host": "cfw-e2e-0gzq2qy2-todo.cfapps.uk",
+  "d1": "cfw-e2e-0gzq2qy2-db",
+  "startedAt": "2026-11-27T07:56:50.473Z",
+  "steps": {
+    "deploy": {
+      "versionId": "470ca65d-7101-4128-9d81-560d4d173eca",
+      "startupTimeMs": 17,
+      "uploadRawKiB": 3581.98,
+      "uploadGzipKiB": 1303.37,
+      "deployWallMs": 18465,
+      "stampLines": 2,
+      "cleanScan": true,
+      "viaReadme": true
+    },
+    "smoke": {
+      "anonymousStatus": 403,
+      "ok": true,
+      "checks": [
+        {
+          "name": "list of an empty database",
+          "ok": true,
+          "detail": "200 {\"items\":[]}"
+        },
+        {
+          "name": "create",
+          "ok": true,
+          "detail": "201 location /todos/1"
+        },
+        {
+          "name": "get",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "put",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "complete",
+          "ok": true,
+          "detail": "200"
+        },
+        {
+          "name": "validation is 400 problem+json with field errors",
+          "ok": true,
+          "detail": "400 {\"title\":\"One or more fields are invalid.\",\"status\":400,\"errors\":{\"title\":[\"titl"
+        },
+        {
+          "name": "paging",
+          "ok": true,
+          "detail": "2+2 items"
+        },
+        {
+          "name": "completed filter",
+          "ok": true,
+          "detail": "1 item(s)"
+        },
+        {
+          "name": "delete then 404 problem+json",
+          "ok": true,
+          "detail": "204, 404"
+        }
+      ]
+    },
+    "tail": {
+      "ok": true,
+      "structuredFields": true,
+      "todoTextInLogs": false,
+      "excerpt": "{\"source\":{\"level\":\"info\",\"msg\":\"create todo 5: created in 27 ms\",\"category\":\"Todo.Worker.TodoService\",\"invocation\":\"inv-15\",\"handler\":\"CreateTodo\",\"props\":{\"Operation\":\"create\",\"TodoId\":5,\"Outcome\":\"created\",\"DurationMs\":27},\"scope\":{\"cfRay\":\"a60f951c79c6c45a\"}},\"dataset\":\"\",\"timestamp\":1795766250992,\"$workers\":{\"scriptName\":\"cfw-e2e-0gzq2qy2-todo\",\"scriptVersion\":{\"id\":\"470ca65d-7101-4128-9d81-560d4d173eca\"},\"eventType\":\"fetch\",\"executionModel\":\"stateless\",\"truncated\":false,\"event\":{\"request\":{\"method\":\"POST\",\"url\":\"https://cfw-e2e-0gzq2qy2-todo.cfapps.uk/todos\",\"path\":\"/todos\"}}},\"$metadata"
+    },
+    "readmeTeardown": {
+      "exitCode": 1,
+      "output": "\n\n┌ APIError\n│ [10007] This Worker does not exist on your account.\n│ 404 Not Found · HTTP /accounts/c5f566c8bc199dd14b45afc750ed1d04/workers/workers/todo-worker\n└"
+    }
+  },
+  "mode": "readme",
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzq2qy2-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzq2qy2-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzq2qy2-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzq2qy2-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gzq2qy2-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T07:57:51.584Z"
+}

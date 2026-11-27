@@ -230,3 +230,32 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - `ServiceBinding` (fetch only) end to end: attribute, struct, host import with the DO-fetch park and lending rules, manifest and fragment (`bindings.worker({ worker })`, verified in the `@cloudflare/config` rc.4 types and by `cf dev`), test-kit fake, `cfbinding --kind service`. `samples/Services` is a self binding (one Worker per `cf dev`). WT-SVC: 9 cases, lending 5/5 and `refusedLends` 0 for an async callee, 503 `lock-reentry` after 808 ms with lending off, 24 concurrent calls FIFO with no timeout. The `lockTimeouts` and `holdTimeouts` counters are lifetime counters: tests compare the difference.
 - Deviation: the URL overload returns a `FetchResponse` (readable), not a `WorkerResponse` as the brief said; the `WorkerRequest` overload returns a `WorkerResponse`.
 
+
+## P6: `samples/Todo` model sample and its deploy scenario
+
+- **Built:** `samples/Todo` (`src/Todo.Worker`, `tests/Todo.Tests`, `tests/CfDev`), started from `dotnet new cfworker`: six routes on D1 (integer id, `Migrations/0001_init.sql` with the `(completed, id)` index, cursor paging), problem+json with field errors, exactly one structured log entry per operation (success, rejection and D1 failure: `outcome=error`, 500 problem+json, exception type), a "Known workarounds in this sample" table in the README, and `docs/dx-feedback/todo.md` (22 findings). `eng/e2e/scenarios/todo.mjs` (`e2e todo`, `e2e todo --readme`), `eng/e2e/test/todo.test.mjs`, `samples/Todo` added to `Cloudflare.Workers.slnx`.
+- **Verified:** 32 unit tests (`D1Fake`, about 1 s), 4 `cf dev` integration tests (random port, killed by PID; the developer's own `.cloudflare/state` is moved aside and restored), 3 harness unit tests.
+- **Deployed, harness path, run `0gzplaqo`** (`eng/e2e/results/todo-0gzplaqo.json`): D1 and remote migrations (re-apply a no-op), Access first, the sample's `npm run deploy`, anonymous 403, CRUD, validation, paging, 404 problem+json with the service token, `cf observability tail` captured one structured line (no todo text). Startup 29 ms, upload 3,578 KiB (gzip 1,302 KiB). Re-run after the review fixes, `0gzq6r6u`: same result, upload 3,582 KiB, startup 16 ms, two `stamp ok:` lines.
+  ```
+  cf workers delete cfw-e2e-0gzplaqo-todo: exit 0
+  cf-access-policy remove: ok
+  deleted d1 database cfw-e2e-0gzplaqo-db
+  verify: worker cfw-e2e-0gzplaqo-todo: gone (workers 0 listed over 1 page(s))
+  verify: access app cfw-e2e-0gzplaqo-todo: gone (apps 0 listed over 1 page(s))
+  verify: access policies cfw-e2e-0gzplaqo-todo-service: gone (policies 0 listed over 1 page(s))
+  verify: custom domain cfw-e2e-0gzplaqo-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))
+  verify: d1 database cfw-e2e-0gzplaqo-db: gone (databases 0 listed over 1 page(s))
+  ```
+- **Failed run `0gzpjoko` (first attempt):** the deploy itself worked, but my scenario required two `stamp ok:` lines and the project I had generated printed one (cause: a stale template hive, DX F-01/F-18; the packed template is correct). The `finally` block tore down Worker, Access and D1 and verified all three by name ("gone"). Its results file contained only that failure and no smoke result, so it was deleted as misleading evidence; its facts are recorded here. The later review also found `cloudflare.config.ts` chose the deployed D1 binding from `CFW_WORKER_HOST`, so the README's deploy path would have bound the local database id.
+- **README deploy path, run as written** (`e2e todo --readme`: the harness creates Access first, then runs the README's `## Deploy` and `## Tear down` blocks unchanged in a clean shell, replacing only the three placeholder names): `0gzq0r06` failed (no `TMPDIR` in the clean shell: NuGet could not lock `/tmp/NuGetScratch`; torn down and verified, results kept), `0gzq2qy2` deployed and passed the smoke but its tear-down block failed (the block did not set `CFW_WORKER_NAME`; the harness `finally` removed everything, results kept), and **`0gzq4r0i` passed completely** (`eng/e2e/results/todo-readme-0gzq4r0i.json`: deploy block, anonymous 403, CRUD and validation smoke, tail line, tear down block exit 0, version `d1978e57`, startup 16 ms, upload 3,582 KiB, two stamp lines):
+  ```
+  README tear down block: exit 0   (Worker deleted, then the database; Access is removed by the harness afterwards)
+  cf-access-policy remove: ok
+  verify: worker cfw-e2e-0gzq4r0i-todo: gone (workers 0 listed over 1 page(s))
+  verify: access app cfw-e2e-0gzq4r0i-todo: gone (apps 0 listed over 1 page(s))
+  verify: access policies cfw-e2e-0gzq4r0i-todo-service: gone (policies 0 listed over 1 page(s))
+  verify: custom domain cfw-e2e-0gzq4r0i-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))
+  verify: d1 database cfw-e2e-0gzq4r0i-db: gone (databases 0 listed over 1 page(s))
+  ```
+- **Deviations:** the README's tear down deletes the database before the harness removes Access (planned order Worker, Access, D1), because the README is run as written; the database is not behind Access. The sample sits in `samples/Todo/src` and `samples/Todo/tests`, not the flat `samples/<Name>` plus `tests/<Name>.Tests` layout of the other samples (files outside the sample were out of scope); the test project references the packaged `Cloudflare.Workers.Testing`.
+- **Decision log:** IMP-73.

@@ -6,7 +6,7 @@
 // port, runs CRUD over HTTP and stops cf dev. Every child runs in its own process group and is killed by PID (never by name); every wait has a hard timeout.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, renameSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { after, before, describe, test } from "node:test";
@@ -14,7 +14,11 @@ import { fileURLToPath } from "node:url";
 
 const workerDir = join(dirname(fileURLToPath(import.meta.url)), "../../src/Todo.Worker");
 const cf = join(workerDir, "node_modules/.bin/cf");
-const stateDir = join(workerDir, ".cloudflare/state"); // the default local state of `cf dev` (git-ignored); `cf dev` has no working --persist-to
+// `cf dev` has no working --persist-to, so the test uses the default local state (git-ignored). A developer's own local database is moved aside first and moved back
+// afterwards; if a run is killed in between, it is still there as `.cloudflare/state.developer-backup`.
+const stateDir = join(workerDir, ".cloudflare/state");
+const backupDir = join(workerDir, ".cloudflare/state.developer-backup");
+let movedAside = false;
 const SECOND = 1000;
 const LOCAL_D1_ID = "7b5f2c0e-1d3a-4f6b-9a8e-0c1d2e3f4a5b"; // pinned in cloudflare.config.ts: `cf d1 migrations apply` takes an id, not a name
 
@@ -67,8 +71,12 @@ before(async () => {
     assert.equal(publish.code, 0, `dotnet publish failed (timedOut=${publish.timedOut}):\n${publish.output.slice(-3000)}`);
   }
 
-  // A fresh local database: every run starts with the state removed, then applies the migrations.
-  rmSync(stateDir, { recursive: true, force: true });
+  // A fresh local database: every run starts without state, then applies the migrations.
+  if (existsSync(backupDir)) throw new Error(`${backupDir} exists: a previous run was killed. Move it back to ${stateDir} (or delete it) and run again.`);
+  if (existsSync(stateDir)) {
+    renameSync(stateDir, backupDir);
+    movedAside = true;
+  }
   const migrate = await run(cf, ["d1", "migrations", "apply", LOCAL_D1_ID, "--local", "--dir", "Migrations"], 120 * SECOND);
   assert.equal(migrate.code, 0, `migrations failed (timedOut=${migrate.timedOut}):\n${migrate.output.slice(-2000)}`);
 
@@ -90,6 +98,7 @@ after(async () => {
   killGroup(dev?.pid);
   await new Promise((r) => setTimeout(r, 500));
   rmSync(stateDir, { recursive: true, force: true });
+  if (movedAside) renameSync(backupDir, stateDir);
 });
 
 /** @param {string} method @param {string} path @param {unknown} [body] */

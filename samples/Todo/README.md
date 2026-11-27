@@ -25,8 +25,8 @@ Ids stay far below 2^53, the largest integer that crosses the JavaScript boundar
 - **D1** (`Env.cs`, `Models.cs`, `Migrations/0001_init.sql`): `[D1Database]` binding, `Prepare(...).Bind(...).AllAsync<TodoItem>()`, `[D1Row]` mapping (`DueDate` is column `due_date`), `INSERT/UPDATE ... RETURNING`.
   The index `todos_completed_id (completed, id)` serves the filtered list.
 - **Validation** (`TodoValidator.cs`): plain code returning a field-to-messages dictionary; the handler turns it into problem+json (`Problem` in `Models.cs`).
-- **Logging**: one structured entry per operation, with named holes. Titles, notes and bodies are never logged.
-- **Tests**: 26 unit tests on the test kit's `D1Fake`, and a `cf dev` integration test.
+- **Logging**: exactly one structured entry per operation, success or failure, with named holes. A D1 failure logs `outcome=error` and the exception type, rethrows from the service, and the handler answers a generic 500 problem+json. Titles, notes and bodies are never logged.
+- **Tests**: 32 unit tests on the test kit's `D1Fake`, and a `cf dev` integration test.
 
 ## Logging
 
@@ -37,7 +37,23 @@ Ids stay far below 2^53, the largest integer that crosses the JavaScript boundar
 {"level":"warn","msg":"create rejected: 2 invalid field(s): title,dueDate","category":"Todo.Worker.Handlers.TodoHandlers","invocation":"inv-9","handler":"CreateTodo","props":{"Operation":"create","ErrorCount":2,"Fields":"title,dueDate"}}
 ```
 
+An unexpected D1 failure writes one `error` entry instead (level `error`, `"Outcome":"error"`, `"ExceptionType":"D1Exception"`), never the SQL values.
+
 (Lines from `npm run dev` and `cf observability tail`; the durations are measured with the injected `TimeProvider`, whose resolution in workerd is about a millisecond.)
+
+## Known workarounds in this sample
+
+Each of these is code you can delete when the SDK catches up (see `docs/dx-feedback/todo.md`):
+
+| Workaround | Where | Replace with |
+| --- | --- | --- |
+| The pinned local D1 id (`LOCAL_D1_ID`) in `cloudflare.config.ts`, repeated in `migrate:local` and the integration test, because the generated binding has no id and `cf d1 migrations apply` takes an id | `cloudflare.config.ts`, `package.json`, `tests/CfDev` | a local id on `[D1Database]`, or `migrations apply <name> --local` |
+| The hand-rolled `Problem` record and field-error convention | `Models.cs`, `Handlers/TodoHandlers.cs` | an SDK problem+json / validation helper |
+| `content-type: application/problem+json` set **after** `WriteAsJson` (which writes `application/json`) | `TodoHandlers.Problem` | `WriteAsJson(value, status, contentType)` or a problem helper |
+| `List<D1Value>` and `Bind(args.ToArray())` for optional filters (no implicit conversion for nullable values) | `TodoService.ListAsync` | nullable conversions on `D1Value` |
+| `.editorconfig` with `CFW0015 = none` in the unit-test project (JSON test literals look like secrets); hand-built JSON in the fixture because CFW0006 forbids reflection-based `JsonSerializer` in tests too | `tests/Todo.Tests` | analyzers scoped to Worker projects; a tighter CFW0015 |
+| Hand-written query parsing and body error handling (`req.Query[...]`, `JsonException` to 400) | `TodoHandlers` | typed query/body parameters |
+| `[Collection("host-bridge")]` with parallelization disabled on every test class (one fake host at a time) | `tests/Todo.Tests` | a parallel-safe `TestHost` |
 
 ## Prerequisites
 
@@ -61,25 +77,48 @@ curl 'localhost:8787/todos?completed=false&limit=10'
 ## Test
 
 ```bash
-cd samples/Todo/tests/Todo.Tests && dotnet test             # 26 unit tests, about 1 s, no workerd
+cd samples/Todo/tests/Todo.Tests && dotnet test             # 32 unit tests, about 1 s, no workerd
 cd samples/Todo/src/Todo.Worker && npm run test:cfdev       # publishes, applies migrations, runs cf dev on a random port, CRUD over HTTP, kills it by PID
 ```
 
+**The integration test uses the default local state, `.cloudflare/state`** (`cf dev` does not support `--persist-to`). If you have your own local database there, the test moves it to
+`.cloudflare/state.developer-backup` first and moves it back at the end; if a run is killed in between, move it back yourself (the next run refuses to start while the backup exists).
+
 `CFW_SKIP_PUBLISH=1` skips the publish in the integration test; `CFW_SHOW_LOGS=1` prints the Worker's log output. Every process the integration test starts runs in its own process group, is killed by PID, and every wait has a hard timeout.
 
-## Deploy and tear down
+## Deploy
+
+From the repository root (replace the three names; the custom domain line is optional, without it the Worker is served on workers.dev):
 
 ```bash
 cd samples/Todo/src/Todo.Worker
-cf d1 create --name todo-db              # note the id
-cf d1 migrations apply <id> --dir Migrations
-CFW_D1_ID=<id> npm run deploy            # predeploy: build, bundle, bundle scan, build-stamp check; then cf deploy
-cf workers delete todo-worker --force
-cf d1 delete <id>                        # delete the database last (D1 takes the id, not the name)
+export CFW_WORKER_NAME=todo-worker
+export CFW_D1_NAME=todo-db
+export CFW_WORKER_HOST=todo.example.com
+npm install
+export CFW_D1_ID=$(npx cf d1 create --name "$CFW_D1_NAME" | grep -Eio '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | head -1)
+test -n "$CFW_D1_ID"
+npx cf d1 migrations apply "$CFW_D1_ID" --dir Migrations
+npm run deploy
 ```
 
-`CFW_WORKER_NAME`, `CFW_WORKER_HOST` (custom domain) and `CFW_D1_NAME` / `CFW_D1_ID` are read by `cloudflare.config.ts`. Never run `cf deploy` directly: it skips the guards.
-The repository's deploy harness does all of this behind Cloudflare Access: `node eng/e2e/cli/e2e.mjs todo` (D1, migrations, Access, deploy, CRUD smoke, log tail, teardown by exact name).
+`npm run deploy` runs `predeploy` (build, bundle, bundle scan, build-stamp check) and then the stamp check again before `cf deploy`; never run `cf deploy` directly. `cloudflare.config.ts` reads `CFW_WORKER_NAME`, `CFW_WORKER_HOST`,
+`CFW_D1_ID` and `CFW_D1_NAME`: **a deployed run is selected by `CFW_D1_ID` / `CFW_D1_NAME`**, not by the host variable; without them the config binds the pinned local database.
+
+The repository's harness does the same behind Cloudflare Access: `node eng/e2e/cli/e2e.mjs todo` (D1, migrations, Access, deploy, CRUD smoke, log tail, teardown by exact name) and
+`node eng/e2e/cli/e2e.mjs todo --readme`, which runs the two blocks of this README unchanged in a clean shell.
+
+## Tear down
+
+Delete the Worker first, the database last. In a new shell, set `CFW_WORKER_NAME` and `CFW_D1_ID` (the id `cf d1 create` printed) first; without the name `cf` would use the config's default, `todo-worker`:
+
+```bash
+cd samples/Todo/src/Todo.Worker
+export CFW_WORKER_NAME=${CFW_WORKER_NAME:-todo-worker}
+: "${CFW_D1_ID:?set CFW_D1_ID to the database id}"
+npx cf workers delete "$CFW_WORKER_NAME" --force
+npx cf d1 delete "$CFW_D1_ID" --force
+```
 
 ## Layout
 

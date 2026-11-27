@@ -5,7 +5,13 @@
 //   3. smoke through Access: anonymous is stopped; with the service token CRUD, validation (400 problem+json), 404 problem+json and paging
 //   4. `cf observability tail` (hard timeout) captures one structured log line
 // Teardown in `finally`, in this order: Worker, Access, D1; verified by exact name. Evidence: eng/e2e/results/todo-<runid>.json.
-import { mkdirSync, writeFileSync } from "node:fs";
+//
+// `e2e todo --readme` runs the deploy path **exactly as samples/Todo/README.md writes it**: the fenced blocks under "## Deploy" and "## Tear down" run in a clean shell (empty environment
+// except PATH, HOME, USER, TMPDIR, LANG and CLOUDFLARE_*), after the harness created the Access application and policy. The only edit is what a reader does: their three names replace the README's
+// placeholders (todo-worker, todo-db, todo.example.com). The README's tear down deletes the Worker, then the database; the harness then removes Access and verifies by exact name
+// (Access goes after the database here, because the README is run as written; the D1 database is not behind Access).
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runCommand, startProcess } from "../../lib/proc.mjs";
 import { dotnetEnv } from "../../../tests/Templates.Tests/lib/templates.mjs";
@@ -29,6 +35,45 @@ function must(label, r) {
   return r.output;
 }
 
+/** The first ```bash block under a README heading. @param {string} readme @param {string} heading */
+export function readmeBlock(readme, heading) {
+  const at = readme.indexOf(`\n${heading}\n`);
+  if (at < 0) throw new Error(`README has no heading ${heading}`);
+  const m = /```bash\n([\s\S]*?)```/.exec(readme.slice(at + heading.length));
+  if (!m) throw new Error(`README has no bash block under ${heading}`);
+  return m[1];
+}
+
+/**
+ * Runs a script in a clean shell: an empty environment except PATH, HOME, USER, TMPDIR, LANG and CLOUDFLARE_* (credentials). Hard timeout; the process group is killed by PID.
+ * @param {string} script @param {string} cwd @param {number} timeoutMs @param {Record<string, string>} [extra]
+ * @returns {Promise<{ code: number | null, timedOut: boolean, output: string }>}
+ */
+function runCleanShell(script, cwd, timeoutMs, extra = {}) {
+  /** @type {Record<string, string>} */
+  const env = { PATH: process.env.PATH ?? "", HOME: process.env.HOME ?? "", USER: process.env.USER ?? "", TMPDIR: process.env.TMPDIR ?? "/tmp", LANG: "C.UTF-8", TERM: "dumb", ...extra }; // what any login shell has; TMPDIR matters (NuGet locks live there)
+  for (const [k, v] of Object.entries(process.env)) if (k.startsWith("CLOUDFLARE_") && v !== undefined) env[k] = v;
+  return new Promise((resolve) => {
+    const child = spawn("sh", ["-e", "-c", script], { cwd, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
+    let output = "";
+    let timedOut = false;
+    child.stdout.on("data", (d) => (output += d));
+    child.stderr.on("data", (d) => (output += d));
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try {
+        process.kill(-/** @type {number} */ (child.pid), "SIGKILL");
+      } catch {
+        /* gone */
+      }
+    }, timeoutMs);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, timedOut, output });
+    });
+  });
+}
+
 /** The names of a Todo run: Worker `cfw-e2e-<runid>-todo`, Access app and policy named after it, D1 `cfw-e2e-<runid>-db`. @param {string} runId */
 export function todoNames(runId) {
   const worker = workerNameFor(runId, "todo");
@@ -36,7 +81,7 @@ export function todoNames(runId) {
 }
 
 /** @param {{ log?: (l: string) => void }} [o] */
-export async function todoLeg({ log = console.log } = {}) {
+export async function todoLeg({ log = console.log, readme = false } = {}) {
   loadRepoEnv();
   const runId = newRunId();
   const run = RunManifest.create(runId, RUNS_DIR, todoNames(runId));
@@ -44,54 +89,88 @@ export async function todoLeg({ log = console.log } = {}) {
   log(`== Todo deployed leg, run ${runId}: worker ${names.worker} on ${names.host}, d1 ${names.d1}`);
   /** @type {Record<string, any>} */
   const result = { runId, worker: names.worker, host: names.host, d1: names.d1, startedAt: new Date().toISOString(), steps: {} };
+  result.mode = readme ? "readme" : "harness";
+  /** @type {(() => Promise<{ code: number | null, timedOut: boolean, output: string }>) | undefined} */
+  let readmeTeardown;
   /** @type {unknown} */
   let failure = null;
   let teardown = { ok: false, lines: /** @type {string[]} */ ([]) };
   try {
     const token = await requireServiceToken();
 
-    // ---- D1 and remote migrations ----
-    run.record("d1", names.d1, "planned");
-    const created = must("cf d1 create", await runCommand(cf, ["d1", "create", "--name", names.d1], { cwd: TODO_DIR, timeoutMs: 3 * MIN, env: process.env }));
-    run.record("d1", names.d1, "created");
-    const databaseId = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(created)?.[0];
-    if (!databaseId) throw new Error(`cf d1 create did not print a database id:\n${created.slice(-600)}`);
-    log(`d1 ${names.d1} created`);
-    const apply = () => runCommand(cf, ["d1", "migrations", "apply", databaseId, "--dir", "Migrations"], { cwd: TODO_DIR, timeoutMs: 5 * MIN, env: process.env });
-    const first = must("cf d1 migrations apply (first)", await apply());
-    const second = must("cf d1 migrations apply (second)", await apply());
-    const appliedFirst = /0001_init\.sql/.test(first) && /✅|applied|success/i.test(first);
-    const secondQuiet = !/0001_init\.sql[\s\S]*✅/.test(second);
-    result.steps.migrate = { appliedFirst, idempotent: secondQuiet, firstOutput: sanitize(first.trim().split("\n").slice(-6).join("\n")) };
-    log(`migrations: first apply ${appliedFirst ? "applied 0001_init.sql" : "UNEXPECTED"}; re-apply ${secondQuiet ? "applied nothing" : "UNEXPECTED"}`);
-    if (!appliedFirst || !secondQuiet) throw new Error("the migration did not apply once and only once");
+    if (!readme) {
+      // ---- D1 and remote migrations ----
+      run.record("d1", names.d1, "planned");
+      const created = must("cf d1 create", await runCommand(cf, ["d1", "create", "--name", names.d1], { cwd: TODO_DIR, timeoutMs: 3 * MIN, env: process.env }));
+      run.record("d1", names.d1, "created");
+      const databaseId = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(created)?.[0];
+      if (!databaseId) throw new Error(`cf d1 create did not print a database id:\n${created.slice(-600)}`);
+      log(`d1 ${names.d1} created`);
+      const apply = () => runCommand(cf, ["d1", "migrations", "apply", databaseId, "--dir", "Migrations"], { cwd: TODO_DIR, timeoutMs: 5 * MIN, env: process.env });
+      const first = must("cf d1 migrations apply (first)", await apply());
+      const second = must("cf d1 migrations apply (second)", await apply());
+      const appliedFirst = /0001_init\.sql/.test(first) && /✅|applied|success/i.test(first);
+      const secondQuiet = !/0001_init\.sql[\s\S]*✅/.test(second);
+      result.steps.migrate = { appliedFirst, idempotent: secondQuiet, firstOutput: sanitize(first.trim().split("\n").slice(-6).join("\n")) };
+      log(`migrations: first apply ${appliedFirst ? "applied 0001_init.sql" : "UNEXPECTED"}; re-apply ${secondQuiet ? "applied nothing" : "UNEXPECTED"}`);
+      if (!appliedFirst || !secondQuiet) throw new Error("the migration did not apply once and only once");
 
-    // ---- Access first, then the sample's own npm run deploy ----
-    run.record("access-policy", names.accessPolicies[0], "planned");
-    run.record("access-app", names.accessApp, "planned");
-    const access = await reconcileAccess("apply", run, token.id);
-    if (!access.ok) throw new Error(`cf-access-policy apply failed:\n${access.output.split("\n").slice(-15).join("\n")}`);
-    run.record("access-policy", names.accessPolicies[0], "created");
-    run.record("access-app", names.accessApp, "created");
-    log(`access: application ${names.accessApp} and policy ${names.accessPolicies[0]} applied (before the Worker)`);
-    run.record("worker", names.worker, "planned");
-    run.record("custom-domain", names.host, "planned");
-    const started = Date.now();
-    const deploy = await runCommand("npm", ["run", "deploy"], {
-      cwd: TODO_DIR,
-      timeoutMs: 25 * MIN,
-      env: { ...process.env, ...dotnetEnv, CloudflareTestHooks: "", CFW_WORKER_NAME: names.worker, CFW_WORKER_HOST: names.host, CFW_D1_ID: databaseId, CFW_D1_NAME: names.d1 },
-    });
-    run.record("worker", names.worker, "created");
-    run.record("custom-domain", names.host, "created");
-    if (deploy.code !== 0 || deploy.timedOut) throw new Error(`npm run deploy failed (exit ${deploy.code}):\n${deploy.output.split("\n").slice(-25).join("\n")}`);
-    const facts = parseDeployOutput(deploy.output);
-    const stampLines = deploy.output.match(/^stamp ok: [0-9a-f]{16}$/gm) ?? [];
-    const cleanScan = /^cfw-scan: runtime \S+: .*, 0 finding\(s\),/m.test(deploy.output);
-    if (stampLines.length < 1 || !cleanScan) throw new Error(`the sample's predeploy and deploy guards did not both run (stamp lines ${stampLines.length}, clean scan ${cleanScan})`);
-    const reported = await versionStartupTime(names.worker, TODO_DIR);
-    result.steps.deploy = { ...facts, deployWallMs: Date.now() - started, versionReportedStartupTimeMs: reported.startupTimeMs, stampLines: stampLines.length, cleanScan };
-    log(`deployed ${names.worker}: version ${facts.versionId}, startup ${facts.startupTimeMs} ms, upload ${facts.uploadRawKiB} KiB (gzip ${facts.uploadGzipKiB} KiB)`);
+      // ---- Access first, then the sample's own npm run deploy ----
+      run.record("access-policy", names.accessPolicies[0], "planned");
+      run.record("access-app", names.accessApp, "planned");
+      const access = await reconcileAccess("apply", run, token.id);
+      if (!access.ok) throw new Error(`cf-access-policy apply failed:\n${access.output.split("\n").slice(-15).join("\n")}`);
+      run.record("access-policy", names.accessPolicies[0], "created");
+      run.record("access-app", names.accessApp, "created");
+      log(`access: application ${names.accessApp} and policy ${names.accessPolicies[0]} applied (before the Worker)`);
+      run.record("worker", names.worker, "planned");
+      run.record("custom-domain", names.host, "planned");
+      const started = Date.now();
+      const deploy = await runCommand("npm", ["run", "deploy"], {
+        cwd: TODO_DIR,
+        timeoutMs: 25 * MIN,
+        env: { ...process.env, ...dotnetEnv, CloudflareTestHooks: "", CFW_WORKER_NAME: names.worker, CFW_WORKER_HOST: names.host, CFW_D1_ID: databaseId, CFW_D1_NAME: names.d1 },
+      });
+      run.record("worker", names.worker, "created");
+      run.record("custom-domain", names.host, "created");
+      if (deploy.code !== 0 || deploy.timedOut) throw new Error(`npm run deploy failed (exit ${deploy.code}):\n${deploy.output.split("\n").slice(-25).join("\n")}`);
+      const facts = parseDeployOutput(deploy.output);
+      const stampLines = deploy.output.match(/^stamp ok: [0-9a-f]{16}$/gm) ?? [];
+      const cleanScan = /^cfw-scan: runtime \S+: .*, 0 finding\(s\),/m.test(deploy.output);
+      if (stampLines.length < 2 || !cleanScan) throw new Error(`the sample's predeploy and deploy guards did not both run (stamp lines ${stampLines.length}, clean scan ${cleanScan})`);
+      const reported = await versionStartupTime(names.worker, TODO_DIR);
+      result.steps.deploy = { ...facts, deployWallMs: Date.now() - started, versionReportedStartupTimeMs: reported.startupTimeMs, stampLines: stampLines.length, cleanScan };
+      log(`deployed ${names.worker}: version ${facts.versionId}, startup ${facts.startupTimeMs} ms, upload ${facts.uploadRawKiB} KiB (gzip ${facts.uploadGzipKiB} KiB)`);
+    } else {
+      // ---- the README's own commands ----
+      const text = readFileSync(join(REPO_ROOT, "samples/Todo/README.md"), "utf8");
+      const substitute = (/** @type {string} */ s) => s.replaceAll("todo-worker", names.worker).replaceAll("todo-db", names.d1).replaceAll("todo.example.com", names.host);
+      run.record("d1", names.d1, "planned");
+      run.record("access-policy", names.accessPolicies[0], "planned");
+      run.record("access-app", names.accessApp, "planned");
+      const access = await reconcileAccess("apply", run, token.id);
+      if (!access.ok) throw new Error(`cf-access-policy apply failed:\n${access.output.split("\n").slice(-15).join("\n")}`);
+      run.record("access-policy", names.accessPolicies[0], "created");
+      run.record("access-app", names.accessApp, "created");
+      log(`access: application ${names.accessApp} and policy ${names.accessPolicies[0]} applied (before the Worker)`);
+      run.record("worker", names.worker, "planned");
+      run.record("custom-domain", names.host, "planned");
+      const started = Date.now();
+      const script = substitute(readmeBlock(text, "## Deploy")) + '\necho "d1-id=$CFW_D1_ID"\n';
+      const deploy = await runCleanShell(script, REPO_ROOT, 30 * MIN);
+      run.record("d1", names.d1, "created");
+      run.record("worker", names.worker, "created");
+      run.record("custom-domain", names.host, "created");
+      if (deploy.code !== 0 || deploy.timedOut) throw new Error(`the README's deploy block failed (exit ${deploy.code}):\n${deploy.output.split("\n").slice(-25).join("\n")}`);
+      const databaseId = /^d1-id=(\S+)$/m.exec(deploy.output)?.[1] ?? "";
+      const facts = parseDeployOutput(deploy.output);
+      const stampLines = deploy.output.match(/^stamp ok: [0-9a-f]{16}$/gm) ?? [];
+      const cleanScan = /^cfw-scan: runtime \S+: .*, 0 finding\(s\),/m.test(deploy.output);
+      if (stampLines.length < 2 || !cleanScan) throw new Error(`the guards did not both run (stamp lines ${stampLines.length}, clean scan ${cleanScan})`);
+      result.steps.deploy = { ...facts, deployWallMs: Date.now() - started, stampLines: stampLines.length, cleanScan, viaReadme: true };
+      log(`README deploy block ran in a clean shell: version ${facts.versionId}, startup ${facts.startupTimeMs} ms, upload ${facts.uploadRawKiB} KiB (gzip ${facts.uploadGzipKiB} KiB), ${stampLines.length} stamp lines`);
+      readmeTeardown = () => runCleanShell(substitute(readmeBlock(text, "## Tear down")), REPO_ROOT, 10 * MIN, { CFW_D1_ID: databaseId });
+    }
 
     // ---- smoke through Access ----
     const ip = async () => resolveHost(names.host);
@@ -157,6 +236,11 @@ export async function todoLeg({ log = console.log } = {}) {
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
     log(`!!! leg failed: ${String(e)}`);
   } finally {
+    if (readmeTeardown) {
+      const r = await readmeTeardown();
+      log(`README tear down block: exit ${r.code}${r.timedOut ? " (timed out)" : ""}`);
+      result.steps.readmeTeardown = { exitCode: r.code, output: sanitize(r.output.trim().split("\n").slice(-6).join("\n")) };
+    }
     try {
       teardown = await teardownRun(run, { log });
     } catch (e) {
@@ -166,7 +250,7 @@ export async function todoLeg({ log = console.log } = {}) {
     result.teardown = { ok: teardown.ok, verify: teardown.lines };
     result.finishedAt = new Date().toISOString();
     mkdirSync(RESULTS_DIR, { recursive: true });
-    const file = join(RESULTS_DIR, `todo-${runId}.json`);
+    const file = join(RESULTS_DIR, `todo-${readme ? "readme-" : ""}${runId}.json`);
     writeFileSync(file, sanitize(JSON.stringify(result, null, 2)) + "\n");
     log(`results written to ${file}`);
   }

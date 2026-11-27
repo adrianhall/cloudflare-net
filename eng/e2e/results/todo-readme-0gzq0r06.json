@@ -1,0 +1,21 @@
+{
+  "runId": "0gzq0r06",
+  "worker": "cfw-e2e-0gzq0r06-todo",
+  "host": "cfw-e2e-0gzq0r06-todo.cfapps.uk",
+  "d1": "cfw-e2e-0gzq0r06-db",
+  "startedAt": "2026-11-27T07:55:39.788Z",
+  "steps": {},
+  "mode": "readme",
+  "failure": "Error: the README's deploy block failed (exit 1):\nnpm warn install-scripts\nnpm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.\n? About to apply 1 migration(s)\nYour database may not be available to serve requests during the migration, continue?\n  Using fallback value in non-interactive context: yes\n[\n  {",
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzq0r06-todo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzq0r06-todo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzq0r06-todo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzq0r06-todo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: d1 database cfw-e2e-0gzq0r06-db: gone (databases 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T07:56:42.696Z"
+}
