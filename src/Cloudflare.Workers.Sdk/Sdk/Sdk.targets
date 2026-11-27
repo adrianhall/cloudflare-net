@@ -1,6 +1,13 @@
 <Project>
   <!-- Cloudflare.Workers.Sdk, targets part. Evaluated AFTER the user's project body. -->
 
+  <!-- CloudflareAot: remember whether it was set (CFW2012 is shown only when it was not), then default it to false (DEC-66: AOT is opt-in). -->
+  <PropertyGroup>
+    <CloudflareAotSpecified Condition="'$(CloudflareAot)' != ''">true</CloudflareAotSpecified>
+    <CloudflareAotSpecified Condition="'$(CloudflareAotSpecified)' == ''">false</CloudflareAotSpecified>
+    <CloudflareAot Condition="'$(CloudflareAot)' == ''">false</CloudflareAot>
+  </PropertyGroup>
+
   <!-- Properties that depend on user-settable values must be computed here, after the project body, and before the
        WebAssembly targets read them. -->
   <PropertyGroup Condition="'$(CloudflarePublish)' == 'true'">

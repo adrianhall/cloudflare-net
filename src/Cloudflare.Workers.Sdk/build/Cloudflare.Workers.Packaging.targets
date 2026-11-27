@@ -123,6 +123,7 @@
   <Target Name="CloudflareSizeGate" AfterTargets="CloudflarePackageWorker" Condition="'$(CloudflarePublish)' == 'true'">
     <PropertyGroup>
       <_CfwReportArgs>--worker-dir &quot;$(CloudflareWorkerDir)&quot; --reports-dir &quot;$(CloudflareReportsDir)&quot; --budget-kb $(CloudflareSizeBudgetKB) --budget-mode $(CloudflareSizeBudgetMode) --runtime-version &quot;$(_CfwRuntimeVersion)&quot;</_CfwReportArgs>
+      <_CfwReportArgs>$(_CfwReportArgs) --startup-budget-ms $(CloudflareStartupBudgetMs)</_CfwReportArgs>
       <_CfwReportArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwReportArgs) --aot</_CfwReportArgs>
       <_CfwReportArgs Condition="'$(CloudflareAssetBudgets)' != ''">$(_CfwReportArgs) --asset-budgets &quot;$(CloudflareAssetBudgets)&quot;</_CfwReportArgs>
       <_CfwReportArgs Condition="'$(CloudflareSizeBaseline)' != ''">$(_CfwReportArgs) --baseline &quot;$(CloudflareSizeBaseline)&quot;</_CfwReportArgs>

@@ -11,6 +11,7 @@ import { teardownRun } from "../lib/teardown.mjs";
 import { cfApiList } from "../lib/cloudflare.mjs";
 import { assertNotHooksBuild, parseDeployOutput, startupGate } from "../lib/deploy.mjs";
 import { describeIdentity, failureIdentity, percentile, summarize } from "../lib/measure.mjs";
+import { BUDGETS } from "../../lib/budgets.mjs";
 import { OWNED_NAME, RunManifest, namesFor, newRunId, workerNameFor } from "../lib/run.mjs";
 
 const host = (/** @type {string} */ w) => `${w}.example.test`;
@@ -102,8 +103,10 @@ describe("access config and statistics", () => {
     assert.deepEqual(summarize([1, 2, 3, 4]), { n: 4, min: 1, p50: 2.5, p95: 3.85, max: 4, mean: 2.5 });
   });
 
-  test("the startup gate is warn at 60 and fail at 120 (JIT)", () => {
-    assert.deepEqual([startupGate(20), startupGate(60), startupGate(61), startupGate(120), startupGate(121), startupGate(null)], ["pass", "pass", "warn", "warn", "fail", "unknown"]);
+  test("the startup gate is one gate of 500 ms for JIT and AOT, with no warn band (IMP-78)", () => {
+    assert.deepEqual([startupGate(20), startupGate(121), startupGate(200), startupGate(500), startupGate(501), startupGate(null)], ["pass", "pass", "pass", "pass", "fail", "unknown"]);
+    assert.equal(BUDGETS.startupMs, 500);
+    assert.equal(BUDGETS.coldCpuMs, 15000);
   });
 
   test("cf deploy output is parsed", () => {

@@ -3,8 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>CounterApp</RootNamespace>
-    <!-- Orders-class budget; the measured size is in the size report and docs/dev/worklog.md. -->
-    <CloudflareSizeBudgetKB>9216</CloudflareSizeBudgetKB>
     <!-- Measurement build of the DO cold-start decision data: a first event without storage use. Never deployed outside e2e perf. -->
     <DefineConstants Condition="'$(CfwPerfNoSql)' == 'true'">$(DefineConstants);CFW_PERF_NOSQL</DefineConstants>
   </PropertyGroup>

@@ -43,7 +43,7 @@ public class DefaultsTests
             ["WasmBuildNative"] = "true", ["WasmBundlerFriendlyBootConfig"] = "true", ["GenerateDocumentationFile"] = "true", ["Nullable"] = "enable",
             ["ImplicitUsings"] = "enable", ["LangVersion"] = "latest", ["EnableTrimAnalyzer"] = "true", ["EnableAotAnalyzer"] = "true", ["OutputType"] = "Exe",
             ["AllowUnsafeBlocks"] = "true", ["EmitCompilerGeneratedFiles"] = "true", ["CloudflareAot"] = "false", ["CloudflareAotHint"] = "true",
-            ["CloudflareSizeBudgetKB"] = "16384", ["CloudflareSizeBudgetMode"] = "Error", ["CloudflareGcNurseryMB"] = "2", ["CloudflareLockTimeoutMs"] = "30000",
+            ["CloudflareSizeBudgetKB"] = "32768", ["CloudflareSizeBudgetMode"] = "Error", ["CloudflareGcNurseryMB"] = "2", ["CloudflareLockTimeoutMs"] = "30000",
             ["CloudflareHoldTimeoutMs"] = "60000", ["CloudflareAllowUntestedRuntime"] = "false", ["CloudflareMaxBodyBytes"] = "4194304", ["CloudflareMaxOutboundParkMs"] = "30000", ["CloudflareDetailedErrors"] = "false",
             ["CloudflareConfigFragmentPath"] = "cloudflare.dotnet.ts", ["CloudflareTestHooks"] = "false", ["CloudflareVerifyGeneratedConfig"] = "false", ["CloudflarePublish"] = "true", ["CloudflareSdkVersion"] = Repo.Version,
         };
@@ -69,13 +69,13 @@ public class DefaultsTests
     public void Properties_set_in_the_project_override_the_defaults()
     {
         using var project = FixtureProject.Create("overrides", withHandlers: false,
-            projectAttributes: "<InvariantGlobalization>false</InvariantGlobalization><TrimMode>partial</TrimMode><CloudflareAot>true</CloudflareAot><CloudflareSizeBudgetKB>9216</CloudflareSizeBudgetKB><CloudflareWorkerDir>$(MSBuildProjectDirectory)/out/w</CloudflareWorkerDir><CloudflareLockTimeoutMs>1234</CloudflareLockTimeoutMs>");
+            projectAttributes: "<InvariantGlobalization>false</InvariantGlobalization><TrimMode>partial</TrimMode><CloudflareAot>true</CloudflareAot><CloudflareSizeBudgetKB>20480</CloudflareSizeBudgetKB><CloudflareWorkerDir>$(MSBuildProjectDirectory)/out/w</CloudflareWorkerDir><CloudflareLockTimeoutMs>1234</CloudflareLockTimeoutMs>");
         var p = Evaluate(project, "-p:CloudflarePublish=true");
         Assert.Equal("false", p["InvariantGlobalization"]);
         Assert.Equal("partial", p["TrimMode"]);
         Assert.Equal("true", p["RunAOTCompilation"]);
         Assert.Equal("true", p["WasmBuildNative"]); // AOT needs the relink
-        Assert.Equal("9216", p["CloudflareSizeBudgetKB"]);
+        Assert.Equal("20480", p["CloudflareSizeBudgetKB"]);
         Assert.Equal(project.Path_("out", "w"), p["CloudflareWorkerDir"]);
         Assert.Equal("1234", p["CloudflareLockTimeoutMs"]);
     }

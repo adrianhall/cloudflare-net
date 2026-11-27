@@ -27,7 +27,7 @@ after(() => {
 
 /** @param {boolean} aot @param {string[]} [extra] */
 async function publishMode(aot, extra = []) {
-  const p = await publish(project.worker, [...(aot ? ["-p:CloudflareAot=true", "-p:CloudflareSizeBudgetKB=16384"] : ["-p:CloudflareAot=false"]), ...extra]);
+  const p = await publish(project.worker, [...(aot ? ["-p:CloudflareAot=true"] : ["-p:CloudflareAot=false"]), ...extra]);
   assert.ok(p.ok, p.tail);
   assert.doesNotMatch(p.output, /CFW2017/);
   const manifest = JSON.parse(readFileSync(join(project.worker, "bin/worker/dotnet/stage-manifest.json"), "utf8"));
@@ -68,7 +68,7 @@ describe("MT-AOT-SWITCH", () => {
       worker.stop();
     }
     // And back: an AOT publish with --no-build after the interpreter one.
-    const q = await publish(project.worker, ["--no-build", "-p:CloudflareAot=true", "-p:CloudflareSizeBudgetKB=16384"]);
+    const q = await publish(project.worker, ["--no-build", "-p:CloudflareAot=true"]);
     assert.ok(q.ok, q.tail);
     assert.equal(JSON.parse(readFileSync(join(project.worker, "bin/worker/dotnet/stage-manifest.json"), "utf8")).aot, true);
   });
@@ -78,7 +78,7 @@ describe("MT-AOT-SWITCH", () => {
     mkdirSync(outside, { recursive: true });
     writeFileSync(join(outside, "keep.txt"), "not ours");
     const arg = `-p:PublishDir=${outside}`;
-    const a = await publish(project.worker, ["-p:CloudflareAot=true", "-p:CloudflareSizeBudgetKB=16384", arg]);
+    const a = await publish(project.worker, ["-p:CloudflareAot=true", arg]);
     assert.ok(a.ok, a.tail);
     const b = await publish(project.worker, ["-p:CloudflareAot=false", arg]);
     assert.ok(b.ok, b.tail);

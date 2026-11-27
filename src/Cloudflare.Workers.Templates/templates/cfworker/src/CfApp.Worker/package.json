@@ -9,7 +9,8 @@
     "nodecompat": "node bin/worker.reports/tools/cfw-nodecompat.mjs .cloudflare/output",
     "dev": "cf dev",
     "predeploy": "npm run build && npm run bundle && npm run scan && npm run nodecompat && node bin/worker.reports/tools/verify-stamp.mjs",
-    "deploy": "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production"__MIGRATE_SCRIPT__
+    "deploy": "node bin/worker.reports/tools/verify-stamp.mjs && cf deploy --prebuilt --mode production",
+    "postdeploy": "node bin/worker.reports/tools/cfw-startup.mjs .cloudflare/output"__MIGRATE_SCRIPT__
   },
   "devDependencies": {
     "cf": "1.0.0-rc.5",

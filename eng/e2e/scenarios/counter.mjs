@@ -6,6 +6,7 @@ import { Agent } from "node:https";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { BUDGETS, REFERENCE } from "../../lib/budgets.mjs";
 import { accessThenDeploy, cfDeploy, predeployStamp, publishSample, scanWranglerBundle, versionStartupTime } from "../lib/deploy.mjs";
 import { COUNTER_DIR, RESULTS_DIR, RUNS_DIR, hostnameFor, loadRepoEnv } from "../lib/env.mjs";
 import { httpsRequest, waitFor } from "../lib/http.mjs";
@@ -16,9 +17,9 @@ import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 import { listAll } from "../lib/verify.mjs";
 
-/** §5.2 / DEC-37 budgets: DO activation CPU 310 / wall 760, chain CPU 510 / wall 960. */
-export const DO_COLD_BUDGET = { cpuMs: 310, wallMs: 760 };
-export const CHAIN_COLD_BUDGET = { cpuMs: 510, wallMs: 960 };
+/** IMP-78 budgets: the CPU of a cold DO activation and of a cold chain is <= 15 s; HTTP and DO wall time have no gate (measured and reported; the S2-derived 310 / 510 ms and 760 / 960 ms are `reference` only). */
+export const DO_COLD_BUDGET = { cpuMs: BUDGETS.coldCpuMs, wallMs: null, reference: { cpuMs: REFERENCE.coldCpuMs.doActivation, wallMs: REFERENCE.coldWallMs.doActivation } };
+export const CHAIN_COLD_BUDGET = { cpuMs: BUDGETS.coldCpuMs, wallMs: null, reference: { cpuMs: REFERENCE.coldCpuMs.chain, wallMs: REFERENCE.coldWallMs.chain } };
 const NEST_URL = "https://cloudflare.com/cdn-cgi/trace";
 
 /** @param {{ coldRuns?: number, bursts?: number, ks?: number[], kinds?: string[], log?: (l: string) => void }} [o] `kinds`: which cold measurements to run (default both) */
@@ -244,12 +245,10 @@ async function measureCold({ kind, run, runId, stamp, token, runs, log }) {
   const sampleRaw = used.length ? null : events.find((e) => e.executionModel === "durableObject")?.rawWorkers ?? null;
   const verdict = {
     cpuP95WithinBudget: cpu.p95 !== null && cpu.p95 <= budget.cpuMs,
-    wallP95WithinBudget: wall.p95 !== null && wall.p95 <= budget.wallMs,
     cpuMaxWithinBudget: cpu.max !== null && cpu.max <= budget.cpuMs,
-    wallMaxWithinBudget: wall.max !== null && wall.max <= budget.wallMs,
   };
   const cpuWhat = kind === "do" ? "the first RPC event's CPU of the Durable Object" : "Worker + the Durable Object's first RPC CPU";
-  log(`${label}: n=${used.length} valid; ${cpuWhat} p50 ${cpu.p50} / p95 ${cpu.p95} / max ${cpu.max} ms (budget ${budget.cpuMs}); Worker wall p50 ${wall.p50} / p95 ${wall.p95} / max ${wall.max} ms (budget ${budget.wallMs}); Worker-only CPU p50 ${workerCpu.p50}, all-invocation CPU p50 ${totalCpu.p50} / max ${totalCpu.max}`);
+  log(`${label}: n=${used.length} valid; ${cpuWhat} p50 ${cpu.p50} / p95 ${cpu.p95} / max ${cpu.max} ms (budget ${budget.cpuMs}); Worker wall p50 ${wall.p50} / p95 ${wall.p95} / max ${wall.max} ms (reported, no gate); Worker-only CPU p50 ${workerCpu.p50}, all-invocation CPU p50 ${totalCpu.p50} / max ${totalCpu.max}`);
   if (sampleRaw) log(`no Durable Object events matched; a DO event looks like: ${JSON.stringify(sampleRaw).slice(0, 700)}`);
   return {
     scenario: label,

@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { RESULTS_DIR } from "../lib/env.mjs";
+import { BUDGETS, REFERENCE } from "../../lib/budgets.mjs";
 import { accessThenDeploy, predeployStamp, publishSample, scanWranglerBundle, smoke, startupGate, versionStartupTime } from "../lib/deploy.mjs";
 import { RunManifest, newRunId } from "../lib/run.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
@@ -32,9 +33,9 @@ export async function helloLeg({ coldRuns = 10, bursts = 50, log = console.log }
     const versionReported = await versionStartupTime(run.names.worker);
     result.steps.deploy = { versionId: deploy.versionId, startupTimeMs: deploy.startupTimeMs, versionReportedStartupTimeMs: versionReported.startupTimeMs, uploadRawKiB: deploy.uploadRawKiB, uploadGzipKiB: deploy.uploadGzipKiB, deployWallMs: deploy.deployWallMs };
     const startupMs = versionReported.startupTimeMs ?? deploy.startupTimeMs;
-    result.steps.startupGate = { startupTimeMs: startupMs, gate: startupGate(startupMs), warnMs: 60, failMs: 120 };
-    log(`startup gate: ${startupMs} ms -> ${result.steps.startupGate.gate} (warn 60 / fail 120)`);
-    if (result.steps.startupGate.gate === "fail") throw new Error(`Worker Startup Time ${startupMs} ms exceeds the 120 ms gate`);
+    result.steps.startupGate = { startupTimeMs: startupMs, gate: startupGate(startupMs), failMs: BUDGETS.startupMs, reference: REFERENCE.startupMs };
+    log(`startup gate: ${startupMs} ms -> ${result.steps.startupGate.gate} (gate ${BUDGETS.startupMs} ms)`);
+    if (result.steps.startupGate.gate === "fail") throw new Error(`Worker Startup Time ${startupMs} ms exceeds the ${BUDGETS.startupMs} ms gate`);
     result.steps.smoke = await smoke(run.names.host, token, log);
     if (!result.steps.smoke.ok) throw new Error("smoke checks failed");
     result.steps.ptCold = await ptColdHello({ run, token, runs: coldRuns, log });

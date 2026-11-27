@@ -25,7 +25,7 @@ public class NodeCompatTests
 
     private static ProcessRunner.Result PublishWith(string config)
     {
-        using var project = FixtureProject.Create("nodecompat", "", projectAttributes: "<CloudflareSizeBudgetKB>6144</CloudflareSizeBudgetKB>");
+        using var project = FixtureProject.Create("nodecompat", "");
         File.WriteAllText(project.Path_("cloudflare.config.ts"), config);
         return project.Dotnet("publish", "-c", "Release", "--nologo");
     }

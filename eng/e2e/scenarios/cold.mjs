@@ -3,13 +3,14 @@
 // runs the platform numbers (CPU time, wall time per invocation) are read from Workers Logs (events appear 10-40 s late: poll), matched by
 // the run's `rid` query parameter and checked against the deployed version (`scriptVersion`). Runs whose first request was not the first
 // in a fresh isolate (x-isolate-request != 1) or was answered by the previous version are excluded and replaced.
+import { BUDGETS, REFERENCE } from "../../lib/budgets.mjs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { cfDeploy } from "../lib/deploy.mjs";
 import { httpsRequest } from "../lib/http.mjs";
 import { queryInvocationEvents, resolveHost, summarize } from "../lib/measure.mjs";
 
-/** Hello cold budget (spec §5.2, DEC-37): platform CPU <= 520 ms, wall <= 600 ms (the fail line is 900 ms wall). */
-export const HELLO_COLD_BUDGET = { cpuMs: 520, wallMs: 600, failWallMs: 900 };
+/** Hello cold budget (IMP-78): platform CPU <= 15 s. Wall time has no gate: it is measured and reported (the S2-derived 520 ms CPU / 600 ms wall are `reference` only). */
+export const HELLO_COLD_BUDGET = { cpuMs: BUDGETS.coldCpuMs, wallMs: null, reference: { cpuMs: REFERENCE.coldCpuMs.hello, wallMs: REFERENCE.coldWallMs.hello } };
 
 /**
  * @param {{ run: import("../lib/run.mjs").RunManifest, token: { clientId: string, clientSecret: string }, runs?: number, maxAttempts?: number, warmRequests?: number, pollMinutes?: number, log?: (l: string) => void }} o
@@ -65,11 +66,9 @@ export async function ptColdHello({ run, token, runs = 10, maxAttempts = 16, war
   const excluded = records.filter((r) => !used.includes(r)).map((r) => ({ run: r.run, why: r.status !== 200 ? `HTTP ${r.status}` : !r.firstInIsolate ? "not the first request in a fresh isolate" : !r.event ? "no platform event found" : "answered by another version" }));
   const verdict = {
     cpuP95WithinBudget: cpu.p95 !== null && cpu.p95 <= HELLO_COLD_BUDGET.cpuMs,
-    wallP95WithinBudget: wall.p95 !== null && wall.p95 <= HELLO_COLD_BUDGET.wallMs,
     cpuMaxWithinBudget: cpu.max !== null && cpu.max <= HELLO_COLD_BUDGET.cpuMs,
-    wallMaxWithinBudget: wall.max !== null && wall.max <= HELLO_COLD_BUDGET.wallMs,
   };
-  log(`PT-COLD hello: n=${used.length} valid runs; CPU p50 ${cpu.p50} / p95 ${cpu.p95} / max ${cpu.max} ms (budget ${HELLO_COLD_BUDGET.cpuMs}); wall p50 ${wall.p50} / p95 ${wall.p95} / max ${wall.max} ms (budget ${HELLO_COLD_BUDGET.wallMs}); warm CPU p50 ${warmCpu.p50} ms`);
+  log(`PT-COLD hello: n=${used.length} valid runs; CPU p50 ${cpu.p50} / p95 ${cpu.p95} / max ${cpu.max} ms (budget ${HELLO_COLD_BUDGET.cpuMs}); wall p50 ${wall.p50} / p95 ${wall.p95} / max ${wall.max} ms (no wall gate); warm CPU p50 ${warmCpu.p50} ms`);
   return {
     scenario: "PT-COLD hello (JIT)",
     budget: HELLO_COLD_BUDGET,

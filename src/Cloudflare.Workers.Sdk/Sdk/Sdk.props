@@ -32,6 +32,9 @@
   </PropertyGroup>
   <ItemGroup>
     <CompilerVisibleProperty Include="CloudflareWorkerProject" />
+    <!-- For CFW2012 (the AOT hint): whether CloudflareAot was set by the project or the command line, and whether the hint is switched off. -->
+    <CompilerVisibleProperty Include="CloudflareAotSpecified" />
+    <CompilerVisibleProperty Include="CloudflareAotHint" />
   </ItemGroup>
 
   <!-- With a host RID the WebAssembly props do not import StaticWebAssets, yet its targets do: import the props ourselves.
@@ -63,9 +66,12 @@
 
   <!-- Public Cloudflare* properties (spec §9.1). -->
   <PropertyGroup>
-    <CloudflareAot Condition="'$(CloudflareAot)' == ''">false</CloudflareAot>
+    <!-- CloudflareAot defaults to false in Sdk.targets, after the project body, so that `CloudflareAotSpecified` can tell an explicit value from the default (the CFW2012 hint). -->
     <CloudflareAotHint Condition="'$(CloudflareAotHint)' == ''">true</CloudflareAotHint>
-    <CloudflareSizeBudgetKB Condition="'$(CloudflareSizeBudgetKB)' == ''">16384</CloudflareSizeBudgetKB>
+    <!-- 32 MiB uncompressed: 50 % of the documented upload limit (IMP-78, a user decision), JIT and AOT alike. -->
+    <CloudflareSizeBudgetKB Condition="'$(CloudflareSizeBudgetKB)' == ''">32768</CloudflareSizeBudgetKB>
+    <!-- The deploy-time startup gate (CFW2002): one gate of 500 ms, JIT and AOT (IMP-78, a user decision). -->
+    <CloudflareStartupBudgetMs Condition="'$(CloudflareStartupBudgetMs)' == ''">500</CloudflareStartupBudgetMs>
     <CloudflareSizeBudgetMode Condition="'$(CloudflareSizeBudgetMode)' == ''">Error</CloudflareSizeBudgetMode>
     <CloudflareGcNurseryMB Condition="'$(CloudflareGcNurseryMB)' == ''">2</CloudflareGcNurseryMB>
     <CloudflareLockTimeoutMs Condition="'$(CloudflareLockTimeoutMs)' == ''">30000</CloudflareLockTimeoutMs>

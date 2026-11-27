@@ -1,6 +1,7 @@
 // Publishing, the Wrangler-bundle scan, the predeploy stamp check, the Access-first deploy and the smoke checks (ET-QUICKSTART, spec §14.9).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BUDGETS } from "../../lib/budgets.mjs";
 import { runCommand } from "../../lib/proc.mjs";
 import { reconcileAccess } from "./access.mjs";
 import { SAMPLE_DIR, REPO_ROOT, loadRepoEnv } from "./env.mjs";
@@ -98,10 +99,10 @@ export async function versionStartupTime(worker, dir = SAMPLE_DIR) {
   return { startupTimeMs: m ? Number(m[1]) : null, raw: m ? undefined : out.slice(-600) };
 }
 
-/** The startup gate (DEC-34, spec §5.2): warn 60 ms, fail 120 ms for JIT builds. @param {number | null} ms */
-export function startupGate(ms, { warn = 60, fail = 120 } = {}) {
+/** The startup gate (IMP-78, the user's decision): one gate of 500 ms for JIT and AOT builds; there is no warn band. @param {number | null} ms */
+export function startupGate(ms, { fail = BUDGETS.startupMs } = {}) {
   if (ms === null || !Number.isFinite(ms)) return "unknown";
-  return ms > fail ? "fail" : ms > warn ? "warn" : "pass";
+  return ms > fail ? "fail" : "pass";
 }
 
 /** Access first (DEC-63): reconcile the application and policy, then deploy. @param {import("./run.mjs").RunManifest} run @param {string} tokenId @param {string} message @param {(l: string) => void} [log] @param {Parameters<typeof cfDeploy>[2]} [deployOptions] */

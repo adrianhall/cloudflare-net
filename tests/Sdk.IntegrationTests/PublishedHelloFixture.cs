@@ -17,7 +17,7 @@ public sealed class PublishedHelloFixture : IAsyncLifetime
 
     public ValueTask InitializeAsync()
     {
-        Project = FixtureProject.Create("hello", "", projectAttributes: "<CloudflareSizeBudgetKB>6144</CloudflareSizeBudgetKB>");
+        Project = FixtureProject.Create("hello", "");
         PublishResult = Project.Dotnet("publish", "-c", "Release", "--nologo");
         return ValueTask.CompletedTask;
     }
