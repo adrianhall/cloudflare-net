@@ -121,59 +121,80 @@ export function inspectAssembly(bytes) {
 }
 
 /**
- * Per-assembly body counts of a folder, for the stage manifest and the guard.
+ * Per-assembly body counts of the named files of a folder, for the stage manifest and the guard. A file that is not a readable managed assembly is reported with `invalid` (the guard fails
+ * closed on it: it never skips what it cannot read).
  * @param {string} dir
- * @returns {Record<string, { methods: number, stripped: number }>}
+ * @param {string[]} [names] the files to read (default: every *.dll and *.bin of the folder)
+ * @returns {Record<string, { methods: number, stripped: number, invalid?: string }>}
  */
-export function summarizeIl(dir) {
-  /** @type {Record<string, { methods: number, stripped: number }>} */
+export function summarizeIl(dir, names = readdirSync(dir).filter((f) => f.endsWith(".dll") || f.endsWith(".bin"))) {
+  /** @type {Record<string, { methods: number, stripped: number, invalid?: string }>} */
   const out = {};
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".dll") || f.endsWith(".bin")).sort()) {
+  for (const name of [...names].sort()) {
     const bytes = readFileSync(join(dir, name));
-    if (bytes[0] !== 0x4d || bytes[1] !== 0x5a) continue;
-    const r = inspectAssembly(bytes);
-    out[name] = { methods: r.methods, stripped: r.stripped };
+    if (bytes[0] !== 0x4d || bytes[1] !== 0x5a) {
+      out[name] = { methods: 0, stripped: 0, invalid: "not a PE file (no MZ header)" };
+      continue;
+    }
+    try {
+      const r = inspectAssembly(bytes);
+      out[name] = { methods: r.methods, stripped: r.stripped };
+    } catch (e) {
+      out[name] = { methods: 0, stripped: 0, invalid: String(/** @type {any} */ (e)?.message ?? e) };
+    }
   }
   return out;
 }
 
-/** The assemblies an AOT build always compiles: the runtime library, the entry assembly of the Worker and the SDK's own runtime. */
-const AOT_ALWAYS = ["System.Private.CoreLib", "Cloudflare.Workers"];
+/** The assemblies an AOT build always compiles: the runtime library and the SDK's own runtime (the entry assembly of the Worker is added by the caller). */
+// "aot-instances" (the AOT compiler's module of shared generic instances) is not an assembly and is dropped by cfw-stage.
+const ALWAYS = ["System.Private.CoreLib", "Cloudflare.Workers"];
 
 /**
- * The CFW2017 guard. Interpreter (JIT) bundle: no assembly may have a stripped method body (those come from an AOT build and the Worker cannot start). AOT bundle (with ILStrip on, the
- * default): the assemblies the AOT compiler always compiles (CoreLib, Cloudflare.Workers, the entry assembly) must be the stripped ones; an AOT bundle holding their IL is a mix of
- * builds and its AOT code would not match the assemblies.
- * @param {Record<string, { methods: number, stripped: number }>} summary from summarizeIl
- * @param {{ aot: boolean, entry?: string, stripIl: boolean }} o
+ * The CFW2017 guard; it fails closed: an unreadable file, an expected assembly that is absent, or an AOT manifest that does not match is an error, never a skip.
+ * - Every file must be a readable managed assembly.
+ * - The runtime library, Cloudflare.Workers and (when named) the entry assembly must be in the bundle.
+ * - Interpreter (JIT) bundle: no assembly may have a stripped method body (those come from an AOT build and the Worker cannot start).
+ * - AOT bundle: the AOT manifest (`aotModules`: the assemblies the AOT compiler produced code for, read by the build from the AOT intermediates) must be non-empty and every module must be in
+ *   the bundle; with ILStrip on (the default) the runtime library, Cloudflare.Workers and the entry assembly must be the stripped ones; an AOT bundle holding their IL is a mix of builds
+ *   and its AOT code would not match the assemblies.
+ * @param {Record<string, { methods: number, stripped: number, invalid?: string }>} summary from summarizeIl
+ * @param {{ aot: boolean, entry?: string, stripIl: boolean, aotModules?: string[] }} o
  * @returns {{ name: string, message: string }[]}
  */
-export function checkIl(summary, { aot, entry, stripIl }) {
+export function checkIl(summary, { aot, entry, stripIl, aotModules = [] }) {
   /** @type {{ name: string, message: string }[]} */
   const errors = [];
   const base = (/** @type {string} */ n) => n.replace(/\.(bin|dll)$/, "");
+  const find = (/** @type {string} */ want) => Object.entries(summary).find(([n]) => base(n) === want);
+  const clean = "Delete the obj and bin folders of the project (or run dotnet clean) and publish again.";
+  for (const [name, v] of Object.entries(summary)) {
+    if (v.invalid) errors.push({ name, message: `${name} is not a readable managed assembly (${v.invalid}); the bundle cannot be checked for stripped IL. ${clean}` });
+  }
+  const expected = [...ALWAYS, ...(entry ? [entry] : [])];
+  for (const want of expected) {
+    if (!find(want)) errors.push({ name: `${want}.bin`, message: `the bundle has no ${want} assembly although every Worker needs it. ${clean}` });
+  }
   if (!aot) {
     for (const [name, v] of Object.entries(summary)) {
-      if (v.stripped > 0) {
+      if (!v.invalid && v.stripped > 0) {
         errors.push({
           name,
-          message: `the interpreter bundle contains the IL-stripped assembly ${name} (${v.stripped} of ${v.methods} method bodies are empty): it comes from an AOT build's intermediates and the Worker would fail to start. Delete the obj and bin folders of the project (or run dotnet clean) and publish again; CloudflareAot=${aot} must not reuse AOT output.`,
+          message: `the interpreter bundle contains the IL-stripped assembly ${name} (${v.stripped} of ${v.methods} method bodies are empty): it comes from an AOT build's intermediates and the Worker would fail to start. ${clean} CloudflareAot=false must not reuse AOT output.`,
         });
       }
     }
     return errors;
   }
+  if (aotModules.length === 0) errors.push({ name: "dotnet.native.wasm", message: `the AOT bundle (CloudflareAot=true) has an empty AOT manifest: the AOT compiler produced no module, so the bundle is not an AOT build. ${clean}` });
+  for (const module of aotModules.map(base)) {
+    if (!find(module)) errors.push({ name: `${module}.bin`, message: `the AOT manifest names ${module}, which is not in the bundle: the AOT code and the assemblies come from different builds. ${clean}` });
+  }
   if (!stripIl) return errors;
-  const expected = [...AOT_ALWAYS, ...(entry ? [entry] : [])];
   for (const want of expected) {
-    const found = Object.entries(summary).find(([n]) => base(n) === want);
-    if (!found) continue;
-    const [name, v] = found;
-    if (v.stripped === 0) {
-      errors.push({
-        name,
-        message: `the AOT bundle (CloudflareAot=true) contains ${name} with its IL (no stripped method body) although the AOT compiler compiles it: the bundle mixes assemblies of an interpreter build with AOT code. Delete the obj and bin folders of the project (or run dotnet clean) and publish again.`,
-      });
+    const found = find(want);
+    if (found && !found[1].invalid && found[1].stripped === 0) {
+      errors.push({ name: found[0], message: `the AOT bundle (CloudflareAot=true) contains ${found[0]} with its IL (no stripped method body) although the AOT compiler compiles it: the bundle mixes assemblies of an interpreter build with AOT code. ${clean}` });
     }
   }
   return errors;

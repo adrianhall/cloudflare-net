@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { FRAMEWORK, hostDir, mutatedPublish, publishDir, tool } from "./support.mjs";
+import { FRAMEWORK, hostDir, mutatedPublish, publishDir, tempDir, tool } from "./support.mjs";
 
 const il = await tool("cfw-il.mjs");
 const stageModule = await tool("cfw-stage.mjs");
@@ -37,22 +37,48 @@ describe("checkIl (the CFW2017 rules)", () => {
   const summary = (/** @type {Record<string, number>} */ strippedOf) => Object.fromEntries(Object.entries(strippedOf).map(([k, v]) => [k, { methods: 100, stripped: v }]));
 
   test("interpreter bundle: any stripped assembly is an error naming it", () => {
-    const errors = il.checkIl(summary({ "Counter.bin": 0, "System.Collections.bin": 3 }), { aot: false, stripIl: true });
+    const errors = il.checkIl(summary({ "Counter.bin": 0, "System.Collections.bin": 3, "System.Private.CoreLib.bin": 0, "Cloudflare.Workers.bin": 0 }), { aot: false, stripIl: true });
     assert.equal(errors.length, 1);
     assert.equal(errors[0].name, "System.Collections.bin");
     assert.match(errors[0].message, /IL-stripped assembly System\.Collections\.bin \(3 of 100/);
   });
 
   test("AOT bundle: the always-compiled assemblies and the entry assembly must be the stripped ones; others may keep IL", () => {
-    const ok = il.checkIl(summary({ "System.Private.CoreLib.bin": 60, "Cloudflare.Workers.bin": 70, "Counter.bin": 75, "System.Collections.bin": 0 }), { aot: true, entry: "Counter", stripIl: true });
+    const ok = il.checkIl(summary({ "System.Private.CoreLib.bin": 60, "Cloudflare.Workers.bin": 70, "Counter.bin": 75, "System.Collections.bin": 0 }), { aot: true, entry: "Counter", stripIl: true, aotModules: ["Counter", "System.Private.CoreLib"] });
     assert.deepEqual(ok, []);
-    const mixed = il.checkIl(summary({ "System.Private.CoreLib.bin": 60, "Cloudflare.Workers.bin": 70, "Counter.bin": 0 }), { aot: true, entry: "Counter", stripIl: true });
+    const mixed = il.checkIl(summary({ "System.Private.CoreLib.bin": 60, "Cloudflare.Workers.bin": 70, "Counter.bin": 0 }), { aot: true, entry: "Counter", stripIl: true, aotModules: ["Counter"] });
     assert.deepEqual(mixed.map((e) => e.name), ["Counter.bin"]);
     assert.match(mixed[0].message, /AOT bundle.*contains Counter\.bin with its IL/);
   });
 
-  test("AOT bundle with WasmStripILAfterAOT=false keeps every IL and is not an error", () => {
-    assert.deepEqual(il.checkIl(summary({ "System.Private.CoreLib.bin": 0, "Counter.bin": 0 }), { aot: true, entry: "Counter", stripIl: false }), []);
+  test("AOT bundle with WasmStripILAfterAOT=false keeps every IL; the AOT manifest must still match the bundle", () => {
+    const keep = summary({ "System.Private.CoreLib.bin": 0, "Cloudflare.Workers.bin": 0, "Counter.bin": 0 });
+    assert.deepEqual(il.checkIl(keep, { aot: true, entry: "Counter", stripIl: false, aotModules: ["Counter", "System.Private.CoreLib.dll"] }), []);
+    const empty = il.checkIl(keep, { aot: true, entry: "Counter", stripIl: false });
+    assert.match(empty[0].message, /empty AOT manifest/);
+    const foreign = il.checkIl(keep, { aot: true, entry: "Counter", stripIl: false, aotModules: ["Counter", "Other.Assembly"] });
+    assert.deepEqual(foreign.map((e) => e.name), ["Other.Assembly.bin"]);
+  });
+
+  test("it fails closed: an expected assembly that is absent and a file that is not a managed assembly are errors", () => {
+    const missing = il.checkIl(summary({ "Cloudflare.Workers.bin": 0, "Counter.bin": 0 }), { aot: false, entry: "Counter", stripIl: true });
+    assert.deepEqual(missing.map((e) => e.name), ["System.Private.CoreLib.bin"]);
+    const bad = il.checkIl({ ...summary({ "System.Private.CoreLib.bin": 0, "Cloudflare.Workers.bin": 0, "Counter.bin": 0 }), "Junk.bin": { methods: 0, stripped: 0, invalid: "not a PE file (no MZ header)" } }, { aot: false, entry: "Counter", stripIl: true });
+    assert.deepEqual(bad.map((e) => e.name), ["Junk.bin"]);
+    assert.match(bad[0].message, /not a readable managed assembly/);
+  });
+
+  test("summarizeIl reports a non-PE file as invalid instead of skipping it", () => {
+    const t = tempDir("il-");
+    try {
+      writeFileSync(join(t.dir, "Junk.bin"), "this is not an assembly");
+      writeFileSync(join(t.dir, "Real.bin"), normal);
+      const s = il.summarizeIl(t.dir, ["Junk.bin", "Real.bin"]);
+      assert.ok(s["Junk.bin"].invalid);
+      assert.equal(s["Real.bin"].invalid, undefined);
+    } finally {
+      t.remove();
+    }
   });
 });
 
@@ -92,8 +118,8 @@ describe("packaging refuses a stripped assembly in an interpreter bundle", { ski
     try {
       const framework = join(m.publishDir, FRAMEWORK);
       writeFileSync(join(framework, "System.Linq.dll"), stripped);
-      const r = stageModule.stage(options(m, { aot: true, assembly: "NoSuchEntry", stripIl: true }));
-      assert.ok(r.errors.every((e) => e.code === "CFW2017" && /AOT bundle/.test(e.message)), JSON.stringify(r.errors));
+      const r = stageModule.stage(options(m, { aot: true, assembly: "NoSuchEntry", stripIl: true, aotModules: ["Cloudflare.Workers"] }));
+      assert.ok(r.errors.length > 0 && r.errors.every((e) => e.code === "CFW2017" && !/interpreter bundle/.test(e.message)), JSON.stringify(r.errors));
     } finally {
       m.remove();
     }

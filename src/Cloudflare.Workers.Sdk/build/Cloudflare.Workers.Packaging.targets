@@ -44,17 +44,18 @@
     IL-stripped assemblies (obj/<cfg>/<tfm>/wasm, linked, the publish folder) and staged a Worker that cannot start. The mode that produced the intermediates is recorded in
     obj/<cfg>/<tfm>/cfw-aot-mode.txt; when the mode of this build differs (or nothing is recorded), the publish intermediates are removed before anything reads them. Same mode: nothing is
     touched, so repeated AOT publishes keep the AOT compiler cache. cfw-stage then checks the result (CFW2017) as the second line. -->
-  <Target Name="_CloudflareIsolateAotIntermediates" BeforeTargets="_CheckForInvalidConfigurationAndPlatform"
+  <Target Name="_CloudflareIsolateAotIntermediates" BeforeTargets="_CheckForInvalidConfigurationAndPlatform;PrepareForPublish"
           Condition="'$(CloudflarePublish)' == 'true' and '$(DesignTimeBuild)' != 'true'">
     <PropertyGroup>
       <_CfwModeFile>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)cfw-aot-mode.txt', '$(MSBuildProjectDirectory)'))</_CfwModeFile>
-      <_CfwModeNow>aot=$(CloudflareAot);stripil=$(WasmStripILAfterAOT)</_CfwModeNow>
+      <_CfwModeNow>aot=$(CloudflareAot), stripil=$(WasmStripILAfterAOT)</_CfwModeNow>
       <_CfwModeBefore Condition="Exists('$(_CfwModeFile)')">$([System.IO.File]::ReadAllText('$(_CfwModeFile)').Trim())</_CfwModeBefore>
-      <_CfwIntermediateDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))</_CfwIntermediateDir>
-      <_CfwPublishFolder>$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))</_CfwPublishFolder>
+      <_CfwIntermediateDir>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)', '$(MSBuildProjectDirectory)'))'))</_CfwIntermediateDir>
+      <_CfwPublishFolder>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(PublishDir)', '$(MSBuildProjectDirectory)'))'))</_CfwPublishFolder>
+      <_CfwProjectFolder>$([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)'))</_CfwProjectFolder>
       <_CfwModeChanged Condition="'$(_CfwModeBefore)' != '$(_CfwModeNow)'">true</_CfwModeChanged>
       <!-- Only folders inside the project's own output are ever removed: a PublishDir set elsewhere is left alone (cfw-stage still refuses a stripped assembly). -->
-      <_CfwPublishInsideProject Condition="$(_CfwPublishFolder.StartsWith('$(MSBuildProjectDirectory)'))">true</_CfwPublishInsideProject>
+      <_CfwPublishInsideProject Condition="$(_CfwPublishFolder.StartsWith('$(_CfwProjectFolder)', System.StringComparison.OrdinalIgnoreCase))">true</_CfwPublishInsideProject>
     </PropertyGroup>
     <Message Importance="high" Condition="'$(_CfwModeChanged)' == 'true' and '$(_CfwModeBefore)' != ''" Text="cloudflare: the build mode changed ($(_CfwModeBefore) -> $(_CfwModeNow)); removing the publish intermediates of the other mode." />
     <RemoveDir Condition="'$(_CfwModeChanged)' == 'true'" Directories="$(_CfwIntermediateDir)wasm;$(_CfwIntermediateDir)linked" />
@@ -81,6 +82,8 @@
            Text="Node.js was not found ('$(CloudflareNodePath)'). The packaging tools are Node scripts (an LTS release is also required by cf); install Node.js or set CloudflareNodePath." />
 
     <ItemGroup>
+      <!-- The AOT manifest: the assemblies the AOT compiler produced code for (one <assembly>.dll.o each in the AOT intermediates); cfw-stage checks it against the bundle (CFW2017). -->
+      <_CfwAotObject Include="$(IntermediateOutputPath)wasm/for-publish/*.dll.o" />
       <_CfwRuntimePack Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
     </ItemGroup>
     <PropertyGroup>
@@ -93,6 +96,8 @@
       <_CfwStageArgs>$(_CfwStageArgs) --lock-timeout-ms $(CloudflareLockTimeoutMs) --hold-timeout-ms $(CloudflareHoldTimeoutMs) --max-body-bytes $(CloudflareMaxBodyBytes) --max-outbound-park-ms $(CloudflareMaxOutboundParkMs) --gc-nursery-mb $(CloudflareGcNurseryMB)</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot</_CfwStageArgs>
       <_CfwStageArgs>$(_CfwStageArgs) --assembly &quot;$(TargetName)&quot;</_CfwStageArgs>
+      <_CfwAotModules>@(_CfwAotObject->'%(Filename)', ';')</_CfwAotModules>
+      <_CfwStageArgs Condition="'$(CloudflareAot)' == 'true'">$(_CfwStageArgs) --aot-modules &quot;$(_CfwAotModules)&quot;</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(WasmStripILAfterAOT)' == 'false'">$(_CfwStageArgs) --no-strip-il</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareAllowUntestedRuntime)' == 'true'">$(_CfwStageArgs) --allow-untested</_CfwStageArgs>
       <_CfwStageArgs Condition="'$(CloudflareDetailedErrors)' == 'true'">$(_CfwStageArgs) --detailed-errors</_CfwStageArgs>
