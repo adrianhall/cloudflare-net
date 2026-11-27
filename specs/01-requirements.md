@@ -102,7 +102,7 @@ As **Sam**, I want a numbered `.sql` file created in `Migrations/` so that schem
 
 As **Sam**, I want an item template that adds a D1/KV/R2/Queue/Service/Var/Secret binding so that I do not hand-write attributes. (CLI equivalent of US-DX-07; promoted to Must for the POC.)
 
-- `--kind`, `--name`, `--resource`, `--env-name`, `--namespace` generate `Env.<Name>.cs` (`--kind service` writes only an explanatory comment until service bindings land; 02 §20.4), a `partial class Env` with one attributed partial property; no existing file is edited.
+- `--kind`, `--name`, `--resource`, `--env-name`, `--namespace` generate `Env.<Name>.cs` (`--kind service` generates a real `[ServiceBinding]` property: fetch only, 02 §7.3; delivered), a `partial class Env` with one attributed partial property; no existing file is edited.
 - A duplicate or invalid env binding name is reported by the analyzer (`CFW0009`) at build time.
 
 ### US-DX-12 — Debug .NET in workerd · **Could**
@@ -391,8 +391,8 @@ As **Priya**, I want `QueueProducer<T>.SendAsync`/`SendBatchAsync` so that I enq
 
 As **Jo**, I want to call another Worker (JS or .NET) via a service binding so that I can compose services.
 
-- `[ServiceBinding("auth")] ServiceBinding Auth` supports `FetchAsync`.
-- Typed RPC to .NET Workers via generated interface; JS Workers via a thin dynamic call API.
+- `[ServiceBinding("auth")] ServiceBinding Auth` supports `FetchAsync` (**delivered**, P5; fragment `bindings.worker({ worker })`; 02 §7.3).
+- Typed RPC to .NET Workers via generated interface; JS Workers via a thin dynamic call API (**deferred**, Should; `exportName` and `props` too).
 
 ### US-ENV-09 — Workers AI, Hyperdrive, Analytics Engine · **Could**
 
