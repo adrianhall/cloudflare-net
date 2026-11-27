@@ -140,15 +140,17 @@ Sources: specs/02-specification.md §20.2 (phases P1–P4 exits) and §20.4 (dev
 
 | | Available in the POC | Not yet |
 |---|---|---|
-| **Bindings** | D1 (SQL, migrations, test fake), KV, R2, Queues (producer and consumer, JSON bodies), Durable Object and Workflow bindings, service bindings (**fetch only**) | Typed RPC over service bindings, D1 `WithSession`, `[QueueOutput]` |
-| **Tooling** | `dotnet new` templates (7 short names), analyzers CFW0001–CFW0021, build, size and startup gates, test kit with D1 fake, VS Code tasks | Most code fixes, Visual Studio extension, Windows/Linux matrix |
+| **Bindings** | D1 (with migrations), KV, R2, Queues, Durable Objects, Workflows, service bindings (fetch only) | Typed RPC between Workers; Workers AI, Vectorize, Hyperdrive, Analytics Engine |
+| **Tooling** | `dotnet new` templates, Roslyn analyzers, local test kit (with a D1 fake), VS Code tasks and debugging | Visual Studio extension; Windows and Linux |
 
 <style scoped>table { font-size: 0.68em; }</style>
 
 <!--
-Sources: specs/02-specification.md §20.4 and §9.5; docs/dev/analyzers-status.md; docs/dev/decisions-log.md (IMP-68, IMP-72).
-- Bindings: D1 with migrations (cf d1 migrations apply) and the SQLite-backed D1Fake; KV ([KvNamespace]), R2 ([R2Bucket]), queues ([QueueProducer], [QueueConsumer]; JSON-only bodies), DO and Workflow bindings. Service bindings: IMP-72, [ServiceBinding] with FetchAsync only; typed RPC is US-ENV-08 (Should). Not yet: D1 WithSession and GetBookmark (US-D1-06), [QueueOutput] (US-TRG-03), both Should. A deployed cross-Worker service call is untested (§20.4).
-- Tooling: IMP-68, 7 template short names (cfworker, cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding, cfenv). Analyzers: CFW0001–CFW0017 and CFW0090 delivered, plus CFW0018 (porting), CFW0019/0020 (workflow), CFW0021 (scope hint); no Must deferred. Code fixes: only CFW0002 (step wrap), CFW0004 (cron) and the CFW0018 rename are delivered; the rest are Should and deferred (US-GEN-03). Build gates: startup budget CFW2002 (500 ms), size budget, node-compat and IL guards. Visual Studio/VSIX are post-POC (03-vs-spec.md); macOS first, Linux where cheap.
+Sources: specs/02-specification.md §20.4 and §9.5; docs/dev/analyzers-status.md; docs/dev/decisions-log.md (IMP-68, IMP-72); specs/00-project-brief.md §4.
+- Bindings: D1 with migrations (cf d1 migrations apply) and the SQLite-backed D1Fake; KV ([KvNamespace]), R2 ([R2Bucket]), queues ([QueueProducer], [QueueConsumer]; JSON-only bodies), Durable Object and Workflow bindings. Service bindings: IMP-72, [ServiceBinding] with FetchAsync only; typed RPC is US-ENV-08 (Should). A deployed cross-Worker service call is untested (§20.4).
+- Not yet, bindings: D1 WithSession and GetBookmark (US-D1-06, Should); [QueueOutput] (US-TRG-03, Should). Workers AI, Hyperdrive and Analytics Engine are Could (US-ENV-09, spec §7.3, planned as separate packages); a grep of src/ found none delivered. Vectorize is not in the spec at all.
+- Out of scope for v1 (brief §4): Email handlers, Browser Rendering and Containers.
+- Tooling: IMP-68, 7 template short names (cfworker, cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding, cfenv). Analyzers: CFW0001–CFW0017 and CFW0090 delivered, plus CFW0018 (porting), CFW0019/0020 (workflow), CFW0021 (scope hint); no Must deferred. Code fixes: only CFW0002 (step wrap), CFW0004 (cron) and the CFW0018 rename are delivered; most are Should and deferred (US-GEN-03). Build gates: startup budget CFW2002 (500 ms), size budget, node-compat and IL guards. VS Code: tasks and launch config in the template (spec §9.5). Visual Studio/VSIX are post-POC (03-vs-spec.md); macOS first, Linux where cheap, Windows post-POC (§20.4).
 -->
 
 ---
