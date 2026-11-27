@@ -10,8 +10,9 @@
 //   POST /__cfw/hold-timeout?ms=N        shorten the hold timeout (0 restores the configured one)
 //   GET  /__cfw/holder                   the current lock holder's id and the isolate id (never the nonce)
 //   POST /__cfw/forge?kind=fetch|rpc&name=N&parent=T[&binding=COUNTERS]   call a Durable Object with a forged lending tag (header or {$cfw}) and report how long it took
+//   POST /__cfw/suspect?set=1|0         mark the runtime suspect or clear the mark (a parked workflow run must not resume in a suspect runtime)
 //   POST /__cfw/park-cap?ms=N            shorten the cap on a park of an outbound call (0 restores the configured one)
-import { lockSummary, resetPeaks, testHolder, testHooks } from "./host.mjs";
+import { lockSummary, resetPeaks, testHolder, testHooks, testSetSuspect } from "./host.mjs";
 
 /**
  * @param {Request} request
@@ -41,6 +42,10 @@ export function testFetch(request, env) {
   if (url.pathname === "/__cfw/hold-timeout" && request.method === "POST") {
     testHooks.holdTimeoutMs = Number(url.searchParams.get("ms") ?? 0);
     return Response.json({ holdTimeoutMs: testHooks.holdTimeoutMs });
+  }
+  if (url.pathname === "/__cfw/suspect" && request.method === "POST") {
+    testSetSuspect(url.searchParams.get("set") === "1");
+    return Response.json({ suspect: url.searchParams.get("set") === "1" });
   }
   if (url.pathname === "/__cfw/holder") return Response.json(testHolder());
   if (url.pathname === "/__cfw/forge" && request.method === "POST") return forge(url, env);

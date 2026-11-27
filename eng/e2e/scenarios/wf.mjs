@@ -15,6 +15,9 @@ import { sanitize } from "../lib/sanitize.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
 
+/** The long sleep of ET-WF-REPLAY (the brief asks for about 3-5 minutes; the whole leg stays under about 10). */
+const LONG_SLEEP_MS = 240000;
+
 /** @param {{ log?: (l: string) => void }} [o] */
 export async function wfLeg({ log = console.log } = {}) {
   loadRepoEnv();
@@ -94,6 +97,58 @@ export async function wfLeg({ log = console.log } = {}) {
     log(`ET-WF: step records from the platform: ${detail.steps.map((s) => `${s.name}(${s.type})`).join(", ")}; the run function ran ${out.runs} time(s) in the isolate that finished it`);
     result.steps.etwf = { instance: id, states: seen, timeToWaitSeconds: Math.round((waitingSince - startedAt) / 1000), plainWhileWaitingMs: plainMs, status: done, platformStatus: detail.status, steps: detail.steps, checks };
     if (!Object.values(checks).every(Boolean)) throw new Error(`ET-WF checks failed: ${JSON.stringify(checks)}`);
+
+    // ---- ET-WF-REPLAY: a multi-minute sleep, then what Workers Logs say about the workflow entry's invocations (a second invocation of the entry for the instance is a replay) ----
+    const longId = `etwf-long-${Date.now().toString(36)}`;
+    const sleepMs = LONG_SLEEP_MS;
+    const longStart = Date.now();
+    const createdLong = await call(`/onboard?id=${longId}`, "POST", { name: "Grace", sleepMs, approvalTimeoutMs: 900000 });
+    if (createdLong.status !== 201) throw new Error(`creating the long instance failed: HTTP ${createdLong.status} ${createdLong.body.slice(0, 200)}`);
+    log(`long instance ${longId} created: it sleeps ${Math.round(sleepMs / 1000)} s`);
+    const longStatus = async () => JSON.parse((await call(`/onboard/${longId}`)).body);
+    let longWaiting = false;
+    for (let i = 0; i < 200 && !longWaiting; i++) {
+      await sleep(5000);
+      longWaiting = (await instanceSteps(names.workflow, longId)).some((x) => x.name.startsWith("await-approval"));
+      if (i % 12 === 11) log(`  long instance: ${Math.round((Date.now() - longStart) / 1000)} s, waiting for the approval step: ${longWaiting}`);
+    }
+    if (!longWaiting) throw new Error("the long instance never reached the approval wait");
+    const sleptSeconds = Math.round((Date.now() - longStart) / 1000);
+    const approvedLong = await call(`/onboard/${longId}/approve?approved=true&by=ada`, "POST");
+    if (approvedLong.status !== 202) throw new Error(`sending the event to the long instance failed: HTTP ${approvedLong.status}`);
+    const longDone = await waitFor(longStatus, (x) => x.state === "Complete" || x.state === "Errored", { tries: 60, delayMs: 3000 });
+    log(`long instance: ${longDone.state} after ${Math.round((Date.now() - longStart) / 1000)} s (the sleep was reached after ${sleptSeconds} s)`);
+    // Workers Logs lag by 10-40 s: poll until the three step-effect lines of the instance are there (or give up).
+    /** @type {any[]} */
+    let events = [];
+    const effectsOf = (/** @type {any[]} */ list) => list.filter((e) => JSON.stringify(e).includes("step-effect") && JSON.stringify(e).includes(longId));
+    for (let i = 0; i < 24; i++) {
+      events = await queryAllEvents(names.worker, longStart - 30000, Date.now() + 60000);
+      if (effectsOf(events).length >= 3 && i >= 4) break;
+      await sleep(10000);
+    }
+    const effects = effectsOf(events);
+    const effectCount = (/** @type {string} */ step) => effects.filter((e) => JSON.stringify(e).includes(`"${step}"`) || JSON.stringify(e).includes(`step-effect ${step} `)).length;
+    // Only this instance's window: the main instance's last invocation ends before this instance is created. The platform's own `(this)` sub-events and the `run` marker
+    // are not invocations of the entry; an entry invocation is a `workflow` event with a CPU time.
+    const stamp = (/** @type {any} */ e) => (typeof e.timestamp === "number" ? e.timestamp : Date.parse(e.timestamp));
+    const inWindow = events.filter((e) => e.$workers && e.$workers.eventType !== undefined && stamp(e) >= longStart);
+    const invocations = inWindow.filter((e) => e.$workers && e.$workers.eventType !== undefined);
+    const typeOf = (/** @type {any} */ e) => `${e.$workers.eventType}${e.$workers.event?.rpcMethod ? ":" + e.$workers.event.rpcMethod : ""}`;
+    /** @type {Record<string, number>} */
+    const byType = {};
+    for (const e of invocations) byType[typeOf(e)] = (byType[typeOf(e)] ?? 0) + 1;
+    const entry = invocations.filter((e) => e.$workers.eventType === "workflow" && typeof e.$workers.cpuTimeMs === "number");
+    const entryCpu = entry.map((e) => ({ at: e.timestamp, cpuTimeMs: e.$workers.cpuTimeMs, wallTimeMs: e.$workers.wallTimeMs, outcome: e.$workers.outcome }));
+    const longChecks = {
+      complete: longDone.state === "Complete",
+      slept: sleptSeconds * 1000 >= sleepMs,
+      eachStepOnce: ["create-account", "welcome-email", "provision"].every((n) => effectCount(n) === 1),
+    };
+    log(`ET-WF-REPLAY: invocation events by type ${JSON.stringify(byType)}; workflow entry invocations of the instance: ${entry.length}${entry.length > 1 ? " → a replay was observed" : " → no replay observed (one invocation spanned the whole sleep)"}`);
+    log(`ET-WF-REPLAY: step-effect lines per step: ${["create-account", "welcome-email", "provision"].map((n) => `${n}=${effectCount(n)}`).join(", ")}; entry CPU/wall: ${JSON.stringify(entryCpu)}`);
+    result.steps.etwfReplay = { instance: longId, sleepMs, sleptSeconds, eventsSeen: events.length, invocationsByType: byType, entryInvocations: entry.length, replayObserved: entry.length > 1, entryCpu, stepEffectLines: effects.length, perStep: Object.fromEntries(["create-account", "welcome-email", "provision"].map((n) => [n, effectCount(n)])), checks: longChecks };
+    if (!Object.values(longChecks).every(Boolean)) throw new Error(`ET-WF-REPLAY checks failed: ${JSON.stringify(longChecks)}`);
   } catch (e) {
     failure = e;
     result.failure = sanitize(String(/** @type {any} */ (e)?.stack ?? e).split("\n").slice(0, 8).join("\n"));
@@ -138,4 +193,23 @@ async function instanceSteps(workflow, id) {
   } catch {
     return [];
   }
+}
+
+/**
+ * Every Workers Logs event (invocations and log lines) of a Worker in [from, to], raw.
+ * @param {string} service @param {number} from @param {number} to
+ */
+async function queryAllEvents(service, from, to) {
+  /** @type {any[]} */
+  const out = [];
+  let offset;
+  for (let page = 0; page < 20; page++) {
+    const body = { queryId: `e2e-${service}`, view: "events", limit: 100, timeframe: { from, to }, parameters: { filters: [{ key: "$metadata.service", type: "string", operation: "eq", value: service }], filterCombination: "and" }, ...(offset ? { offset } : {}) };
+    const r = await cfApiRaw("POST", `/accounts/${accountId()}/workers/observability/telemetry/query`, { body });
+    const events = r.result?.events?.events ?? [];
+    out.push(...events);
+    if (events.length < 100) break;
+    offset = events[events.length - 1].$metadata.id;
+  }
+  return out;
 }

@@ -11,7 +11,9 @@ namespace Cloudflare.Workers.Workflows;
 /// </summary>
 public sealed class WorkflowStep
 {
-    private static readonly Dictionary<int, Func<Task<string>>> s_callbacks = [];
+    /// <summary>The callbacks of steps in flight, by id. An entry is removed when its step completes or fails. A step the isolate never resumes (the platform abandoned the run) would stay: entries older than <see cref="CallbackTtl"/> are dropped on the next registration, an isolate does not live that long.</summary>
+    private static readonly Dictionary<int, (Func<Task<string>> Body, long RegisteredAt)> s_callbacks = [];
+    private static readonly TimeSpan CallbackTtl = TimeSpan.FromHours(24);
     private static int s_nextCallback;
     private readonly int _handle;
 
@@ -112,8 +114,12 @@ public sealed class WorkflowStep
     [EditorBrowsable(EditorBrowsableState.Never)]
     public static async Task<string> RunCallbackAsync(int callbackId)
     {
-        Func<Task<string>>? callback;
-        lock (s_callbacks) s_callbacks.TryGetValue(callbackId, out callback);
+        Func<Task<string>>? callback = null;
+        lock (s_callbacks)
+        {
+            if (s_callbacks.TryGetValue(callbackId, out var entry)) callback = entry.Body;
+        }
+
         if (callback is null) return "err\nInvalidOperationException\nThe step callback " + callbackId.ToString(CultureInfo.InvariantCulture) + " is not registered (the run it belonged to has ended).";
         try
         {
@@ -135,7 +141,9 @@ public sealed class WorkflowStep
         lock (s_callbacks)
         {
             id = ++s_nextCallback;
-            s_callbacks[id] = body;
+            var now = Environment.TickCount64;
+            foreach (var stale in s_callbacks.Where(c => now - c.Value.RegisteredAt > CallbackTtl.TotalMilliseconds).Select(c => c.Key).ToList()) s_callbacks.Remove(stale);
+            s_callbacks[id] = (body, now);
         }
 
         try

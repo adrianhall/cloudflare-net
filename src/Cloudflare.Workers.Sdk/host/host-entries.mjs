@@ -1,7 +1,7 @@
 // @ts-check
 // Entry kinds of the host (DEC-75): frame marshalling, the handle table and failure mapping around host.mjs's run().
 // P1 exports `fetch`; scheduled, queue and the Durable Object / Workflow entries are added in later phases.
-import { CfwError, ensureRuntime, experiment, run } from "./host.mjs";
+import { CfwError, clearRunAbort, ensureRuntime, experiment, registerRunAbort, run } from "./host.mjs";
 import { lingerUntilIdle } from "./host-scheduler.mjs";
 /*@cfw:test-hooks-start*/
 import { setExperiment } from "./host.mjs";
@@ -313,12 +313,15 @@ export async function doAlarm(self, info) {
 export async function workflowRun(self, typeId, event, step, NonRetryableError) {
   const id = `w${++nextInvocation}`;
   const envHandle = register(self.env);
+  /** @type {(reason: Error) => void} */
+  let abortRun = () => {};
   const stepHandle = register({
     step,
     NonRetryableError,
-    runCallback: async (/** @type {number} */ callbackId) => {
+    runCallback: async (/** @type {number} */ callbackId, /** @type {string | null | undefined} */ parent) => {
       const frame = await run({
         id: `c${++nextInvocation}`,
+        parent: parent ?? undefined,
         isAsync: true,
         call: async (exports, token) => new TextDecoder().decode(exports.TakeResult(await exports.RunCallbackAsync(callbackId, token))),
       });
@@ -327,16 +330,28 @@ export async function workflowRun(self, typeId, event, step, NonRetryableError) 
       return frame;
     },
   });
+  /** @type {string | null} */
+  let runToken = null;
   try {
     const at = event.timestamp instanceof Date ? event.timestamp.getTime() : Number(event.timestamp ?? Date.now());
-    const output = await run({
-      id,
-      ctxLike: self.ctx,
-      isAsync: true,
-      call: (exports, token) => exports.RunWorkflowAsync(typeId, envHandle, String(event.instanceId ?? ""), at, JSON.stringify(event.payload ?? null), stepHandle, token),
-    });
-    return JSON.parse(output);
+    // The platform-facing promise: rejected (retryably) when the run cannot be resumed, so the platform replays it on a fresh isolate.
+    const aborted = new Promise((_, reject) => void (abortRun = reject));
+    const output = await Promise.race([
+      run({
+        id,
+        ctxLike: self.ctx,
+        isAsync: true,
+        call: (exports, token) => {
+          runToken = token;
+          if (token) registerRunAbort(token, abortRun);
+          return exports.RunWorkflowAsync(typeId, envHandle, String(event.instanceId ?? ""), at, JSON.stringify(event.payload ?? null), stepHandle, token);
+        },
+      }),
+      aborted,
+    ]);
+    return JSON.parse(/** @type {string} */ (output));
   } finally {
+    if (runToken) clearRunAbort(runToken);
     release(envHandle);
     release(stepHandle);
   }

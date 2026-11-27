@@ -167,4 +167,21 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         helpLinkUri: "docs/diagnostics/CFW0016.md");
+    public static readonly DiagnosticDescriptor UnawaitedStep = new(
+        "CFW0019",
+        "A workflow step is neither awaited nor returned",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0019.md");
+
+    public static readonly DiagnosticDescriptor MutatedCapture = new(
+        "CFW0020",
+        "A step body changes a variable of the enclosing workflow run",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0020.md");
 }

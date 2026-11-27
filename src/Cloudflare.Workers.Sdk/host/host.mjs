@@ -60,12 +60,8 @@ async function start() {
   if (nursery > 0) builder = builder.withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${nursery}m`); // 0 = the runtime's own default
   const api = await builder.create();
   api.setModuleImports("cfw", {
-    ...hostImports,
-    ...durableObjectImports,
-    doRpcStart: parking(stubCalls.doRpcStart),
-    doFetchStart: parking(stubCalls.doFetchStart),
-    wfStep: workflowParking((/** @type {number} */ stepHandle, /** @type {string} */ op, /** @type {string} */ name, /** @type {string} */ argsJson, /** @type {number} */ callbackId) => workflowStepCall(stepHandle, op, name, argsJson, callbackId)),
-    wfClient: workflowClient,
+    ...trackImports({ ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart), wfClient: workflowClient }),
+    wfStep: workflowParking((/** @type {string | null} */ parent, /** @type {number} */ stepHandle, /** @type {string} */ op, /** @type {string} */ name, /** @type {string} */ argsJson, /** @type {number} */ callbackId) => workflowStepCall(parent, stepHandle, op, name, argsJson, callbackId)),
   });
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).
   if (!experiment("nosched")) installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
@@ -85,14 +81,14 @@ async function start() {
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
  * Seam for the guarded test-hook module (host-test-hooks.mjs). cfw-stage strips this whole marked region (and its use below) unless the build
  * has CloudflareTestHooks=true; cfw-scan and verify-stamp refuse a non-test folder that still carries a marker (CFW2014).
  */
-export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0, experiment: new Set() };
+export const testHooks = { disableLock: false, disableLending: false, lockTimeoutMs: 0, holdTimeoutMs: 0, outboundParkCapMs: 0, experiment: new Set(), grants: /** @type {string[]} */ ([]) };
 
 /**
  * Cold-start experiments (IMP-54 diagnosis): a Durable Object whose name is `exp-<flag>[+<flag>…]-…` runs its isolate with those host features off. Flags:
@@ -111,6 +107,11 @@ export function setExperiment(name) {
 export function testHolder() {
   return { id: lockState.held?.id ?? null, isolate: isolateId() };
 }
+
+/** Marks the runtime suspect (or clears the mark), to test that a parked workflow run is never resumed in it. @param {boolean} on */
+export function testSetSuspect(on) {
+  lockState.suspect = on ? { reason: "test hook" } : null;
+}
 /*@cfw:test-hooks-end*/
 
 /**
@@ -127,7 +128,7 @@ export function experiment(flag) {
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0, refusedLends: 0, wfKept: 0, parkedWithMono: 0, parkedWithImports: 0, keptWithMono: 0, keptWithImports: 0, wfAborted: 0, maxResumeWaitMs: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -214,19 +215,70 @@ function parking(fn) {
   };
 }
 
-// ---- workflow parks (DEC-73, P4; planned → actual: the run releases its ticket instead of lending it) ----
-// A workflow run that waits on a platform `step.*` call runs no managed code: nothing in it can be interleaved with another call. Instead of keeping the lock
-// (which would queue every unrelated request behind a sleep that can last days), the run RELEASES the lock for the wait and takes it again, in FIFO order and
-// before its managed continuation resumes (the import's promise is only settled after that). The wait is not held time, so the hold timeout never counts it and it
-// is not capped. The run's step callbacks are ordinary calls that take the lock like any other. After a resume the lock is let go again as soon as the managed
-// code has yielded while another step of the same run is still outstanding (`Task.WhenAll` of steps), so a callback never waits behind its own run.
-/** Holders whose run released the lock for a step wait, by token. @type {Map<string, Holder>} */
+// ---- workflow parks (DEC-73, P4) ----
+// A workflow run that waits on a platform `step.*` call has no managed code running. If NOTHING else of the isolate's managed side is in flight, nothing in it can be
+// interleaved with another call, and the run RELEASES the lock for the wait (a sleep can last days; keeping the lock would queue every unrelated request behind it) and
+// takes it back, at the head of the FIFO and without a timeout, before its managed continuation resumes. "Nothing else in flight" is checked after the managed code has
+// yielded: no Mono timer or job pending (`monoEntries`: timers cannot be attributed to a run, so any pending entry counts) and no host import other than a step call
+// outstanding (fetch, D1, KV, queue, Durable Object: `pendingImports`). Otherwise the run KEEPS the lock while it is parked and lends it to its own step callbacks (the
+// lending of DEC-73 for outbound calls: the park is accounted like one, uncapped). Resuming never runs managed code in a runtime that is suspect, dead or recycled: the
+// platform-facing `run()` promise is rejected instead, so the platform replays the run on a fresh isolate. Nothing polls while the run is parked: it awaits the platform
+// promise directly, so the isolate can hibernate.
+/** Holders whose run released the lock for a step wait, by token. Pruned when the run ends and by a TTL (a run the platform abandoned never ends here). @type {Map<string, Holder>} */
 const suspendedRuns = new Map();
+/** How long a released run is remembered: an isolate does not live that long, so an older entry belongs to a run the platform abandoned. */
+const SUSPENDED_TTL_MS = 24 * 60 * 60 * 1000;
+/** The platform-facing `run()` of each workflow run that can be aborted, by token. @type {Map<string, (reason: Error) => void>} */
+const runAborts = new Map();
+/** Host imports other than step calls that have not settled: a run with any of them in flight is not quiescent. */
+let pendingImports = 0;
 
 /**
- * Wraps a platform `step.*` import. Managed code passes its invocation token first; only the lock holder's own token releases the lock, an unlocked caller just waits.
+ * Counts the host imports that return a promise while they are outstanding.
+ * @param {Record<string, Function>} imports
+ * @returns {Record<string, Function>}
+ */
+function trackImports(imports) {
+  /** @type {Record<string, Function>} */
+  const out = {};
+  for (const [name, fn] of Object.entries(imports)) {
+    out[name] = (/** @type {any[]} */ ...args) => {
+      const result = fn(...args);
+      if (result && typeof result.then === "function") {
+        pendingImports++;
+        result.then(() => void pendingImports--, () => void pendingImports--);
+      }
+      return result;
+    };
+  }
+  return out;
+}
+
+/** Whether the isolate's managed side is idle apart from a parked run. */
+const quiescent = () => monoEntries.size === 0 && pendingImports === 0;
+
+/** Whether the runtime can still run managed code. */
+const runtimeUsable = () => !lockState.suspect && !lockState.dead && !lockState.recycled;
+
+/**
+ * Registers the way to reject the platform-facing `run()` of a workflow run (see `workflowParking`); the entry removes it when the run ends.
+ * @param {string} token @param {(reason: Error) => void} reject
+ */
+export function registerRunAbort(token, reject) {
+  runAborts.set(token, reject);
+}
+
+/** @param {string} token */
+export function clearRunAbort(token) {
+  runAborts.delete(token);
+  suspendedRuns.delete(token);
+}
+
+/**
+ * Wraps a platform `step.*` import. Managed code passes its invocation token first; only the lock holder's own token parks (or releases), an unlocked caller just waits.
+ * The wrapped function receives the validated token (the parent of the step's callbacks) first.
  * @template {any[]} A
- * @param {(...args: A) => Promise<string>} fn
+ * @param {(parentToken: string | null, ...args: A) => Promise<string>} fn
  * @returns {(invocationToken: string | null, ...args: A) => Promise<string>}
  */
 function workflowParking(fn) {
@@ -235,44 +287,71 @@ function workflowParking(fn) {
     if (!h && typeof invocationToken === "string") h = suspendedRuns.get(invocationToken) ?? null; // another step of the same run already released the lock
     if (!h || h.done) {
       if (invocationToken) peaks.refusedParks++;
-      return await fn(...args);
+      return await fn(null, ...args);
     }
+    const park = beginPark(h, h.token, isolateId(), { capMs: 0 }); // accounted like an outbound park, uncapped: not held time, and what lets the callbacks be lent
     h.wfParks++;
     peaks.wfParks++;
-    if (lockState.held === h) releaseForPark(h);
-    try {
-      return await inOwnContext(fn(...args));
-    } finally {
-      h.wfParks--;
-      await resumeAfterPark(h);
-      rescueOverdue(true); // the managed continuation now starts in this request's context, not in one that armed Mono's pending job
+    let settled = false;
+    const call = fn(h.token, ...args)
+      .finally(() => void h.wfParks--)
+      .then(
+        (value) => ({ value }),
+        (error) => ({ error }),
+      );
+    void call.then(() => void (settled = true));
+    // The managed code that made the call yields now; Mono arms a short timer or job for its own bookkeeping, which has to run before the isolate is quiescent. This wait is
+    // bounded (about 100 ms) and happens once, before the park: nothing polls while the run is parked.
+    if (lockState.held === h) {
+      let idle = quiescent();
+      for (let i = 0; !idle && !settled && i < 50; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 2));
+        rescueOverdue();
+        idle = quiescent();
+      }
+      if (lockState.held === h && !settled) {
+        if (idle) releaseForPark(h);
+        else {
+          peaks.wfKept++;
+          if (monoEntries.size > 0) peaks.keptWithMono++;
+          if (pendingImports > 0) peaks.keptWithImports++;
+        }
+      }
     }
+    const result = await call;
+    try {
+      await resumeAfterPark(h);
+    } catch (e) {
+      abortRun(h, e);
+      return await new Promise(() => {}); // managed code is never resumed in an unusable runtime; the platform replays the run
+    }
+    park?.end();
+    if (h.wfParks === 0) suspendedRuns.delete(h.token);
+    else reparkWhenIdle(h, 0);
+    if ("error" in result) throw result.error;
+    return result.value;
   };
-}
-
-/**
- * Settles a platform promise IN THE REQUEST CONTEXT THAT AWAITS IT. The platform settles a `step.waitForEvent` or `step.sleep` promise from whatever request caused it (the
- * request that sends the event), and the code after an `await` then runs in that request's context: the managed continuation would call `step.do` with a stub of
- * another request ("Cannot perform I/O on behalf of a different request"), and Mono's jobs would be armed in a context that ends at once. Timers fire in the context that
- * armed them, so the caller waits on its own short timers (1 ms growing to 25 ms) until the promise has settled: only then does it continue, and it continues in its own context.
- * @template T @param {Promise<T>} promise @returns {Promise<T>}
- */
-async function inOwnContext(promise) {
-  let settled = false;
-  promise.then(() => void (settled = true), () => void (settled = true));
-  for (let wait = 1; !settled; wait = Math.min(wait * 2, 25)) await new Promise((resolve) => setTimeout(resolve, wait));
-  return await promise;
 }
 
 /** @param {Holder} h */
 function releaseForPark(h) {
-  h.releasedAt = performance.now();
+  const now = performance.now();
+  // The rule of the release is quiescence; these two counters stay 0 unless the rule is broken (asserted by the workerd tests).
+  if (monoEntries.size > 0) peaks.parkedWithMono++;
+  if (pendingImports > 0) peaks.parkedWithImports++;
+  h.releasedAt = now;
   lockState.held = null;
   suspendedRuns.set(h.token, h);
+  for (const [token, run] of suspendedRuns) if (now - run.releasedAt > SUSPENDED_TTL_MS) suspendedRuns.delete(token);
 }
 
-/** @param {Holder} h */
+/**
+ * Takes the lock back for a run that released it: at the head of the FIFO, with no timeout. In a runtime that is suspect, dead or recycled it throws instead, and the
+ * caller must not run managed code.
+ * @param {Holder} h
+ */
 async function resumeAfterPark(h) {
+  if (!runtimeUsable()) throw new CfwError(503, lockState.dead ? "runtime-dead" : "runtime-suspect", "the .NET runtime of this isolate cannot run the parked workflow run");
   if (lockState.held !== h) {
     h.resuming ??= (async () => {
       await acquire(h.id, undefined, undefined, h);
@@ -283,18 +362,44 @@ async function resumeAfterPark(h) {
     });
     await h.resuming;
   }
-  if (h.wfParks === 0) suspendedRuns.delete(h.token);
-  else reparkWhenIdle(h, 0);
+  if (!runtimeUsable()) throw new CfwError(503, "runtime-suspect", "the .NET runtime of this isolate became unusable while the workflow run waited for the lock");
+  // Mono's pending jobs of finished calls belong to their own contexts: the managed continuation must not hook onto one of them (it would run in that request's context,
+  // where this run's platform objects cannot be used). The run waits until they are gone; the overdue ones are fired by the lock's ordinary rescue, nothing is forced.
+  for (let i = 0; i < 200 && monoEntries.size > 0; i++) {
+    rescueOverdue();
+    await new Promise((resolve) => setTimeout(resolve, 2));
+  }
 }
 
-/** Another step of the run is still outstanding: once the managed continuation has yielded (Mono has no timer pending) the run lets the lock go again. @param {Holder} h @param {number} attempt */
+/**
+ * Another step of the run is still outstanding: once the managed continuation has yielded and the isolate is quiescent the run lets the lock go again. If that does
+ * not happen in time the run keeps the lock (its callbacks are lent it).
+ * @param {Holder} h @param {number} attempt
+ */
 function reparkWhenIdle(h, attempt) {
   setTimeout(() => {
     if (lockState.held !== h || h.wfParks === 0 || h.done) return;
-    if (monoEntries.size > 0 && attempt < 100) return reparkWhenIdle(h, attempt + 1);
+    if (!quiescent()) {
+      if (attempt < 100) reparkWhenIdle(h, attempt + 1);
+      else peaks.wfKept++;
+      return;
+    }
     peaks.wfReparks++;
     releaseForPark(h);
   }, 2);
+}
+
+/**
+ * Rejects the platform-facing `run()` of a run that cannot be resumed (marked `retryable`; `cf dev` fails the instance with this error, whether the deployed engine replays
+ * the run on a fresh isolate is not observable from here: IMP-65). The managed run is abandoned and never continued.
+ * @param {Holder} h @param {unknown} cause
+ */
+function abortRun(h, cause) {
+  peaks.wfAborted++;
+  suspendedRuns.delete(h.token);
+  const reject = runAborts.get(h.token);
+  runAborts.delete(h.token);
+  reject?.(Object.assign(new Error(`CFW:workflow-run-aborted: the .NET runtime cannot resume the run (${String(/** @type {any} */ (cause)?.message ?? cause)}); the run is not resumed in this isolate`), { retryable: true }));
 }
 
 /** @param {string} reason */
@@ -324,7 +429,9 @@ async function acquire(id, signal, parent, resume) {
   const start = performance.now();
   /** @type {Ticket} */
   const ticket = { id, n: ++lockState.seq, t0: start, seen: start, lastPoll: start, hbHolder: null, hbSeen: 0, silentMs: 0, gone: false, dropped: false };
-  lockState.queue.push(ticket);
+  // A workflow run that takes its lock back goes to the head of the queue: it is not starved by the requests that arrived while it waited, and it never times out.
+  if (resume) lockState.queue.unshift(ticket);
+  else lockState.queue.push(ticket);
   peaks.maxQueue = Math.max(peaks.maxQueue, lockState.queue.length);
   const onAbort = () => {
     ticket.gone = true;
@@ -381,17 +488,24 @@ async function acquire(id, signal, parent, resume) {
       if (!lockState.held && lockState.queue[0] === ticket) {
         lockState.queue.shift();
         if (resume) {
-          resume.parkedMs += now - resume.releasedAt; // the wait was not held time
           resume.seen = now;
           resume.orphan = false;
           lockState.held = resume;
+          peaks.maxResumeWaitMs = Math.max(peaks.maxResumeWaitMs, Math.round(now - ticket.t0));
         } else lockState.held = newHolder(isolateId(), id, now);
+        /*@cfw:test-hooks-start*/
+        testHooks.grants.push(id);
+        if (testHooks.grants.length > 500) testHooks.grants.shift();
+        /*@cfw:test-hooks-end*/
         peaks.acquisitions++;
-        if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
-        peaks.lastTicket = ticket.n;
+        // A resuming workflow run jumps the queue on purpose (it was already served once); only the ordinary tickets are checked against each other.
+        if (!resume) {
+          if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
+          peaks.lastTicket = ticket.n;
+        }
         return ticket;
       }
-      if (now - ticket.t0 > lockTimeout()) {
+      if (!resume && now - ticket.t0 > lockTimeout()) {
         removeTicket(ticket);
         lockState.lockTimeouts++;
         // A call made from the holder's own tree that could not be lent the ticket is a re-entry (DEC-73 fallback), not an ordinary wait.
@@ -484,7 +598,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
         peaks.lendings++;
         peaks.maxNest = Math.max(peaks.maxNest, tree.logical);
       } else {
-        if (parent) peaks.refusedLends++; // a call that names a parent but cannot be lent the ticket (a forged or stale tag, another isolate, no parked holder) queues like any other
+        if (parent && !suspendedRuns.has(parent)) peaks.refusedLends++; // a call that names a parent but cannot be lent the ticket (a forged or stale tag, another isolate, no parked holder) queues like any other
         try {
           await acquire(id, signal, parent);
           owner = lockState.held;

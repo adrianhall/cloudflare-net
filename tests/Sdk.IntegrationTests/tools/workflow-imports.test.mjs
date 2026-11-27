@@ -43,19 +43,19 @@ describe("workflowStepCall", () => {
   test("do runs the managed callback through the platform step and returns the stored result as JSON; an empty configuration is not passed", async () => {
     const log = [];
     const h = handleFor(log);
-    assert.equal(await workflowStepCall(h, "do", "charge", "{}", 7), "{\"v\":1}");
+    assert.equal(await workflowStepCall(null, h, "do", "charge", "{}", 7), "{\"v\":1}");
     assert.deepEqual(log, [["do", "charge", null], ["callback", 7]]);
     log.length = 0;
-    await workflowStepCall(h, "do", "retry", "{\"retries\":{\"limit\":2,\"delay\":10,\"backoff\":\"constant\"},\"timeout\":5000}", 8);
+    await workflowStepCall(null, h, "do", "retry", "{\"retries\":{\"limit\":2,\"delay\":10,\"backoff\":\"constant\"},\"timeout\":5000}", 8);
     assert.deepEqual(log[0], ["do", "retry", { retries: { limit: 2, delay: 10, backoff: "constant" }, timeout: 5000 }]);
     release(h);
   });
 
   test("a callback frame that is an error becomes the error the platform expects: retryable as an Error with the name, non-retryable as NonRetryableError", async () => {
     const retryable = handleFor([], "err\nInvalidOperationException\nboom\nsecond line");
-    await assert.rejects(workflowStepCall(retryable, "do", "x", "{}", 1), (e) => /CFW:wf:InvalidOperationException: boom\nsecond line/.test(e.message));
+    await assert.rejects(workflowStepCall(null, retryable, "do", "x", "{}", 1), (e) => /CFW:wf:InvalidOperationException: boom\nsecond line/.test(e.message));
     const fatal = handleFor([], "nonretryable\nNonRetryableException\nnever again");
-    await assert.rejects(workflowStepCall(fatal, "do", "x", "{}", 1), (e) => /CFW:wf:NonRetryableException: never again/.test(e.message));
+    await assert.rejects(workflowStepCall(null, fatal, "do", "x", "{}", 1), (e) => /CFW:wf:NonRetryableException: never again/.test(e.message));
     release(retryable);
     release(fatal);
   });
@@ -63,20 +63,20 @@ describe("workflowStepCall", () => {
   test("sleep, sleepUntil and waitForEvent map to the platform calls; the event comes back as [payload, type, timestamp]", async () => {
     const log = [];
     const h = handleFor(log);
-    assert.equal(await workflowStepCall(h, "sleep", "s", "1500", 0), "null");
-    assert.equal(await workflowStepCall(h, "sleepUntil", "u", "1700000000000", 0), "null");
-    assert.equal(await workflowStepCall(h, "waitForEvent", "w", "{\"type\":\"approval\",\"timeout\":60000}", 0), "[{\"ok\":true},\"approval\",1700000000000]");
-    assert.equal(await workflowStepCall(h, "waitForEvent", "w2", "{\"type\":\"approval\"}", 0), "[{\"ok\":true},\"approval\",1700000000000]");
+    assert.equal(await workflowStepCall(null, h, "sleep", "s", "1500", 0), "null");
+    assert.equal(await workflowStepCall(null, h, "sleepUntil", "u", "1700000000000", 0), "null");
+    assert.equal(await workflowStepCall(null, h, "waitForEvent", "w", "{\"type\":\"approval\",\"timeout\":60000}", 0), "[{\"ok\":true},\"approval\",1700000000000]");
+    assert.equal(await workflowStepCall(null, h, "waitForEvent", "w2", "{\"type\":\"approval\"}", 0), "[{\"ok\":true},\"approval\",1700000000000]");
     assert.deepEqual(log, [["sleep", "s", 1500], ["sleepUntil", "u", 1700000000000], ["waitForEvent", "w", { type: "approval", timeout: 60000 }], ["waitForEvent", "w2", { type: "approval" }]]);
     release(h);
   });
 
   test("a wait that times out is reported as the typed timeout error; other failures keep their name and message; an ended run is an error", async () => {
     const h = handleFor([]);
-    await assert.rejects(workflowStepCall(h, "waitForEvent", "w", "{\"type\":\"late\"}", 0), (e) => /^CFW:wf:WorkflowTimeoutError: Execution timed out/.test(e.message));
-    await assert.rejects(workflowStepCall(h, "frobnicate", "x", "{}", 0), (e) => /CFW:wf:Error: unknown workflow step operation frobnicate/.test(e.message));
+    await assert.rejects(workflowStepCall(null, h, "waitForEvent", "w", "{\"type\":\"late\"}", 0), (e) => /^CFW:wf:WorkflowTimeoutError: Execution timed out/.test(e.message));
+    await assert.rejects(workflowStepCall(null, h, "frobnicate", "x", "{}", 0), (e) => /CFW:wf:Error: unknown workflow step operation frobnicate/.test(e.message));
     release(h);
-    await assert.rejects(workflowStepCall(h, "sleep", "s", "1", 0), (e) => /has ended/.test(e.message));
+    await assert.rejects(workflowStepCall(null, h, "sleep", "s", "1", 0), (e) => /has ended/.test(e.message));
   });
 });
 

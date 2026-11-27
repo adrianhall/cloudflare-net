@@ -125,12 +125,15 @@ describe("WT-ASYNC-NEST: workflows (DEC-73)", () => {
       const elapsed = Date.now() - started;
       assert.ok(elapsed < 2000, `5 plain requests took ${elapsed} ms while a run sleeps: they were queued behind it`);
       const during = await lockSummary(worker.base);
+      assert.equal((await (await get(`${worker.base}/__cfw/holder`, 5000)).body).includes('"id":null'), true, "a quiescent run holds no lock while it sleeps");
       await approve(id);
       const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
       assert.equal(done.state, "Complete", JSON.stringify(done));
       const summary = await lockSummary(worker.base);
       console.log(`workflow sleep: wfParks ${summary.wfParks}, wfResumes ${summary.wfResumes}, wfReparks ${summary.wfReparks}, holdTimeouts ${summary.holdTimeouts}, lockTimeouts ${summary.lockTimeouts}, state ${summary.state}; ${elapsed} ms for 5 requests during the sleep`);
       assert.equal(summary.state, "ok");
+      assert.equal(summary.parkedWithMono, 0, "a run released the lock while the isolate had Mono work pending");
+      assert.equal(summary.parkedWithImports, 0, "a run released the lock with a host import outstanding");
       assert.equal(summary.holdTimeouts, 0);
       assert.equal(summary.lockTimeouts, 0);
       assert.ok(summary.wfParks >= 3, "the run parked on its steps");
@@ -161,7 +164,78 @@ describe("WT-ASYNC-NEST: workflows (DEC-73)", () => {
     assert.equal(summary.lockTimeouts, 0);
     assert.equal(summary.holdTimeouts, 0);
     assert.equal(summary.fifoViolations, 0, "the lock stayed first-in first-out across parks and resumes");
+    assert.equal(summary.parkedWithMono, 0, "a run released the lock while the isolate had Mono work pending");
+    assert.equal(summary.parkedWithImports, 0, "a run released the lock with a host import outstanding");
     assert.ok(summary.wfParks >= 12 && summary.wfResumes >= 8, "the runs parked and resumed on their step calls");
     assert.equal(summary.state, "ok");
+  });
+});
+
+describe("WT-WF: release only when quiescent, resume without a timeout, never resume in an unusable runtime (DEC-73)", () => {
+  test("a run with a pending Task.Delay keeps the lock while it is parked (and the counters show a kept lock, not a release)", { timeout: 120000 }, async () => {
+    await lockSummary(worker.base, true);
+    const id = await create({ sleepMs: 1500, timerMs: 2500 });
+    await sleep(700); // past create-account: the run is in its sleep with the timer pending
+    const holder = JSON.parse((await get(`${worker.base}/__cfw/holder`, 5000)).body);
+    assert.notEqual(holder.id, null, "the lock was released although a managed timer was pending");
+    const during = await lockSummary(worker.base);
+    assert.ok(during.wfKept >= 1 && during.keptWithMono >= 1, `kept lock: ${JSON.stringify(during)}`);
+    assert.equal(during.parkedWithMono, 0);
+    await approve(id);
+    const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+    assert.equal(done.state, "Complete", JSON.stringify(done));
+    const after = await lockSummary(worker.base);
+    assert.equal(after.parkedWithMono, 0);
+    assert.equal(after.parkedWithImports, 0);
+    assert.equal(after.state, "ok");
+    console.log(`kept lock: wfKept ${after.wfKept}, keptWithMono ${after.keptWithMono}, keptWithImports ${after.keptWithImports}, parkedWithMono ${after.parkedWithMono}`);
+  });
+
+  test("a parked run takes the lock back without a timeout: it waits behind a long request longer than the lock timeout and still resumes", { timeout: 120000 }, async () => {
+    assert.equal((await post("/__cfw/lock-timeout?ms=300")).status, 200);
+    try {
+      await lockSummary(worker.base, true);
+      const id = await create({ sleepMs: 1200 });
+      await sleep(800);
+      const slow = get(`${worker.base}/plain/1800`, 20000); // holds the lock when the sleep ends (about 1300 ms after the start)
+      await sleep(1900); // the slow request has finished and the run has taken the lock back (waiting for it)
+      await slow;
+      await sleep(500);
+      await approve(id);
+      const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+      assert.equal(done.state, "Complete", JSON.stringify(done));
+      assert.equal((await slow).body, "plain 1800");
+      const summary = await lockSummary(worker.base);
+      console.log(`resume without timeout: maxResumeWaitMs ${summary.maxResumeWaitMs}, lockTimeouts ${summary.lockTimeouts}, wfAborted ${summary.wfAborted}`);
+      assert.equal(summary.lockTimeouts, 0, "the resume timed out");
+      assert.equal(summary.wfAborted, 0);
+      assert.ok(summary.maxResumeWaitMs > 300, `the resume did not wait for the lock (${summary.maxResumeWaitMs} ms)`);
+    } finally {
+      await post("/__cfw/lock-timeout?ms=0");
+    }
+  });
+
+  test("a run parked when the runtime becomes suspect is never resumed: its platform-facing run() is rejected (retryable) and no managed code runs after it", { timeout: 120000 }, async () => {
+    await lockSummary(worker.base, true);
+    const id = await create({ sleepMs: 2000 });
+    await sleep(900);
+    assert.equal((await post("/__cfw/suspect?set=1")).status, 200);
+    try {
+      const deadline = Date.now() + 30000;
+      while ((await lockSummary(worker.base)).wfAborted < 1 && Date.now() < deadline) await sleep(200);
+    } finally {
+      await post("/__cfw/suspect?set=0");
+    }
+    const failed = await until(id, (s) => s.state === "Errored" || s.state === "Complete", 30000);
+    const summary = await lockSummary(worker.base);
+    assert.equal(failed.state, "Errored", JSON.stringify(failed));
+    assert.match(failed.errorMessage ?? "", /workflow-run-aborted/);
+    assert.ok(summary.wfAborted >= 1, JSON.stringify(summary));
+    // Nothing of the run continued once the runtime was healthy again: no step after the sleep ran, and the instance stays errored.
+    await approve(id).catch(() => undefined);
+    await sleep(1500);
+    assert.equal((await status(id)).state, "Errored");
+    assert.doesNotMatch(worker.log(), new RegExp(`welcome:Ada[^\\n]*${id}`));
+    console.log(`abort on suspect: wfAborted ${summary.wfAborted}; \`cf dev\` fails the instance (it does not replay it): ${failed.errorMessage}`);
   });
 });

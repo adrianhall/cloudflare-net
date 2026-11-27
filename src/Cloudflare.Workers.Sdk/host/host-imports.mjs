@@ -549,7 +549,7 @@ export const stubCalls = {
 };
 
 // ---- Workflows (P4) ----
-/** @typedef {{ step: any, runCallback: (callbackId: number) => Promise<string>, NonRetryableError: new (message: string, name?: string) => Error }} WorkflowRun */
+/** @typedef {{ step: any, runCallback: (callbackId: number, parent?: string | null) => Promise<string>, NonRetryableError: new (message: string, name?: string) => Error }} WorkflowRun */
 
 /** The platform's (or the callback's) error as the text .NET maps back: `CFW:wf:<ErrorName>: message`. @param {any} e */
 function workflowError(e) {
@@ -572,17 +572,18 @@ function callbackResult(frame, run) {
 /**
  * One platform `step.*` call of a run. `do` hands the platform a callback that asks the host to run the managed body (the callback id came from .NET); the others map
  * to `sleep`, `sleepUntil` and `waitForEvent`. Errors leave as `CFW:wf:<ErrorName>: message`.
+ * @param {string | null} parent the token of the run, when it kept the lock while parked (its callbacks are lent it)
  * @param {number} stepHandle @param {string} op @param {string} name @param {string} argsJson @param {number} callbackId
  * @returns {Promise<string>} the result as JSON
  */
-export async function workflowStepCall(stepHandle, op, name, argsJson, callbackId) {
+export async function workflowStepCall(parent, stepHandle, op, name, argsJson, callbackId) {
   const run = /** @type {WorkflowRun} */ (lookup(stepHandle));
   if (!run) throw new Error(`CFW:wf:Error: the workflow run of step handle ${stepHandle} has ended`);
   try {
     switch (op) {
       case "do": {
         const config = JSON.parse(argsJson);
-        const body = async () => callbackResult(await run.runCallback(callbackId), run);
+        const body = async () => callbackResult(await run.runCallback(callbackId, parent), run);
         const value = Object.keys(config).length ? await run.step.do(name, config, body) : await run.step.do(name, body);
         return JSON.stringify(value ?? null);
       }

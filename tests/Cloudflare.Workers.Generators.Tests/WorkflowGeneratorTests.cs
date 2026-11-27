@@ -227,3 +227,75 @@ public class WorkflowAnalyzerTests
         Assert.Equal(["CFW0005:Error"], await Analyze("var b = \"x\" + evt.Payload; await step.DoAsync(StepName.For(b, 1), () => Task.FromResult(1));"));
     }
 }
+
+/// <summary>AT-CFW0019 and AT-CFW0020 (US-WF-07): unawaited steps and step bodies that change the enclosing run's state.</summary>
+[Trait("Suite", "AT-CFW0019")]
+public class WorkflowStepMisuseAnalyzerTests
+{
+    private static async Task<string[]> Analyze(string body, string members = "")
+    {
+        var compilation = GeneratorHarness.Compile($$"""
+            using System;
+            using System.Threading.Tasks;
+            using Cloudflare.Workers;
+            using Cloudflare.Workers.Workflows;
+            namespace Demo;
+            [Workflow]
+            public partial class W : Workflow<int, int>
+            {
+                {{members}}
+                public override async Task<int> RunAsync(WorkflowEvent<int> evt, WorkflowStep step)
+                {
+                    {{body}}
+                    return 0;
+                }
+            }
+            """);
+        Assert.DoesNotContain(compilation.GetDiagnostics(), d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error);
+        var diagnostics = await compilation.WithAnalyzers([new WorkflowAnalyzer()]).GetAnalyzerDiagnosticsAsync();
+        Assert.DoesNotContain(diagnostics, d => d.Id == "AD0001");
+        return diagnostics.Select(d => d.Id + ":" + d.Severity).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+    }
+
+    [Theory]
+    [InlineData("step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    [InlineData("step.SleepAsync(\"a\", TimeSpan.Zero);")]
+    [InlineData("_ = step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    [InlineData("step.WaitForEventAsync<int>(\"a\", \"t\");")]
+    public async Task CFW0019_flags_a_step_whose_task_is_dropped(string code)
+    {
+        Assert.Equal(["CFW0019:Warning"], await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("await step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    [InlineData("var t = step.DoAsync(\"a\", () => Task.FromResult(1)); await t;")]
+    [InlineData("var a = step.DoAsync(\"a\", () => Task.FromResult(1)); var b = step.DoAsync(\"b\", () => Task.FromResult(2)); await Task.WhenAll(a, b);")]
+    [InlineData("return await step.DoAsync(\"a\", () => Task.FromResult(1));")]
+    public async Task CFW0019_accepts_awaited_returned_and_collected_steps(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("var n = 0; await step.DoAsync(\"a\", () => { n = 1; return Task.FromResult(n); });", "the local 'n'")]
+    [InlineData("var n = 0; await step.DoAsync(\"a\", () => { n++; return Task.FromResult(n); });", "the local 'n'")]
+    [InlineData("var n = 0; await step.DoAsync(\"a\", () => { n += 2; return Task.FromResult(n); });", "the local 'n'")]
+    [InlineData("await step.DoAsync(\"a\", () => { _count = 1; return Task.FromResult(1); });", "the field '_count'")]
+    [InlineData("await step.DoAsync(\"a\", () => { s_total++; return Task.FromResult(1); });", "the field 's_total'")]
+    public async Task CFW0020_flags_a_step_body_that_changes_state_of_the_run(string code, string _)
+    {
+        Assert.Equal(["CFW0020:Warning"], await Analyze(code, "private int _count; private static int s_total;"));
+    }
+
+    [Theory]
+    [InlineData("var n = await step.DoAsync(\"a\", () => { var local = 1; local++; return Task.FromResult(local); });")]
+    [InlineData("var r = await step.DoAsync(\"a\", () => Task.FromResult(evt.Payload + 1));")]
+    [InlineData("var n = 0; await step.DoAsync(\"a\", () => Task.FromResult(n + 1)); n = 3;")]
+    [InlineData("var list = new System.Collections.Generic.List<int>(); await step.DoAsync(\"a\", () => { list.Add(1); return Task.FromResult(1); });")]
+    [InlineData("var n = 0; n++; var f = () => { n++; };")]
+    public async Task CFW0020_accepts_locals_of_the_body_reads_and_changes_outside_steps(string code)
+    {
+        Assert.DoesNotContain("CFW0020:Warning", await Analyze(code));
+    }
+}

@@ -14,6 +14,10 @@ namespace Cloudflare.Workers.Generators;
 /// and D1, KV and R2 calls in a workflow's <c>RunAsync</c> outside the body of <c>step.DoAsync</c>.
 /// CFW0005 (error): a step name that is not a compile-time constant (or <c>StepName.For(constant, value)</c>), the same constant name twice in one <c>RunAsync</c>, or a constant name
 /// inside a loop (it would repeat on every iteration).
+/// CFW0019 (warning): a <c>step.*</c> call whose task is dropped (an expression statement or a discard): the step may not have finished when the run goes on, and its failure is lost.
+/// CFW0020 (warning): the body of a <c>step.DoAsync</c> assigns a local, a parameter or a field of the enclosing run: the body is skipped after a replay (its result is stored), so the
+/// change is lost, and the code after the step sees a different state the second time.
+/// CFW0002 carries a <c>fix</c> property (<c>value</c> or <c>task</c>) when the expression can be wrapped in a step by the code fix.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
@@ -22,7 +26,7 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
     private static readonly string[] StepMethods = ["DoAsync", "SleepAsync", "SleepUntilAsync", "WaitForEventAsync"];
 
     /// <inheritdoc/>
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Descriptors.NonDeterministic, Descriptors.StepName];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics { get; } = [Descriptors.NonDeterministic, Descriptors.StepName, Descriptors.UnawaitedStep, Descriptors.MutatedCapture];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)
@@ -38,6 +42,8 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
         var names = new HashSet<string>(System.StringComparer.Ordinal);
         context.RegisterOperationAction(c => CheckStepName(c, names), OperationKind.Invocation);
         context.RegisterOperationAction(CheckDeterminism, OperationKind.Invocation, OperationKind.PropertyReference, OperationKind.ObjectCreation);
+        context.RegisterOperationAction(CheckUnawaited, OperationKind.Invocation);
+        context.RegisterOperationAction(CheckMutation, OperationKind.SimpleAssignment, OperationKind.CompoundAssignment, OperationKind.CoalesceAssignment, OperationKind.Increment, OperationKind.Decrement);
     }
 
     private static bool DerivesFromWorkflow(INamedTypeSymbol? type)
@@ -121,7 +127,81 @@ public sealed class WorkflowAnalyzer : DiagnosticAnalyzer
         var operation = context.Operation;
         var what = Describe(operation);
         if (what is null || InsideStepBody(operation)) return;
-        context.ReportDiagnostic(Diagnostic.Create(Descriptors.NonDeterministic, operation.Syntax.GetLocation(), $"{what} gives a different answer when the workflow is run again after an eviction; wrap it in step.DoAsync so its result is stored."));
+        var properties = FixProperties(operation);
+        context.ReportDiagnostic(Diagnostic.Create(Descriptors.NonDeterministic, operation.Syntax.GetLocation(), properties, $"{what} gives a different answer when the workflow is run again after an eviction; wrap it in step.DoAsync so its result is stored."));
+    }
+
+    /// <summary>The code fix wraps a value of a type the step can store (a primitive, a string, a Guid, a date) as <c>value</c>, and an awaited call of such a task as <c>task</c>.</summary>
+    private static ImmutableDictionary<string, string?>? FixProperties(IOperation operation)
+    {
+        var type = operation.Type;
+        if (IsStorable(type)) return ImmutableDictionary<string, string?>.Empty.Add("fix", "value");
+        if (type is INamedTypeSymbol { IsGenericType: true } task && task.OriginalDefinition.ToDisplayString() == "System.Threading.Tasks.Task<TResult>" && IsStorable(task.TypeArguments[0]) && operation.Parent is IAwaitOperation)
+        {
+            return ImmutableDictionary<string, string?>.Empty.Add("fix", "task");
+        }
+
+        return null;
+    }
+
+    private static bool IsStorable(ITypeSymbol? type) =>
+        type is not null && (type.SpecialType is SpecialType.System_Boolean or SpecialType.System_Byte or SpecialType.System_Int16 or SpecialType.System_Int32 or SpecialType.System_Int64 or SpecialType.System_Single or SpecialType.System_Double or SpecialType.System_String or SpecialType.System_DateTime
+            || type.ToDisplayString() is "System.Guid" or "System.DateTimeOffset");
+
+    private static void CheckUnawaited(OperationAnalysisContext context)
+    {
+        var invocation = (IInvocationOperation)context.Operation;
+        if (!IsStepCall(invocation) || InsideStepBody(invocation)) return;
+        var parent = invocation.Parent;
+        var dropped = parent is IExpressionStatementOperation || parent is ISimpleAssignmentOperation { Target: IDiscardOperation };
+        if (!dropped) return;
+        context.ReportDiagnostic(Diagnostic.Create(Descriptors.UnawaitedStep, invocation.Syntax.GetLocation(), $"The task of step.{invocation.TargetMethod.Name} is not awaited: the run goes on before the step has finished, and a failure of the step is lost. Await it, return it, or collect it for Task.WhenAll."));
+    }
+
+    private static void CheckMutation(OperationAnalysisContext context)
+    {
+        var operation = context.Operation;
+        var body = StepBody(operation);
+        if (body is null) return;
+        var target = operation switch
+        {
+            IAssignmentOperation assignment => assignment.Target,
+            IIncrementOrDecrementOperation increment => increment.Target,
+            _ => null,
+        };
+        var name = target switch
+        {
+            ILocalReferenceOperation { Local: var local } when !DeclaredInside(local, body) => $"the local '{local.Name}'",
+            IParameterReferenceOperation { Parameter: var parameter } when !DeclaredInside(parameter, body) => $"the parameter '{parameter.Name}'",
+            IFieldReferenceOperation { Field: { IsConst: false } field, Instance: IInstanceReferenceOperation or null } when !DeclaredInside(field, body) => $"the field '{field.Name}'",
+            IPropertyReferenceOperation { Property: var property, Instance: IInstanceReferenceOperation or null } => $"the property '{property.Name}'",
+            _ => null,
+        };
+        if (name is null) return;
+        context.ReportDiagnostic(Diagnostic.Create(Descriptors.MutatedCapture, operation.Syntax.GetLocation(), $"The step body changes {name} of the enclosing run. After a replay the body is skipped (its result is stored), so the change is lost; return the value from the step instead and assign it after the await."));
+    }
+
+    private static bool DeclaredInside(ISymbol symbol, IOperation body) =>
+        symbol.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == body.Syntax.SyntaxTree && body.Syntax.Span.Contains(r.Span));
+
+    /// <summary>The lambda or local function that is the body of the enclosing <c>step.DoAsync</c>, or null.</summary>
+    private static IOperation? StepBody(IOperation operation)
+    {
+        for (var o = operation.Parent; o is not null; o = o.Parent)
+        {
+            if (o is IAnonymousFunctionOperation or ILocalFunctionOperation)
+            {
+                for (var p = o.Parent; p is not null; p = p.Parent)
+                {
+                    if (p is IInvocationOperation invocation) return IsStepCall(invocation, "DoAsync") ? o : null;
+                    if (p is not (IDelegateCreationOperation or IArgumentOperation or IConversionOperation)) break;
+                }
+
+                return null;
+            }
+        }
+
+        return null;
     }
 
     private static string? Describe(IOperation operation)

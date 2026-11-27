@@ -20,3 +20,5 @@ One page per diagnostic of `Cloudflare.Workers` (the `helpLinkUri` of each descr
 - [CFW0016](CFW0016.md): HttpClient or threading APIs (Warning)
 - [CFW0017](CFW0017.md): decimal property in a [D1Row] type (Info)
 - [CFW0090](CFW0090.md): Handler cannot be bound (Error)
+- [CFW0019](CFW0019.md): A workflow step is neither awaited nor returned (Warning)
+- [CFW0020](CFW0020.md): A step body changes a variable of the enclosing workflow run (Warning)

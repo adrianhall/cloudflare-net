@@ -24,16 +24,29 @@ public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> log
             var attempt = s_attempts[id] = s_attempts.GetValueOrDefault(id) + 1;
             if (attempt <= input.FailFirst) throw new InvalidOperationException($"the account service failed (attempt {attempt})");
             logger.LogInformation("Account created for {Name} after {Attempts} attempt(s)", input.Name, attempt);
+            logger.LogInformation("step-effect {Step} attempt {Attempt} instance {Instance}", "create-account", attempt, id);
             return Task.FromResult(new Account("acct-" + id, input.Name, attempt));
         });
 
+#pragma warning disable CFW0002 // deliberate: a managed timer in flight while the run is parked is how WT-WF shows that the run then keeps the lock
+        var timer = input.TimerMs > 0 ? Task.Delay(input.TimerMs) : Task.CompletedTask;
+#pragma warning restore CFW0002
         await step.SleepAsync("cool-off", TimeSpan.FromMilliseconds(input.SleepMs));
+        await timer;
 
         var approval = await step.WaitForEventAsync<Approval>("await-approval", "approval", TimeSpan.FromMilliseconds(input.ApprovalTimeoutMs));
         if (!approval.Payload.Approved) throw new NonRetryableException("The onboarding of " + input.Name + " was rejected by " + approval.Payload.By);
 
-        var welcome = step.DoAsync("welcome-email", () => Task.FromResult("welcome:" + account.Name));
-        var provision = step.DoAsync("provision", () => Task.FromResult("provisioned:" + account.Id));
+        var welcome = step.DoAsync("welcome-email", () =>
+        {
+            logger.LogInformation("step-effect {Step} attempt {Attempt} instance {Instance}", "welcome-email", 1, id);
+            return Task.FromResult("welcome:" + account.Name);
+        });
+        var provision = step.DoAsync("provision", () =>
+        {
+            logger.LogInformation("step-effect {Step} attempt {Attempt} instance {Instance}", "provision", 1, id);
+            return Task.FromResult("provisioned:" + account.Id);
+        });
         var notified = await Task.WhenAll(welcome, provision);
 
         return new OnboardingResult(id, account.Id, approval.Payload.By, notified, account.Attempts, runs);
