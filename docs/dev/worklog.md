@@ -223,7 +223,7 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
   verify: durable object namespaces of cfw-e2e-0gzlqw92-quick: gone (namespaces 0 listed over 1 page(s))
   ```
 - **Found on the way:** the spec's `scan` script failed on a clean build (fixed in `cfw-scan`, IMP-69); `dotnet new` item options `--type` and `--output` are reserved (renamed, IMP-68); the first build of a generated project from a stale NuGet settings cache after an invalid `nuget.config` (an MSBuild node kept the broken file): the tests disable node reuse.
-- **Deviations:** none of the host files were touched. P4 hardening (exact `armedWhileReleased` on the suspended-step path, repark test) is queued for after P5.
+- **Deviations:** none of the host files were touched. The P4 hardening (exact `armedWhileReleased` on the suspended-step path, repark test) was done after P5 as `9275795` (IMP-70).
 
 ## Minimal service binding (IMP-72)
 
