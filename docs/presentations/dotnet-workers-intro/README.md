@@ -1,6 +1,6 @@
 # Cloudflare Workers for .NET: team intro deck
 
-Eight slides, then a live demo. Source: `deck.md` ([Marp](https://marp.app/)). Speaker notes are in the HTML comments of each slide.
+Ten slides, then a live demo. Source: `deck.md` ([Marp](https://marp.app/)). Speaker notes are in the HTML comments of each slide.
 
 Demo script (commands, what to say, expected output): [`demo.md`](demo.md).
 

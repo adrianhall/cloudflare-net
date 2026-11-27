@@ -60,7 +60,7 @@ Edge latency is the motivation for Workers itself; the repo does not quantify it
 
 ---
 
-## Why .NET won't "just work" on Workers (1/2)
+## Why .NET won't "just work" on Workers
 
 - **No process, no CoreCLR.** Workers are V8 isolates, so .NET runs as **WebAssembly** (Mono `browser-wasm`, as in Blazor)
 - **The stock loader doesn't fit.** `dotnet.js` assumes a browser or Node; a publish-time **patch set (P1–P6)** is needed. A major .NET version broke 5 of 6 patches, so a CI canary guards it
@@ -77,35 +77,13 @@ Facts and sources:
 
 ---
 
-## Why .NET won't "just work" on Workers (2/2)
-
-- **Cold start.** The runtime starts on the first request. POC, hello: startup **20 ms**, cold CPU **90 ms p50 / 170 ms p95**, upload **2,871 KiB** (about 2.8 MiB). Todo (D1): **3,582 KiB**, startup 16–21 ms. Durable Object cold first request: CPU **209 / 392 ms** p50 / p95, about 120 ms of it first storage use
-- **Memory and CPU limits.** 128 MB per isolate, linear memory never shrinks; Free plan allows 10 ms CPU and every cold request exceeds it, so **Paid is the baseline**
-- **Bindings are JS objects.** D1, KV, R2, Queues need a typed .NET surface and marshalling; integers beyond **2^53** can't cross exactly, so the mapper throws
-- **JS-class lifecycles.** Durable Objects and Workflows are exported JS classes; Workflows memoize steps by name, so code must be deterministic
-
-<!--
-Facts and sources:
-- POC numbers on the slide, from docs/dev/worklog.md ("Final deployed verification on 0175fd6", "DX round review fixes (IMP-75) and the republish comparison", IMP-76). All measured from one vantage: this Mac in AMS, deployed Workers, fresh version per run.
-  - hello, run 0gzvwki9: startup 20 ms; PT-COLD n=10 cold CPU p50 90 / p95 170 / max 171 ms. Upload 2,871 KiB (gzip 1,053) is from the earlier hello run 0gzrm82a on the previous commit; the republished bundle differs only by stamp and PE metadata (98-148 bytes per file), no IL differs.
-  - Todo, run 0gzsb0lu: upload 3,582 KiB (gzip 1,303), startup 16 ms; the republish run 0gzw4u4a reported startup 21 ms.
-  - Durable Object cold first request (Counter, n = 34, run 0gzsgdfu): CPU p50 209 / p95 392.5 / max 497 ms. IMP-76: storage first use is about 120 ms of CPU at p95 (86 ms at p50); the same Counter without storage in its first event was p95 271 ms.
-  - Cold requests are common while isolates warm up: after a deploy, or after idling.
-- Memory: 128 MB per isolate including wasm linear memory; linear memory grows in 20 % steps and never shrinks, so the runtime is tuned (smaller GC nursery) and payloads are capped.
-- Free plan: every cold request exceeds the 10 ms CPU limit, so Paid is the baseline. The Free-plan error 1102 is inferred from the limits page, not tested.
-- Bindings: DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate; use TEXT ids or CAST(x AS TEXT).
-- DO and Workflows: brief §2 item 3 (must be exported JS classes); brief §1 (name-keyed step memoization, not Durable Functions history replay); analyzers catch determinism mistakes (brief §2 item 4).
--->
-
----
-
 ## What a good .NET experience needs
 
 | | |
 |---|---|
 | **Build and tooling** | `dotnet new` templates and VS Code; `dotnet build/test/publish` produces a Worker folder; `cf` builds and deploys it with a generated `cloudflare.dotnet.ts` |
-| **Programming model** | Attribute-based handlers in the Azure Functions style; `Program.cs` builder; DI |
-| **Bindings** | Typed `Env`: D1, KV, R2, Queues, DOs, Workflows |
+| **Programming model** | Attribute-based handlers in the Azure Functions style; `Program.cs` builder; DI; Durable Objects and Workflows follow the platform lifecycle and replay rules |
+| **Bindings** | Typed `Env` over the JS binding objects: D1, KV, R2, Queues, DOs, Workflows (int64 above 2^53 handled) |
 | **Test and observe** | Test kit with a D1 fake; analyzers for Worker pitfalls; structured logging; `cf dev` locally |
 | **Deploy** | Behind Cloudflare Access; size and time **budgets at 50 % of platform limits** |
 
@@ -113,6 +91,8 @@ Facts and sources:
 Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliverables D1–D8, §7.2 budgets.
 - Templates: dotnet new cfworker, plus cfworker-handler, cfdurableobject, cfworkflow, cfmigration, cfbinding.
 - Build: SDK Cloudflare.Workers.Sdk on Microsoft.NET.Sdk.WebAssembly; the generator emits cloudflare.dotnet.ts, imported by the user-owned cloudflare.config.ts (D4).
+- Bindings: bindings arrive as JS objects on `env`, so the SDK gives a typed .NET surface and does the marshalling. DEC-27: the D1 mapper throws on integers beyond ±2^53 rather than truncate.
+- Lifecycles: Durable Objects and Workflows must be exported JS classes (brief §2 item 3); the generator emits them and the C# classes follow the platform lifecycle. Workflows memoize steps by name (brief §1, not Durable Functions history replay); analyzers CFW0002/0005/0019/0020 catch determinism mistakes.
 - Test kit: Cloudflare.Workers.Testing (D7), SQLite-backed D1 fake; desktop unit tests on CoreCLR.
 - Analyzers: CFW0001... with code fixes (D3).
 - Access: the e2e harness deploys behind Cloudflare Access.
@@ -124,22 +104,23 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 ## Constraints: what you'll run into
 
 - **One async .NET call at a time per isolate.** Scale comes from more isolates; about 18–21 req/s for a 50 ms call. A waiter that times out gets a **503 with `X-CFW-Reason`**
-- **Cold first request.** Hello CPU p95 **170 ms**; Durable Object p95 about **392 ms**, about 120 ms of it first storage use
+- **Cold first request, so Paid is the baseline.** Hello CPU p95 **170 ms**; Durable Object p95 about **392 ms**, about 120 ms of it first storage use. Every cold request exceeds Free's 10 ms CPU
 - **Memory: 128 MiB per isolate.** HTTP samples peak at about 48–50 MiB (P999). **Workflows use more**: a ~1 MiB step output reached **72.4 MiB**. Keep step outputs small; put large payloads in R2/KV. Workflow memory work is in progress
 - **No reflection JSON, no EF Core.** Declare a `JsonSerializerContext`; `[D1Row]` mappers are source-generated; analyzers flag reflection (CFW0006)
 - **Integers above 2^53 throw.** Read them as text: `CAST(x AS TEXT)`
 - **Debugging:** breakpoints in desktop unit tests only; in `cf dev`/workerd use the structured logs
-- **Paid plan baseline** (Free's 10 ms CPU isn't viable); tooling is macOS-first
+- **Tooling is macOS-first** (Linux publish unverified, Windows post-POC)
 
 <!--
 Sources (spec = specs/02-specification.md, log = docs/dev/decisions-log.md, wl = docs/dev/worklog.md):
 - Call lock: DEC-70 and §5.2 throughput note: async managed work is serialised per isolate; per-isolate async throughput is about 1 / call latency (about 18–21 req/s for a 50 ms call, about 2 req/s at 500 ms); sync calls are unaffected. DEC-69/§7: a waiter beyond CloudflareLockTimeoutMs (default 30000) gets 503 with X-CFW-Reason: lock-timeout (also runtime-suspect, lock-reentry), Retry-After: 1. Advice: keep async managed calls short, do I/O in one batched host call, prefer sync handlers for CPU-only work.
+- Cold start numbers: hello (run 0gzvwki9): startup 20 ms, upload 2,871 KiB (about 2.8 MiB; from the earlier run 0gzrm82a, same IL); Todo (run 0gzsb0lu): upload 3,582 KiB, startup 16–21 ms; the runtime starts on the first request; cold requests are common after a deploy or idling.
 - Cold start: wl "Final deployed verification on 0175fd6" and "DX round review fixes (IMP-75)": hello cold CPU p50 90 / p95 170 ms. wl IMP-76: Durable Object cold first request p50 209 / p95 392.5 ms (n = 34); first use of managed SQL/KV storage is about 120 ms at p95 (86 ms at p50). The runtime starts on the first request (Lazy is the only mode, DEC-15). One vantage, AMS.
 - Memory: log IMP-80 (deployed isolate memory from the GraphQL analytics, P999): hello 50.2 MiB, Todo 48.1, Counter Worker 48.2, Onboarding HTTP 40.0; the Onboarding workflow with a ~1 MiB step output reached P99/P999 72.4 MiB (P50 65.0), over the 64 MiB budget gate (50 % of 128 MiB); the gate was not raised. The user has said Workflow memory work is in progress; say so rather than promising a fix. Deployed isolate memory includes the wasm linear memory.
 - JSON: log IMP-22: the user declares a JsonSerializerContext; CFW0006 flags an uncovered type or reflection JsonSerializer overload (Worker projects only, docs/dev/analyzers-status.md). EF Core is a non-goal (brief §4); D1 uses plain SQL.
 - 2^53: DEC-27 (D1 mapper throws beyond ±2^53) and §20.2 P3 numeric range (SqlCursor.Raw() and typed reads throw for numbers ≥ 2^53; use CAST(x AS TEXT)).
 - Debugging: spec §9.5, US-SDK-07 (unit tests, test (debug) task); stepping inside workerd is a deferred investigation (§12.8), US-DX-12 is a Could.
-- Paid: DEC-16 (every cold request exceeds the Free plan's 10 ms CPU limit). macOS only; Linux where cheap, Windows post-POC (§20.4, last row); Visual Studio is post-POC (03-vs-spec.md).
+- Paid: DEC-16 (every cold request exceeds the Free plan's 10 ms CPU limit; the Free-plan error 1102 is inferred from the limits page, not tested). Memory: 128 MB per isolate includes the wasm linear memory, which grows in steps and never shrinks. macOS only; Linux where cheap, Windows post-POC (§20.4, last row); Visual Studio is post-POC (03-vs-spec.md).
 -->
 
 ---
