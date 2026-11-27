@@ -22,19 +22,19 @@ dotnet publish -c Release            # warm restore, builds bin/worker
 cd ../../tests/Todo.Tests && dotnet test    # expect 32 passing, about 1 s
 ```
 
-Then leave one terminal in `samples/Todo/src/Todo.Worker` and VS Code open on the repo root with `Env.cs`, `Handlers/TodoHandlers.cs`, `Models.cs` and `TodoService.cs` in tabs. Increase the terminal font size.
+Then leave one terminal in `samples/Todo/src/Todo.Worker` and VS Code open on the sample folder (`code samples/Todo` from the repo root, so the workspace folder is `samples/Todo`) with `src/Todo.Worker/Env.cs`, `src/Todo.Worker/Handlers/TodoHandlers.cs`, `src/Todo.Worker/Models.cs` and `src/Todo.Worker/TodoService.cs` in tabs. Increase the terminal font size.
 
 ## 1. Tour the code (2 min)
 
-Open each file in `samples/Todo/src/Todo.Worker/`:
+Open each file under `src/Todo.Worker/` in the `samples/Todo` workspace:
 
 | File | Say | Slide |
 | --- | --- | --- |
-| `Env.cs` | "One `[D1Database]` binding on a partial `Env`. The generator writes the Cloudflare config fragment `cloudflare.dotnet.ts`." | "Env and rows" |
-| `Handlers/TodoHandlers.cs` | "`[CloudflareWorker]` plus `[HttpRoute]`, constructor injection, `ILogger<T>`: Azure Functions shape, Cloudflare names." | "Handlers" |
-| `Models.cs` | "`[D1Row]` record: source-generated mapper, no reflection, no EF Core." | "Env and rows" |
+| `src/Todo.Worker/Env.cs` | "One `[D1Database]` binding on a partial `Env`. The generator writes the Cloudflare config fragment `cloudflare.dotnet.ts`." | "Env and rows" |
+| `src/Todo.Worker/Handlers/TodoHandlers.cs` | "`[CloudflareWorker]` plus `[HttpRoute]`, constructor injection, `ILogger<T>`: Azure Functions shape, Cloudflare names." | "Handlers" |
+| `src/Todo.Worker/Models.cs` | "`[D1Row]` record: source-generated mapper, no reflection, no EF Core." | "Env and rows" |
 
-Optional: `cloudflare.config.ts` ("hand-written; reads `CFW_*` variables; local run pins a local D1 id").
+Optional: `src/Todo.Worker/cloudflare.config.ts` ("hand-written; reads `CFW_*` variables; local run pins a local D1 id").
 
 ## 2. Run locally with `cf dev` (4 min)
 
@@ -78,11 +78,11 @@ mkdir -p samples/Todo/.vscode
 cp src/Cloudflare.Workers.Templates/templates/cfworker/.vscode/{tasks,launch}.json samples/Todo/.vscode/
 ```
 
-The template files use the names `CfApp.Tests`, `tests/CfApp.Tests` and `CfApp.slnx`. Edit them for the sample: process name and project `Todo.Tests`, project path `samples/Todo/tests/Todo.Tests`. Easier: generate a fresh project with `dotnet new cfworker -n Demo` and open that folder, where the files are already correct (this is what the audience will do).
+The template files use the names `CfApp.Tests`, `tests/CfApp.Tests` and `CfApp.slnx`. Edit them for the sample: process name and project `Todo.Tests`, project path `tests/Todo.Tests` (relative to the `samples/Todo` workspace folder). Easier: generate a fresh project with `dotnet new cfworker -n Demo` and open that folder, where the files are already correct (this is what the audience will do).
 
 Script:
 
-1. Open `TodoService.cs` (or `TodoHandlers.cs`) and set a breakpoint in `CreateAsync`.
+1. Open `src/Todo.Worker/TodoService.cs` (or `Handlers/TodoHandlers.cs`) and set a breakpoint in `CreateAsync`.
 2. Run Run → Start Debugging, or the green play button on "Attach to Todo.Tests". (macOS dictation may grab **F5**; use the menu or button.) Its `preLaunchTask` is `test (debug)`: `dotnet run --project tests/Todo.Tests -- -waitForDebugger`, a background task that prints "Waiting for debugger to be attached".
 3. The debugger attaches by `processName`; the breakpoint is hit in the `Create_returns_201…` test. Show the Variables pane (`input`, the D1 statement), then Continue.
 
