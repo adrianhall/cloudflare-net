@@ -29,6 +29,11 @@ GET  /orders/{id}/status ──► status, workflow state and events
 - **Migrations**: `0001_init.sql` (orders), `0002_fulfilment.sql` (`order_status`, `order_events`). Apply locally with `cf d1 migrations apply <id> --local --dir Migrations` (the workerd test does).
 - **`cloudflare.dotnet.ts`** (generated, committed): the D1, Durable Object (`OrderCounter`, SQLite), workflow (`<worker>-order-workflow`) and queue (`order-events`, producer and consumer) entries, the secret and the variable.
 
+## Local D1 id and the queue name
+
+- **D1:** `cf d1 migrations apply` takes a database **id** even locally and the generated binding has none, so `cloudflare.config.ts` pins `LOCAL_D1_ID` (also in the `migrate:local` script and the workerd test). A deployed run sets `CFW_D1_ID` (and `CFW_D1_NAME`), or only `CFW_D1_NAME` to let `cf deploy` provision it: local versus deployed follows those variables, not `CFW_WORKER_HOST`.
+- **Queue:** declared as `order-events`; `CFW_QUEUE_ORDER_EVENTS=<name>` deploys it under another name (the generated fragment renames the binding and the consumer trigger, the Worker host maps the deployed name back, so the consumer is still found). The deploy harness uses `cfw-e2e-<runid>-orders-q`. Tested under `cf dev` by WT-ORDERS-QUEUE.
+
 ## Run it
 
 ```bash
@@ -46,7 +51,7 @@ curl localhost:8787/orders/1/status
 ## Tests
 
 - `tests/Orders.Tests` (16): the test kit's D1 fake, Durable Object fake, `WorkflowSimulator` and `QueueFake`: the golden parity script, the admin route, and `FulfilmentTests` (sequence numbers per customer, the queue message and consumer, the full workflow, the retried charge, the refused charge, the shipping timeout, 404s).
-- `tests/Workerd.IntegrationTests/orders.test.mjs`: under `cf dev` the parity script (WT-D1), the secret, the typed-column path and **WT-ORDERS-FLOW**: place, charge, `placed` from the queue, ship, complete, with every status read from `GET /orders/{id}/status`.
+- `tests/Workerd.IntegrationTests/orders.test.mjs`: under `cf dev` the parity script (WT-D1), the secret, the typed-column path and **WT-ORDERS-FLOW**: place, charge, `placed` from the queue, ship, complete, with every status read from `GET /orders/{id}/status`; `orders-queue.test.mjs` (WT-ORDERS-QUEUE) runs the same app with the queue renamed.
 
 ## Size (reference, `dotnet publish -c Release`, production build, runtime 11.0.0, JIT)
 

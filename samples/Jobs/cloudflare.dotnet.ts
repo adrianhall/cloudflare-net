@@ -2,20 +2,24 @@
 // Regenerated on every build and committed (DEC-07); a stale copy fails the CI build check CFW2009.
 import { bindings, triggers } from "cf/config";
 
+// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES).
+const queueName = (declared: string): string => process.env[`CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`] ?? declared;
+
 export const generated = {
   entrypoint: "./bin/worker/worker.mjs",
   env: (_worker: string) => ({
     CACHE: bindings.kv(),
-    JOBS: bindings.queue({ name: "jobs" }),
-    MAILS: bindings.queue({ name: "mails" }),
+    JOBS: bindings.queue({ name: queueName("jobs") }),
+    MAILS: bindings.queue({ name: queueName("mails") }),
     UPLOADS: bindings.r2({ name: "uploads" }),
+    CFW_QUEUES: bindings.text(JSON.stringify({ [queueName("jobs")]: "jobs", [queueName("mails")]: "mails" })),
   }),
   exports: (_worker: string) => ({}),
   triggers: (_worker: string) => [
     triggers.scheduled({ schedule: "* * * * *" }),
     triggers.scheduled({ schedule: "*/5 * * * *" }),
     triggers.scheduled({ schedule: "0 0 1 1 *" }),
-    triggers.queue({ name: "jobs", maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 2 }),
-    triggers.queue({ name: "mails", maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 3 }),
+    triggers.queue({ name: queueName("jobs"), maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 2 }),
+    triggers.queue({ name: queueName("mails"), maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 3 }),
   ],
 };

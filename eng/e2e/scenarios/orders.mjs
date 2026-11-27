@@ -1,8 +1,8 @@
 // The P2 deployed Orders leg (spec §20.2): ET-MIGRATE (a per-run D1 database, remote migrations, idempotent re-apply), ET-SECRETS (a throwaway
 // secret uploaded with --secrets-file, read by the Worker, absent from logs, config and fragment) and ET-TAIL (`cf observability tail` captures a
 // JSON log line). The secret guards `DELETE /orders/{id}` (X-Api-Key): ET-SECRETS asserts 401/204, then rotates it with `cf workers secrets update`. Resources: Worker cfw-e2e-<runid>-orders with its Access app and policy (created before the deploy) and D1 cfw-e2e-<runid>-db.
-// The reference app's fulfilment is exercised too (ET-ORDERS-FLOW): the Workflow <worker>-order-workflow, the OrderCounter Durable Object and the queue order-events (fixed name: the leg
-// refuses to start if the account already has one, and tears down only a queue it recorded).
+// The reference app's fulfilment is exercised too (ET-ORDERS-FLOW): the Workflow <worker>-order-workflow, the OrderCounter Durable Object and the queue cfw-e2e-<runid>-orders-q (the sample declares
+// order-events; CFW_QUEUE_ORDER_EVENTS renames it for this run and the Worker host maps it back).
 // Teardown order: Worker, Workflow, Queue, Access, D1; everything is verified gone by exact name.
 import { randomBytes } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +14,6 @@ import { httpsRequest, waitFor } from "../lib/http.mjs";
 import { findLeaks } from "../lib/leaks.mjs";
 import { resolveHost } from "../lib/measure.mjs";
 import { RunManifest, namesFor, newRunId } from "../lib/run.mjs";
-import { listAll } from "../lib/verify.mjs";
 import { sanitize } from "../lib/sanitize.mjs";
 import { requireServiceToken } from "../lib/service-token.mjs";
 import { teardownRun } from "../lib/teardown.mjs";
@@ -53,10 +52,7 @@ export async function ordersLeg({ log = console.log } = {}) {
     result.steps.predeploy = await predeployStamp(log, ORDERS_DIR);
     const token = await requireServiceToken();
 
-    // ---- the queue name is fixed (order-events): never touch one that is not ours ----
-    const existingQueues = await listAll();
-    if ("unsupported" in existingQueues.queues) throw new Error(`cannot list queues, so cannot prove order-events is free: ${existingQueues.queues.unsupported}`);
-    if (existingQueues.queues.items.some((q) => (q.queue_name ?? q.name) === names.queue)) throw new Error(`the account already has a queue named ${names.queue}: not ours, so the Orders leg does not run (delete it yourself if it is a leftover)`);
+    // ---- the fulfilment's resources: the workflow, and the queue under its per-run name (CFW_QUEUE_ORDER_EVENTS) ----
     run.record("workflow", names.workflow, "planned");
     run.record("queue", names.queue, "planned");
 
@@ -79,7 +75,7 @@ export async function ordersLeg({ log = console.log } = {}) {
     // ---- deploy (Access first, then the Worker with its secret) ----
     mkdirSync(run.dir, { recursive: true });
     writeFileSync(secretsFile, JSON.stringify({ API_TOKEN: secret }), { mode: 0o600 });
-    const deploy = await accessThenDeploy(run, token.id, `e2e ${runId} orders`, log, { dir: ORDERS_DIR, env: { CFW_D1_ID: databaseId, CFW_D1_NAME: names.d1 }, args: ["--secrets-file", secretsFile] });
+    const deploy = await accessThenDeploy(run, token.id, `e2e ${runId} orders`, log, { dir: ORDERS_DIR, env: { CFW_D1_ID: databaseId, CFW_D1_NAME: names.d1, CFW_QUEUE_ORDER_EVENTS: names.queue }, args: ["--secrets-file", secretsFile] });
     rmSync(secretsFile, { force: true }); // the secret now lives only in this process and in the Worker
     const versionReported = await versionStartupTime(names.worker, ORDERS_DIR);
     result.steps.deploy = { versionId: deploy.versionId, startupTimeMs: deploy.startupTimeMs, versionReportedStartupTimeMs: versionReported.startupTimeMs, uploadRawKiB: deploy.uploadRawKiB, uploadGzipKiB: deploy.uploadGzipKiB };

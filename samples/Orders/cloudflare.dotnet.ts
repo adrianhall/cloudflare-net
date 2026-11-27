@@ -2,6 +2,9 @@
 // Regenerated on every build and committed (DEC-07); a stale copy fails the CI build check CFW2009.
 import { bindings, exports, triggers } from "cf/config";
 
+// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES).
+const queueName = (declared: string): string => process.env[`CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`] ?? declared;
+
 export const generated = {
   entrypoint: "./bin/worker/worker.mjs",
   env: (worker: string) => ({
@@ -10,13 +13,14 @@ export const generated = {
     CURRENCY: bindings.text("EUR"),
     DB: bindings.d1({ name: "app-db" }),
     FULFILMENT: bindings.workflow({ name: `${worker}-order-workflow`, worker, exportName: "OrderWorkflow" }),
-    ORDER_EVENTS: bindings.queue({ name: "order-events" }),
+    ORDER_EVENTS: bindings.queue({ name: queueName("order-events") }),
+    CFW_QUEUES: bindings.text(JSON.stringify({ [queueName("order-events")]: "order-events" })),
   }),
   exports: (worker: string) => ({
     OrderCounter: exports.durableObject({ storage: "sqlite", state: "created" }),
     OrderWorkflow: exports.workflow({ name: `${worker}-order-workflow` }),
   }),
   triggers: (_worker: string) => [
-    triggers.queue({ name: "order-events", maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 2 }),
+    triggers.queue({ name: queueName("order-events"), maxBatchSize: 10, maxBatchTimeout: 1, maxRetries: 2 }),
   ],
 };

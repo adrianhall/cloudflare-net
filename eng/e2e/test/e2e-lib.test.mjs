@@ -186,12 +186,12 @@ describe("orders run identity and leak search", () => {
     assert.equal(names.d1, "cfw-e2e-a1b2c3d4-db");
     assert.ok(OWNED_NAME.test(names.worker) && OWNED_NAME.test(names.d1 ?? ""));
     assert.equal(namesFor("a1b2c3d4", host).d1, undefined);
-    // The fulfilment resources (the reference app): the workflow follows the worker name, the Durable Object namespace is verified by script, and the queue has the FIXED name
-    // order-events (not e2e-prefixed: the leg refuses an existing one and tears down only a recorded one).
+    // The fulfilment resources (the reference app): the workflow follows the worker name, the Durable Object namespace is verified by script, and the queue is per run
+    // (the sample's order-events is renamed with CFW_QUEUE_ORDER_EVENTS).
     assert.equal(names.workflow, "cfw-e2e-a1b2c3d4-orders-order-workflow");
     assert.equal(names.durableObjects, true);
-    assert.equal(names.queue, "order-events");
-    assert.equal(OWNED_NAME.test(names.queue ?? ""), false);
+    assert.equal(names.queue, "cfw-e2e-a1b2c3d4-orders-q");
+    assert.equal(OWNED_NAME.test(names.queue ?? ""), true);
     assert.equal(namesFor("a1b2c3d4", host).queue, undefined);
     assert.equal(namesFor("a1b2c3d4", host, "wf").queue, undefined);
     const dir = mkdtempSync(join(tmpdir(), "cfw-runs-"));

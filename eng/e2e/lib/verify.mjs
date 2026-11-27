@@ -58,7 +58,7 @@ export async function verifyGone(names) {
  * @param {number} [now]
  */
 export async function inventory(now = Date.now()) {
-  const { scripts, apps, policies, domains, databases } = await listAll();
+  const { scripts, apps, policies, domains, databases, queues } = await listAll();
   const age = (/** @type {string | undefined} */ iso) => (iso ? (now - Date.parse(iso)) / 3600000 : null);
   const owned = (/** @type {string | undefined} */ n) => typeof n === "string" && n.startsWith(E2E_PREFIX) && OWNED_NAME.test(n);
   return {
@@ -67,12 +67,13 @@ export async function inventory(now = Date.now()) {
     apps: apps.items.filter((x) => owned(x.name)).map((x) => ({ type: "access-app", name: x.name, id: x.id, ageHours: age(x.created_at) })),
     policies: policies.items.filter((x) => owned(x.name.replace(/-service$|-admin$/, ""))).map((x) => ({ type: "access-policy", name: x.name, id: x.id, ageHours: age(x.created_at) })),
     databases: databases.items.filter((x) => owned(x.name)).map((x) => ({ type: "d1", name: x.name, id: x.uuid ?? x.id, ageHours: age(x.created_at) })),
+    queues: (queues?.items ?? []).filter((x) => owned(x.queue_name ?? x.name)).map((x) => ({ type: "queue", name: x.queue_name ?? x.name, id: x.queue_id ?? x.id, ageHours: age(x.created_on ?? x.created_at) })),
   };
 }
 
 /**
  * Orphans: e2e resources older than `olderThanHours`. Dry-run unless `remove` is true. Removal goes worker (force) -> custom domain ->
- * Access app -> Access policies, by id, and only for names that match the owned pattern.
+ * Access app -> Access policies -> D1 -> queues, by id, and only for names that match the owned pattern.
  * @param {{ olderThanHours?: number, remove?: boolean, log?: (line: string) => void }} [o]
  */
 export async function reap({ olderThanHours = 24, remove = false, log = console.log } = {}) {
@@ -84,7 +85,8 @@ export async function reap({ olderThanHours = 24, remove = false, log = console.
   const apps = inv.apps.filter(old);
   const policies = inv.policies.filter(old);
   const databases = inv.databases.filter(old);
-  const all = [...workers, ...domains, ...apps, ...policies, ...databases];
+  const queues = inv.queues.filter(old);
+  const all = [...workers, ...domains, ...apps, ...policies, ...databases, ...queues];
   log(`reaper: ${all.length} e2e resource(s) older than ${olderThanHours} h (of ${inv.workers.length} workers, ${inv.apps.length} apps, ${inv.policies.length} policies, ${inv.domains.length} domains with the ${E2E_PREFIX} prefix)${remove ? "" : " [dry run]"}`);
   for (const r of all) log(`  ${remove ? "delete" : "would delete"} ${r.type} ${r.name} (${r.ageHours?.toFixed(1) ?? "?"} h)`);
   if (!remove) return { found: all.length, deleted: 0 };
@@ -94,5 +96,6 @@ export async function reap({ olderThanHours = 24, remove = false, log = console.
   for (const a of apps) await cfApi("DELETE", `/accounts/${acc}/access/apps/${a.id}`, { allow404: true });
   for (const p of policies) await cfApi("DELETE", `/accounts/${acc}/access/policies/${p.id}`, { allow404: true });
   for (const d of databases) await cfApi("DELETE", `/accounts/${acc}/d1/database/${d.id}`, { allow404: true });
+  for (const q of queues) await cfApi("DELETE", `/accounts/${acc}/queues/${q.id}`, { allow404: true });
   return { found: all.length, deleted: all.length };
 }

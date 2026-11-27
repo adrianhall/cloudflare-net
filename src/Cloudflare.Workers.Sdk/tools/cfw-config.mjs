@@ -69,7 +69,7 @@ export function renderFragment(manifest, entrypoint) {
     // cf 1.0.0-rc.5: a KV binding has no name option (only id); the namespace is provisioned by `cf deploy`.
     else if (b.type === "kv") env.push(`    ${b.name}: bindings.kv(),`);
     else if (b.type === "r2") env.push(`    ${b.name}: bindings.r2({ name: ${JSON.stringify(b.bucket)} }),`);
-    else if (b.type === "queue") env.push(`    ${b.name}: bindings.queue({ name: ${JSON.stringify(b.queue)} }),`);
+    else if (b.type === "queue") env.push(`    ${b.name}: bindings.queue({ name: queueName(${JSON.stringify(b.queue)}) }),`);
     // A service binding (cf 1.0.0-rc.5, @cloudflare/config `bindings.worker({ worker, exportName?, props? })`): `worker` is the name of the bound Worker; fetch only, no exportName.
     else if (b.type === "service") env.push(`    ${b.name}: bindings.worker({ worker: ${JSON.stringify(b.worker)} }),`);
     else if (b.type === "durableObject") env.push(`    ${b.name}: bindings.durableObject({ worker, exportName: ${JSON.stringify(b.class)} }),`);
@@ -95,10 +95,15 @@ export function renderFragment(manifest, entrypoint) {
   const triggerLines = [];
   for (const cron of [...new Set((manifest.scheduled ?? []).map((/** @type {any} */ x) => x.cron))].sort()) triggerLines.push(`    triggers.scheduled({ schedule: ${JSON.stringify(cron)} }),`);
   for (const q of [...(manifest.queues ?? [])].sort((x, y) => (x.queue < y.queue ? -1 : x.queue > y.queue ? 1 : 0))) {
-    const options = [`name: ${JSON.stringify(q.queue)}`, `maxBatchSize: ${q.maxBatchSize}`, `maxBatchTimeout: ${q.maxBatchTimeout}`, `maxRetries: ${q.maxRetries}`];
-    if (q.deadLetterQueue) options.push(`deadLetterQueue: ${JSON.stringify(q.deadLetterQueue)}`);
+    const options = [`name: queueName(${JSON.stringify(q.queue)})`, `maxBatchSize: ${q.maxBatchSize}`, `maxBatchTimeout: ${q.maxBatchTimeout}`, `maxRetries: ${q.maxRetries}`];
+    if (q.deadLetterQueue) options.push(`deadLetterQueue: queueName(${JSON.stringify(q.deadLetterQueue)})`);
     triggerLines.push(`    triggers.queue({ ${options.join(", ")} }),`);
   }
+  const queueNames = [...new Set([...(manifest.bindings ?? []).filter((/** @type {any} */ b) => b.type === "queue").map((/** @type {any} */ b) => b.queue), ...(manifest.queues ?? []).flatMap((/** @type {any} */ q) => [q.queue, q.deadLetterQueue].filter(Boolean))])].sort();
+  // The deployed name of a queue can differ from the name in the attributes (a per-run queue in a shared account, a staging copy): CFW_QUEUE_<NAME> (the name upper-snake) overrides it. A consumer
+  // is dispatched by the name it was declared with, so the host gets the map deployed name -> declared name in the CFW_QUEUES variable.
+  const consumerQueues = [...new Set((manifest.queues ?? []).map((/** @type {any} */ q) => q.queue))].sort();
+  if (consumerQueues.length) env.push(`    CFW_QUEUES: bindings.text(JSON.stringify({ ${consumerQueues.map((q) => `[queueName(${JSON.stringify(q)})]: ${JSON.stringify(q)}`).join(", ")} })),`);
   const imports = [...(env.length ? ["bindings"] : []), ...(exportLines.length ? ["exports"] : []), ...(triggerLines.length ? ["triggers"] : [])];
   const usesWorker = env.some((l) => l.includes("{ worker,") || l.includes("${worker}"));
   const lines = [
@@ -106,6 +111,7 @@ export function renderFragment(manifest, entrypoint) {
     "// Regenerated on every build and committed (DEC-07); a stale copy fails the CI build check CFW2009.",
     ...(imports.length ? [`import { ${imports.join(", ")} } from "cf/config";`] : []),
     "",
+    ...(queueNames.length ? ["// A queue's deployed name: CFW_QUEUE_<NAME> (upper-snake) overrides the name in the attributes; the Worker host maps it back (CFW_QUEUES).", "const queueName = (declared: string): string => process.env[`CFW_QUEUE_${declared.toUpperCase().replace(/[^A-Z0-9]+/g, \"_\")}`] ?? declared;", ""] : []),
     "export const generated = {",
     `  entrypoint: ${JSON.stringify(entrypoint)},`,
     ...(env.length ? [`  env: (${usesWorker ? "worker" : "_worker"}: string) => ({`, ...env, "  }),"] : ["  env: (_worker: string) => ({}),"]),

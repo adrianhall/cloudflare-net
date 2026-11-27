@@ -14,22 +14,19 @@ export function newRunId(now = Date.now(), random = Math.random) {
 /** `cfw-e2e-<runid>-<suffix>` (spec §14.9). @param {string} runId @param {string} suffix */
 export const workerNameFor = (runId, suffix = "hello") => `${E2E_PREFIX}${runId}-${suffix}`;
 
-/** The queue of the Orders sample, fixed by its attributes (see `namesFor`). */
-export const ORDERS_QUEUE = "order-events";
-
 /** Only names of this shape are ever deleted by the harness. */
 export const OWNED_NAME = /^cfw-e2e-[a-z0-9]{8}-[a-z0-9-]+$/;
 
 /**
  * All names a run uses. The `orders` scenario also owns a D1 database named `cfw-e2e-<runid>-db`, the Workflow `<worker>-order-workflow`, its Durable Object namespace (verified by script)
- * and the Queue `order-events`: the queue name is fixed by `[QueueProducer("order-events")]` / `[QueueConsumer(...)]` (the batch is dispatched by queue name, so it cannot be renamed
- * per run). It is therefore NOT an e2e-prefixed name: the leg refuses to start when the account already has a queue of that name, and teardown deletes only a queue the leg recorded.
+ * and the Queue `<worker>-q` (`cfw-e2e-<runid>-orders-q`): the sample declares `order-events`, and the leg deploys it under this per-run name with CFW_QUEUE_ORDER_EVENTS (the generated
+ * fragment renames the binding and the consumer trigger, the Worker host maps the name back).
  * @param {string} runId @param {(w: string) => string} [host] @param {"hello" | "orders" | "counter" | string} [scenario] any other name (counter, spike, perfdo, …) is a Durable Object leg: its namespaces are verified gone
  * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, workflow?: string, durableObjects?: boolean, queue?: string }}
  */
 export function namesFor(runId, host = hostnameFor, scenario = "hello") {
   const worker = workerNameFor(runId, scenario);
-  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db`, workflow: `${worker}-order-workflow`, queue: ORDERS_QUEUE, durableObjects: true } : {}), ...(scenario === "wf" ? { workflow: `${worker}-onboarding-workflow` } : {}), ...(scenario !== "hello" && scenario !== "orders" && scenario !== "wf" ? { durableObjects: true } : {}) };
+  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db`, workflow: `${worker}-order-workflow`, queue: `${worker}-q`, durableObjects: true } : {}), ...(scenario === "wf" ? { workflow: `${worker}-onboarding-workflow` } : {}), ...(scenario !== "hello" && scenario !== "orders" && scenario !== "wf" ? { durableObjects: true } : {}) };
 }
 
 /**

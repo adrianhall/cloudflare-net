@@ -142,6 +142,19 @@ export async function scheduled(event, env, ctx, handlers) {
 }
 
 /**
+ * The declared name of a queue: the value of CFW_QUEUES (a JSON object, deployed name -> declared name) for the deployed name, else the deployed name itself.
+ * @param {any} env @param {string} deployed
+ */
+function queueDeclaredName(env, deployed) {
+  try {
+    const map = typeof env?.CFW_QUEUES === "string" ? JSON.parse(env.CFW_QUEUES) : undefined;
+    return typeof map?.[deployed] === "string" ? map[deployed] : deployed;
+  } catch {
+    return deployed;
+  }
+}
+
+/**
  * Worker `queue` entry: the batch crosses as JSON, the answer is ack/retry instruction lines applied to the platform batch. An unhandled exception in .NET
  * comes back as `error`: explicit acks are applied, then the invocation fails so the platform retries the rest of the batch.
  * @param {{ queue: string, messages: any[], ackAll(): void, retryAll(o?: { delaySeconds?: number }): void }} batch
@@ -150,15 +163,17 @@ export async function scheduled(event, env, ctx, handlers) {
  * @param {{ queue: string, index: number, async: boolean }[]} handlers
  */
 export async function queue(batch, env, ctx, handlers) {
-  const handler = handlers.find((h) => h.queue === batch.queue);
+  // The deployed name of the queue can differ from the declared one (CFW_QUEUE_<NAME> in the config, see cfw-config): CFW_QUEUES maps deployed names to declared names.
+  const declared = queueDeclaredName(env, batch.queue);
+  const handler = handlers.find((h) => h.queue === declared);
   if (!handler) {
-    console.error(JSON.stringify({ level: "error", msg: `no consumer for queue "${batch.queue}"`, category: "Cloudflare.Workers.Host" }));
+    console.error(JSON.stringify({ level: "error", msg: `no consumer for queue "${batch.queue}"${declared === batch.queue ? "" : ` (declared as "${declared}")`}`, category: "Cloudflare.Workers.Host" }));
     throw new Error(`cfw: no consumer for queue "${batch.queue}"`);
   }
   const id = `q${++nextInvocation}`;
   const frame = new TextEncoder().encode(
     JSON.stringify({
-      queue: batch.queue,
+      queue: declared,
       messages: batch.messages.map((m) => ({ id: m.id, timestamp: m.timestamp instanceof Date ? m.timestamp.getTime() : Number(m.timestamp), attempts: m.attempts ?? 1, body: m.body === undefined ? null : m.body })),
     }),
   );

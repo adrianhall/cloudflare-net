@@ -100,9 +100,9 @@ export async function diagnostics(worker, extraPaths = []) {
 }
 
 /** Starts `cf dev` on a random port. @returns {Promise<{ port: number, base: string, log: () => string, stop: () => void, pid: number | undefined }>} */
-export async function startWorkerd(dir = sampleDir) {
+export async function startWorkerd(dir = sampleDir, { env } = /** @type {{ env?: Record<string, string> }} */ ({})) {
   const port = await freePort();
-  const proc = startProcess(join(dir, "node_modules/.bin/cf"), ["dev", "--", "--port", String(port)], { cwd: dir });
+  const proc = startProcess(join(dir, "node_modules/.bin/cf"), ["dev", "--", "--port", String(port)], { cwd: dir, env });
   try {
     await proc.waitFor(/Ready on/, 120000);
   } catch (e) {
