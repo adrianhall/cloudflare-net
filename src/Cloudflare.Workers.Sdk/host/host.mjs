@@ -300,7 +300,12 @@ export function clearRunAbort(token) {
 function workflowParking(fn) {
   return async (invocationToken, ...args) => {
     let h = lockState.held && isHolderToken(lockState.held, invocationToken, isolateId()) ? lockState.held : null;
-    if (!h && typeof invocationToken === "string") h = suspendedRuns.get(invocationToken) ?? null; // another step of the same run already released the lock
+    if (!h && typeof invocationToken === "string") {
+      h = suspendedRuns.get(invocationToken) ?? null; // another step of the same run already released the lock
+      // Exact, unlike the timer heuristic: the token is the run's own, so this is managed code of a RELEASED run issuing a step call without the lock (another call holds it, or nobody).
+      // The quiescence rule makes this impossible: a released run has no timer, import or continuation that could run.
+      if (h && !h.done) peaks.armedWhileReleased++;
+    }
     if (!h || h.done) {
       if (invocationToken) peaks.refusedParks++;
       return await fn(null, ...args);

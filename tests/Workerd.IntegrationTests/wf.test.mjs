@@ -284,3 +284,49 @@ describe("WT-WF: work armed in the same synchronous stretch as a step call (the 
     assert.equal(summary.parkedWithMono, 0);
   });
 });
+
+describe("WT-WF: the suspended-step path and reparkWhenIdle (DEC-73 hardening)", () => {
+  test("a step callback in flight while other requests run: nothing of the released run executes, armedWhileReleased stays 0 and the lock stays FIFO", { timeout: 120000 }, async () => {
+    await lockSummary(worker.base, true);
+    const id = await create({ sleepMs: 50, overlap: "delay", timerMs: 300 }); // the step body takes ~1.1 s: its callback is in flight while the plain requests run
+    await sleep(150);
+    const plain = await Promise.all(Array.from({ length: 6 }, async (_, i) => {
+      await sleep(i * 100);
+      return (await get(`${worker.base}/plain/20`, 30000)).body;
+    }));
+    assert.deepEqual(plain, Array.from({ length: 6 }, () => "plain 20"));
+    await approve(id);
+    const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+    assert.equal(done.state, "Complete", JSON.stringify(done));
+    const summary = await lockSummary(worker.base);
+    assert.equal(summary.armedWhileReleased, 0, JSON.stringify(summary));
+    assert.equal(summary.fifoViolations, 0);
+    assert.equal(summary.parkedWithMono, 0);
+    assert.equal(summary.parkedWithImports, 0);
+  });
+
+  test("reparkWhenIdle: the step resumes the run while a platform sleep is still outstanding, the run lets the lock go again (wfReparks), other requests flow, and nothing is armed while it is released", { timeout: 120000 }, async () => {
+    await lockSummary(worker.base, true);
+    const id = await create({ sleepMs: 50, overlap: "whenall-sleep" });
+    const started = Date.now();
+    await sleep(500); // the step is done, the 1.5 s sleep is not
+    const t0 = Date.now();
+    const plain = await get(`${worker.base}/plain/20`, 10000);
+    const plainMs = Date.now() - t0;
+    assert.equal(plain.body, "plain 20");
+    assert.ok(plainMs < 800, `a plain request took ${plainMs} ms while the run waits for its sleep: the lock was not released again`);
+    const during = await lockSummary(worker.base);
+    assert.equal((JSON.parse((await get(`${worker.base}/__cfw/holder`, 5000)).body)).id, null, "nobody holds the lock while the run waits for the sleep");
+    await approve(id);
+    const done = await until(id, (s) => s.state === "Complete" || s.state === "Errored", 90000);
+    assert.equal(done.state, "Complete", JSON.stringify(done));
+    const summary = await lockSummary(worker.base);
+    console.log(`repark: wfReparks ${summary.wfReparks}, wfResumes ${summary.wfResumes}, wfKept ${summary.wfKept}, armedWhileReleased ${summary.armedWhileReleased}, fifoViolations ${summary.fifoViolations}, run took ${Date.now() - started} ms (during: reparks ${during.wfReparks})`);
+    assert.ok(summary.wfReparks >= 1, `the run was never released again after a resume: ${JSON.stringify(summary)}`);
+    assert.equal(summary.armedWhileReleased, 0);
+    assert.equal(summary.fifoViolations, 0);
+    assert.equal(summary.parkedWithMono, 0);
+    assert.equal(summary.parkedWithImports, 0);
+    assert.equal(summary.state, "ok");
+  });
+});

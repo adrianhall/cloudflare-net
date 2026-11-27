@@ -81,6 +81,9 @@ public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> log
                 await Fetch.Default.FetchAsync(input.Upstream!);
                 await b;
                 break;
+            case "whenall-sleep":
+                await Task.WhenAll(step.DoAsync("overlap", () => Task.FromResult(1)), step.SleepAsync("overlap-sleep", TimeSpan.FromMilliseconds(1500)));
+                break;
             case "whenall-fetch":
                 await Task.WhenAll(step.DoAsync("overlap", Slow), Fetch.Default.FetchAsync(input.Upstream!).AsTask());
                 break;
