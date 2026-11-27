@@ -641,8 +641,8 @@ As **Priya**, I want `NonRetryableException` so that permanent errors fail fast.
 As **Priya**, I want build-time warnings for non-deterministic code outside steps so that I avoid replay bugs.
 
 - Flags `DateTime.Now/UtcNow`, `Guid.NewGuid`, `Random`, I/O, `Task.Delay` in `RunAsync` outside `DoAsync` (`CFW0002`).
-- Flags duplicate or non-constant step names (`CFW0005`), unawaited steps and mutated captured variables.
-- Code fix wraps in a step where possible.
+- Flags duplicate or non-constant step names (`CFW0005`), unawaited steps (`CFW0019`) and mutated captured variables (`CFW0020`).
+- Code fix wraps in a step where possible (`CFW0002`: "Wrap in step.DoAsync"; delivered).
 
 ### US-WF-08 — Durable Functions façade · **Could**
 
@@ -1041,6 +1041,7 @@ Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**.
 | US-SDK-02 | Documented `bin/worker/…` layout; Node packaging tools via `Exec`; `CFW2007` error (DEC-76) |
 | US-RT-01, US-DO-02, US-WF-02 | **v0.11 review fixes:** sync/async decided before routing (`Route`, manifest `async` flags); Workflow run ticket lent while parked on `step.*` calls and parked time excluded from the hold timeout (DEC-73) |
 | US-TRG-01, US-ENV-07 | **P2 implementation notes:** the `CFW0004` code fix is **delivered** under US-TRG-01; queue bodies are JSON-only |
+| US-WF-07 | **P4:** the new diagnostics `CFW0019` (unawaited step) and `CFW0020` (mutated capture) and the `CFW0002` code fix are delivered (US-WF-07 is a Must) |
 
 Counts unchanged: **68 Must / 30 Should / 8 Could / 7 Won't = 113**. Musts only partly met in the POC (DocFX site, usability sessions, hosted CI pipelines, Windows and Linux legs) are listed in 02 §20.4.
 
