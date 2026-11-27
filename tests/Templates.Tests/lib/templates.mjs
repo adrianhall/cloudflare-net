@@ -12,8 +12,11 @@ export const version = /<CloudflareWorkersVersion>([^<]+)</.exec(readFileSync(jo
 export const templatesPack = join(feed, `Cloudflare.Workers.Templates.${version}.nupkg`);
 export const MIN = 60 * 1000;
 
-/** The environment of every dotnet child: no node reuse and no build servers, so no process outlives the step and no stale NuGet settings are reused. */
-export const dotnetEnv = { MSBUILDDISABLENODEREUSE: "1", DOTNET_CLI_USE_MSBUILD_SERVER: "0", DOTNET_NOLOGO: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1" };
+/**
+ * The environment of every dotnet child: no node reuse and no build servers, so no process outlives the step and no stale NuGet settings are reused; and the repo-local package
+ * cache (artifacts/nuget-cache, from which eng/pack.mjs purges the Cloudflare.Workers packages), so a re-packed SDK is restored and ~/.nuget/packages is neither read nor written.
+ */
+export const dotnetEnv = { NUGET_PACKAGES: join(repoRoot, "artifacts/nuget-cache"), MSBUILDDISABLENODEREUSE: "1", DOTNET_CLI_USE_MSBUILD_SERVER: "0", DOTNET_NOLOGO: "1", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1" };
 
 /** A temp directory that is removed by `cleanup()`. @param {string} prefix */
 export function tempDir(prefix) {

@@ -207,3 +207,21 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 
 - One macrotask yield before the first quiescence check, then check, bounded wait, check. WT-WF cases with the timer or fetch armed in the same stretch as the step call (`Task.Delay`, fetch, `WhenAll(step, Delay)`, `WhenAll(step, Fetch)`) keep the lock (`wfKept` 1, `keptWithMono`/`keptWithImports` 1); a 20 ms timer drains before the release. `armedWhileReleased` is 0 in WT-WF and WT-ASYNC-NEST over 9 consecutive runs of `wf.test.mjs`. A first, broader definition (any arming while nobody holds the lock) counted the tail of a finishing call during the hand-off between two calls (queue 4, one call in flight) and failed 1 run in 3; it was narrowed to what can only be a released run's (IMP-67).
 - Full CI green (4.5 min, workerd 81, generator 327). ET-WF re-run with a 20 s sleep (`0gzjwwll`, `CFW_E2E_LONG_SLEEP_MS`): complete, each step's side-effect line once, one entry invocation (CPU 14 ms, wall 21 s), torn down and verified by name.
+
+## P5 Tooling
+
+- **Analyzers (IMP-66):** table in `docs/dev/analyzers-status.md`: CFW0001–CFW0017 and CFW0090 delivered (no Must deferred), CFW0018 delivered with a rename fix; 20 of 20 diagnostics have a docs page.
+- **Templates (IMP-68, IMP-69):** pack, 7 templates, `.vscode`, mandatory `predeploy`; CI-4 runs TT-ITEMS (10), TT-PROJECT/TT-VSCODE/TT-AOT (14) and WT-QUICKSTART (3). Local run times: items 34 s, project 108 s (the AOT publish 35 s), quickstart 23 s.
+- **ET-QUICKSTART, run `0gzlqw92`** (`eng/e2e/results/p5-quick-0gzlqw92.json`): negative check first (`CloudflareTestHooks=true npm run predeploy` exit 1, `CFW2014: test-hook seam (host-test-hooks) in a build without CloudflareTestHooks`); Access app and policy applied; `npm run deploy` (predeploy: build, bundle, scan 0 findings with 9 accepted, stamp check) deployed `cfw-e2e-0gzlqw92-quick` (startup 14 ms, upload 3,251 KiB, gzip 1,172 KiB); anonymous 403; with the service token `/hello/Ada` 200 `Hello, Ada!` (211 ms) and `/hello/Ada/json` 200.
+  ```
+  cf workers delete cfw-e2e-0gzlqw92-quick: exit 0
+  cf-access-policy remove: ok
+  verify: worker cfw-e2e-0gzlqw92-quick: gone (workers 0 listed over 1 page(s))
+  verify: access app cfw-e2e-0gzlqw92-quick: gone (apps 0 listed over 1 page(s))
+  verify: access policies cfw-e2e-0gzlqw92-quick-service: gone (policies 0 listed over 1 page(s))
+  verify: custom domain cfw-e2e-0gzlqw92-quick.cfapps.uk: gone (domains 0 listed over 1 page(s))
+  verify: durable object namespaces of cfw-e2e-0gzlqw92-quick: gone (namespaces 0 listed over 1 page(s))
+  ```
+- **Found on the way:** the spec's `scan` script failed on a clean build (fixed in `cfw-scan`, IMP-69); `dotnet new` item options `--type` and `--output` are reserved (renamed, IMP-68); the first build of a generated project from a stale NuGet settings cache after an invalid `nuget.config` (an MSBuild node kept the broken file): the tests disable node reuse.
+- **Deviations:** none of the host files were touched. P4 hardening (exact `armedWhileReleased` on the suspended-step path, repark test) is queued for after P5.
+

@@ -51,4 +51,14 @@ describe("WT-QUICKSTART", () => {
     assert.equal((await get(`${worker.base}/nothing`, 30000)).status, 404);
     assert.ok(readFileSync(join(project.worker, "bin/worker/worker.mjs"), "utf8").length > 0);
   });
+
+  test("npm run predeploy passes on a production build and refuses a test-hooks build with CFW2014 (the guard of npm run deploy)", { timeout: 40 * MIN }, async () => {
+    const hooks = await run("npm", ["run", "predeploy"], { cwd: project.worker, timeoutMs: 15 * MIN, env: { CloudflareTestHooks: "true" } });
+    assert.equal(hooks.ok, false, "a test-hooks build must not pass predeploy");
+    assert.match(hooks.output, /CFW2014/);
+    const clean = await run("npm", ["run", "predeploy"], { cwd: project.worker, timeoutMs: 15 * MIN, env: { CloudflareTestHooks: "" } });
+    assert.ok(clean.ok, clean.tail);
+    assert.match(clean.output, /stamp ok: [0-9a-f]+/);
+    assert.match(clean.output, /0 finding\(s\)/);
+  });
 });

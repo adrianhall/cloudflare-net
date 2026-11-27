@@ -241,6 +241,12 @@ function main(argv) {
   //  untested major.minor an error (CFW2008) unless --allow-untested: then the nearest tested version's list is used, count mismatches
   //                       become warnings, and any new unreviewed finding is still a CFW2004 error.
   let warnOnCountMismatch = false;
+  // Without --runtime the tested runtime is read from the Worker folder of the working directory (bin/worker/dotnet/stage-manifest.json, written by publish): the template's
+  // `npm run scan` is `cfw-scan .cloudflare/output` and must find the allow list of the runtime the Worker was built with.
+  if (!allowFile && !runtime) {
+    const manifest = join(process.cwd(), "bin/worker/dotnet/stage-manifest.json");
+    if (existsSync(manifest)) runtime = JSON.parse(readFileSync(manifest, "utf8")).runtime ?? null;
+  }
   if (!allowFile && runtime) {
     const dataDir = join(dirname(fileURLToPath(import.meta.url)), "data");
     const testedFile = join(dataDir, "tested-runtimes.json");
