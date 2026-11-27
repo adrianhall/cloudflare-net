@@ -44,6 +44,7 @@ public sealed class TestHost : IDisposable
     private readonly IHostBridge? _previousBridge;
     private readonly TimeProvider _previousTime;
     private readonly int _envHandle;
+    private readonly Dictionary<string, WorkflowSimulator> _workflows;
     private bool _disposed;
 
     private TestHost(TestEnv env, TimeProvider? time)
@@ -55,6 +56,7 @@ public sealed class TestHost : IDisposable
         if (time is not null) ServiceDefaults.TimeProvider = time;
         ServiceDefaults.ResetSingletons(); // a singleton lives for the isolate; each test host starts from scratch
         _envHandle = Bridge.RegisterEnv(env);
+        _workflows = env.Workflows.ToDictionary(w => w.Key, w => w.Value.Simulator, StringComparer.Ordinal);
     }
 
     /// <summary>Gets the host handle of the test environment (<c>new Env(host.EnvHandle)</c> builds the user's Env over it).</summary>
@@ -65,6 +67,11 @@ public sealed class TestHost : IDisposable
 
     /// <summary>Gets the scripted outbound HTTP.</summary>
     public FakeFetch Fetch => Bridge.Fetch;
+
+    /// <summary>Gets the simulator of a workflow binding of the test environment.</summary>
+    /// <param name="binding">The env binding name.</param>
+    /// <returns>The simulator.</returns>
+    public WorkflowSimulator Workflow(string binding) => _workflows.TryGetValue(binding, out var simulator) ? simulator : throw new InvalidOperationException($"The test environment has no workflow bound as '{binding}'.");
 
     /// <summary>Gets the captured log lines.</summary>
     public IReadOnlyList<CapturedLog> Logs => Bridge.Logs;

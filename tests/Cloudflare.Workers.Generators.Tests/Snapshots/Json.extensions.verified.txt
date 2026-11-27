@@ -24,3 +24,13 @@ public static class WorkerJsonExtensions
     /// <summary>Sends a batch of messages with the project's source-generated JSON metadata.</summary>
     public static global::System.Threading.Tasks.ValueTask SendBatchAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, global::System.Collections.Generic.IEnumerable<T> messages, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendBatchAsync(messages, Info<T>(), options, ct);
 }
+
+internal static class JsonInfoRegistration
+{
+    [global::System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Register() => global::Cloudflare.Workers.Workflows.JsonInfoRegistry.Register(static type =>
+    {
+        if (type == typeof(global::Demo.Order)) return ((global::System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver)global::Demo.AppJson.Default).GetTypeInfo(type, global::Demo.AppJson.Default.Options);
+        return null;
+    });
+}

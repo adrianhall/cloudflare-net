@@ -1,0 +1,41 @@
+namespace OnboardingApp;
+
+/// <summary>
+/// The onboarding workflow: an account step that is retried, a cool-off sleep, an approval event with a timeout, then two steps in parallel (<c>Task.WhenAll</c>).
+/// Everything outside <c>step.DoAsync</c> is deterministic: the run is executed again after an eviction.
+/// </summary>
+[Workflow]
+public partial class OnboardingWorkflow(Env env, ILogger<OnboardingWorkflow> logger) : Workflow<OnboardingInput, OnboardingResult>
+{
+    private static readonly Dictionary<string, int> s_attempts = [];
+    private static readonly Dictionary<string, int> s_runs = [];
+
+    /// <inheritdoc/>
+    public override async Task<OnboardingResult> RunAsync(WorkflowEvent<OnboardingInput> evt, WorkflowStep step)
+    {
+        _ = env;
+        var id = evt.InstanceId;
+        var runs = s_runs[id] = s_runs.GetValueOrDefault(id) + 1;
+        var input = evt.Payload;
+        var retry = new StepConfig { Retries = new RetryPolicy(Limit: 4, Delay: TimeSpan.FromMilliseconds(50), Backoff: Backoff.Constant), Timeout = TimeSpan.FromSeconds(30) };
+
+        var account = await step.DoAsync("create-account", retry, () =>
+        {
+            var attempt = s_attempts[id] = s_attempts.GetValueOrDefault(id) + 1;
+            if (attempt <= input.FailFirst) throw new InvalidOperationException($"the account service failed (attempt {attempt})");
+            logger.LogInformation("Account created for {Name} after {Attempts} attempt(s)", input.Name, attempt);
+            return Task.FromResult(new Account("acct-" + id, input.Name, attempt));
+        });
+
+        await step.SleepAsync("cool-off", TimeSpan.FromMilliseconds(input.SleepMs));
+
+        var approval = await step.WaitForEventAsync<Approval>("await-approval", "approval", TimeSpan.FromMilliseconds(input.ApprovalTimeoutMs));
+        if (!approval.Payload.Approved) throw new NonRetryableException("The onboarding of " + input.Name + " was rejected by " + approval.Payload.By);
+
+        var welcome = step.DoAsync("welcome-email", () => Task.FromResult("welcome:" + account.Name));
+        var provision = step.DoAsync("provision", () => Task.FromResult("provisioned:" + account.Id));
+        var notified = await Task.WhenAll(welcome, provision);
+
+        return new OnboardingResult(id, account.Id, approval.Payload.By, notified, account.Attempts, runs);
+    }
+}

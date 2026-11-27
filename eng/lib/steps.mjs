@@ -41,6 +41,7 @@ export function unitSteps() {
     { name: "UT-HTTP-*, CT-FRAME, UT-FETCH: Cloudflare.Workers.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "UT-ORDERS, UT-PARITY: Orders.Tests (sample on the D1 fake)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Orders.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "UT-ENV (KV, R2), UT-QUEUE, UT-CRON: Jobs.Tests (sample on the fakes)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Jobs.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
+    { name: "UT-WF-*: Onboarding.Tests (Workflow sample on the simulator)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Onboarding.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "UT-DO-*: Counter.Tests (Durable Object sample on the fakes)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Counter.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
     { name: "GT-*: Cloudflare.Workers.Generators.Tests", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Cloudflare.Workers.Generators.Tests"), timeoutMs: 10 * MIN, kind: "dotnet-test" },
   ]);
@@ -61,6 +62,7 @@ export function workerdSteps(o = {}) {
     { name: "dotnet publish samples/Orders (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Orders"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Jobs (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Jobs"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Counter (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Counter"), timeoutMs: 15 * MIN },
+    { name: "dotnet publish samples/Onboarding (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Onboarding"), timeoutMs: 15 * MIN },
     { name: "dotnet publish samples/Http (test-hooks build, never deployed)", cmd: "dotnet", args: ["publish", "-c", "Release", "--nologo", "-p:CloudflareTestHooks=true"], cwd: join(root, "samples/Http"), timeoutMs: 15 * MIN },
     { name: "MT-LEDGER: dependency ledger vs the published samples", cmd: "node", args: ["eng/ledger-check.mjs"], cwd: root, timeoutMs: MIN },
     {
@@ -73,8 +75,8 @@ export function workerdSteps(o = {}) {
 export const layers = {
   static: staticSteps,
   unit: unitSteps,
-  generator: () => unitSteps().slice(4),
+  generator: () => unitSteps().slice(5),
   sdk: sdkSteps,
   workerd: workerdSteps,
-  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs", "tests/Sdk.IntegrationTests/tools/binding-imports.test.mjs", "tests/Sdk.IntegrationTests/tools/d1-shape.test.mjs", "tests/Sdk.IntegrationTests/tools/park.test.mjs", "tests/Sdk.IntegrationTests/tools/lending-token.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
+  tools: () => /** @type {Step[]} */ ([{ name: "tool tests (node:test)", cmd: "node", args: ["--test", "--test-timeout=300000", "tests/Sdk.IntegrationTests/tools/scan.test.mjs", "tests/Sdk.IntegrationTests/tools/report-config.test.mjs", "tests/Sdk.IntegrationTests/tools/test-hooks.test.mjs", "tests/Sdk.IntegrationTests/tools/binding-imports.test.mjs", "tests/Sdk.IntegrationTests/tools/d1-shape.test.mjs", "tests/Sdk.IntegrationTests/tools/park.test.mjs", "tests/Sdk.IntegrationTests/tools/lending-token.test.mjs", "tests/Sdk.IntegrationTests/tools/workflow-imports.test.mjs"], cwd: root, timeoutMs: 10 * MIN, kind: "node-test" }]),
 };

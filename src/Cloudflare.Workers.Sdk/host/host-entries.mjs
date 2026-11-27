@@ -2,6 +2,7 @@
 // Entry kinds of the host (DEC-75): frame marshalling, the handle table and failure mapping around host.mjs's run().
 // P1 exports `fetch`; scheduled, queue and the Durable Object / Workflow entries are added in later phases.
 import { CfwError, ensureRuntime, experiment, run } from "./host.mjs";
+import { lingerUntilIdle } from "./host-scheduler.mjs";
 /*@cfw:test-hooks-start*/
 import { setExperiment } from "./host.mjs";
 /*@cfw:test-hooks-end*/
@@ -296,4 +297,47 @@ export async function doAlarm(self, info) {
   const id = `d${++nextInvocation}`;
   await doReady(self, id, undefined);
   await run({ id, ctxLike: self.ctx, isAsync: true, call: (exports, token) => exports.ObjectAlarmAsync(self.objH, info?.retryCount ?? 0, info?.isRetry === true, token) });
+}
+
+// ---- Workflows (P4): the generated JS classes of worker.mjs call this ----
+/**
+ * The `run` of a generated WorkflowEntrypoint class: the managed run goes through run() (the lock, the heartbeat, the linger) with the platform's step object in the
+ * handle table. While the run waits on a `step.*` call it holds no lock (host.mjs, workflowParking); the body of a `step.do` comes back through `runCallback`, an
+ * ordinary call that takes the lock like any other. The output is the JSON the managed run wrote.
+ * @param {{ ctx: any, env: any }} self the WorkflowEntrypoint instance
+ * @param {number} typeId
+ * @param {{ payload?: unknown, timestamp?: Date | number, instanceId?: string }} event
+ * @param {any} step the platform's step object
+ * @param {new (message: string, name?: string) => Error} NonRetryableError
+ */
+export async function workflowRun(self, typeId, event, step, NonRetryableError) {
+  const id = `w${++nextInvocation}`;
+  const envHandle = register(self.env);
+  const stepHandle = register({
+    step,
+    NonRetryableError,
+    runCallback: async (/** @type {number} */ callbackId) => {
+      const frame = await run({
+        id: `c${++nextInvocation}`,
+        isAsync: true,
+        call: async (exports, token) => new TextDecoder().decode(exports.TakeResult(await exports.RunCallbackAsync(callbackId, token))),
+      });
+      // The callback may run in a request context of its own: Mono's pending jobs must be done before it ends, or workerd cancels their timers and a later request fires them.
+      await lingerUntilIdle();
+      return frame;
+    },
+  });
+  try {
+    const at = event.timestamp instanceof Date ? event.timestamp.getTime() : Number(event.timestamp ?? Date.now());
+    const output = await run({
+      id,
+      ctxLike: self.ctx,
+      isAsync: true,
+      call: (exports, token) => exports.RunWorkflowAsync(typeId, envHandle, String(event.instanceId ?? ""), at, JSON.stringify(event.payload ?? null), stepHandle, token),
+    });
+    return JSON.parse(output);
+  } finally {
+    release(envHandle);
+    release(stepHandle);
+  }
 }

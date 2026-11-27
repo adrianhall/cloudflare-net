@@ -34,6 +34,7 @@ public sealed class TestHostBridge : IHostBridge
     internal int RegisterEnv(TestEnv env)
     {
         _envs[++_nextEnv] = env;
+        foreach (var (_, (fullName, simulator)) in env.Workflows) simulator.Bind(fullName, _nextEnv);
         return _nextEnv;
     }
 
@@ -178,6 +179,13 @@ public sealed class TestHostBridge : IHostBridge
         var id = await Entry.ObjectFetchAsync(state.ObjectHandle, requestFrame, null).ConfigureAwait(false);
         return D1Fake.Store(new D1Fake.FakeResult { Schema = [], Body = Entry.TakeResult(id) });
     }
+
+    /// <inheritdoc/>
+    public Task<string> WorkflowStepAsync(int stepHandle, string op, string name, string argsJson, int callbackId) => WorkflowSimulator.StepAsync(stepHandle, op, name, argsJson, callbackId);
+
+    /// <inheritdoc/>
+    public Task<string> WorkflowClientAsync(int envHandle, string binding, string op, string argsJson) =>
+        (_envs[envHandle].Workflows.TryGetValue(binding, out var workflow) ? workflow.Simulator : throw new InvalidOperationException($"The test environment has no workflow bound as '{binding}'.")).ClientAsync(op, argsJson);
 
     /// <inheritdoc/>
     public Task<int> BindingStartAsync(int envHandle, string kind, string binding, byte[] request)

@@ -548,6 +548,110 @@ export const stubCalls = {
   },
 };
 
+// ---- Workflows (P4) ----
+/** @typedef {{ step: any, runCallback: (callbackId: number) => Promise<string>, NonRetryableError: new (message: string, name?: string) => Error }} WorkflowRun */
+
+/** The platform's (or the callback's) error as the text .NET maps back: `CFW:wf:<ErrorName>: message`. @param {any} e */
+function workflowError(e) {
+  return new Error(`CFW:wf:${e?.name ?? "Error"}: ${e?.message ?? e}`);
+}
+
+/** The wire form of a callback frame (`ok\n<json>`, `err\n<name>\n<message>`, `nonretryable\n<name>\n<message>`) as the value or the thrown error the platform expects. @param {string} frame @param {WorkflowRun} run */
+function callbackResult(frame, run) {
+  const nl = frame.indexOf("\n");
+  const kind = frame.slice(0, nl);
+  const rest = frame.slice(nl + 1);
+  if (kind === "ok") return JSON.parse(rest);
+  const second = rest.indexOf("\n");
+  const name = rest.slice(0, second);
+  const message = rest.slice(second + 1);
+  if (kind === "nonretryable") throw new run.NonRetryableError(message, name);
+  throw Object.assign(new Error(message), { name });
+}
+
+/**
+ * One platform `step.*` call of a run. `do` hands the platform a callback that asks the host to run the managed body (the callback id came from .NET); the others map
+ * to `sleep`, `sleepUntil` and `waitForEvent`. Errors leave as `CFW:wf:<ErrorName>: message`.
+ * @param {number} stepHandle @param {string} op @param {string} name @param {string} argsJson @param {number} callbackId
+ * @returns {Promise<string>} the result as JSON
+ */
+export async function workflowStepCall(stepHandle, op, name, argsJson, callbackId) {
+  const run = /** @type {WorkflowRun} */ (lookup(stepHandle));
+  if (!run) throw new Error(`CFW:wf:Error: the workflow run of step handle ${stepHandle} has ended`);
+  try {
+    switch (op) {
+      case "do": {
+        const config = JSON.parse(argsJson);
+        const body = async () => callbackResult(await run.runCallback(callbackId), run);
+        const value = Object.keys(config).length ? await run.step.do(name, config, body) : await run.step.do(name, body);
+        return JSON.stringify(value ?? null);
+      }
+      case "sleep":
+        await run.step.sleep(name, Number(argsJson));
+        return "null";
+      case "sleepUntil":
+        await run.step.sleepUntil(name, new Date(Number(argsJson)));
+        return "null";
+      case "waitForEvent": {
+        const o = JSON.parse(argsJson);
+        const event = await run.step.waitForEvent(name, o.timeout === undefined ? { type: o.type } : { type: o.type, timeout: o.timeout });
+        const at = event.timestamp instanceof Date ? event.timestamp.getTime() : Number(event.timestamp ?? 0);
+        return JSON.stringify([event.payload ?? null, event.type ?? o.type, at]);
+      }
+      default:
+        throw new Error(`unknown workflow step operation ${op}`);
+    }
+  } catch (e) {
+    // A wait that ran out of time is the platform's timeout error; .NET gets a typed exception for it.
+    if (op === "waitForEvent" && /time ?out|timed out/i.test(`${/** @type {any} */ (e)?.name} ${/** @type {any} */ (e)?.message}`)) throw new Error(`CFW:wf:WorkflowTimeoutError: ${/** @type {any} */ (e)?.message ?? "the event did not arrive in time"}`);
+    throw workflowError(e);
+  }
+}
+
+/** @param {number} envHandle @param {string} binding */
+function workflowOf(envHandle, binding) {
+  const wf = /** @type {any} */ (lookup(envHandle))?.[binding];
+  if (!wf || typeof wf.create !== "function") throw new Error(`the workflow binding ${binding} is not available in this environment`);
+  return wf;
+}
+
+/**
+ * An operation of a workflow binding. The answers are JSON text: an instance id (a JSON string), a list of ids, or `[state, output, errorName, errorMessage]`.
+ * @param {number} envHandle @param {string} binding @param {string} op @param {string} argsJson
+ * @returns {Promise<string>}
+ */
+export async function workflowClient(envHandle, binding, op, argsJson) {
+  try {
+    const wf = workflowOf(envHandle, binding);
+    const a = JSON.parse(argsJson);
+    switch (op) {
+      case "create":
+        return JSON.stringify((await wf.create({ ...(a.id === undefined ? {} : { id: a.id }), params: a.params })).id);
+      case "createBatch":
+        return JSON.stringify((await wf.createBatch(a.map((/** @type {any} */ x) => ({ ...(x.id === undefined ? {} : { id: x.id }), params: x.params })))).map((/** @type {any} */ i) => i.id));
+      case "get":
+        return JSON.stringify((await wf.get(a.id)).id);
+      case "status": {
+        const status = await (await wf.get(a.id)).status();
+        return JSON.stringify([status.status ?? "unknown", status.output ?? null, status.error?.name ?? null, status.error?.message ?? null]);
+      }
+      case "pause":
+      case "resume":
+      case "terminate":
+      case "restart":
+        await (await wf.get(a.id))[op]();
+        return "null";
+      case "sendEvent":
+        await (await wf.get(a.id)).sendEvent({ type: a.type, payload: a.payload });
+        return "null";
+      default:
+        throw new Error(`unknown workflow operation ${op}`);
+    }
+  } catch (e) {
+    throw workflowError(e);
+  }
+}
+
 /** Exported for the host's unit tests. */
 export const d1Internals = { cell, columnKind, shapeResults, LARGE_ROWS, LARGE_BYTES };
 

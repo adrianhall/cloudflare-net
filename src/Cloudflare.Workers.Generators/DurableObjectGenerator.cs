@@ -170,7 +170,7 @@ internal sealed class DurableObjectGenerator : IIncrementalGenerator
 
     private static string TypeName(ITypeSymbol type) => type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 
-    private static bool IsPrimitive(ITypeSymbol type)
+    internal static bool IsPrimitive(ITypeSymbol type)
     {
         var t = type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } n ? n.TypeArguments[0] : type;
         return Primitives.Contains(t.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString());

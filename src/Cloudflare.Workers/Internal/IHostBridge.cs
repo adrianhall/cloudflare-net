@@ -143,6 +143,23 @@ public interface IHostBridge
     /// <returns>A host result id whose bytes are the response frame.</returns>
     Task<int> DoFetchAsync(int envHandle, string binding, bool isName, string value, string? locationHint, byte[] requestFrame);
 
+    /// <summary>Runs one platform <c>step.*</c> call of a workflow run and waits for it (the run's lock is released while it is outstanding).</summary>
+    /// <param name="stepHandle">The host handle of the platform step object.</param>
+    /// <param name="op"><c>do</c>, <c>sleep</c>, <c>sleepUntil</c> or <c>waitForEvent</c>.</param>
+    /// <param name="name">The step name.</param>
+    /// <param name="argsJson">The operation's arguments as JSON: the step configuration, the milliseconds, or <c>{"type","timeout"}</c>.</param>
+    /// <param name="callbackId">For <c>do</c>, the id of the callback the host runs through <c>RunCallbackAsync</c>.</param>
+    /// <returns>For <c>do</c> the result JSON; for <c>waitForEvent</c> <c>[payload, type, timestampMs]</c>; otherwise <c>null</c>. A failure carries <c>CFW:wf:&lt;ErrorName&gt;: message</c>.</returns>
+    Task<string> WorkflowStepAsync(int stepHandle, string op, string name, string argsJson, int callbackId);
+
+    /// <summary>Runs an operation of a workflow binding (<c>create</c>, <c>createBatch</c>, <c>get</c>, <c>status</c>, <c>pause</c>, <c>resume</c>, <c>terminate</c>, <c>restart</c>, <c>sendEvent</c>).</summary>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="binding">The env binding name.</param>
+    /// <param name="op">The operation.</param>
+    /// <param name="argsJson">The arguments as JSON.</param>
+    /// <returns>The answer as JSON: the instance id (a JSON string) for <c>create</c> and <c>get</c>, an array of ids for <c>createBatch</c>, <c>[state, output, errorName, errorMessage]</c> for <c>status</c>.</returns>
+    Task<string> WorkflowClientAsync(int envHandle, string binding, string op, string argsJson);
+
     /// <summary>Pulls the schema frame of a result: its transport mode, per-result row and column counts, column kinds and meta.</summary>
     /// <param name="id">The result id.</param>
     /// <returns>The UTF-8 schema frame.</returns>

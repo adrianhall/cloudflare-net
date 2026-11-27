@@ -122,13 +122,16 @@ export function installSchedulerHook(Module, options = {}) {
 
 /**
  * Mono timeouts that workerd cancelled never fire and never clear: Mono's "already scheduled" state then stays set and every later
- * async continuation hangs. An overdue entry is therefore run by hand from the current (live) context; a fake entry when it is due.
+ * async continuation hangs. An overdue entry is therefore run by hand from the current (live) context; a fake entry when it is due. With `force` every pending entry
+ * runs now, from the current context: a workflow run that is about to continue takes over the jobs another request armed (they would otherwise run in that request's
+ * context, where the run's platform objects cannot be used).
+ * @param {boolean} [force]
  */
-export function rescueOverdue() {
+export function rescueOverdue(force = false) {
   const now = performance.now();
   const overdueMs = schedState.overdueMs;
   for (const [h, e] of monoEntries) {
-    if (now - e.due < (e.fake ? 0 : overdueMs)) continue;
+    if (!force && now - e.due < (e.fake ? 0 : overdueMs)) continue;
     monoEntries.delete(h);
     schedState.rescues++;
     try {
@@ -177,7 +180,7 @@ export function activeTime(holder, now) {
 
 // ---- lending tokens and park attribution (DEC-73): pure functions, so Node tests can run them ----
 /**
- * @typedef {{ id: string, token: string, since: number, seen: number, orphan: boolean, done: boolean, logical: number, outbound: number, parked: number, parkedSince: number, parkedMs: number }} Holder
+ * @typedef {{ id: string, token: string, since: number, seen: number, orphan: boolean, done: boolean, logical: number, outbound: number, parked: number, parkedSince: number, parkedMs: number, releasedAt: number, wfParks: number, resuming: Promise<void> | null, beat: number }} Holder
  */
 
 /** A fresh nonce (128 bits). Called when a holder is created, inside a request: never at module scope. */
@@ -194,7 +197,7 @@ export function newNonce() {
  * @returns {Holder}
  */
 export function newHolder(isolate, id, now, nonce = newNonce()) {
-  return { id, token: `${isolate}:${id}:${nonce}`, since: now, seen: now, orphan: false, done: false, logical: 1, outbound: 0, parked: 0, parkedSince: 0, parkedMs: 0 };
+  return { id, token: `${isolate}:${id}:${nonce}`, since: now, seen: now, orphan: false, done: false, logical: 1, outbound: 0, parked: 0, parkedSince: 0, parkedMs: 0, releasedAt: 0, wfParks: 0, resuming: null, beat: 0 };
 }
 
 /** Compares two strings without stopping at the first difference. @param {string} a @param {string} b */

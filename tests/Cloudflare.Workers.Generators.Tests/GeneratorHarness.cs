@@ -29,7 +29,7 @@ internal static class GeneratorHarness
 
     internal static GeneratorDriver CreateDriver(bool track = false) =>
         CSharpGeneratorDriver.Create(
-            generators: [new HandlerGenerator().AsSourceGenerator(), new ManifestGenerator().AsSourceGenerator(), new EnvGenerator().AsSourceGenerator(), new ProgramGenerator().AsSourceGenerator(), new D1RowGenerator().AsSourceGenerator(), new JsonContextGenerator().AsSourceGenerator(), new DurableObjectGenerator().AsSourceGenerator()],
+            generators: [new HandlerGenerator().AsSourceGenerator(), new ManifestGenerator().AsSourceGenerator(), new EnvGenerator().AsSourceGenerator(), new ProgramGenerator().AsSourceGenerator(), new D1RowGenerator().AsSourceGenerator(), new JsonContextGenerator().AsSourceGenerator(), new DurableObjectGenerator().AsSourceGenerator(), new WorkflowGenerator().AsSourceGenerator()],
             driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps: track),
             parseOptions: new CSharpParseOptions(LanguageVersion.Preview));
 

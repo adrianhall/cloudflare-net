@@ -9,7 +9,7 @@ import { dotnet } from "./dotnet/dotnet.js";
 import bootConfig from "./dotnet/boot.generated.mjs";
 import buildInfo from "./build-info.generated.mjs";
 import config from "./host-config.generated.mjs";
-import { durableObjectImports, hostImports, stubCalls } from "./host-imports.mjs";
+import { durableObjectImports, hostImports, stubCalls, workflowClient, workflowStepCall } from "./host-imports.mjs";
 import { activeTime, beginPark, canLendTo, installSchedulerHook, isExitStatus, isHolderToken, lingerUntilIdle, monoEntries, newHolder, rescueOverdue, schedState, updateParked } from "./host-scheduler.mjs";
 
 /** @typedef {{ waitUntil(p: Promise<unknown>): void }} CtxLike */
@@ -59,7 +59,14 @@ async function start() {
   let builder = dotnet.withConfig(bootConfig).withDiagnosticTracing(false);
   if (nursery > 0) builder = builder.withEnvironmentVariable("MONO_GC_PARAMS", `nursery-size=${nursery}m`); // 0 = the runtime's own default
   const api = await builder.create();
-  api.setModuleImports("cfw", { ...hostImports, ...durableObjectImports, doRpcStart: parking(stubCalls.doRpcStart), doFetchStart: parking(stubCalls.doFetchStart) });
+  api.setModuleImports("cfw", {
+    ...hostImports,
+    ...durableObjectImports,
+    doRpcStart: parking(stubCalls.doRpcStart),
+    doFetchStart: parking(stubCalls.doFetchStart),
+    wfStep: workflowParking((/** @type {number} */ stepHandle, /** @type {string} */ op, /** @type {string} */ name, /** @type {string} */ argsJson, /** @type {number} */ callbackId) => workflowStepCall(stepHandle, op, name, argsJson, callbackId)),
+    wfClient: workflowClient,
+  });
   // Before managed code runs (runMain loads the user assembly, whose module initializer registers the dispatcher).
   if (!experiment("nosched")) installSchedulerHook(api.Module, { onExitStatus: (what, status) => console.error(JSON.stringify({ cfw: "exit-status-from-fallback", what, status, isolate: isolateId() })) });
   const assemblyExports = await api.getAssemblyExports("Cloudflare.Workers");
@@ -78,7 +85,7 @@ async function start() {
 const lockState = { held: null, queue: [], seq: 0, suspect: null, dead: false, recycled: false, lockTimeouts: 0, holdTimeouts: 0, orphans: 0 };
 // Counters the lock summary reports (and the workerd tests assert on): the deepest queue, acquisitions, tickets granted out of order,
 // and the number of async managed calls in flight (always <= 1 while the lock is on).
-const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0 };
+const peaks = { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, active: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0 };
 
 /*@cfw:test-hooks-start*/
 /**
@@ -120,7 +127,7 @@ export function experiment(flag) {
 
 /** Resets the peak counters (test hooks). */
 export function resetPeaks() {
-  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0 });
+  Object.assign(peaks, { maxQueue: 0, acquisitions: 0, fifoViolations: 0, lastTicket: 0, maxActive: 0, lendings: 0, maxNest: 0, parks: 0, refusedParks: 0, cappedParks: 0, lastParkedMs: 0, wfParks: 0, wfResumes: 0, wfReparks: 0 });
 }
 const sleep1 = () => new Promise((resolve) => setTimeout(resolve, 1));
 
@@ -207,6 +214,89 @@ function parking(fn) {
   };
 }
 
+// ---- workflow parks (DEC-73, P4; planned → actual: the run releases its ticket instead of lending it) ----
+// A workflow run that waits on a platform `step.*` call runs no managed code: nothing in it can be interleaved with another call. Instead of keeping the lock
+// (which would queue every unrelated request behind a sleep that can last days), the run RELEASES the lock for the wait and takes it again, in FIFO order and
+// before its managed continuation resumes (the import's promise is only settled after that). The wait is not held time, so the hold timeout never counts it and it
+// is not capped. The run's step callbacks are ordinary calls that take the lock like any other. After a resume the lock is let go again as soon as the managed
+// code has yielded while another step of the same run is still outstanding (`Task.WhenAll` of steps), so a callback never waits behind its own run.
+/** Holders whose run released the lock for a step wait, by token. @type {Map<string, Holder>} */
+const suspendedRuns = new Map();
+
+/**
+ * Wraps a platform `step.*` import. Managed code passes its invocation token first; only the lock holder's own token releases the lock, an unlocked caller just waits.
+ * @template {any[]} A
+ * @param {(...args: A) => Promise<string>} fn
+ * @returns {(invocationToken: string | null, ...args: A) => Promise<string>}
+ */
+function workflowParking(fn) {
+  return async (invocationToken, ...args) => {
+    let h = lockState.held && isHolderToken(lockState.held, invocationToken, isolateId()) ? lockState.held : null;
+    if (!h && typeof invocationToken === "string") h = suspendedRuns.get(invocationToken) ?? null; // another step of the same run already released the lock
+    if (!h || h.done) {
+      if (invocationToken) peaks.refusedParks++;
+      return await fn(...args);
+    }
+    h.wfParks++;
+    peaks.wfParks++;
+    if (lockState.held === h) releaseForPark(h);
+    try {
+      return await inOwnContext(fn(...args));
+    } finally {
+      h.wfParks--;
+      await resumeAfterPark(h);
+      rescueOverdue(true); // the managed continuation now starts in this request's context, not in one that armed Mono's pending job
+    }
+  };
+}
+
+/**
+ * Settles a platform promise IN THE REQUEST CONTEXT THAT AWAITS IT. The platform settles a `step.waitForEvent` or `step.sleep` promise from whatever request caused it (the
+ * request that sends the event), and the code after an `await` then runs in that request's context: the managed continuation would call `step.do` with a stub of
+ * another request ("Cannot perform I/O on behalf of a different request"), and Mono's jobs would be armed in a context that ends at once. Timers fire in the context that
+ * armed them, so the caller waits on its own short timers (1 ms growing to 25 ms) until the promise has settled: only then does it continue, and it continues in its own context.
+ * @template T @param {Promise<T>} promise @returns {Promise<T>}
+ */
+async function inOwnContext(promise) {
+  let settled = false;
+  promise.then(() => void (settled = true), () => void (settled = true));
+  for (let wait = 1; !settled; wait = Math.min(wait * 2, 25)) await new Promise((resolve) => setTimeout(resolve, wait));
+  return await promise;
+}
+
+/** @param {Holder} h */
+function releaseForPark(h) {
+  h.releasedAt = performance.now();
+  lockState.held = null;
+  suspendedRuns.set(h.token, h);
+}
+
+/** @param {Holder} h */
+async function resumeAfterPark(h) {
+  if (lockState.held !== h) {
+    h.resuming ??= (async () => {
+      await acquire(h.id, undefined, undefined, h);
+      peaks.wfResumes++;
+      startHeartbeat(h);
+    })().finally(() => {
+      h.resuming = null;
+    });
+    await h.resuming;
+  }
+  if (h.wfParks === 0) suspendedRuns.delete(h.token);
+  else reparkWhenIdle(h, 0);
+}
+
+/** Another step of the run is still outstanding: once the managed continuation has yielded (Mono has no timer pending) the run lets the lock go again. @param {Holder} h @param {number} attempt */
+function reparkWhenIdle(h, attempt) {
+  setTimeout(() => {
+    if (lockState.held !== h || h.wfParks === 0 || h.done) return;
+    if (monoEntries.size > 0 && attempt < 100) return reparkWhenIdle(h, attempt + 1);
+    peaks.wfReparks++;
+    releaseForPark(h);
+  }, 2);
+}
+
 /** @param {string} reason */
 function markSuspect(reason) {
   if (lockState.suspect) return;
@@ -228,8 +318,9 @@ function removeTicket(t) {
  * @param {string} id
  * @param {AbortSignal | undefined} signal
  * @param {string | undefined} [parent] the logical call this one was made from, when it was made from the lock holder's tree
+ * @param {Holder} [resume] a workflow run that released the lock for a step wait and takes it back: the same holder (and token) is installed again
  */
-async function acquire(id, signal, parent) {
+async function acquire(id, signal, parent, resume) {
   const start = performance.now();
   /** @type {Ticket} */
   const ticket = { id, n: ++lockState.seq, t0: start, seen: start, lastPoll: start, hbHolder: null, hbSeen: 0, silentMs: 0, gone: false, dropped: false };
@@ -289,7 +380,12 @@ async function acquire(id, signal, parent) {
       }
       if (!lockState.held && lockState.queue[0] === ticket) {
         lockState.queue.shift();
-        lockState.held = newHolder(isolateId(), id, now);
+        if (resume) {
+          resume.parkedMs += now - resume.releasedAt; // the wait was not held time
+          resume.seen = now;
+          resume.orphan = false;
+          lockState.held = resume;
+        } else lockState.held = newHolder(isolateId(), id, now);
         peaks.acquisitions++;
         if (ticket.n < peaks.lastTicket) peaks.fifoViolations++;
         peaks.lastTicket = ticket.n;
@@ -324,8 +420,9 @@ function releaseLock(id) {
  * @param {Holder} holder
  */
 function startHeartbeat(holder) {
+  const mine = ++holder.beat;
   const beat = () => {
-    if (holder.done || lockState.held !== holder) return;
+    if (holder.done || lockState.held !== holder || holder.beat !== mine) return;
     const now = performance.now();
     holder.seen = now;
     rescueOverdue();
@@ -377,6 +474,8 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     /*@cfw:test-hooks-end*/
     /** @type {Holder | null} */
     let tree = null; // set when this call runs under a ticket lent by the holder it was made from (DEC-73)
+    /** @type {Holder | null} */
+    let owner = null; // the holder this call took the lock as: a workflow run may have released the lock again by the time the managed call first yields
     if (locked) {
       if (parent && canLend(parent)) {
         tree = /** @type {Holder} */ (lockState.held);
@@ -387,6 +486,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
       } else {
         try {
           await acquire(id, signal, parent);
+          owner = lockState.held;
         } catch (e) {
           needRecycle = !!lockState.suspect;
           throw e;
@@ -404,14 +504,14 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     /** @type {Promise<T>} */
     let p;
     try {
-      p = Promise.resolve(call(rt.exports, locked ? (tree ?? /** @type {Holder} */ (lockState.held)).token : null));
+      p = Promise.resolve(call(rt.exports, locked ? (tree ?? /** @type {Holder} */ (owner)).token : null));
     } catch (e) {
       peaks.active--;
       if (locked) tree ? endLogical() : releaseLock(id);
       throw e;
     }
     if (locked && !tree) {
-      if (!experiment("nobeat")) startHeartbeat(/** @type {Holder} */ (lockState.held));
+      if (!experiment("nobeat") && owner) startHeartbeat(owner);
       p.then(() => releaseLock(id), () => releaseLock(id)); // fast path; if the request was cancelled this never runs (the orphan rule covers it)
     }
     try {

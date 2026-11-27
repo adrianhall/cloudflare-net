@@ -99,6 +99,20 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                         }
 
                         break;
+                    case "Cloudflare.Workers.Workflows.WorkflowBindingAttribute":
+                        kind = "wf";
+                        expectedType = "Cloudflare.Workers.Workflows.WorkflowBinding<TWorkflow, TIn, TOut>";
+                        if (property.Type is INamedTypeSymbol { IsGenericType: true } wb)
+                        {
+                            resource = wb.TypeArguments[0].Name;
+                            if (!wb.TypeArguments[0].GetAttributes().Any(a => a.AttributeClass?.ToDisplayString() == WorkflowGenerator.AttributeName))
+                            {
+                                diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Property '{property.Name}' binds {wb.TypeArguments[0].Name}, which is not a [Workflow] class of this project.", LocationInfo.From(property.Locations.FirstOrDefault())));
+                                continue;
+                            }
+                        }
+
+                        break;
                     case "Cloudflare.Workers.Bindings.VarAttribute":
                         kind = "var";
                         positionalName = attr.ConstructorArguments.Length > 0 ? attr.ConstructorArguments[0].Value as string : null;
@@ -123,7 +137,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                 var propertyLocation = LocationInfo.From(property.Locations.FirstOrDefault());
                 var envName = nameOverride ?? positionalName ?? Names.UpperSnake(property.Name);
                 var typeName = property.Type.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString();
-                if ((kind == "queue" || kind == "do") && property.Type is INamedTypeSymbol { IsGenericType: true } producer) typeName = producer.OriginalDefinition.ToDisplayString();
+                if ((kind == "queue" || kind == "do" || kind == "wf") && property.Type is INamedTypeSymbol { IsGenericType: true } producer) typeName = producer.OriginalDefinition.ToDisplayString();
                 if (typeName != expectedType)
                 {
                     diagnostics.Add(new DiagnosticSpec(Descriptors.Env.Id, $"Property '{property.Name}' is declared with a [{attr.AttributeClass!.Name.Replace("Attribute", "")}] attribute and must have type {expectedType}.", propertyLocation));
@@ -206,6 +220,7 @@ internal sealed class EnvGenerator : IIncrementalGenerator
                     break;
                 case "queue":
                 case "do":
+                case "wf":
                     sb.AppendLine($"    public partial {p.TypeName} {p.Name} {{ get => new {p.TypeName}(Handle, {HandlerGenerator.Lit(p.EnvName)}); }}");
                     break;
                 case "var":

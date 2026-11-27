@@ -27,6 +27,9 @@ internal static class Names
         return sb.ToString();
     }
 
+    /// <summary>PascalCase to kebab-case: <c>OrderWorkflow</c> to <c>order-workflow</c>.</summary>
+    public static string Kebab(string name) => Snake(name).Replace('_', '-');
+
     public static bool IsEnvName(string name)
     {
         if (name.Length == 0 || !(char.IsLetter(name[0]) || name[0] == '_')) return false;

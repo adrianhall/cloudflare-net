@@ -42,6 +42,13 @@ export async function teardownRun(run, { log = console.log, deps = {} } = {}) {
     }
   }
 
+  // 1b. The Workflow (exact name): it outlives the Worker that declared it, so it is deleted explicitly (after the Worker, before Access).
+  if (planned("workflow") && names.workflow) {
+    const r = await exec("cf", ["workflows", "delete", names.workflow, "--force"], { cwd: run.dir, timeoutMs: 5 * 60 * 1000, env: process.env });
+    log(`cf workflows delete ${names.workflow}: exit ${r.code}${r.timedOut ? " (timed out)" : ""}`);
+    if (r.code !== 0) log(r.output.split("\n").slice(-6).join("\n"));
+  }
+
   // 2. The custom domain, only if the Worker delete left it attached (exact hostname, recorded by this run).
   if (planned("custom-domain")) {
     const { domains } = await list();

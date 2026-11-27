@@ -9,6 +9,8 @@ public sealed class TestEnv
 
     internal Dictionary<string, string> Objects { get; } = new(StringComparer.Ordinal);
 
+    internal Dictionary<string, (string FullName, WorkflowSimulator Simulator)> Workflows { get; } = new(StringComparer.Ordinal);
+
     internal Dictionary<string, KvFake> Kv { get; } = new(StringComparer.Ordinal);
 
     internal Dictionary<string, R2Fake> Buckets { get; } = new(StringComparer.Ordinal);
@@ -72,6 +74,18 @@ public sealed class TestEnv
     public TestEnv WithQueue(string binding, QueueFake queue)
     {
         Queues[binding] = queue;
+        return this;
+    }
+
+    /// <summary>Binds a workflow of the Worker's own <typeparamref name="TWorkflow"/> under an env binding name; the simulator runs its instances.</summary>
+    /// <typeparam name="TWorkflow">The workflow class.</typeparam>
+    /// <param name="binding">The env binding name (for example <c>ORDERS</c>).</param>
+    /// <param name="simulator">The simulator to use (to script failures and read what it recorded); a new one when <see langword="null"/>.</param>
+    /// <returns>This instance.</returns>
+    public TestEnv WithWorkflow<TWorkflow>(string binding, WorkflowSimulator? simulator = null)
+        where TWorkflow : Cloudflare.Workers.Workflows.WorkflowBase
+    {
+        Workflows[binding] = (typeof(TWorkflow).FullName!, simulator ?? new WorkflowSimulator());
         return this;
     }
 

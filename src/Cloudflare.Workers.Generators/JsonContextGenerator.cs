@@ -27,7 +27,7 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
     {
         var uses = context.SyntaxProvider
             .CreateSyntaxProvider(
-                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ReadFromJsonAsync" or "WriteAsJson" or "SendAsync" or "SendBatchAsync" or "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync" } },
+                static (node, _) => node is InvocationExpressionSyntax { Expression: MemberAccessExpressionSyntax { Name.Identifier.Text: "ReadFromJsonAsync" or "WriteAsJson" or "SendAsync" or "SendBatchAsync" or "DoAsync" or "WaitForEventAsync" or "SendEventAsync" or "Serialize" or "Deserialize" or "SerializeToUtf8Bytes" or "DeserializeAsync" or "SerializeAsync" } },
                 static (ctx, ct) => ExtractUse(ctx, ct))
             .Where(static u => u is not null)
             .Select(static (u, _) => u!)
@@ -48,7 +48,12 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             .ForAttributeWithMetadataName(DurableObjectGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => ObjectUses(ctx, ct))
             .Collect()
             .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
+        var workflowUses = context.SyntaxProvider
+            .ForAttributeWithMetadataName(WorkflowGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => WorkflowUses(ctx, ct))
+            .Collect()
+            .Select(static (all, _) => all.SelectMany(x => x).ToImmutableArray());
         handlerUses = handlerUses.Combine(objectUses).Select(static (x, _) => x.Left.AddRange(x.Right));
+        handlerUses = handlerUses.Combine(workflowUses).Select(static (x, _) => x.Left.AddRange(x.Right));
         context.RegisterSourceOutput(uses.Combine(handlerUses).Select(static (x, _) => x.Left.AddRange(x.Right)).Combine(contexts), static (spc, input) => Emit(spc, input.Left, input.Right));
     }
 
@@ -63,6 +68,16 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             if (m.ReturnType.Length > 0 && !m.ReturnPrimitive) found.Add(new JsonUse(m.ReturnType, "Durable Object RPC", true, location));
         }
 
+        return found.ToArray();
+    }
+
+    private static JsonUse[] WorkflowUses(GeneratorAttributeSyntaxContext ctx, CancellationToken ct)
+    {
+        var spec = WorkflowGenerator.Extract(ctx, ct);
+        var location = LocationInfo.From(((INamedTypeSymbol)ctx.TargetSymbol).Locations.FirstOrDefault());
+        var found = new List<JsonUse>();
+        if (spec.InputType is not null && !spec.InputPrimitive) found.Add(new JsonUse(spec.InputType, "workflow payload", true, location));
+        if (spec.OutputType is not null && !spec.OutputPrimitive) found.Add(new JsonUse(spec.OutputType, "workflow output", true, location));
         return found.ToArray();
     }
 
@@ -98,6 +113,16 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
             var arg = receiver.TypeArguments[0];
             if (arg.TypeKind == TypeKind.Error) return null;
             return new JsonUse(arg.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), "queue producer", arg.TypeKind != TypeKind.TypeParameter, location);
+        }
+
+        if (memberName.Identifier.Text is "DoAsync" or "WaitForEventAsync" or "SendEventAsync")
+        {
+            if (info.Symbol is not IMethodSymbol { IsGenericMethod: true } workflowMethod) return null;
+            var workflowOwner = workflowMethod.ContainingType.OriginalDefinition.ToDisplayString();
+            if (workflowOwner is not ("Cloudflare.Workers.Workflows.WorkflowStep" or "Cloudflare.Workers.Workflows.WorkflowInstance<TOut>")) return null;
+            var resultType = workflowMethod.TypeArguments[0];
+            if (resultType.TypeKind == TypeKind.Error || DurableObjectGenerator.IsPrimitive(resultType)) return null;
+            return new JsonUse(resultType.WithNullableAnnotation(NullableAnnotation.None).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), "workflow step or event", resultType.TypeKind != TypeKind.TypeParameter, location);
         }
 
         if (memberName.Identifier.Text is "ReadFromJsonAsync" or "WriteAsJson")
@@ -207,6 +232,25 @@ internal sealed class JsonContextGenerator : IIncrementalGenerator
         sb.AppendLine("    /// <summary>Sends a batch of messages with the project's source-generated JSON metadata.</summary>");
         sb.AppendLine("    public static global::System.Threading.Tasks.ValueTask SendBatchAsync<T>(this global::Cloudflare.Workers.Bindings.QueueProducer<T> queue, global::System.Collections.Generic.IEnumerable<T> messages, global::Cloudflare.Workers.Bindings.QueueSendOptions? options = null, global::System.Threading.CancellationToken ct = default) => queue.SendBatchAsync(messages, Info<T>(), options, ct);");
         sb.AppendLine("}");
+        if (owners.Count > 0)
+        {
+            sb.AppendLine();
+            sb.AppendLine("internal static class JsonInfoRegistration");
+            sb.AppendLine("{");
+            sb.AppendLine("    [global::System.Runtime.CompilerServices.ModuleInitializer]");
+            sb.AppendLine("    internal static void Register() => global::Cloudflare.Workers.Workflows.JsonInfoRegistry.Register(static type =>");
+            sb.AppendLine("    {");
+            foreach (var type in owners.Keys.OrderBy(k => k, StringComparer.Ordinal))
+            {
+                var ctx = owners[type];
+                sb.AppendLine($"        if (type == typeof({type})) return ((global::System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver){ctx}.Default).GetTypeInfo(type, {ctx}.Default.Options);");
+            }
+
+            sb.AppendLine("        return null;");
+            sb.AppendLine("    });");
+            sb.AppendLine("}");
+        }
+
         context.AddSource("WorkerJson.g.cs", sb.ToString());
     }
 }

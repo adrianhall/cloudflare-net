@@ -87,6 +87,22 @@ internal static class Descriptors
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
+    public static readonly DiagnosticDescriptor NonDeterministic = new(
+        "CFW0002",
+        "Non-deterministic code in a workflow outside a step",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
+    public static readonly DiagnosticDescriptor StepName = new(
+        "CFW0005",
+        "A workflow step name must be a compile-time constant and unique in the workflow",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
     public static readonly DiagnosticDescriptor AsyncTransaction = new(
         "CFW0013",
         "TransactionSync needs a synchronous delegate",

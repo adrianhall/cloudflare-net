@@ -31,17 +31,20 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
         var objects = context.SyntaxProvider
             .ForAttributeWithMetadataName(DurableObjectGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => DurableObjectGenerator.Extract(ctx, ct))
             .Collect();
-        var inputs = handlers.Combine(objects).Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker")).Combine(HandlerGenerator.MiddlewareProvider(context));
+        var workflows = context.SyntaxProvider
+            .ForAttributeWithMetadataName(WorkflowGenerator.AttributeName, static (node, _) => node is ClassDeclarationSyntax, static (ctx, ct) => WorkflowGenerator.Extract(ctx, ct))
+            .Collect();
+        var inputs = handlers.Combine(objects).Combine(envs).Combine(context.CompilationProvider.Select(static (c, _) => c.AssemblyName ?? "Worker")).Combine(HandlerGenerator.MiddlewareProvider(context)).Combine(workflows);
         context.RegisterSourceOutput(inputs, static (spc, input) =>
         {
-            var handlerList = input.Left.Left.Left.Left;
+            var handlerList = input.Left.Left.Left.Left.Left;
             var (scheduled, queues) = HandlerGenerator.BuildTriggers(handlerList, null);
-            var middleware = HandlerGenerator.Middleware(input.Right, null);
-            spc.AddSource("CloudflareManifest.g.cs", Render(input.Left.Right, HandlerGenerator.BuildEntries(handlerList, null), input.Left.Left.Right, scheduled, queues, middleware.Count > 0, DurableObjectGenerator.Ordered(input.Left.Left.Left.Right)));
+            var middleware = HandlerGenerator.Middleware(input.Left.Right, null);
+            spc.AddSource("CloudflareManifest.g.cs", Render(input.Left.Left.Right, HandlerGenerator.BuildEntries(handlerList, null), input.Left.Left.Left.Right, scheduled, queues, middleware.Count > 0, DurableObjectGenerator.Ordered(input.Left.Left.Left.Left.Right), WorkflowGenerator.Ordered(input.Right)));
         });
     }
 
-    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync, List<DoSpec> objects)
+    internal static string Render(string assemblyName, List<HandlerGenerator.RouteEntry> entries, ImmutableArray<EnvSpec> envs, List<HandlerSpec> scheduled, List<HandlerSpec> queues, bool forceAsync, List<DoSpec> objects, List<WorkflowSpec>? workflows = null)
     {
         // One manifest entry per (handler, route template); methods of the same template merge.
         var groups = entries
@@ -98,6 +101,17 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
             sb.Append("],\"hasFetch\":").Append(o.HasFetch ? "true" : "false").Append(",\"hasAlarm\":").Append(o.HasAlarm ? "true" : "false").Append(",\"hasWebSockets\":false}");
         }
 
+        sb.Append("],\"workflows\":[");
+        var wfBinding = (envs.Length == 1 && envs[0].Diagnostics.Length == 0 ? envs[0].Properties : default).Where(p => p.Kind == "wf").GroupBy(p => p.Resource ?? string.Empty).ToDictionary(g => g.Key, g => g.OrderBy(p => p.EnvName, StringComparer.Ordinal).First().EnvName);
+        var wfList = workflows ?? [];
+        for (var i = 0; i < wfList.Count; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append("{\"class\":").Append(Json(wfList[i].Name)).Append(",\"typeId\":").Append(i).Append(",\"name\":").Append(Json(wfList[i].WorkflowName));
+            if (wfBinding.TryGetValue(wfList[i].Name, out var wfb)) sb.Append(",\"binding\":").Append(Json(wfb));
+            sb.Append('}');
+        }
+
         sb.Append("],\"bindings\":[");
         var bindings = envs.Length == 1 && envs[0].Diagnostics.Length == 0 ? envs[0].Properties.OrderBy(p => p.EnvName, StringComparer.Ordinal).ToList() : new List<EnvPropertySpec>();
         for (var i = 0; i < bindings.Count; i++)
@@ -112,6 +126,7 @@ internal sealed class ManifestGenerator : IIncrementalGenerator
                 case "r2": sb.Append(",\"type\":\"r2\",\"bucket\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "queue": sb.Append(",\"type\":\"queue\",\"queue\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "do": sb.Append(",\"type\":\"durableObject\",\"class\":").Append(Json(p.Resource ?? string.Empty)); break;
+                case "wf": sb.Append(",\"type\":\"workflow\",\"class\":").Append(Json(p.Resource ?? string.Empty)); break;
                 case "var":
                     sb.Append(",\"type\":\"var\"");
                     if (p.Default is not null) sb.Append(",\"default\":").Append(Json(p.Default));

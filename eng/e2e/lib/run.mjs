@@ -20,15 +20,15 @@ export const OWNED_NAME = /^cfw-e2e-[a-z0-9]{8}-[a-z0-9-]+$/;
 /**
  * All names a run uses. The `orders` scenario also owns a D1 database named `cfw-e2e-<runid>-db`.
  * @param {string} runId @param {(w: string) => string} [host] @param {"hello" | "orders" | "counter" | string} [scenario] any other name (counter, spike, perfdo, …) is a Durable Object leg: its namespaces are verified gone
- * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, durableObjects?: boolean }}
+ * @returns {{ runId: string, worker: string, host: string, accessApp: string, accessPolicies: string[], d1?: string, workflow?: string, durableObjects?: boolean }}
  */
 export function namesFor(runId, host = hostnameFor, scenario = "hello") {
   const worker = workerNameFor(runId, scenario);
-  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db` } : {}), ...(scenario !== "hello" && scenario !== "orders" ? { durableObjects: true } : {}) };
+  return { runId, worker, host: host(worker), accessApp: worker, accessPolicies: [`${worker}-service`], ...(scenario === "orders" ? { d1: `${E2E_PREFIX}${runId}-db` } : {}), ...(scenario === "wf" ? { workflow: `${worker}-onboarding-workflow` } : {}), ...(scenario !== "hello" && scenario !== "orders" && scenario !== "wf" ? { durableObjects: true } : {}) };
 }
 
 /**
- * @typedef {"worker" | "custom-domain" | "access-app" | "access-policy" | "d1"} ResourceType
+ * @typedef {"worker" | "custom-domain" | "access-app" | "access-policy" | "d1" | "workflow"} ResourceType
  * @typedef {{ type: ResourceType, name: string, state: "planned" | "created" | "deleted", at: string }} ResourceRecord
  */
 

@@ -21,9 +21,10 @@ public static partial class Entry
     private static DurableObjects.IObjectDispatcher? s_objects;
     private static readonly Dictionary<int, DurableObjects.DurableObject> s_objectTable = [];
     private static int s_nextObject;
+    private static Workflows.IWorkflowDispatcher? s_workflows;
     private static Func<int, WorkerEnv>? s_envFactory;
 
-    internal static bool IsRegistered => s_dispatcher is not null || s_objects is not null;
+    internal static bool IsRegistered => s_dispatcher is not null || s_objects is not null || s_workflows is not null;
 
     internal static IDispatcher Dispatcher => s_dispatcher ?? throw new InvalidOperationException("No dispatcher is registered: the user assembly's module initializer did not run.");
 
@@ -44,6 +45,24 @@ public static partial class Entry
     }
 
     internal static DurableObjects.IObjectDispatcher ObjectDispatcher => s_objects ?? throw new InvalidOperationException("No Durable Object dispatcher is registered: the project has no [DurableObject] class, or its module initializer did not run.");
+
+    /// <summary>Registers the generated workflow dispatcher. Called by the generated <c>[ModuleInitializer]</c> of a project with <c>[Workflow]</c> classes.</summary>
+    /// <param name="workflows">The workflow dispatcher.</param>
+    public static void RegisterWorkflows(Workflows.IWorkflowDispatcher workflows)
+    {
+        ArgumentNullException.ThrowIfNull(workflows);
+        s_workflows = workflows;
+    }
+
+    /// <summary>Finds the type id of a workflow class (for the test kit).</summary>
+    /// <param name="fullName">The full name of the class.</param>
+    /// <returns>The type id.</returns>
+    internal static int WorkflowTypeId(string fullName)
+    {
+        var dispatcher = s_workflows ?? throw new InvalidOperationException("No workflow dispatcher is registered: the project has no [Workflow] class, or its module initializer did not run.");
+        var id = dispatcher.FindWorkflowType(fullName);
+        return id >= 0 ? id : throw new InvalidOperationException($"The workflow '{fullName}' is not part of this project.");
+    }
 
     /// <summary>Registers the factory of the user's <c>Env</c> type. Called by the generated <c>[ModuleInitializer]</c> of a <c>[WorkerEnv]</c> class (DEC-72).</summary>
     /// <param name="factory">Creates the env object for a host env handle.</param>
@@ -245,6 +264,43 @@ public static partial class Entry
     }
 
     internal static bool IsRpcAsync(int objectHandle, int methodId) => ObjectDispatcher.IsRpcAsync(Obj(objectHandle), methodId);
+
+    /// <summary>Runs a workflow (DEC-73: the host holds the run's lock ticket, and releases it while the run waits on a platform <c>step.*</c> call).</summary>
+    /// <param name="typeId">The workflow type id of the manifest's <c>workflows</c> order.</param>
+    /// <param name="envHandle">The host handle of <c>env</c>.</param>
+    /// <param name="instanceId">The instance id.</param>
+    /// <param name="timestampMs">When the instance was created, in Unix milliseconds.</param>
+    /// <param name="payloadJson">The payload as JSON.</param>
+    /// <param name="stepHandle">The host handle of the platform step object.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation; see <see cref="InvocationToken"/>.</param>
+    /// <returns>The output as JSON.</returns>
+    [JSExport]
+    public static async Task<string> RunWorkflowAsync(int typeId, int envHandle, string instanceId, double timestampMs, string payloadJson, int stepHandle, string? invocationToken)
+    {
+        InvocationToken.Set(invocationToken);
+        var dispatcher = s_workflows ?? throw new InvalidOperationException("No workflow dispatcher is registered: the project has no [Workflow] class, or its module initializer did not run.");
+        try
+        {
+            return await dispatcher.CreateWorkflow(typeId, CreateEnv(envHandle)).RunJsonAsync(instanceId, timestampMs, payloadJson, Workflows.WorkflowStep.Create(stepHandle)).ConfigureAwait(false);
+        }
+        catch (Exception e)
+        {
+            new Logging.Logger("Cloudflare.Workers.Workflows", null).Log(Logging.LogLevel.Error, default, e, "Unhandled exception in workflow run {InstanceId}", [instanceId]);
+            throw;
+        }
+    }
+
+    /// <summary>Runs the body of a step the platform asked for. It never throws: the answer is a frame (<c>ok</c>, <c>err</c> or <c>nonretryable</c>) the host turns into the result or the error.</summary>
+    /// <param name="callbackId">The id the step registered its body under.</param>
+    /// <param name="invocationToken">The call-lock token of this invocation.</param>
+    /// <returns>A result id; pull the frame with <see cref="TakeResult"/>.</returns>
+    [JSExport]
+    public static async Task<int> RunCallbackAsync(int callbackId, string? invocationToken)
+    {
+        InvocationToken.Set(invocationToken);
+        var frame = await Workflows.WorkflowStep.RunCallbackAsync(callbackId).ConfigureAwait(false);
+        return ResultStore.Put(System.Text.Encoding.UTF8.GetBytes(frame));
+    }
 
     /// <summary>Frees a managed object handle (a host handle is freed with the host's own table).</summary>
     /// <param name="objectHandle">The managed object handle.</param>
