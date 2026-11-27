@@ -1,0 +1,14 @@
+<Project Sdk="Cloudflare.Workers.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Todo.Worker</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The migrations are applied with `cf d1 migrations apply`; they are not part of the bundle. -->
+    <Content Remove="Migrations/**" />
+    <None Include="Migrations/**" />
+  </ItemGroup>
+
+</Project>
