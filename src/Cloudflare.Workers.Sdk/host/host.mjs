@@ -626,7 +626,7 @@ export async function run({ id, ctxLike, isAsync, call, signal, parent }) {
     const rt = await ensureRuntime();
     /*@cfw:test-hooks-start*/
     // WT-DEAD-RUNTIME: the next managed call of the chosen entry kind fails the way a fatal runtime exit does (the text DEC-68 recognises).
-    if (testHooks.poison && (testHooks.poison === "any" || testHooks.poison === (ctxLike && "storage" in ctxLike ? "do" : "worker"))) {
+    if (testHooks.poison && (testHooks.poison === "any" || testHooks.poison === (ctxLike ? ("storage" in ctxLike ? "do" : "worker") : "step"))) {
       testHooks.poison = "";
       throw new Error("Program terminated with exit(1) (injected by the test hook)");
     }

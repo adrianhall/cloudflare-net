@@ -3,17 +3,31 @@
 // test-hooks build, is back at its baseline; and it does not grow between N/2 and N. The spec's loop is 100 k requests: here N is a few hundred per kind (CFW_HANDLE_REQUESTS), because
 // the table releases a handle per request and a leak of one handle per request shows up at any N; the long loop is the nightly PT-MEM profile.
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, describe, test } from "node:test";
 import { capWorkerd, ensurePublished, lockSummary, repoRoot, startWorkerd } from "./lib/fixture.mjs";
 
-const N = Number(process.env.CFW_HANDLE_REQUESTS ?? 300);
+// CFW_HANDLES_N: requests per kind (300 by default for CI; the spec's loop is 100 000, run on demand); CFW_HANDLES_KINDS: a comma list of fetch, queue, cron, do-rpc, do-fetch, workflow (default: all).
+const N = Number(process.env.CFW_HANDLES_N ?? process.env.CFW_HANDLE_REQUESTS ?? 300);
+const KINDS = new Set((process.env.CFW_HANDLES_KINDS ?? "fetch-sync,fetch,queue,cron,do-rpc,do-fetch,workflow").split(","));
+const LONG = N > 5000;
+const WIDTH = Number(process.env.CFW_HANDLES_WIDTH ?? (LONG ? 50 : 10));
+const STARTED = Date.now();
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** @type {Awaited<ReturnType<typeof startWorkerd>> | undefined} */
 let worker;
-capWorkerd(() => worker, { perTestMs: 300000, suiteMs: 25 * 60000 });
-after(() => worker?.stop());
+/** @type {Record<string, unknown>[]} */
+const results = [];
+// Hard caps scale with the loop: a leg of 100 000 requests gets up to 40 minutes per test and 3 hours for the suite; the cf dev tree is killed by PID when a cap is reached.
+capWorkerd(() => worker, { perTestMs: Math.max(300000, N * 400), suiteMs: Math.max(25 * 60000, N * 2000) });
+after(() => {
+  worker?.stop();
+  if (LONG) {
+    mkdirSync(join(repoRoot, "artifacts"), { recursive: true });
+    writeFileSync(join(repoRoot, "artifacts", `handles-${N}.json`), JSON.stringify({ n: N, kinds: [...KINDS], totalSeconds: Math.round((Date.now() - STARTED) / 1000), results }, null, 2) + "\n");
+  }
+});
 
 /** @param {string} dir */
 async function fresh(dir) {
@@ -22,9 +36,16 @@ async function fresh(dir) {
   await ensurePublished(dir);
   worker = await startWorkerd(dir);
 }
+let firstUnexpected = "";
 const send = async (/** @type {string} */ method, /** @type {string} */ path, /** @type {string | undefined} */ body) => {
   const r = await fetch(`${worker?.base}${path}`, { method, body, headers: body ? { "content-type": "application/json" } : {}, signal: AbortSignal.timeout(60000) });
-  await r.text();
+  const text = await r.text();
+  // The identity of the first answer that is a 5xx (or a refusal): what the host says, for a failure that only shows at volume.
+  if (r.status >= 500 && !firstUnexpected) {
+    firstUnexpected = `${method} ${path} -> HTTP ${r.status} x-cfw-reason ${r.headers.get("x-cfw-reason") ?? "-"} ${text.slice(0, 200)}\nworker log tail:\n${worker?.log().split("\n").slice(-12).join("\n")}`;
+    writeFileSync(join(repoRoot, "artifacts", "handles-first-5xx.txt"), `${firstUnexpected}\n\nfull worker log tail:\n${worker?.log().slice(-12000)}`);
+    console.log(`CT-HANDLES first 5xx: ${firstUnexpected}`);
+  }
   return r.status;
 };
 /** Runs `count` calls, `width` at a time. @param {number} count @param {number} width @param {(i: number) => Promise<unknown>} fn */
@@ -44,22 +65,30 @@ async function quiescent() {
 }
 /** Measures the table across the loop. @param {string} kind @param {(i: number) => Promise<unknown>} fn @param {() => Promise<void>} [settle] */
 async function measure(kind, fn, settle = async () => {}) {
+  if (!KINDS.has(kind.toLowerCase().replace(/ /g, "-"))) return;
+  const t0 = Date.now();
   await batch(10, 5, fn); // warm up: whatever the runtime itself holds is part of the baseline
   await settle();
   const baseline = await quiescent();
-  await batch(Math.floor(N / 2), 10, fn);
+  await batch(Math.floor(N / 2), WIDTH, fn);
   await settle();
   const half = await quiescent();
-  await batch(N - Math.floor(N / 2), 10, fn);
+  await batch(N - Math.floor(N / 2), WIDTH, fn);
   await settle();
   const end = await quiescent();
-  console.log(`CT-HANDLES ${kind}: N=${N}, handles baseline ${baseline}, after N/2 ${half}, after N ${end}`);
+  console.log(`CT-HANDLES ${kind}: N=${N}, handles baseline ${baseline}, after N/2 ${half}, after N ${end}, ${Math.round((Date.now() - t0) / 1000)} s`);
+  results.push({ kind, n: N, baseline, half, end, seconds: Math.round((Date.now() - t0) / 1000) });
   assert.equal(end, baseline, `${kind}: the handle table must return to its baseline (${baseline}), not grow with the requests (${end})`);
   assert.ok(half <= baseline, `${kind}: no growth by N/2`);
 }
 
 describe("CT-HANDLES", () => {
-  test("Worker fetch, queue consumer and cron (samples/Jobs)", { timeout: 600000 }, async () => {
+  test("Worker fetch with a synchronous handler (samples/HelloWorker): the 100 000-request loop runs here", { timeout: Math.max(600000, N * 600) }, async () => {
+    await fresh(join(repoRoot, "samples/HelloWorker"));
+    await measure("fetch-sync", async (i) => assert.equal(await send("GET", `/hello/h${i % 5}`), 200));
+  });
+
+  test("Worker fetch, queue consumer and cron (samples/Jobs)", { timeout: Math.max(600000, N * 600) }, async () => {
     await fresh(join(repoRoot, "samples/Jobs"));
     await measure("fetch", async (i) => assert.equal(await send("GET", `/kv/h${i % 5}`), i % 5 === 99 ? 200 : 404));
     let sent = 0;
@@ -80,13 +109,13 @@ describe("CT-HANDLES", () => {
     await measure("cron", async () => assert.equal(await send("GET", "/cdn-cgi/handler/scheduled?cron=*+*+*+*+*"), 200));
   });
 
-  test("Durable Object RPC and fetch (samples/Counter)", { timeout: 600000 }, async () => {
+  test("Durable Object RPC and fetch (samples/Counter)", { timeout: Math.max(600000, N * 600) }, async () => {
     await fresh(join(repoRoot, "samples/Counter"));
     await measure("DO RPC", async (i) => assert.equal(await send("POST", `/counter/h${i % 7}/increment`), 200));
     await measure("DO fetch", async (i) => assert.equal(await send("GET", `/counter/h${i % 7}/stats`), 200));
   });
 
-  test("workflow step runs (samples/Onboarding)", { timeout: 900000 }, async () => {
+  test("workflow step runs (samples/Onboarding)", { timeout: Math.max(900000, N * 600) }, async () => {
     await fresh(join(repoRoot, "samples/Onboarding"));
     let n = 0;
     const run = async () => {
@@ -104,6 +133,7 @@ describe("CT-HANDLES", () => {
       }
     };
     // Workflow runs are slower: the loop is a tenth of N (each run has several steps, so it still crosses the table hundreds of times).
+    if (!KINDS.has("workflow")) return;
     const saved = Math.max(20, Math.floor(N / 10));
     await run();
     const baseline = await quiescent();

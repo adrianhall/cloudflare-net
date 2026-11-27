@@ -33,6 +33,11 @@
     <PackageReference Include="Cloudflare.Workers" VersionOverride="$(CloudflareSdkVersion)" Condition="'$(ManagePackageVersionsCentrally)' == 'true'" />
   </ItemGroup>
 
+  <!-- Test-hooks builds only (never deployed, CFW2014): the managed heap probe that the host's /__cfw/memory hook calls (US-RT-06). -->
+  <ItemGroup Condition="'$(CloudflareTestHooks)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)../host-test/MemoryProbe.cs" Link="CloudflareTestHooks/MemoryProbe.cs" />
+  </ItemGroup>
+
   <!-- The namespaces of the runtime library and of the generated code are imported in every Worker project. Cloudflare.Workers.Generated always
        exists (the manifest file declares it), so the global using cannot fail. -->
   <ItemGroup>

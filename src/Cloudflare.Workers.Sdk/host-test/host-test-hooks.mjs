@@ -12,12 +12,13 @@
 //   POST /__cfw/forge?kind=fetch|rpc&name=N&parent=T[&binding=COUNTERS]   call a Durable Object with a forged lending tag (header or {$cfw}) and report how long it took
 //   POST /__cfw/suspect?set=1|0         mark the runtime suspect or clear the mark (a parked workflow run must not resume in a suspect runtime)
 //   POST /__cfw/park-cap?ms=N            shorten the cap on a park of an outbound call (0 restores the configured one)
-//   POST /__cfw/poison?entry=worker|do|any   the next managed call of that entry kind fails like a fatal runtime exit (WT-DEAD-RUNTIME); entry= clears it
+//   POST /__cfw/poison?entry=worker|do|step|any   the next managed call of that entry kind (step = a Workflow step body callback) fails like a fatal runtime exit (WT-DEAD-RUNTIME); entry= clears it
 //   POST /__cfw/fail-start?n=N           the next N runtime starts fail before .NET is created (the failed-start retry of WT-DEAD-RUNTIME)
 //   POST /__cfw/recycle-size?chunks=N    the recycle allocates N x 16 MiB of JS memory instead of 40 (0 restores it; local runs)
 //   GET  /__cfw/node-env                 what the loader's environment detection sees: process and process.versions.node (WT-NODECOMPAT)
-//   GET  /__cfw/memory[?gc=1]            the runtime's linear memory in bytes (high-water: wasm memory never shrinks) and the live handle count (PT-MEM, CT-HANDLES)
+//   GET  /__cfw/memory[?gc=1]            the runtime's linear memory in bytes (high-water: wasm memory never shrinks), the managed .NET heap (MemoryProbe: GC.GetTotalMemory, GC.GetGCMemoryInfo; gc=1 collects first) and the live handle count (PT-MEM, CT-HANDLES)
 //   GET  /__cfw/lock-summary also carries `handles` (the JS handle table) and `linearBytes`
+import config from "./host-config.generated.mjs";
 import { handleCount } from "./host-imports.mjs";
 import { lockSummary, resetPeaks, testHolder, testHooks, testRuntimePromise, testSetSuspect } from "./host.mjs";
 
@@ -32,9 +33,9 @@ export function testFetch(request, env) {
   if (url.pathname === "/__cfw/lock-summary") {
     const summary = lockSummary();
     if (url.searchParams.get("reset") === "1") resetPeaks();
-    return memory().then((m) => Response.json({ ...summary, handles: handleCount(), linearBytes: m.linearBytes }));
+    return memory(false).then((m) => Response.json({ ...summary, handles: handleCount(), linearBytes: m.linearBytes }));
   }
-  if (url.pathname === "/__cfw/memory") return memory().then((m) => Response.json({ ...m, handles: handleCount() }));
+  if (url.pathname === "/__cfw/memory") return memory(url.searchParams.get("gc") === "1", true).then((m) => Response.json({ ...m, handles: handleCount() }));
   if (url.pathname === "/__cfw/node-env") {
     const p = /** @type {any} */ (globalThis).process;
     return Response.json({ processDefined: typeof p !== "undefined", node: typeof p !== "undefined" ? (p.versions?.node ?? null) : null });
@@ -102,19 +103,29 @@ async function forge(url, env) {
 }
 
 /**
- * The linear memory of the .NET runtime (the wasm memory buffer; it only grows, so the current size is the high-water mark), or null before the runtime started. The Mono heap is not
- * separately readable from JS without managed code; linear memory is what the 128 MiB isolate limit counts.
- * @returns {Promise<{ started: boolean, linearBytes: number | null }>}
+ * The memory of the .NET runtime: the linear memory (the wasm memory buffer; it only grows, so the current size is the high-water mark) and, with `managed`, the managed heap read from
+ * inside .NET by the test-hooks-only MemoryProbe (GC.GetTotalMemory and GC.GetGCMemoryInfo). `gc` runs a full collection first. Null figures before the runtime started.
+ * @param {boolean} gc @param {boolean} [managed]
+ * @returns {Promise<{ started: boolean, linearBytes: number | null, managed?: Record<string, number | boolean> | null }>}
  */
-async function memory() {
+async function memory(gc, managed = false) {
   const promise = testRuntimePromise();
-  if (!promise) return { started: false, linearBytes: null };
+  if (!promise) return { started: false, linearBytes: null, ...(managed ? { managed: null } : {}) };
   try {
     const { api } = await promise;
     const m = api.Module ?? {};
     const bytes = m.HEAPU8?.byteLength ?? m.wasmMemory?.buffer?.byteLength ?? m.asm?.memory?.buffer?.byteLength ?? null;
-    return { started: true, linearBytes: bytes };
+    if (!managed) return { started: true, linearBytes: bytes };
+    /** @type {Record<string, number | boolean> | null} */
+    let heap = null;
+    try {
+      const exports = await api.getAssemblyExports(/** @type {any} */ (config).assembly);
+      heap = JSON.parse(exports.Cloudflare.Workers.TestHooks.MemoryProbe.Snapshot(gc));
+    } catch (e) {
+      heap = { error: String(e).slice(0, 200) };
+    }
+    return { started: true, linearBytes: gc ? (m.HEAPU8?.byteLength ?? bytes) : bytes, managed: heap };
   } catch {
-    return { started: false, linearBytes: null };
+    return { started: false, linearBytes: null, ...(managed ? { managed: null } : {}) };
   }
 }

@@ -52,13 +52,34 @@ async function load(count, width, fn) {
   return failed;
 }
 const linear = async () => (await lockSummary(worker?.base ?? "")).linearBytes;
+/** The managed .NET heap read from inside .NET (test-hooks MemoryProbe): the figures as they are, and after a full collection (the live data). Local only. */
+async function managedHeap() {
+  const get1 = async (/** @type {string} */ q) => (await (await fetch(`${worker?.base}/__cfw/memory${q}`, { signal: AbortSignal.timeout(60000) })).json());
+  const now = await get1("");
+  const collected = await get1("?gc=1");
+  const m = now.managed;
+  const c = collected.managed;
+  assert.ok(m && typeof m.totalMemoryBytes === "number" && m.totalMemoryBytes > 0, `the managed heap figure is present: ${JSON.stringify(now)}`);
+  assert.ok(m.totalMemoryBytes <= now.linearBytes, `the managed heap (${m.totalMemoryBytes}) cannot exceed the linear memory (${now.linearBytes})`);
+  assert.ok(c.totalMemoryBytes <= collected.linearBytes && typeof c.heapSizeBytes === "number" && typeof c.fragmentedBytes === "number" && typeof c.totalCommittedBytes === "number");
+  return {
+    totalMiB: mib(m.totalMemoryBytes),
+    liveAfterGcMiB: mib(c.totalMemoryBytes),
+    gcHeapSizeMiB: mib(c.heapSizeBytes),
+    gcFragmentedMiB: mib(c.fragmentedBytes),
+    gcCommittedMiB: mib(c.totalCommittedBytes),
+    collections: [c.gen0, c.gen1, c.gen2],
+    managedOfLinearPercent: Math.round((m.totalMemoryBytes / now.linearBytes) * 1000) / 10,
+  };
+}
 const okGet = (/** @type {string} */ path, status = 200) => async () => (await fetch(`${worker?.base}${path}`, { signal: AbortSignal.timeout(60000) }).then(async (r) => (await r.text(), r.status))) === status;
 
 /** Records a profile and enforces the gate. @param {string} name @param {number[]} samples linear bytes at the checkpoints @param {Record<string, unknown>} [extra] */
 function record(name, samples, extra = {}) {
   const high = Math.max(...samples);
   results.profiles[name] = { highWaterMiB: mib(high), checkpointsMiB: samples.map(mib), ...extra };
-  console.log(`MEMORY ${name}: high-water ${mib(high)} MiB (checkpoints ${samples.map(mib).join(" -> ")}), gate ${BUDGETS.memoryMB} MiB`);
+  const heap = /** @type {any} */ (extra).managedHeap;
+  console.log(`MEMORY ${name}: high-water ${mib(high)} MiB (checkpoints ${samples.map(mib).join(" -> ")}), gate ${BUDGETS.memoryMB} MiB${heap ? `; managed heap ${heap.totalMiB} MiB (live after GC ${heap.liveAfterGcMiB}, GC heap ${heap.gcHeapSizeMiB}, fragmented ${heap.gcFragmentedMiB}, committed ${heap.gcCommittedMiB})` : ""}`);
   assert.ok(high <= GATE_BYTES, `FINDING: ${name} reached ${mib(high)} MiB of linear memory, above the ${BUDGETS.memoryMB} MiB gate (the gate is not raised)`);
   assert.ok(samples.at(-1) <= samples[Math.floor(samples.length / 2)] || samples.length < 3, `${name}: linear memory still grew in the second half of the profile (${samples.map(mib).join(" -> ")} MiB): a leak, or a profile too short to settle`);
 }
@@ -67,7 +88,7 @@ describe("PT-HEAP: per isolate with the S8 defaults", () => {
   test("hello: a warmed Worker", { timeout: 20 * 60000 }, async () => {
     await fresh(join(repoRoot, "samples/HelloWorker"));
     assert.equal(await load(200, 10, okGet("/hello/Ada")), 0);
-    record("PT-HEAP hello", [await linear()]);
+    record("PT-HEAP hello", [await linear()], { managedHeap: await managedHeap() });
   });
 
   test("Orders class: HTTP with D1 and large typed-column results", { timeout: 20 * 60000 }, async () => {
@@ -77,7 +98,7 @@ describe("PT-HEAP: per isolate with the S8 defaults", () => {
       assert.equal(await load(150, 10, okGet("/diagnostics/large")), 0);
       samples.push(await linear());
     }
-    record("PT-HEAP Orders (HTTP + D1 + large results)", samples);
+    record("PT-HEAP Orders (HTTP + D1 + large results)", samples, { managedHeap: await managedHeap() });
   });
 
   test("a Durable Object activation (Counter: SQL, KV, RPC, fetch) with many objects", { timeout: 20 * 60000 }, async () => {
@@ -87,7 +108,7 @@ describe("PT-HEAP: per isolate with the S8 defaults", () => {
       assert.equal(await load(150, 10, async (i) => (await fetch(`${worker?.base}/counter/m${i % 20}/increment`, { method: "POST", signal: AbortSignal.timeout(60000) }).then(async (r) => (await r.text(), r.status))) === 200), 0);
       samples.push(await linear());
     }
-    record("PT-HEAP Durable Object (Counter, 20 objects)", samples, { note: "under cf dev all objects share the Worker's isolate: the figure is the sum" });
+    record("PT-HEAP Durable Object (Counter, 20 objects)", samples, { managedHeap: await managedHeap(), note: "under cf dev all objects share the Worker's isolate: the figure is the sum" });
   });
 });
 
@@ -106,7 +127,7 @@ describe("PT-MEM: under load", () => {
     const summary = await lockSummary(worker?.base ?? "");
     assert.equal(failed, 0, `${failed} request(s) failed under load`);
     assert.equal(summary.handles, 0, "no handle left after the load");
-    record("PT-MEM hello (100 concurrent, 10k requests)", checkpoints, { seconds, requestsPerSecond: Math.round(REQUESTS / seconds), failed, maxActive: summary.maxActive, maxQueue: summary.maxQueue });
+    record("PT-MEM hello (100 concurrent, 10k requests)", checkpoints, { seconds, requestsPerSecond: Math.round(REQUESTS / seconds), failed, managedHeap: await managedHeap(), maxActive: summary.maxActive, maxQueue: summary.maxQueue });
   });
 
   test("the 1 MiB step-output case: workflow runs whose provision step stores ~1 MiB (the platform caps a step result at 1 MiB)", { timeout: 40 * 60000 }, async () => {
@@ -135,6 +156,6 @@ describe("PT-MEM: under load", () => {
       await Promise.all(Array.from({ length: 5 }, run));
       checkpoints.push(await linear());
     }
-    record("PT-MEM 1 MiB workflow step output (20 runs)", checkpoints, { stepOutputKiB: 1000 });
+    record("PT-MEM 1 MiB workflow step output (20 runs)", checkpoints, { stepOutputKiB: 1000, managedHeap: await managedHeap() });
   });
 });

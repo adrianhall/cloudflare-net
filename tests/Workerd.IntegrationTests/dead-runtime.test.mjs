@@ -78,6 +78,59 @@ describe("WT-DEAD-RUNTIME: Durable Object", () => {
   });
 });
 
+describe("WT-DEAD-RUNTIME: Workflow (DEC-68, the case that was untested)", () => {
+  const onboarding = join(repoRoot, "samples/Onboarding");
+  const wfPost = async (/** @type {string} */ path, /** @type {unknown} */ body) => {
+    const r = await fetch(`${worker?.base}${path}`, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body), headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(30000) });
+    return { status: r.status, reason: r.headers.get("x-cfw-reason"), text: await r.text() };
+  };
+  const wfStatus = async (/** @type {string} */ id) => (await fetch(`${worker?.base}/onboard/${id}`, { signal: AbortSignal.timeout(30000) }).then((r) => r.json()).catch(() => ({ state: "unreachable" })));
+
+  test("the runtime dies while a run waits: the step callback fails as a dead runtime and its retries are bounded and fail fast; as built, no recycle is forced from a callback; a fresh runtime is not observable under cf dev", { timeout: 240000 }, async () => {
+    await fresh(onboarding);
+    const id = `dead-${Date.now().toString(36)}`;
+    // A bounded instance: the account step has retries (limit 4, 50 ms) and the run waits for the approval event (60 s timeout) after a short sleep.
+    assert.equal((await wfPost(`/onboard?id=${id}`, { name: "Ada", sleepMs: 100, approvalTimeoutMs: 30000 })).status, 201);
+    const waitDeadline = Date.now() + 60000;
+    for (;;) {
+      const s = await wfStatus(id);
+      if (s.state === "Waiting" || s.state === "Running") {
+        if (s.state === "Waiting" || Date.now() > waitDeadline - 55000) break;
+      }
+      assert.ok(Date.now() < waitDeadline, `the instance never waited: ${JSON.stringify(s)}`);
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    await new Promise((r) => setTimeout(r, 800)); // the account step is done and the run is parked on the approval event
+    assert.equal((await post("/__cfw/poison?entry=step")).status, 200); // the next managed call of a Workflow step body dies like a fatal exit (the approval request itself is untouched)
+    assert.equal((await wfPost(`/onboard/${id}/approve?approved=true&by=ada`)).status >= 200, true);
+    // As built: the step callback's run() throws runtime-dead (500); the platform sees a failing step body, retries it, and every retry meets the dead runtime (the isolate cannot be replaced
+    // under cf dev). The Worker is dead too, so the instance cannot be asked through the Worker: its fate is read from the cf dev log, within a bounded wait.
+    const deadline = Date.now() + 90000;
+    const failures = () => (worker.log().match(/CFW:runtime-dead: the \.NET runtime of this isolate has exited/g) ?? []).length;
+    while (Date.now() < deadline && failures() < 4) await new Promise((r) => setTimeout(r, 500));
+    const afterFirst = failures();
+    await new Promise((r) => setTimeout(r, 15000)); // the retries are bounded: the count settles
+    const settled = failures();
+    await new Promise((r) => setTimeout(r, 5000));
+    console.log(`WT-DEAD-RUNTIME workflow: the step body failed with CFW:runtime-dead ${afterFirst} -> ${settled} time(s) in the log (each attempt is logged twice), settled ${failures() === settled}`);
+    assert.ok(settled >= 4, "the platform retried the failing step body (every attempt is logged twice), and every attempt met the dead runtime");
+    assert.equal(failures(), settled, "the retries are bounded: no new failure after the wait");
+    assert.ok(!/welcome:Ada|provisioned:acct/.test(worker.log()), "no step completed after the runtime died");
+    const summary = await lockSummary(worker.base);
+    assert.equal(summary.dead, true);
+    // AS BUILT (a finding): the recycle is forced with the ExecutionContext of the failing request (ctx.waitUntil); a step body callback has none, so a runtime that dies inside a Workflow
+    // step is detected and every retry fails fast, but the isolate recycle is NOT forced from there; the next Worker request or run that fails would force it. Recorded, not asserted as intended.
+    console.log(`WT-DEAD-RUNTIME workflow: recycled after a dead runtime in a step callback: ${summary.recycled}`);
+    assert.equal(summary.recycled, false, "as built: a dead runtime inside a step callback does not force the recycle by itself (no ExecutionContext to waitUntil); IMP-80 records it");
+    // The dead runtime serves nothing, and fails fast, the same for the Worker entry of this isolate (a new instance cannot even be created).
+    const t0 = Date.now();
+    const later = await wfPost(`/onboard?id=${id}-again`, { name: "Bo" });
+    assert.equal(later.status, 500);
+    assert.equal(later.reason, "runtime-dead");
+    assert.ok(Date.now() - t0 < 3000);
+  });
+});
+
 describe("WT-DEAD-RUNTIME: runtime-suspect and the failed start", () => {
   test("runtime-suspect answers 503 with Retry-After and recovers when it is cleared", { timeout: 180000 }, async () => {
     await fresh(hello);
