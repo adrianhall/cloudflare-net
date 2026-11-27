@@ -34,7 +34,7 @@ public class OrderHandlers(OrderService orders, Env env, ILogger<OrderHandlers> 
         return res;
     }
 
-    /// <summary>POST /orders: creates an order from a JSON body; 201 with a Location header.</summary>
+    /// <summary>POST /orders: creates an order from a JSON body, takes the customer's next sequence number, starts the fulfilment workflow and enqueues "order placed"; 201 with a Location header (and <c>x-order-sequence</c>, <c>x-workflow-instance</c>).</summary>
     [CloudflareWorker("CreateOrder")]
     public async Task<WorkerResponse> Create([HttpRoute("POST", "orders")] WorkerRequest req, WorkerContext context)
     {
@@ -42,8 +42,14 @@ public class OrderHandlers(OrderService orders, Env env, ILogger<OrderHandlers> 
         if (input is null || string.IsNullOrWhiteSpace(input.Customer)) return Reject(req, HttpStatusCode.BadRequest, "customer is required");
         if (input.AmountCents is < 0 or > OrderService.MaxAmountCents) return Reject(req, HttpStatusCode.BadRequest, "amountCents must be between 0 and 2^53 - 1");
         var id = await orders.CreateAsync(input, context.CancellationToken);
+        // The order is stored; now the fulfilment: the customer's sequence number (a Durable Object per customer), the workflow instance order-{id} and the "placed" message.
+        var sequence = await env.Counters.GetByName(input.Customer).NextAsync();
+        var instance = await env.Fulfilment.CreateAsync(new OrderFlowInput(id, input.Customer, input.AmountCents, input.ShipWithinSeconds ?? FulfilmentHandlers.DefaultShipWithinSeconds), FulfilmentHandlers.InstanceId(id));
+        await env.OrderEvents.SendAsync(new OrderPlaced(id, input.Customer, sequence));
         var res = req.CreateResponse(HttpStatusCode.Created);
         res.Headers.Set("location", "/orders/" + id);
+        res.Headers.Set("x-order-sequence", sequence.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        res.Headers.Set("x-workflow-instance", instance.Id);
         res.WriteAsJson(new Created(id, env.Currency));
         return res;
     }

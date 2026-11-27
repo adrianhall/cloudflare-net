@@ -10,14 +10,34 @@ namespace Orders.Tests;
 [CollectionDefinition("host-bridge", DisableParallelization = true)]
 public sealed class HostBridgeCollection;
 
+/// <summary>The Worker's environment on the test kit's fakes: D1, the per-customer counters (Durable Object), the fulfilment workflow (simulator) and the "order placed" queue.</summary>
+internal sealed record OrdersApp(TestHost Host, D1Fake Db, WorkflowSimulator Simulator, QueueFake Events) : IDisposable
+{
+    public void Dispose()
+    {
+        Host.Dispose();
+        Db.Dispose();
+    }
+}
+
 internal static class Fixture
 {
-    internal static (TestHost Host, D1Fake Db) Create(TimeProvider? time = null)
+    internal static TestEnv Bindings(D1Fake db, WorkflowSimulator? simulator = null, QueueFake? events = null) =>
+        TestEnv.Create().WithD1("DB", db).WithDurableObject<OrderCounter>("COUNTERS").WithWorkflow<OrderWorkflow>("FULFILMENT", simulator).WithQueue("ORDER_EVENTS", events ?? new QueueFake());
+
+    internal static OrdersApp CreateApp(TimeProvider? time = null)
     {
         var db = new D1Fake();
         db.ApplyMigrations(Path.Combine(AppContext.BaseDirectory, "Migrations"));
-        var host = TestHost.Create<Env>(TestEnv.Create().WithD1("DB", db), time);
-        return (host, db);
+        var simulator = new WorkflowSimulator();
+        var events = new QueueFake();
+        return new OrdersApp(TestHost.Create<Env>(Bindings(db, simulator, events), time), db, simulator, events);
+    }
+
+    internal static (TestHost Host, D1Fake Db) Create(TimeProvider? time = null)
+    {
+        var app = CreateApp(time);
+        return (app.Host, app.Db);
     }
 }
 
@@ -132,7 +152,7 @@ public class AdminTests
     {
         var db = new D1Fake();
         db.ApplyMigrations(Path.Combine(AppContext.BaseDirectory, "Migrations"));
-        var env = TestEnv.Create().WithD1("DB", db);
+        var env = Fixture.Bindings(db);
         if (withSecret) env.WithSecret("API_TOKEN", Key);
         return (TestHost.Create<Env>(env), db);
     }

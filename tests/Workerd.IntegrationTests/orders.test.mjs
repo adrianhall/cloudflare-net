@@ -96,3 +96,75 @@ describe("WT-D1", () => {
     assert.ok(rows.some((/** @type {any} */ o) => o.note === null) && rows.some((/** @type {any} */ o) => typeof o.note === "string"));
   });
 });
+
+// WT-ORDERS-FLOW: the reference app end to end under `cf dev` (HTTP + D1 + the per-customer Durable Object + OrderWorkflow + the order-events queue). Runs after the parity script (the
+// ids come from the Location header, so the orders of the other tests do not matter).
+describe("WT-ORDERS-FLOW", () => {
+  const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+  const api = (/** @type {string} */ path, /** @type {RequestInit} */ init = {}) => fetch(worker.base + path, { ...init, signal: AbortSignal.timeout(30000) });
+  const place = async (/** @type {string} */ customer, cents = 1250, extra = {}) => {
+    const r = await api("/orders", { method: "POST", body: JSON.stringify({ customer, amountCents: cents, note: null, ...extra }), headers: { "content-type": "application/json" } });
+    assert.equal(r.status, 201, await r.clone().text());
+    const id = Number(/\/orders\/(\d+)/.exec(r.headers.get("location") ?? "")?.[1]);
+    return { id, sequence: Number(r.headers.get("x-order-sequence")), instance: r.headers.get("x-workflow-instance"), body: await r.json() };
+  };
+  /** Polls the status route until the predicate holds. @param {number} id @param {(s: any) => boolean} predicate */
+  async function until(id, predicate, ms = 60000) {
+    const deadline = Date.now() + ms;
+    let last;
+    while (Date.now() < deadline) {
+      const r = await api(`/orders/${id}/status`);
+      if (r.status === 200) {
+        last = await r.json();
+        if (predicate(last)) return last;
+      }
+      await sleep(200);
+    }
+    assert.fail(`order ${id} did not reach the state in ${ms} ms; last: ${JSON.stringify(last)}\nworker log tail:\n${worker.log().split("\n").slice(-12).join("\n")}`);
+  }
+
+  test("place, charge, record 'placed' from the queue, ship, complete: the status shows every step", { timeout: 180000 }, async () => {
+    const a = await place("Ada");
+    assert.deepEqual(a.body, { id: a.id, currency: "EUR" });
+    assert.equal(a.instance, `order-${a.id}`);
+    const waiting = await until(a.id, (s) => s.status === "charged" && s.workflowState === "Running" && s.events.includes("placed"));
+    assert.ok(waiting.events.includes("status:reserved"));
+    const ship = await api(`/orders/${a.id}/ship?carrier=dhl`, { method: "POST" });
+    assert.equal(ship.status, 202);
+    const done = await until(a.id, (s) => s.status === "completed" && s.workflowState === "Complete");
+    assert.equal(done.detail, "dhl");
+    for (const kind of ["placed", "status:reserved", "status:charged", "status:completed"]) assert.ok(done.events.includes(kind), `${kind} in ${JSON.stringify(done.events)}`);
+    console.log(`WT-ORDERS-FLOW: order ${a.id} events ${JSON.stringify(done.events)}`);
+  });
+
+  test("the per-customer Durable Object numbers each customer's orders separately", { timeout: 60000 }, async () => {
+    const name = `Seq-${Date.now().toString(36)}`;
+    const first = await place(name);
+    const second = await place(name);
+    const other = await place(`${name}-other`);
+    assert.deepEqual([first.sequence, second.sequence, other.sequence], [1, 2, 1]);
+  });
+
+  test("a declined first charge is retried by the step's policy", { timeout: 120000 }, async () => {
+    const o = await place("Flaky Ltd");
+    const s = await until(o.id, (x) => x.status === "charged");
+    assert.equal(s.detail, "attempt 2");
+  });
+
+  test("a charge over the limit ends payment-failed", { timeout: 120000 }, async () => {
+    const o = await place("Rich", 2_000_000);
+    const s = await until(o.id, (x) => x.status === "payment-failed" && x.workflowState === "Complete");
+    assert.match(s.detail, /over the card limit/);
+  });
+
+  test("an order that is not shipped in time ends shipping-timeout", { timeout: 120000 }, async () => {
+    const o = await place("Slow", 100, { shipWithinSeconds: 2 });
+    const s = await until(o.id, (x) => x.status === "shipping-timeout" && x.workflowState === "Complete", 90000);
+    assert.match(s.detail, /not shipped within 2 s/);
+  });
+
+  test("shipping or reading the status of an unknown order is 404", async () => {
+    assert.equal((await api("/orders/987654/ship", { method: "POST" })).status, 404);
+    assert.equal((await api("/orders/987654/status")).status, 404);
+  });
+});
