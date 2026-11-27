@@ -22,3 +22,4 @@ One page per diagnostic of `Cloudflare.Workers` (the `helpLinkUri` of each descr
 - [CFW0090](CFW0090.md): Handler cannot be bound (Error)
 - [CFW0019](CFW0019.md): A workflow step is neither awaited nor returned (Warning)
 - [CFW0020](CFW0020.md): A step body changes a variable of the enclosing workflow run (Warning)
+- [CFW0018](CFW0018.md): Azure Functions name (Warning)

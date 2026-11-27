@@ -184,4 +184,13 @@ internal static class Descriptors
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true,
         helpLinkUri: "docs/diagnostics/CFW0020.md");
+
+    public static readonly DiagnosticDescriptor AzureName = new(
+        "CFW0018",
+        "Azure Functions name",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0018.md");
 }

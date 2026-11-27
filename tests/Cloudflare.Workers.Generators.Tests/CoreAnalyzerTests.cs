@@ -160,7 +160,7 @@ public class CoreAnalyzerTests
         while (root is not null && !System.IO.File.Exists(System.IO.Path.Combine(root, "Cloudflare.Workers.slnx"))) root = System.IO.Path.GetDirectoryName(root);
         Assert.NotNull(root);
         var descriptors = typeof(Descriptors).GetFields().Where(f => f.FieldType == typeof(Microsoft.CodeAnalysis.DiagnosticDescriptor)).Select(f => (Microsoft.CodeAnalysis.DiagnosticDescriptor)f.GetValue(null)!).ToList();
-        Assert.True(descriptors.Count >= 19);
+        Assert.True(descriptors.Count >= 20);
         foreach (var d in descriptors)
         {
             Assert.Equal($"docs/diagnostics/{d.Id}.md", d.HelpLinkUri);
