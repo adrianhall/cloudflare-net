@@ -119,17 +119,17 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 
 | | Available in the POC | Not yet |
 |---|---|---|
-| **Workers** | `[HttpRoute]` handlers, cron, queue consumers, `[Var]`/`[Secret]`, structured `ILogger<T>` | Streaming bodies |
-| **Durable Objects** | RPC and `fetch`, SQL (`SqlCursor`) and KV-style storage, alarms, typed stubs, call lock and lending | WebSockets and hibernation, `DurableObject<TState>`, `DeletedDurableObject` |
-| **Workflows** | `RunAsync` with durable steps, retry policy, sleep, wait for event, client; analyzers CFW0002/0005/0019/0020 | Instance listing, Durable Functions façade; deployed replay not observed |
+| **Workers** | HTTP, cron, and queue consumers, secrets | Streaming bodies |
+| **Durable Objects** | RPC and `fetch`, SQL (`SqlCursor`) and KV-style storage, alarms, typed stubs, call lock and lending | WebSockets and hibernation, typed durable objects |
+| **Workflows** | `RunAsync` with durable steps, retry policy, sleep, wait for event, client | Instance listing |
 
 <style scoped>table { font-size: 0.68em; }</style>
 
 <!--
 Sources: specs/02-specification.md §20.2 (phases P1–P4 exits) and §20.4 (deviations); docs/dev/analyzers-status.md; code under src/Cloudflare.Workers (HTTP, Bindings, DurableObjects, Workflows); samples/Jobs (cron, queues), samples/Counter, samples/Onboarding, samples/Orders.
-- Workers: cron and queue consumers delivered in P2 (local cron through /cdn-cgi/handler/scheduled). Streaming bodies are deferred (brief §1A). Email handlers, Browser Rendering and Containers are out of scope for v1 (brief §4).
-- Durable Objects: P3. Alarms: DurableObjectStorage.SetAlarmAsync and the OnAlarm handler exist; the PT-COLD chapter covers alarm activation. Lending and the lock: DEC-73, still provisional (§20.4: not exercised deployed). Not yet, all Should and deferred in P3a (IMP-48): US-DO-07 WebSockets/hibernation, US-DO-09 DurableObject<TState>, US-DO-13 DeletedDurableObject.
-- Workflows: P4. WorkflowStep has SleepAsync, SleepUntilAsync, WaitForEventAsync; RetryPolicy(Limit, Delay, Backoff). Determinism analyzers CFW0002, CFW0005, CFW0019, CFW0020 delivered. §20.4: deployed replay not observed (covered by the simulator EvictAsync test only); instance listing (US-WF-09, Should) and the Durable Functions façade (US-WF-08, Could) deferred. Workflow dead-runtime recovery is only partly observable locally (§20.4).
+- Workers: [HttpRoute] handlers, structured ILogger<T> logging, [Var]/[Secret] variables and secrets (the slide says "secrets"). Cron and queue consumers delivered in P2 (local cron through /cdn-cgi/handler/scheduled). Streaming bodies are deferred (brief §1A). Email handlers, Browser Rendering and Containers are out of scope for v1 (brief §4).
+- Durable Objects: P3. Alarms: DurableObjectStorage.SetAlarmAsync and the OnAlarm handler exist; the PT-COLD chapter covers alarm activation. Lending and the lock: DEC-73, still provisional (§20.4: not exercised deployed). Not yet, all Should and deferred in P3a (IMP-48): US-DO-07 WebSockets/hibernation; "typed durable objects" on the slide covers US-DO-09 DurableObject<TState> and US-DO-13 DeletedDurableObject.
+- Workflows: P4. WorkflowStep has SleepAsync, SleepUntilAsync, WaitForEventAsync; RetryPolicy(Limit, Delay, Backoff). Determinism analyzers CFW0002, CFW0005, CFW0019, CFW0020 are delivered (not on the slide). §20.4: instance listing (US-WF-09, Should) is the "Not yet" item; also deferred, not on the slide: the Durable Functions façade (US-WF-08, Could); deployed replay is not observed (covered by the simulator EvictAsync test only). Workflow dead-runtime recovery is only partly observable locally (§20.4).
 -->
 
 ---
