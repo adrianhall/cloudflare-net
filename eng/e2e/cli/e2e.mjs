@@ -39,7 +39,7 @@ const commands = {
     process.exitCode = r.ok ? 0 : 1;
   },
   async counter() {
-    const r = await counterLeg({ coldRuns: Number(opt("cold-runs", "10")), bursts: Number(opt("bursts", "50")), kinds: opt("kinds", "do,chain").split(",") });
+    const r = await counterLeg({ coldRuns: Number(opt("cold-runs", "10")), bursts: Number(opt("bursts", "50")), kinds: opt("kinds", "do,chain").split(","), publishArgs: opt("publish-args", "") ? opt("publish-args", "").split(" ") : [] });
     process.exitCode = r.ok ? 0 : 1;
   },
   async wf() {

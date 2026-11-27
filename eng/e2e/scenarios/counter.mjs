@@ -22,7 +22,7 @@ export const CHAIN_COLD_BUDGET = { cpuMs: 510, wallMs: 960 };
 const NEST_URL = "https://cloudflare.com/cdn-cgi/trace";
 
 /** @param {{ coldRuns?: number, bursts?: number, ks?: number[], kinds?: string[], log?: (l: string) => void }} [o] `kinds`: which cold measurements to run (default both) */
-export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], kinds = ["do", "chain"], log = console.log } = {}) {
+export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], kinds = ["do", "chain"], publishArgs = /** @type {string[]} */ ([]), log = console.log } = {}) {
   loadRepoEnv();
   const runId = newRunId();
   const run = RunManifest.create(runId, RUNS_DIR, namesFor(runId, hostnameFor, "counter"));
@@ -35,7 +35,7 @@ export async function counterLeg({ coldRuns = 10, bursts = 50, ks = [8, 16], kin
   let teardown = { ok: false, lines: /** @type {string[]} */ ([]) };
   const stamp = Date.now().toString(36);
   try {
-    result.steps.publish = await publishSample(log, COUNTER_DIR);
+    result.steps.publish = { ...(await publishSample(log, COUNTER_DIR, publishArgs)), publishArgs };
     result.steps.bundleScan = await scanWranglerBundle("11.0.0", log, COUNTER_DIR);
     if (result.steps.bundleScan.unreviewed !== 0) throw new Error("the Wrangler bundle has unreviewed cfw-scan findings");
     result.steps.predeploy = await predeployStamp(log, COUNTER_DIR);

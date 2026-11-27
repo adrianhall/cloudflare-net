@@ -42,7 +42,7 @@ const VARIANTS = {
     parse: ({ headers }) => ({ doId: String(headers["x-do-id"] ?? ""), workerFresh: String(headers["x-isolate-request"] ?? "") === "1" }),
   },
   counter: {
-    kinds: { first: (name, rid) => `/do-first/${name}?rid=${rid}` },
+    kinds: { first: (name, rid) => `/do-first/${name}?rid=${rid}`, firstnosql: (name, rid) => `/do-first-nosql/${name}?rid=${rid}` },
     defaultPlan: "version:first,name:first",
     parse: ({ headers }) => ({ doId: String(headers["x-do-id"] ?? ""), workerFresh: String(headers["x-isolate-request"] ?? "") === "1" }),
   },
@@ -110,7 +110,12 @@ export async function perfLeg({ variant, plan, publishArgs = [], label = variant
       /** @type {{ versionId: string | null, startupTimeMs: number | null } | undefined} */
       let deployed;
       if (item.mode === "version") {
-        const d = await cfDeploy(run, `perf ${label} ${item.kind} ${i}`, { dir, allowTestHooks });
+        // A `cf deploy` that hangs to the 10 minute cap is retried once: it is the CLI or the platform, not the measurement.
+        const d = await cfDeploy(run, `perf ${label} ${item.kind} ${i}`, { dir, allowTestHooks }).catch((e) => {
+          if (!/timed out/.test(String(e))) throw e;
+          log(`${item.kind} run ${i}: cf deploy timed out; retrying once`);
+          return cfDeploy(run, `perf ${label} ${item.kind} ${i} (retry)`, { dir, allowTestHooks });
+        });
         deployed = { versionId: d.versionId, startupTimeMs: d.startupTimeMs };
         await sleep(1500);
       }
@@ -124,15 +129,18 @@ export async function perfLeg({ variant, plan, publishArgs = [], label = variant
       const countsAsValid = r.status === 200 && parsed.doId !== "" && (item.mode === "name" || parsed.workerFresh);
       const rec = { item: index, mode: item.mode, kind: item.kind, run: i, rid, status: r.status, doId: parsed.doId, workerFresh: parsed.workerFresh, versionId: deployed?.versionId ?? null, externalMs: Math.round(r.ms) };
       records.push(rec);
-      log(`${item.mode}:${item.kind}${item.flags ? ":" + item.flags : ""} run ${i}: HTTP ${r.status}, Worker fresh ${parsed.workerFresh}, external ${rec.externalMs} ms${countsAsValid ? "" : " (excluded)"}`);
+      log(`${item.mode}:${item.kind}${item.flags ? ":" + item.flags : ""} run ${i}: HTTP ${r.status}, Worker fresh ${parsed.workerFresh}, external ${rec.externalMs} ms${countsAsValid ? "" : ` (excluded; reason ${r.headers["x-cfw-reason"] ?? "-"}, body ${String(r.body).slice(0, 120).replace(/\s+/g, " ")})`}`);
       return countsAsValid;
     };
-    // Version-mode items one after the other (each run is a deploy). Name-mode items are interleaved round-robin: platform CPU drifts over minutes, so
-    // the variants of one comparison must share the same minutes.
-    for (const [index, item] of items.entries()) {
-      if (item.mode !== "version") continue;
-      let valid = 0;
-      for (let i = 1; i <= item.runs + 6 && valid < item.runs; i++) if (await oneRun(index, item, i)) valid++;
+    // Version-mode items are interleaved round-robin (each run is a deploy): platform CPU drifts over minutes, so the variants of one comparison must share
+    // the same hours. Name-mode items are interleaved the same way below.
+    const versionItems = items.map((item, index) => ({ item, index, valid: 0, tries: 0 })).filter((x) => x.item.mode === "version");
+    while (versionItems.some((x) => x.valid < x.item.runs && x.tries < x.item.runs + 6)) {
+      for (const x of versionItems) {
+        if (x.valid >= x.item.runs || x.tries >= x.item.runs + 6) continue;
+        x.tries++;
+        if (await oneRun(x.index, x.item, x.tries)) x.valid++;
+      }
     }
     const nameItems = items.map((item, index) => ({ item, index })).filter((x) => x.item.mode === "name");
     for (const { item, index } of nameItems) for (let w = 0; w < 3; w++) await call(def.kinds[item.kind](`warm${stamp}${index}${w}`, `warm-${stamp}-${index}-${w}`));

@@ -11,6 +11,10 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     protected override ValueTask OnInitAsync()
     {
         _activation = IsolateInfo.NextActivation();
+#if CFW_PERF_NOSQL
+        // Measurement build only (-p:CfwPerfNoSql=true, DO cold-start decision data): no storage use in the first event; only /do-first-nosql works.
+        return ValueTask.CompletedTask;
+#endif
         State.Storage.Sql.Exec("CREATE TABLE IF NOT EXISTS counts(id INTEGER PRIMARY KEY, n INTEGER NOT NULL)");
         State.Storage.Sql.Exec("INSERT OR IGNORE INTO counts(id, n) VALUES (1, 0)");
         State.Storage.Sql.Exec("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY AUTOINCREMENT, text TEXT NOT NULL, score REAL, data BLOB)");
@@ -19,6 +23,11 @@ public partial class Counter(DurableObjectState state, Env env, IFetch fetch, IL
     }
 
     private int _activation;
+
+#if CFW_PERF_NOSQL
+    /// <summary>Measurement build only: one asynchronous RPC with no storage use.</summary>
+    public ValueTask<int> PingAsync() => ValueTask.FromResult(1);
+#endif
 
     /// <summary>The isolate this object runs in and how many objects were activated in it so far, counting this one (deployed tests: 1 means a fresh isolate; a Worker and its object share an isolate when the ids are equal).</summary>
     public string Isolate() => $"{IsolateInfo.Id}|{_activation}";

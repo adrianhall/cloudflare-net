@@ -71,6 +71,20 @@ public class CounterHandlers(Env env)
         return res;
     }
 
+#if CFW_PERF_NOSQL
+    /// <summary>Measurement build only: GET /do-first-nosql/{name}, like /do-first but the RPC does no storage work.</summary>
+    [CloudflareWorker("DoFirstNoSql")]
+    public async Task<WorkerResponse> DoFirstNoSql([HttpRoute("GET", "do-first-nosql/{name}")] WorkerRequest req, string name)
+    {
+        var res = req.CreateResponse();
+        Identify(res);
+        var stub = env.Counters.GetByName(name);
+        res.Headers.Set("x-do-id", stub.Id.ToString());
+        res.WriteString((await stub.PingAsync()).ToString());
+        return res;
+    }
+#endif
+
     /// <summary>GET /nest/{name}?url=: Worker → Durable Object → awaited fetch (a nested call: the Worker's call is parked while the object runs).</summary>
     [CloudflareWorker("Nest")]
     public async Task<WorkerResponse> Nest([HttpRoute("GET", "nest/{name}")] WorkerRequest req, string name)

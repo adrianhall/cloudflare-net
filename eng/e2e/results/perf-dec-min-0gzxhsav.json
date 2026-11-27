@@ -1,0 +1,442 @@
+{
+  "runId": "0gzxhsav",
+  "variant": "perfdo",
+  "label": "dec-min",
+  "worker": "cfw-e2e-0gzxhsav-perfdo",
+  "host": "cfw-e2e-0gzxhsav-perfdo.cfapps.uk",
+  "plan": [
+    {
+      "mode": "version",
+      "kind": "min",
+      "runs": 32,
+      "flags": ""
+    }
+  ],
+  "publishArgs": [],
+  "startedAt": "2026-11-27T10:37:04.724Z",
+  "items": [
+    {
+      "mode": "version",
+      "kind": "min",
+      "flags": "",
+      "n": 31,
+      "doCpu": {
+        "n": 31,
+        "min": 104,
+        "p50": 129,
+        "p95": 213,
+        "max": 263,
+        "mean": 142.55
+      },
+      "doWall": {
+        "n": 31,
+        "min": 114,
+        "p50": 154,
+        "p95": 234.5,
+        "max": 279,
+        "mean": 164
+      },
+      "workerCpu": {
+        "n": 31,
+        "min": 72,
+        "p50": 126,
+        "p95": 223.5,
+        "max": 318,
+        "mean": 135.03
+      },
+      "workerWall": {
+        "n": 31,
+        "min": 410,
+        "p50": 511,
+        "p95": 655,
+        "max": 657,
+        "mean": 520.29
+      },
+      "chainCpu": {
+        "n": 31,
+        "min": 189,
+        "p50": 261,
+        "p95": 385.5,
+        "max": 447,
+        "mean": 277.58
+      },
+      "colos": [
+        "AMS-DOG"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 153,
+          "workerWallMs": 519,
+          "doCpuMs": 114,
+          "doWallMs": 123,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 2,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 209,
+          "workerWallMs": 527,
+          "doCpuMs": 123,
+          "doWallMs": 133,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 3,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 153,
+          "workerWallMs": 480,
+          "doCpuMs": 116,
+          "doWallMs": 125,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 4,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 219,
+          "workerWallMs": 557,
+          "doCpuMs": 127,
+          "doWallMs": 138,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 5,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 206,
+          "workerWallMs": 528,
+          "doCpuMs": 115,
+          "doWallMs": 126,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 6,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 123,
+          "workerWallMs": 492,
+          "doCpuMs": 131,
+          "doWallMs": 159,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 7,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 143,
+          "workerWallMs": 573,
+          "doCpuMs": 190,
+          "doWallMs": 201,
+          "doLater": [],
+          "versionMatches": false
+        },
+        {
+          "run": 8,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 143,
+          "workerWallMs": 654,
+          "doCpuMs": 263,
+          "doWallMs": 279,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 9,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 228,
+          "workerWallMs": 605,
+          "doCpuMs": 137,
+          "doWallMs": 157,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 10,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 126,
+          "workerWallMs": 584,
+          "doCpuMs": 200,
+          "doWallMs": 233,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 11,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 79,
+          "workerWallMs": 444,
+          "doCpuMs": 110,
+          "doWallMs": 118,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 12,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 140,
+          "workerWallMs": 576,
+          "doCpuMs": 201,
+          "doWallMs": 212,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 13,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 128,
+          "workerWallMs": 513,
+          "doCpuMs": 129,
+          "doWallMs": 187,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 14,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 76,
+          "workerWallMs": 447,
+          "doCpuMs": 126,
+          "doWallMs": 134,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 15,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 79,
+          "workerWallMs": 511,
+          "doCpuMs": 176,
+          "doWallMs": 210,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 16,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 116,
+          "workerWallMs": 413,
+          "doCpuMs": 111,
+          "doWallMs": 125,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 17,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 318,
+          "workerWallMs": 657,
+          "doCpuMs": 129,
+          "doWallMs": 148,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 18,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 84,
+          "workerWallMs": 545,
+          "doCpuMs": 140,
+          "doWallMs": 152,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 19,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 72,
+          "workerWallMs": 504,
+          "doCpuMs": 225,
+          "doWallMs": 236,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 20,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 155,
+          "workerWallMs": 558,
+          "doCpuMs": 188,
+          "doWallMs": 205,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 21,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 73,
+          "workerWallMs": 484,
+          "doCpuMs": 162,
+          "doWallMs": 172,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 22,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 145,
+          "workerWallMs": 558,
+          "doCpuMs": 130,
+          "doWallMs": 141,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 23,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 122,
+          "workerWallMs": 592,
+          "doCpuMs": 109,
+          "doWallMs": 230,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 24,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 77,
+          "workerWallMs": 466,
+          "doCpuMs": 125,
+          "doWallMs": 133,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 25,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 75,
+          "workerWallMs": 410,
+          "doCpuMs": 115,
+          "doWallMs": 124,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 26,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 126,
+          "workerWallMs": 484,
+          "doCpuMs": 104,
+          "doWallMs": 114,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 27,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 128,
+          "workerWallMs": 457,
+          "doCpuMs": 121,
+          "doWallMs": 154,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 28,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 147,
+          "workerWallMs": 465,
+          "doCpuMs": 134,
+          "doWallMs": 155,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 29,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 79,
+          "workerWallMs": 436,
+          "doCpuMs": 120,
+          "doWallMs": 127,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 30,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 118,
+          "workerWallMs": 497,
+          "doCpuMs": 113,
+          "doWallMs": 165,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 31,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 217,
+          "workerWallMs": 656,
+          "doCpuMs": 136,
+          "doWallMs": 171,
+          "doLater": [],
+          "versionMatches": true
+        },
+        {
+          "run": 32,
+          "status": 200,
+          "workerFresh": true,
+          "workerCpuMs": 72,
+          "workerWallMs": 510,
+          "doCpuMs": 189,
+          "doWallMs": 198,
+          "doLater": [],
+          "versionMatches": true
+        }
+      ]
+    }
+  ],
+  "publish": {
+    "report": "25 files, 3168.9 KiB uncompressed (3.09 MiB), gzip 1188.5 KiB, host JS 96.4 KiB, budget 9216 KiB (Error), JIT"
+  },
+  "deploy": {
+    "versionId": "e586a253-d1ec-4385-b016-b96fa7e799ec",
+    "startupTimeMs": 21,
+    "uploadRawKiB": 3188.35,
+    "uploadGzipKiB": 1165.61
+  },
+  "teardown": {
+    "ok": true,
+    "verify": [
+      "verify: worker cfw-e2e-0gzxhsav-perfdo: gone (workers 0 listed over 1 page(s))",
+      "verify: access app cfw-e2e-0gzxhsav-perfdo: gone (apps 0 listed over 1 page(s))",
+      "verify: access policies cfw-e2e-0gzxhsav-perfdo-service: gone (policies 0 listed over 1 page(s))",
+      "verify: custom domain cfw-e2e-0gzxhsav-perfdo.cfapps.uk: gone (domains 0 listed over 1 page(s))",
+      "verify: durable object namespaces of cfw-e2e-0gzxhsav-perfdo: gone (namespaces 0 listed over 1 page(s))"
+    ]
+  },
+  "finishedAt": "2026-11-27T10:45:32.632Z"
+}
