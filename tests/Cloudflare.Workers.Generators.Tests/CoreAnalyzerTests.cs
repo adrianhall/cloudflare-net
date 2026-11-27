@@ -1,0 +1,170 @@
+using System;
+using System.Linq;
+using System.Threading.Tasks;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Xunit;
+
+namespace Cloudflare.Workers.Generators.Tests;
+
+/// <summary>AT-CFW0007, AT-CFW0008, AT-CFW0014, AT-CFW0015 and AT-CFW0016 (US-GEN-02): the core analyzers that look at ordinary code.</summary>
+[Trait("Suite", "AT-CORE")]
+public class CoreAnalyzerTests
+{
+    private static async Task<string[]> Analyze(string members, string usings = "")
+    {
+        var compilation = GeneratorHarness.Compile($$"""
+            using System;
+            using System.Collections.Generic;
+            using System.Threading;
+            using System.Threading.Tasks;
+            {{usings}}
+            namespace Demo;
+            public class C
+            {
+                {{members}}
+            }
+            """);
+        var errors = compilation.GetDiagnostics().Where(d => d.Severity == Microsoft.CodeAnalysis.DiagnosticSeverity.Error).Select(d => d.ToString()).ToArray();
+        Assert.Empty(errors);
+        var diagnostics = await compilation.WithAnalyzers([new CoreAnalyzer()]).GetAnalyzerDiagnosticsAsync();
+        Assert.DoesNotContain(diagnostics, d => d.Id == "AD0001");
+        return diagnostics.Select(d => d.Id + ":" + d.Severity).OrderBy(x => x, StringComparer.Ordinal).ToArray();
+    }
+
+    // ---- CFW0007
+
+    [Theory]
+    [InlineData("int M(Task<int> t) => t.Result;")]
+    [InlineData("void M(Task t) { t.Wait(); }")]
+    [InlineData("void M(Task[] t) { Task.WaitAll(t); }")]
+    [InlineData("void M(Task[] t) { Task.WaitAny(t); }")]
+    [InlineData("int M(ValueTask<int> t) => t.Result;")]
+    [InlineData("void M(Task t) { t.GetAwaiter().GetResult(); }")]
+    [InlineData("int M(Task<int> t) => t.GetAwaiter().GetResult();")]
+    [InlineData("void M() { Thread.Sleep(10); }")]
+    public async Task CFW0007_flags_a_blocking_wait(string code)
+    {
+        Assert.Equal(["CFW0007:Error"], await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("async Task<int> M(Task<int> t) => await t;")]
+    [InlineData("async Task M() { await Task.Delay(1); }")]
+    [InlineData("int M(Lazy<int> l) => l.Value;")]
+    [InlineData("string M(Holder r) => r.Result; public class Holder { public string Result => \"x\"; }")]
+    public async Task CFW0007_accepts_awaiting_and_unrelated_Result_members(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    // ---- CFW0008
+
+    [Theory]
+    [InlineData("object M() => Type.GetType(\"System.String\");")]
+    [InlineData("object M(Type t) => Activator.CreateInstance(t);")]
+    [InlineData("T M<T>() where T : new() => Activator.CreateInstance<T>();")]
+    [InlineData("object M() => System.Linq.Expressions.Expression.Lambda<Func<int>>(System.Linq.Expressions.Expression.Constant(1)).Compile();")]
+    [InlineData("object M() => new System.Reflection.Emit.AssemblyBuilderAccess();", "System.Reflection.Emit")]
+    public async Task CFW0008_flags_trim_unsafe_reflection_and_dynamic_code(string code, string? _ = null)
+    {
+        var result = await Analyze(code);
+        Assert.Contains("CFW0008:Warning", result);
+    }
+
+    [Fact]
+    public async Task CFW0008_accepts_typeof_and_direct_construction()
+    {
+        Assert.Empty(await Analyze("object M() => new List<int>(); Type N() => typeof(string); string O(object o) => o.GetType().Name;"));
+    }
+
+    // ---- CFW0014
+
+    [Theory]
+    [InlineData("static int s_count;")]
+    [InlineData("public static string? Current;")]
+    [InlineData("static readonly List<string> s_items = [];")]
+    [InlineData("static readonly Dictionary<string, int> s_map = [];")]
+    [InlineData("public static int Counter { get; set; }")]
+    [InlineData("static readonly System.Text.StringBuilder s_text = new();")]
+    public async Task CFW0014_reports_mutable_static_state_as_information(string code)
+    {
+        Assert.Equal(["CFW0014:Info"], await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("const int Limit = 3;")]
+    [InlineData("static readonly int s_limit = 3;")]
+    [InlineData("static readonly string s_name = \"x\";")]
+    [InlineData("public static int Value { get; }")]
+    [InlineData("public static int Private { get; private set; }")]
+    [InlineData("int _instance;")]
+    [InlineData("[ThreadStatic] static int s_perThread;")]
+    [InlineData("static readonly Dictionary<string, int>.KeyCollection? s_keys = null;")]
+    public async Task CFW0014_accepts_constants_immutable_statics_and_instance_state(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    // ---- CFW0015
+
+    [Theory]
+    [InlineData("string apiKey = \"sk_live_51Habcdefghijklmnop\";")]
+    [InlineData("const string Token = \"abcd1234efgh5678\";")]
+    [InlineData("public string Password { get; } = \"hunter2hunter2\";")]
+    [InlineData("void M() { var key = \"0123456789abcdef\"; }")]
+    [InlineData("string M() => Use(token: \"abcdefgh12345678\"); string Use(string token) => token;")]
+    [InlineData("string x = \"8f3Kd92LmQp0ZxVb7TyUe1RwNs4Ag6Hj\";")]
+    public async Task CFW0015_flags_a_possible_secret_literal(string code)
+    {
+        Assert.Equal(["CFW0015:Warning"], await Analyze(code));
+    }
+
+    [Theory]
+    [InlineData("string url = \"https://api.example.com/v1/orders\";")]
+    [InlineData("string apiKeyName = \"x\";")]
+    [InlineData("string key = \"a key with spaces\";")]
+    [InlineData("string route = \"orders/{id}/items\";")]
+    [InlineData("string name = \"CloudflareWorkersDotNetSample\";")]
+    [InlineData("string x = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaa\";")]
+    [InlineData("string key = \"\";")]
+    [InlineData("string text = \"The quick brown fox jumps over the lazy dog\";")]
+    public async Task CFW0015_accepts_urls_names_short_values_prose_and_low_entropy_text(string code)
+    {
+        Assert.Empty(await Analyze(code));
+    }
+
+    // ---- CFW0016
+
+    [Theory]
+    [InlineData("object M() => new System.Net.Http.HttpClient();")]
+    [InlineData("void M(System.Net.Http.HttpClient c) { c.Dispose(); }")]
+    [InlineData("object M() => new Thread(() => { });")]
+    [InlineData("void M(Thread t) { t.Start(); }")]
+    [InlineData("void M() { ThreadPool.QueueUserWorkItem(_ => { }); }")]
+    [InlineData("void M() { Parallel.For(0, 2, _ => { }); }")]
+    public async Task CFW0016_flags_HttpClient_and_threading_apis(string code)
+    {
+        Assert.Contains("CFW0016:Warning", await Analyze(code));
+    }
+
+    [Fact]
+    public async Task CFW0016_accepts_async_code_and_Task_Run()
+    {
+        Assert.Empty(await Analyze("async Task M() { await Task.Run(() => 1); await Task.Delay(1); }"));
+    }
+
+    [Fact]
+    public void Every_diagnostic_has_a_help_link_and_a_page_in_docs_diagnostics()
+    {
+        var root = AppContext.BaseDirectory;
+        while (root is not null && !System.IO.File.Exists(System.IO.Path.Combine(root, "Cloudflare.Workers.slnx"))) root = System.IO.Path.GetDirectoryName(root);
+        Assert.NotNull(root);
+        var descriptors = typeof(Descriptors).GetFields().Where(f => f.FieldType == typeof(Microsoft.CodeAnalysis.DiagnosticDescriptor)).Select(f => (Microsoft.CodeAnalysis.DiagnosticDescriptor)f.GetValue(null)!).ToList();
+        Assert.True(descriptors.Count >= 17);
+        foreach (var d in descriptors)
+        {
+            Assert.Equal($"docs/diagnostics/{d.Id}.md", d.HelpLinkUri);
+            Assert.True(System.IO.File.Exists(System.IO.Path.Combine(root!, d.HelpLinkUri)), $"{d.HelpLinkUri} is missing");
+        }
+    }
+}

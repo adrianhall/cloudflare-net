@@ -12,7 +12,8 @@ internal static class Descriptors
         "Handler '{0}' must have exactly one trigger parameter ([HttpRoute], [CronTrigger] or [QueueConsumer]); found {1}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0001.md");
 
     public static readonly DiagnosticDescriptor AmbiguousRoute = new(
         "CFW0012",
@@ -20,7 +21,8 @@ internal static class Descriptors
         "Route '{0}' conflicts with another route of the same method and equal precedence: {1}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0012.md");
 
     // Binding problems that the spec's table does not name yet; the ID is generator-internal until the analyzers phase assigns one.
     public static readonly DiagnosticDescriptor CannotBind = new(
@@ -29,7 +31,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0090.md");
 
     public static readonly DiagnosticDescriptor NotPartialPublic = new(
         "CFW0003",
@@ -37,7 +40,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0003.md");
 
     public static readonly DiagnosticDescriptor JsonType = new(
         "CFW0006",
@@ -45,7 +49,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0006.md");
 
     public static readonly DiagnosticDescriptor Env = new(
         "CFW0009",
@@ -53,7 +58,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0009.md");
 
     public static readonly DiagnosticDescriptor Services = new(
         "CFW0010",
@@ -61,7 +67,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0010.md");
 
     public static readonly DiagnosticDescriptor DecimalColumn = new(
         "CFW0017",
@@ -69,7 +76,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Info,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0017.md");
 
     public static readonly DiagnosticDescriptor Cron = new(
         "CFW0004",
@@ -77,7 +85,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0004.md");
 
     public static readonly DiagnosticDescriptor DoRpc = new(
         "CFW0011",
@@ -85,7 +94,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0011.md");
 
     public static readonly DiagnosticDescriptor NonDeterministic = new(
         "CFW0002",
@@ -93,7 +103,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Warning,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0002.md");
 
     public static readonly DiagnosticDescriptor StepName = new(
         "CFW0005",
@@ -101,7 +112,8 @@ internal static class Descriptors
         "{0}",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0005.md");
 
     public static readonly DiagnosticDescriptor AsyncTransaction = new(
         "CFW0013",
@@ -109,5 +121,50 @@ internal static class Descriptors
         "The delegate passed to TransactionSync returns '{0}': an async lambda, a method returning a task or an awaitable result cannot run inside a synchronous transaction; make the body synchronous",
         Category,
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0013.md");
+    public static readonly DiagnosticDescriptor BlockingWait = new(
+        "CFW0007",
+        "Blocking wait on a Task deadlocks the single-threaded runtime",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0007.md");
+
+    public static readonly DiagnosticDescriptor TrimUnsafe = new(
+        "CFW0008",
+        "Trim-unsafe reflection or dynamic code",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0008.md");
+
+    public static readonly DiagnosticDescriptor MutableStatic = new(
+        "CFW0014",
+        "Mutable static state is shared across requests and instances",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Info,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0014.md");
+
+    public static readonly DiagnosticDescriptor SecretLiteral = new(
+        "CFW0015",
+        "Possible secret literal in source",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0015.md");
+
+    public static readonly DiagnosticDescriptor UnsupportedApi = new(
+        "CFW0016",
+        "HttpClient or threading APIs are unsupported in browser-wasm",
+        "{0}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true,
+        helpLinkUri: "docs/diagnostics/CFW0016.md");
 }

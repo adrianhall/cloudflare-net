@@ -6,7 +6,7 @@
     <IsPackable>false</IsPackable>
     <RootNamespace>Cloudflare.Workers.Tests</RootNamespace>
     <!-- JSExport is browser-only by annotation; the tests call the entry points on the desktop CLR. -->
-    <NoWarn>$(NoWarn);CA1416;CS1591;xUnit1051</NoWarn>
+    <NoWarn>$(NoWarn);CFW0007;CFW0015;CA1416;CS1591;xUnit1051</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
 
