@@ -117,38 +117,25 @@ Sources: brief §1 (programming model, templates), §3 goals G1–G10, §5 deliv
 
 ---
 
-## What is available? (1/2): Runtime
+## What is available?
 
 | | Available in the POC | Not yet |
 |---|---|---|
 | **Workers** | HTTP, cron, and queue consumers, secrets | Streaming bodies |
 | **Durable Objects** | RPC and `fetch`, SQL (`SqlCursor`) and KV-style storage, alarms, typed stubs, call lock and lending | WebSockets and hibernation, typed durable objects |
 | **Workflows** | `RunAsync` with durable steps, retry policy, sleep, human in the loop (wait for event with timeout), start, query and control instances | Instance listing |
+| **Bindings** | D1 (with migrations), KV, R2, Queues, Durable Objects, Workflows, service bindings (fetch only) | Typed RPC between Workers; Workers AI, Vectorize, Hyperdrive, Analytics Engine |
+| **Tooling** | `dotnet new` templates, Roslyn analyzers, local test kit (with a D1 fake), VS Code tasks and debugging | Visual Studio extension; Windows and Linux |
 
-<style scoped>table { font-size: 0.68em; }</style>
+
 
 <!--
-Sources: specs/02-specification.md §20.2 (phases P1–P4 exits) and §20.4 (deviations); docs/dev/analyzers-status.md; code under src/Cloudflare.Workers (HTTP, Bindings, DurableObjects, Workflows); samples/Jobs (cron, queues), samples/Counter, samples/Onboarding, samples/Orders.
+Sources: specs/02-specification.md §20.2 (phases P1–P4 exits), §20.4 (deviations) and §9.5; docs/dev/analyzers-status.md; docs/dev/decisions-log.md (IMP-68, IMP-72); specs/00-project-brief.md §1A and §4; code under src/Cloudflare.Workers (HTTP, Bindings, DurableObjects, Workflows); samples/Jobs (cron, queues), samples/Counter, samples/Onboarding, samples/Orders.
 - Workers: [HttpRoute] handlers, structured ILogger<T> logging, [Var]/[Secret] variables and secrets (the slide says "secrets"). Cron and queue consumers delivered in P2 (local cron through /cdn-cgi/handler/scheduled). Streaming bodies are deferred (brief §1A). Email handlers, Browser Rendering and Containers are out of scope for v1 (brief §4).
 - Durable Objects: P3. Alarms: DurableObjectStorage.SetAlarmAsync and the OnAlarm handler exist; the PT-COLD chapter covers alarm activation. Lending and the lock: DEC-73, still provisional (§20.4: not exercised deployed). Not yet, all Should and deferred in P3a (IMP-48): US-DO-07 WebSockets/hibernation; "typed durable objects" on the slide covers US-DO-09 DurableObject<TState> and US-DO-13 DeletedDurableObject.
 - Workflows: P4. WorkflowStep has SleepAsync, SleepUntilAsync, WaitForEventAsync; RetryPolicy(Limit, Delay, Backoff). Human in the loop: WorkflowStep.WaitForEventAsync<T>(name, type, timeout) (src/Cloudflare.Workers/Workflows/WorkflowStep.cs:99); a client sends the event with WorkflowInstance.SendEventAsync<T> (WorkflowClient.cs:115). The Onboarding sample's approval flow waits at samples/Onboarding/OnboardingWorkflow.cs:39, is approved over HTTP in samples/Onboarding/Handlers.cs:38, and is tested in tests/Onboarding.Tests/WorkflowTests.cs.
   Instances: src/Cloudflare.Workers/Workflows/WorkflowClient.cs provides CreateAsync/CreateBatchAsync, GetAsync, StatusAsync, Pause/Resume/Terminate/RestartAsync (on the instance) and SendEventAsync; only listing all instances is missing.
   Determinism analyzers CFW0002, CFW0005, CFW0019, CFW0020 are delivered (not on the slide). §20.4: instance listing (US-WF-09, Should) is the "Not yet" item; also deferred, not on the slide: the Durable Functions façade (US-WF-08, Could); deployed replay is not observed (covered by the simulator EvictAsync test only). Workflow dead-runtime recovery is only partly observable locally (§20.4).
--->
-
----
-
-## What is available? (2/2): Bindings and tooling
-
-| | Available in the POC | Not yet |
-|---|---|---|
-| **Bindings** | D1 (with migrations), KV, R2, Queues, Durable Objects, Workflows, service bindings (fetch only) | Typed RPC between Workers; Workers AI, Vectorize, Hyperdrive, Analytics Engine |
-| **Tooling** | `dotnet new` templates, Roslyn analyzers, local test kit (with a D1 fake), VS Code tasks and debugging | Visual Studio extension; Windows and Linux |
-
-<style scoped>table { font-size: 0.68em; }</style>
-
-<!--
-Sources: specs/02-specification.md §20.4 and §9.5; docs/dev/analyzers-status.md; docs/dev/decisions-log.md (IMP-68, IMP-72); specs/00-project-brief.md §4.
 - Bindings: D1 with migrations (cf d1 migrations apply) and the SQLite-backed D1Fake; KV ([KvNamespace]), R2 ([R2Bucket]), queues ([QueueProducer], [QueueConsumer]; JSON-only bodies), Durable Object and Workflow bindings. Service bindings: IMP-72, [ServiceBinding] with FetchAsync only; typed RPC is US-ENV-08 (Should). A deployed cross-Worker service call is untested (§20.4).
 - Not yet, bindings: D1 WithSession and GetBookmark (US-D1-06, Should); [QueueOutput] (US-TRG-03, Should). Workers AI, Hyperdrive and Analytics Engine are Could (US-ENV-09, spec §7.3, planned as separate packages); a grep of src/ found none delivered. Vectorize is not in the spec at all.
 - Out of scope for v1 (brief §4): Email handlers, Browser Rendering and Containers.
