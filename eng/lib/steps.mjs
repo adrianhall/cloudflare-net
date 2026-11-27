@@ -52,6 +52,7 @@ export function unitSteps() {
 export function sdkSteps() {
   return /** @type {Step[]} */ ([
     { name: "pack packages to artifacts/packages", cmd: "node", args: ["eng/pack.mjs"], cwd: root, timeoutMs: 15 * MIN },
+    { name: "solution build: dotnet build Cloudflare.Workers.slnx (every project, warnings as errors, against the packed packages)", cmd: "dotnet", args: ["build", "Cloudflare.Workers.slnx", "-warnaserror", "--nologo"], cwd: root, timeoutMs: 20 * MIN },
     { name: "MT-*: Sdk.IntegrationTests (real dotnet publish of fixtures)", cmd: "dotnet", args: ["test", "--nologo"], cwd: join(root, "tests/Sdk.IntegrationTests"), timeoutMs: 40 * MIN, kind: "dotnet-test" },
   ]);
 }

@@ -265,3 +265,8 @@ Eight review findings fixed (decisions IMP-20, IMP-21): fake-handle `clearTimeou
 - The 920 s run was a **machine sleep** (pmset: Sleep 07:25:38, DarkWake 07:41:00 = 922 s; test 920.8 s). 40 stress iterations plus 30 suite runs: no hang; host counters all zero. Caps and a monotonic `deadline` added so a sleeping or wedged machine cannot make a test run long without a hard stop. Workerd suites after the change: 98 passed.
 - Ledger: Orders measured 3,789,988 B (gzip 1,409,097); new assemblies explained (IMP-73). e2e: names, verify, teardown and the Orders leg know the workflow, the queue and the Durable Object; untested against the account.
 
+## SDK DX fix round (IMP-74)
+
+- F-02, F-14, F-21, F-05 (docs) and the queue name as listed in IMP-74; F-18 is the by-design double `stamp ok:` (documented in the DX file). The DX file has a new "Resolved in" column (only those cells filled).
+- New SDK behaviour: `CFW_QUEUE_<NAME>` queue renames (fragment + host mapping), the `CloudflareWorkerProject` marker and Worker-only analyzers. Tests: generator 378 (both project kinds for each Worker-only rule, structured literals), report-config 17, WT-ORDERS-QUEUE, TT-PROJECT (+ stdin-closed `dotnet new`, D1 config, README), e2e lib 17.
+
